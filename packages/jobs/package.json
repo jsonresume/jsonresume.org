@@ -5,7 +5,8 @@
   "description": "Hacker News jobs: the import pipeline (fetch, parse, embed, repost families), the board's queries and matching against a resume",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./skills": "./src/skillNames.ts"
   },
   "scripts": {
     "test": "vitest run",

@@ -2300,6 +2300,9 @@ importers:
       '@repo/images':
         specifier: workspace:*
         version: link:../images
+      '@repo/jobs':
+        specifier: workspace:*
+        version: link:../jobs
       '@repo/posthog':
         specifier: workspace:*
         version: link:../posthog

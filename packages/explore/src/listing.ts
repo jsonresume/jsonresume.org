@@ -1,4 +1,5 @@
 import type { ResumeListing } from '@repo/api';
+import { skillKey } from '@repo/jobs/skills';
 import { entries, text, texts } from '@repo/resume-formats/read';
 
 /** A resume ready to search: what Explore shows, and the words it matches. */
@@ -8,8 +9,8 @@ export interface Entry {
   words: ReadonlySet<string>;
   /** Every skill, as written, for showing the ones a search matched. */
   skills: ReadonlyArray<string>;
-  /** Skills and keywords, lower-cased, for exact matches. */
-  skillSet: ReadonlySet<string>;
+  /** Skills and keywords as keys (`skillKey`), so "NodeJS" is "Node.js". */
+  skillKeys: ReadonlySet<string>;
   /** How complete it looks (headline, skills, photo, jobs): fuller first. */
   fullness: number;
 }
@@ -108,7 +109,7 @@ export const toEntry = (row: Row): Entry | undefined => {
     listing,
     words: new Set(wordsOf(searchable)),
     skills,
-    skillSet: new Set(skills.map((s) => s.toLowerCase())),
+    skillKeys: new Set(skills.map(skillKey)),
     fullness:
       (label ? 2 : 0) +
       Math.min(skills.length, 6) / 3 +

@@ -22,6 +22,7 @@
     "@jsonresume/ui": "workspace:*",
     "@repo/api": "workspace:*",
     "@repo/images": "workspace:*",
+    "@repo/jobs": "workspace:*",
     "@repo/profiles": "workspace:*",
     "@repo/resume-formats": "workspace:*",
     "effect": "4.0.6"

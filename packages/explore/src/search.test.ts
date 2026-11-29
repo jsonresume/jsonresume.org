@@ -66,8 +66,39 @@ describe('matching words', () => {
   it('finds other spellings of a skill, not other words', () => {
     expect(who('java')).toEqual(['ada']);
     expect(who('golang')).toEqual(['di']);
-    expect(who('kube')).toEqual([]);
+    expect(who('kube')).toEqual(['di']); // a name Kubernetes goes by
     expect(who('react')).toEqual(['bo', 'gil']);
+  });
+
+  it('finds a skill by any name it goes by, whichever was written', () => {
+    const more = [
+      ...all,
+      person('hal', ['Node.js', 'Machine Learning']),
+      person('ivy', ['NodeJS']),
+      person('jo', ['node']),
+    ].flatMap((e) => e ?? []);
+    const found = (q: string) =>
+      search(more, [], q, 1)
+        .people.map((p) => p.username)
+        .sort();
+    for (const q of ['node', 'nodejs', 'node.js'])
+      expect(found(q), q).toEqual(['hal', 'ivy', 'jo']);
+    expect(found('js')).toEqual(['bo']);
+    expect(found('k8s')).toEqual(['di']);
+    expect(found('reactjs')).toEqual(['bo', 'gil']);
+    expect(found('ml')).toEqual(['hal']);
+    expect(found('java')).toEqual(['ada']);
+    expect(found('c')).toEqual(['cy']);
+  });
+
+  it('shows the skill a search named by another name first', () => {
+    const hal = search(
+      [person('hal', ['Excel', 'Word', 'Node.js'])].flatMap((e) => e ?? []),
+      [],
+      'nodejs',
+      1
+    ).people[0];
+    expect(hal?.skills[0]).toBe('Node.js');
   });
 
   it('keeps the symbols skills are spelled with', () => {

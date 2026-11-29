@@ -24,13 +24,16 @@ export const foldSkill = (name: string): string =>
     .trim()
     .replace(/^([a-z][a-z0-9]+?)[. ]?js$/, '$1.js');
 
-/** Folded name to key, and key to the name shown, from SKILL_ALIASES. */
+/** Folded name to key, key to the name shown, and key to every name, from SKILL_ALIASES. */
 const KEYS = new Map<string, string>();
 const NAMES = new Map<string, string>();
+const SPELLINGS = new Map<string, ReadonlyArray<string>>();
 for (const [shown, [key, ...others]] of Object.entries(SKILL_ALIASES)) {
   if (key === undefined) continue;
   NAMES.set(key, shown);
-  for (const name of [shown, key, ...others]) KEYS.set(foldSkill(name), key);
+  const names = [shown, key, ...others];
+  for (const name of names) KEYS.set(foldSkill(name), key);
+  SPELLINGS.set(key, [...new Set(names.map((n) => n.toLowerCase()))]);
 }
 
 const keyOf = (name: string) => {
@@ -53,6 +56,13 @@ export const skillKey = (name: string): string => {
 
 /** Whether a key is a skill SKILL_ALIASES knows, and so is never matched by meaning. */
 export const isKnownSkill = (key: string) => NAMES.has(key);
+
+/**
+ * Every name SKILL_ALIASES knows a skill's key by, lower-cased ("k8s",
+ * "kubernetes", "kube" for kubernetes); none for a skill it doesn't know.
+ */
+export const skillSpellings = (key: string): ReadonlyArray<string> =>
+  SPELLINGS.get(key) ?? [];
 
 /** The name to show for a skill: its known name, else as written ("ML" shows as "Machine Learning"). */
 export const skillName = (name: string): string =>
