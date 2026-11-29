@@ -42,6 +42,7 @@ export {
   isKnownSkill,
   skillChoices,
   skillKey,
+  skillSpellings,
   skillName,
 } from './skillNames';
 export * from './decision';

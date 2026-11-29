@@ -1,5 +1,7 @@
 import type { ExploreResults } from '@repo/api';
 import { wordsOf, type Entry } from './listing';
+import { termOf, type Term } from './spellings';
+import { skillKey } from '@repo/jobs/skills';
 
 export const PAGE_SIZE = 24;
 
@@ -36,6 +38,16 @@ const best = (words: Iterable<string>, term: string) => {
   return top;
 };
 
+/** The best fit of any of a term's spellings, or 1 for a skill it names. */
+const bestOf = (words: ReadonlySet<string>, term: Term) => {
+  let top = 0;
+  for (const spelling of term.spellings) {
+    if (words.has(spelling)) return 1;
+    top = Math.max(top, best(words, spelling));
+  }
+  return top;
+};
+
 /** How many skills count as someone's main ones: people list those first. */
 const LEAD_SKILLS = 3;
 
@@ -45,37 +57,42 @@ const LEAD_SKILLS = 3;
  * top: with "python", a Python Developer comes before a wireless engineer
  * who lists it eighth (1,684 people list Python, and each used to tie).
  */
-const relevance = (entry: Entry, terms: ReadonlyArray<string>) => {
+const relevance = (entry: Entry, terms: ReadonlyArray<Term>) => {
   let score = 0;
   for (const term of terms) {
-    const match = best(entry.words, term);
+    const named = entry.skillKeys.has(term.key);
+    const match = named ? 1 : bestOf(entry.words, term);
     if (match === 0) return 0;
     const { name, label, username } = entry.listing;
-    const skill = entry.skillSet.has(term) ? 3 : 0;
+    const skill = named ? 3 : 0;
     const lead = entry.skills
       .slice(0, LEAD_SKILLS)
-      .some((s) => s.toLowerCase() === term)
+      .some((s) => skillKey(s) === term.key)
       ? 1
       : 0;
-    const headline =
-      best(wordsOf(`${name} ${label ?? ''} ${username}`), term) > 0 ? 2 : 0;
+    const heading = new Set(wordsOf(`${name} ${label ?? ''} ${username}`));
+    const headline = bestOf(heading, term) > 0 ? 2 : 0;
     score += match * (skill + lead + headline || 1);
   }
   // "data engineer" as written, in the headline: worth more than both words
   // found apart (a "Data" skill and an "Engineer" one).
   if (terms.length > 1) {
     const said = ` ${wordsOf(entry.listing.label ?? '').join(' ')} `;
-    if (said.includes(` ${terms.join(' ')} `)) score += 4 * terms.length;
+    const words = terms.map((t) => t.word).join(' ');
+    if (said.includes(` ${words} `)) score += 4 * terms.length;
   }
   return score;
 };
 
 /** The listing with the skills a search matched shown first. */
-const matchedFirst = (entry: Entry, terms: ReadonlyArray<string>) => {
+const matchedFirst = (entry: Entry, terms: ReadonlyArray<Term>) => {
   if (terms.length === 0) return entry.listing;
   const hit = (skill: string) =>
-    wordsOf(skill).some((w) => terms.some((t) => fit(w, t) > 0)) ||
-    terms.includes(skill.toLowerCase());
+    terms.some(
+      (t) =>
+        t.key === skillKey(skill) ||
+        wordsOf(skill).some((w) => t.spellings.some((s) => fit(w, s) > 0))
+    );
   const matched = entry.skills.filter(hit);
   if (matched.length === 0) return entry.listing;
   const rest = entry.listing.skills.filter((s) => !matched.includes(s));
@@ -123,7 +140,7 @@ export const search = (
   query: string,
   page: number
 ): ExploreResults => {
-  const terms = termsOf(query);
+  const terms = termsOf(query).map(termOf);
   const ranked =
     terms.length === 0
       ? [...all].sort(
