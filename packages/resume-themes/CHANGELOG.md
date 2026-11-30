@@ -1,5 +1,19 @@
 # @repo/resume-themes
 
+## 0.0.8
+
+### Patch Changes
+
+- Updated dependencies [9ff9a84]
+  - jsonresume-theme-berlin-grid@0.2.17
+  - jsonresume-theme-californian-warm@0.2.17
+  - jsonresume-theme-french-atelier@0.2.17
+  - jsonresume-theme-london-bureau@0.2.17
+  - jsonresume-theme-pacific-horizon@0.2.17
+  - jsonresume-theme-sidebar@0.2.16
+  - jsonresume-theme-reference@0.2.16
+  - @jsonresume/jsonresume-theme-professional@1.0.34
+
 ## 0.0.7
 
 ### Patch Changes
