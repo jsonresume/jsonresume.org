@@ -50,6 +50,12 @@ describe('toText', () => {
     });
     expect(text).toContain('https://ada.dev');
     expect(text).toContain('BSc, 3.9');
+    const linkedIn = toText({
+      basics: { name: 'Ada', headline: 'Engineer' },
+      certificates: [{ name: 'CKA', startDate: '2019-05' }],
+    });
+    expect(linkedIn).toContain('Engineer');
+    expect(linkedIn).toContain('2019');
     expect(
       toRenderCv({ basics: { name: 'Ada', website: 'https://ada.dev' } })
     ).toContain('website: https://ada.dev');
