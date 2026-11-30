@@ -34,9 +34,20 @@ export const joined = (parts: Parts, separator = ' · ') => {
 };
 
 /** A link that opens in the browser; mail addresses get mailto:. */
+/** A web address written without its scheme: github.com/ada, www.ada.dev. */
+const BARE = /^(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?:[/?#]\S*)?$/i;
+
+/** Where a link goes: mailto: for an address, https:// for a bare domain. */
+const href = (target: string) =>
+  /^[^@\s/]+@[^@\s/]+$/.test(target)
+    ? `mailto:${target}`
+    : BARE.test(target)
+    ? `https://${target}`
+    : target;
+
 export const link = (target: string, label = target) =>
   new ExternalHyperlink({
-    link: /^[^@\s/]+@[^@\s/]+$/.test(target) ? `mailto:${target}` : target,
+    link: href(target),
     children: [new TextRun({ text: label, style: 'Hyperlink' })],
   });
 

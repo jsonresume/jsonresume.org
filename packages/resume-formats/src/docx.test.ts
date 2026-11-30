@@ -72,6 +72,18 @@ describe('toDocx', () => {
     expect(text).not.toContain('[object Object]');
   });
 
+  it('links a web address written without https://', async () => {
+    const rels =
+      unzip(
+        await toDocx({
+          basics: { name: 'Ada', url: 'www.ada.dev' },
+          projects: [{ name: 'Engine', url: 'github.com/ada/engine' }],
+        })
+      ).get('word/_rels/document.xml.rels') ?? '';
+    expect(rels).toContain('https://www.ada.dev');
+    expect(rels).toContain('https://github.com/ada/engine');
+  });
+
   it('copes with a sparse or odd resume', async () => {
     const sparse = plain(
       unzip(
