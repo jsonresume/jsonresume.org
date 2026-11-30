@@ -9,7 +9,23 @@ const ONGOING = /^(present|current|now|ongoing|today)$/i;
  * ("Present", 28 people) go, so a theme says Present instead of Invalid
  * Date; a timestamp keeps its day (2006-03-01T00:00:00.000Z).
  */
+/** Two years in one field: "2012-2014", "2009 – 2026". */
+const YEARS = /^(\d{4})\s*[-–—]\s*(\d{4})$/;
+
 export const withDates = (out: Record<string, unknown>) => {
+  // A range written in one end, which themes that format dates fail on
+  // (pumpkin stops): its years become the start and the end.
+  for (const key of ['startDate', 'endDate']) {
+    const value = out[key];
+    const range = Predicate.isString(value) ? YEARS.exec(value.trim()) : null;
+    if (!range) continue;
+    const other = key === 'startDate' ? 'endDate' : 'startDate';
+    const [from, to] = [range[1], range[2]];
+    const present = out[other];
+    out[key] = key === 'startDate' ? from : to;
+    if (!Predicate.isString(present) || !present.trim())
+      out[other] = key === 'startDate' ? to : from;
+  }
   for (const key of DATES) {
     const value = out[key];
     if (!Predicate.isString(value)) continue;

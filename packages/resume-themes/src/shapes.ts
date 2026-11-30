@@ -71,6 +71,11 @@ const withUsername = (p: Entry): Entry => {
 const profiles = (list: unknown): Entry[] =>
   (Array.isArray(list) ? list : []).flatMap((p: unknown) => {
     if (!Predicate.isObject(p)) return [];
+    // A network alone (no address, no username) shows nothing, and
+    // themes that shorten the address fail on it.
+    const filled = (k: string) =>
+      Predicate.isString(p[k]) && String(p[k]).trim() !== '';
+    if (!filled('url') && !filled('username')) return [];
     const network = p['network'];
     if (Predicate.isString(network) && network.trim()) return [withUsername(p)];
     const named = networkOf(p['url']);
