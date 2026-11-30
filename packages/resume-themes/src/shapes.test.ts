@@ -177,6 +177,21 @@ describe('schema shapes', () => {
     expect(old['education']).toMatchObject([{ score: '3.9' }]);
     expect(old['volunteer']).toMatchObject([{ url: 'https://o.test' }]);
     expect(old['publications']).toMatchObject([{ url: 'https://p.test' }]);
+    const more = withSchemaShapes({
+      basics: { headline: 'Engineer' },
+      work: [{ name: 'W', start: '2020-01', end: '2021-02' }],
+      projects: [{ name: 'P', website: 'https://p.test' }],
+      certificates: [{ name: 'C', startDate: '2019-05' }],
+      education: [{ institution: 'U', startDate: '2010' }],
+    });
+    expect(more['basics']).toMatchObject({ label: 'Engineer' });
+    expect(more['work']).toMatchObject([
+      { startDate: '2020-01', endDate: '2021-02' },
+    ]);
+    expect(more['projects']).toMatchObject([{ url: 'https://p.test' }]);
+    expect(more['certificates']).toMatchObject([{ date: '2019-05' }]);
+    // A certificate's start is its date; a school's isn't.
+    expect(more['education']).not.toMatchObject([{ date: '2010' }]);
     // The current name wins when both are there.
     const both = withSchemaShapes({ work: [{ name: 'New', company: 'Old' }] });
     expect(both['work']).toMatchObject([{ name: 'New' }]);
