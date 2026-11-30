@@ -122,6 +122,7 @@ Don't remove or deprecate themes without the maintainer's approval. 27 legacy th
 
 - `schema.json` allows additional properties, so unknown fields are valid. Invalid-case fixtures must use type violations.
 - Schema PRs regenerate `@jsonresume/types` (`pnpm --filter @jsonresume/types build`). `apps/registry/lib/schema.test.js` fails if the registry's copy of the schema lacks a field the published schema declares.
+- **Pre-1.0 field names are still common**: `work[].company` (24% of jobs in public resumes), `basics.picture`, `website` for `url`, `education[].gpa`. Code that reads a resume must go through the renames: `withSchemaShapes` (themes, `entryNames.ts`), `withCurrentNames` and `employer()` (`@repo/resume-formats`). Reading only the current names hid those employers in 220 of 228 themes (#862, #863).
 - `objective` is in the schema (#604). No theme or format renders it, but it steers job matching when the person hasn't stated a direction (`directionOf` in `@repo/jobs`).
 - **Before defining a field, check live resumes for the name** (read-only psql on `app.profiles`; `jsonb_` functions there). A document that already uses the name with another type stops validating. That is why #315's object is `languages[].scale` (`proficiency` and `level` were taken as text) and entry `skills` accept skill objects (#313). Check by validating every live resume against the old and new schema: none may stop validating.
 - The normative description is `packages/schema/SPEC.md`; update it with the schema. Decisions are recorded in `packages/schema/DECISIONS.md`.
