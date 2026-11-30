@@ -114,6 +114,20 @@ describe('matching words', () => {
   });
 });
 
+describe('older field names', () => {
+  it('lists a headline as the label and company as an employer', () => {
+    const entry = toEntry({
+      username: 'old',
+      resume: {
+        basics: { name: 'Ada', headline: 'Analyst' },
+        work: [{ company: 'Engines' }],
+      },
+      updatedAt: null,
+    });
+    expect(entry?.listing.label).toBe('Analyst');
+  });
+});
+
 describe('ranking', () => {
   const titled = (username: string, label: string, keywords: string[]) =>
     toEntry({

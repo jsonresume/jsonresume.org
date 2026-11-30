@@ -1,5 +1,6 @@
 import type { ResumeListing } from '@repo/api';
 import { skillKey } from '@repo/jobs/skills';
+import { withCurrentNames } from '@repo/resume-formats/names';
 import { employer, entries, text, texts } from '@repo/resume-formats/read';
 
 /** A resume ready to search: what Explore shows, and the words it matches. */
@@ -69,8 +70,10 @@ const skillsOf = (resume: Readonly<Record<string, unknown>>) => {
 
 /** A row as Explore lists it, or undefined when there is nothing to show. */
 export const toEntry = (row: Row): Entry | undefined => {
-  const resume = entries([row.resume])[0];
-  if (!resume) return undefined;
+  const found = entries([row.resume])[0];
+  if (!found) return undefined;
+  // Older field names (basics.headline, work.company) read as today's.
+  const resume = withCurrentNames(found);
   const basics = entries([resume['basics']])[0] ?? {};
   const name = text(basics['name']);
   const label = text(basics['label']) ?? null;

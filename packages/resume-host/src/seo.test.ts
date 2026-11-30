@@ -134,6 +134,22 @@ describe('withProfileHead', () => {
       expect(text).not.toContain(secret);
   });
 
+  it('reads the names fields had before schema 1.0', () => {
+    const person = profilePage('old', {
+      basics: {
+        name: 'Ada',
+        headline: 'Analyst',
+        picture: 'https://x.test/ada.png',
+      },
+      work: [{ company: 'Engines', position: 'Programmer' }],
+    }).mainEntity;
+    expect(person).toMatchObject({
+      jobTitle: 'Analyst',
+      image: 'https://x.test/ada.png',
+    });
+    expect(JSON.stringify(person)).toContain('Engines');
+  });
+
   it('builds a Person from a resume with nothing but a username', () => {
     expect(profilePage('ghost', 'not a resume').mainEntity).toEqual({
       '@type': 'Person',

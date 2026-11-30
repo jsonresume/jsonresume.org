@@ -49,6 +49,21 @@ describe('toTimeline', () => {
     ]);
     expect(t.yearsWorking).toBe(8);
   });
+
+  it('reads company and a certificate’s startDate, the older names', () => {
+    const t = toTimeline(
+      {
+        work: [{ company: 'Engines', position: 'Analyst', startDate: '1842' }],
+        certificates: [{ name: 'Notes', issuer: 'RS', startDate: '1843' }],
+      },
+      'ada',
+      '1850-01-01'
+    );
+    expect(t.items.map((i) => [i.title, i.at])).toEqual([
+      ['Analyst', 'Engines'],
+      ['Notes', 'RS'],
+    ]);
+  });
 });
 
 describe('dates', () => {

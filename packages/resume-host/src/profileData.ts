@@ -6,6 +6,7 @@ import {
   texts,
 } from '@repo/resume-formats/read';
 import type { Entry } from '@repo/resume-formats/read';
+import { withCurrentNames } from '@repo/resume-formats/names';
 
 /** Where resumes are served; canonical links always name it. */
 export const SITE = 'https://jsonresume.org';
@@ -38,8 +39,12 @@ export interface Profile {
   image?: string;
 }
 
+/** The resume, its older field names (picture, headline) read as today's. */
+const current = (resume: unknown): Entry =>
+  withCurrentNames(entries([resume])[0] ?? {});
+
 const basicsOf = (resume: unknown): Entry =>
-  entries([entries([resume])[0]?.['basics']])[0] ?? {};
+  entries([current(resume)['basics']])[0] ?? {};
 
 export const profileOf = (username: string, resume: unknown): Profile => {
   const basics = basicsOf(resume);
@@ -64,7 +69,7 @@ export const profileOf = (username: string, resume: unknown): Profile => {
  * skills.
  */
 export const profilePage = (username: string, resume: unknown) => {
-  const doc = entries([resume])[0] ?? {};
+  const doc = current(resume);
   const basics = basicsOf(resume);
   const profile = profileOf(username, resume);
   const url = canonicalUrl(username);
