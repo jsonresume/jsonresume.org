@@ -17,8 +17,10 @@ const decoded = (path: string) => {
 };
 
 /**
- * A path that missed everything because of punctuation stuck to its end:
- * a redirect to it without (to the home page when nothing is left), when
+ * A path that missed everything because of punctuation stuck to its end,
+ * or because it was percent-encoded (/%40name: about 200 requests a week,
+ * crawlers and links written elsewhere): a redirect to it plain and without
+ * the punctuation (to the home page when nothing is left), when
  * what is left looks like one of our paths: a resume's placeholder link
  * (/[LinkedIn URL]) stays a 404. Runs only after every page and file missed.
  */
@@ -27,7 +29,7 @@ export const strayPunctuation = (request: Request) => {
   const url = new URL(request.url);
   const path = decoded(url.pathname);
   const trimmed = path.replace(TRAILING, '');
-  if (trimmed === path || !SITE_PATH.test(trimmed)) return;
+  if (trimmed === url.pathname || !SITE_PATH.test(trimmed)) return;
   return new Response(null, {
     status: 301,
     headers: { location: `${encodeURI(trimmed)}${url.search}` },
