@@ -15,7 +15,7 @@
     {
      "kind": "code",
      "where": "jsonresume.org",
-     "count": 1561
+     "count": 1573
     },
     {
      "kind": "code",
@@ -135,7 +135,7 @@
     {
      "kind": "pulls",
      "where": "jsonresume.org",
-     "count": 478
+     "count": 490
     },
     {
      "kind": "pulls",
@@ -2647,6 +2647,26 @@
    ]
   },
   {
+   "name": "adavila0703",
+   "credits": [
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-stackunderflow",
+     "count": 1
+    },
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-slickoverflow",
+     "count": 1
+    },
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-stackunderflotw",
+     "count": 1
+    }
+   ]
+  },
+  {
    "name": "Alex Brandes",
    "github": "AlexBrandes",
    "id": 3005444,
@@ -2664,28 +2684,6 @@
     {
      "kind": "themes",
      "where": "jsonresume-theme-elegant_sargefork-no-volunteer",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "name": "Angel Davila",
-   "github": "adavila0703",
-   "id": 36370758,
-   "credits": [
-    {
-     "kind": "themes",
-     "where": "jsonresume-theme-stackunderflow",
-     "count": 1
-    },
-    {
-     "kind": "themes",
-     "where": "jsonresume-theme-slickoverflow",
-     "count": 1
-    },
-    {
-     "kind": "themes",
-     "where": "jsonresume-theme-stackunderflotw",
      "count": 1
     }
    ]
