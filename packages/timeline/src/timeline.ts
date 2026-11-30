@@ -1,3 +1,4 @@
+import { withCurrentNames } from '@repo/resume-formats/names';
 import { entries, text, texts, type Entry } from '@repo/resume-formats/read';
 
 export type TimelineKind =
@@ -74,7 +75,8 @@ export function toTimeline(
   /** Today, YYYY-MM-DD, for how long they've worked. */
   today: string
 ): Timeline {
-  const r = entries([resume])[0] ?? {};
+  // Older field names (work.company, a quarter of jobs) read as today's.
+  const r = withCurrentNames(entries([resume])[0] ?? {});
   const basics = entries([r['basics']])[0] ?? {};
   const all = (key: string) => entries(r[key]);
   const items = [
