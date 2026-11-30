@@ -159,6 +159,29 @@ describe('schema shapes', () => {
     });
   });
 
+  it('reads the names fields had before schema 1.0', () => {
+    const old = withSchemaShapes({
+      basics: { picture: 'https://x.test/me.png', website: 'https://ada.dev' },
+      work: [{ company: 'Engines', website: 'https://engines.test' }],
+      education: [{ institution: 'U', gpa: '3.9' }],
+      volunteer: [{ organization: 'O', website: 'https://o.test' }],
+      publications: [{ name: 'P', website: 'https://p.test' }],
+    });
+    expect(old['basics']).toMatchObject({
+      image: 'https://x.test/me.png',
+      url: 'https://ada.dev',
+    });
+    expect(old['work']).toMatchObject([
+      { name: 'Engines', url: 'https://engines.test' },
+    ]);
+    expect(old['education']).toMatchObject([{ score: '3.9' }]);
+    expect(old['volunteer']).toMatchObject([{ url: 'https://o.test' }]);
+    expect(old['publications']).toMatchObject([{ url: 'https://p.test' }]);
+    // The current name wins when both are there.
+    const both = withSchemaShapes({ work: [{ name: 'New', company: 'Old' }] });
+    expect(both['work']).toMatchObject([{ name: 'New' }]);
+  });
+
   it('reads an end written as a word as none, and drops blank dates', () => {
     const dated = withSchemaShapes({
       basics: { name: 'Ada' },

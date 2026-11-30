@@ -43,6 +43,18 @@ describe('toText', () => {
     ).toContain('company: Engines');
   });
 
+  it('reads website and gpa, the names before schema 1.0', () => {
+    const text = toText({
+      basics: { name: 'Ada', website: 'https://ada.dev' },
+      education: [{ institution: 'MIT', studyType: 'BSc', gpa: '3.9' }],
+    });
+    expect(text).toContain('https://ada.dev');
+    expect(text).toContain('BSc, 3.9');
+    expect(
+      toRenderCv({ basics: { name: 'Ada', website: 'https://ada.dev' } })
+    ).toContain('website: https://ada.dev');
+  });
+
   it('keeps the score with the degree', () => {
     const text = toText({
       education: [

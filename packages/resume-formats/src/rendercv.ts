@@ -5,6 +5,7 @@ import {
 } from 'libphonenumber-js/min';
 import { stringify } from 'yaml';
 import { employer, entries, place, text, texts, type Entry } from './read';
+import { withCurrentNames } from './names';
 
 /** Social networks RenderCV accepts; it rejects any other name. */
 const NETWORKS = [
@@ -95,7 +96,8 @@ const international = (
   return parsed?.isValid() ? parsed.formatInternational() : undefined;
 };
 
-export function toRenderCv(resume: Entry): string {
+export function toRenderCv(input: Entry): string {
+  const resume = withCurrentNames(input);
   const basics = entries([resume['basics']])[0] ?? {};
   const all = (name: string) => entries(resume[name]);
   const phone = text(basics['phone']);

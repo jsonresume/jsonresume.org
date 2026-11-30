@@ -12,17 +12,44 @@ export const asAward = (entry: unknown): unknown => {
   };
 };
 
-/**
- * A job as the schema names it since 1.0: company → name, website → url
- * (24% of jobs in public resumes; themes read only the new names).
- */
-export const asJob = (entry: unknown): unknown => {
-  if (!Predicate.isObject(entry)) return entry;
-  const filled = (k: string) =>
-    Predicate.isString(entry[k]) && String(entry[k]).trim() !== '';
-  return {
-    ...entry,
-    ...(!filled('name') && filled('company') ? { name: entry['company'] } : {}),
-    ...(!filled('url') && filled('website') ? { url: entry['website'] } : {}),
-  };
+const filled = (entry: Record<string, unknown>, key: string) =>
+  Predicate.isString(entry[key]) && String(entry[key]).trim() !== '';
+
+/** The value of `before` as `now`, when only the pre-1.0 name has one. */
+const renamed = (
+  entry: Record<string, unknown>,
+  pairs: ReadonlyArray<readonly [now: string, before: string]>
+) => {
+  const out = { ...entry };
+  for (const [now, before] of pairs)
+    if (!filled(out, now) && filled(out, before)) out[now] = out[before];
+  return out;
 };
+
+/**
+ * A job as the schema names it since 1.0: company → name (24% of jobs in
+ * public resumes), website → url. Themes read only the new names.
+ */
+export const asJob = (entry: unknown): unknown =>
+  Predicate.isObject(entry)
+    ? renamed(entry, [
+        ['name', 'company'],
+        ['url', 'website'],
+      ])
+    : entry;
+
+/** basics before 1.0: picture (822 public resumes) and website (929). */
+export const asBasics = (basics: Record<string, unknown>) =>
+  renamed(basics, [
+    ['image', 'picture'],
+    ['url', 'website'],
+  ]);
+
+/** Entries' pre-1.0 names: website → url (1,119 entries), gpa → score (448). */
+export const asEntry = (entry: unknown): unknown =>
+  Predicate.isObject(entry)
+    ? renamed(entry, [
+        ['url', 'website'],
+        ['score', 'gpa'],
+      ])
+    : entry;
