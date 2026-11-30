@@ -1,7 +1,13 @@
 import type { ResumeListing } from '@repo/api';
 import { skillKey } from '@repo/jobs/skills';
 import { withCurrentNames } from '@repo/resume-formats/names';
-import { employer, entries, text, texts } from '@repo/resume-formats/read';
+import {
+  employer,
+  entries,
+  isExampleUrl,
+  text,
+  texts,
+} from '@repo/resume-formats/read';
 
 /** A resume ready to search: what Explore shows, and the words it matches. */
 export interface Entry {
@@ -47,7 +53,9 @@ const town = (location: unknown): string | null => {
 
 const httpsImage = (basics: Readonly<Record<string, unknown>>) => {
   const url = text(basics['image']) ?? text(basics['picture']);
-  return url && /^https:\/\/[^\s"'<>]+$/.test(url) ? url : null;
+  return url && /^https:\/\/[^\s"'<>]+$/.test(url) && !isExampleUrl(url)
+    ? url
+    : null;
 };
 
 /**

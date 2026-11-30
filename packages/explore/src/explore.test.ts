@@ -174,6 +174,18 @@ describe('search', () => {
       updatedAt: null,
     });
     expect(entry?.listing.image).toBeNull();
+    const placeholder = toEntry({
+      username: 'z',
+      resume: {
+        basics: {
+          name: 'Z',
+          label: 'Y',
+          picture: 'https://example.com/photo.jpg',
+        },
+      },
+      updatedAt: null,
+    });
+    expect(placeholder?.listing.image).toBeNull();
     expect(
       toEntry({
         username: 'y',

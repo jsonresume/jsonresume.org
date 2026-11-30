@@ -147,13 +147,19 @@ const asList = (section: string, value: unknown): unknown[] => {
 /**
  * A photo as themes read it, a URL: Reactive Resume exports picture as
  * { url, size, effects, ... }, which themes printed into the img src as
- * text. An object's url is kept; anything else that isn't text goes.
+ * text. An object's url is kept; anything else that isn't text goes, and
+ * so does a photo on a domain kept for examples, which no browser can
+ * load: the starter's https://example.com/photo.jpg, still in 685 public
+ * resumes, showed broken (2026-11-30). As isExampleUrl in resume-formats.
  */
 const PHOTOS = ['image', 'picture', 'photo'];
+const EXAMPLE_PHOTO =
+  /^\s*https?:\/\/(?:[^/?#@]*@)?(?:[^/?#:]*\.)?(?:example\.(?:com|net|org)|example)(?:[:/?#]|\s*$)/i;
 const withPhotoUrls = (basics: Entry): Entry => {
   const out: Entry = { ...basics };
   for (const key of PHOTOS) {
     const value = out[key];
+    if (Predicate.isString(value) && EXAMPLE_PHOTO.test(value)) delete out[key];
     if (value === undefined || Predicate.isString(value)) continue;
     const url = Predicate.isObject(value) ? value['url'] : undefined;
     if (Predicate.isString(url) && url.trim()) out[key] = url;

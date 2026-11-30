@@ -80,14 +80,14 @@ describe('renderTheme', () => {
       renderTheme('tan-responsive', {
         basics: {
           name: 'Sample',
-          image: 'https://example.com/photo.jpg',
+          image: 'https://photos.test/photo.jpg',
           url: 'https://example.com',
         },
       })
     );
     // Mustache entity-escapes slashes in attribute values.
     const decoded = html.replace(/&#x2f;/gi, '/');
-    expect(decoded).toContain('src="https://example.com/photo.jpg"');
+    expect(decoded).toContain('src="https://photos.test/photo.jpg"');
     expect(decoded).toContain('href="https://example.com"');
   });
   it('leaves the photo out of minyma and Tan when the resume has none', async () => {
@@ -98,11 +98,11 @@ describe('renderTheme', () => {
       expect(without, theme).not.toContain('alt="avatar"');
       const html = await Effect.runPromise(
         renderTheme(theme, {
-          basics: { name, image: 'https://example.com/photo.jpg' },
+          basics: { name, image: 'https://photos.test/photo.jpg' },
         })
       );
       expect(html.replace(/&#x2f;/gi, '/'), theme).toContain(
-        'https://example.com/photo.jpg'
+        'https://photos.test/photo.jpg'
       );
     }
   });

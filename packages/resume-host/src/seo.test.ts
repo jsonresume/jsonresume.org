@@ -10,7 +10,7 @@ const ada = {
   basics: {
     name: 'Ada Lovelace',
     label: 'Analyst </script><script>alert(1)</script>',
-    image: 'https://example.com/ada.jpg',
+    image: 'https://photos.test/ada.jpg',
     email: 'ada@example.com',
     phone: '+44 20 7946 0000',
     url: 'https://ada.example.com',
@@ -117,7 +117,7 @@ describe('withProfileHead', () => {
       '@type': 'Person',
       name: 'Ada Lovelace',
       url: 'https://jsonresume.org/@ada',
-      image: 'https://example.com/ada.jpg',
+      image: 'https://photos.test/ada.jpg',
       address: {
         '@type': 'PostalAddress',
         addressLocality: 'London',

@@ -133,6 +133,22 @@ describe('schema shapes', () => {
     expect(shaped['basics']).not.toHaveProperty('image');
   });
 
+  it('drops a photo on a domain kept for examples', () => {
+    const shaped = withSchemaShapes({
+      basics: {
+        name: 'Ada',
+        picture: 'https://example.com/photo.jpg',
+        image: 'http://photos.example/ada.png',
+        photo: 'https://example.community/ada.png',
+      },
+    });
+    expect(shaped['basics']).not.toHaveProperty('picture');
+    expect(shaped['basics']).not.toHaveProperty('image');
+    expect(shaped['basics']).toMatchObject({
+      photo: 'https://example.community/ada.png',
+    });
+  });
+
   it('names profiles from their address and drops empty ones', () => {
     expect(fixed['basics']).toMatchObject({
       name: '',

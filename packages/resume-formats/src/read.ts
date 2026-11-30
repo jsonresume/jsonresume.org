@@ -104,3 +104,16 @@ export const span = (entry: Entry): string | undefined => {
   if (start) return `${start} – ${end ?? 'present'}`;
   return end ? `until ${end}` : undefined;
 };
+
+/** Hosts kept for examples (RFC 2606): example.com, .net, .org and *.example. */
+const EXAMPLE_HOST = /(?:^|\.)(?:example\.(?:com|net|org)|example)$/i;
+
+/**
+ * A link on a domain kept for examples, which never serves anything real:
+ * the starter resume's photo, https://example.com/photo.jpg, is still in
+ * 685 public resumes and showed as a broken image (2026-11-30).
+ */
+export const isExampleUrl = (url: string) => {
+  const host = /^https?:\/\/(?:[^/?#@]*@)?([^/?#:]+)/i.exec(url.trim())?.[1];
+  return host !== undefined && EXAMPLE_HOST.test(host);
+};
