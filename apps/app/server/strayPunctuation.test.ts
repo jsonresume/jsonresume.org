@@ -23,6 +23,16 @@ describe('strayPunctuation', () => {
     }
   });
 
+  it('writes a percent-encoded path of ours plainly', () => {
+    for (const [from, to] of [
+      ['/%40hollyn', '/@hollyn'],
+      ['/%40Hollyn.json', '/@Hollyn.json'],
+      ['/%40hollyn/timeline', '/@hollyn/timeline'],
+      ['/%40hollyn%29', '/@hollyn'],
+    ])
+      expect(visit(from)?.headers.get('location'), from).toBe(to);
+  });
+
   it('keeps the query', () => {
     expect(visit('/@kbsali.?theme=flat')?.headers.get('location')).toBe(
       '/@kbsali?theme=flat'
