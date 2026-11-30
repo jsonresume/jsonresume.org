@@ -79,3 +79,37 @@ export function withLegacyWorkNames(
     ),
   };
 }
+
+/**
+ * kendall and its fork jacrys show Languages only when the first one has a
+ * `name`, then print `language` and `fluency`: the section never showed
+ * (231 of 317 kendall resumes list languages; found 2026-11-30).
+ */
+const NAMED_LANGUAGES = ['kendall', 'jacrys'];
+
+export function withLegacyLanguageNames(
+  theme: string,
+  resume: ResumeDocument
+): ResumeDocument {
+  const languages = resume['languages'];
+  if (!NAMED_LANGUAGES.includes(theme) || !Array.isArray(languages))
+    return resume;
+  return {
+    ...resume,
+    languages: languages.map((entry: unknown) =>
+      Predicate.isObject(entry)
+        ? { ...entry, name: entry['name'] ?? entry['language'] }
+        : entry
+    ),
+  };
+}
+
+/** Each older template's field names, for the theme being rendered. */
+export const withLegacyFields = (
+  theme: string,
+  resume: ResumeDocument
+): ResumeDocument =>
+  withLegacyLanguageNames(
+    theme,
+    withLegacyWorkNames(theme, withLegacyBasics(theme, resume))
+  );

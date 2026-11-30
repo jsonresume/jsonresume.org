@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { withLegacyBasics, withLegacyWorkNames } from './legacy-fields.ts';
+import {
+  withLegacyBasics,
+  withLegacyLanguageNames,
+  withLegacyWorkNames,
+} from './legacy-fields.ts';
 
 describe('legacy schema fields', () => {
   it('preserves a supplied photo even without work entries', () => {
@@ -79,5 +83,18 @@ describe('legacy schema fields', () => {
     expect(result['work']).toEqual([
       { url: 'java\nscript:alert(1)', company: undefined, website: undefined },
     ]);
+  });
+  it('names each language for kendall and jacrys', () => {
+    const input = {
+      languages: [
+        { language: 'Polish', fluency: 'Native' },
+        { name: 'Old name', language: 'English' },
+      ],
+    };
+    expect(withLegacyLanguageNames('kendall', input)['languages']).toEqual([
+      { language: 'Polish', fluency: 'Native', name: 'Polish' },
+      { name: 'Old name', language: 'English' },
+    ]);
+    expect(withLegacyLanguageNames('elegant', input)).toBe(input);
   });
 });
