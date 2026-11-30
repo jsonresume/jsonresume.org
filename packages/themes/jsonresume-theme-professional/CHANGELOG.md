@@ -1,5 +1,11 @@
 # @jsonresume/jsonresume-theme-professional
 
+## 1.0.33
+
+### Patch Changes
+
+- 87b07c8: An education entry without a studyType shows its area instead of "undefined in …", and profile links use the profile's own url when it has one.
+
 ## 1.0.32
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # registry
 
+## 1.1.23
+
+### Patch Changes
+
+- Updated dependencies [87b07c8]
+  - @jsonresume/jsonresume-theme-professional@1.0.33
+
 ## 1.1.22
 
 ### Patch Changes

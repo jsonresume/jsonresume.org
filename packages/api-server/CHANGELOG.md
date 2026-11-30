@@ -1,5 +1,11 @@
 # @repo/api-server
 
+## 0.0.8
+
+### Patch Changes
+
+- @repo/resume-themes@0.0.7
+
 ## 0.0.7
 
 ### Patch Changes
