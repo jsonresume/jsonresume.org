@@ -1,7 +1,7 @@
 import {
   employer,
   entries,
-  isExampleUrl,
+  isDeadPhoto,
   prose,
   text,
   texts,
@@ -54,7 +54,7 @@ export const profileOf = (username: string, resume: unknown): Profile => {
   const summary = prose(basics['summary']);
   const photo = webUrl(basics['image']);
   const image =
-    photo?.startsWith('https:') && !isExampleUrl(photo) ? photo : undefined;
+    photo?.startsWith('https:') && !isDeadPhoto(photo) ? photo : undefined;
   return {
     username,
     name: text(basics['name']) ?? `@${username}`,

@@ -133,6 +133,20 @@ describe('schema shapes', () => {
     expect(shaped['basics']).not.toHaveProperty('image');
   });
 
+  it('drops a LinkedIn photo link past its expiry', () => {
+    const photo = (e: number) =>
+      `https://media.licdn.com/dms/image/C4D03AQH/profile-displayphoto-shrink_200_200/0/1?e=${e}&v=beta&t=x`;
+    const shaped = withSchemaShapes({
+      basics: {
+        name: 'Ada',
+        image: photo(1_600_000_000),
+        photo: photo(4_102_444_800),
+      },
+    });
+    expect(shaped['basics']).not.toHaveProperty('image');
+    expect(shaped['basics']).toMatchObject({ photo: photo(4_102_444_800) });
+  });
+
   it('drops a photo on a domain kept for examples', () => {
     const shaped = withSchemaShapes({
       basics: {
