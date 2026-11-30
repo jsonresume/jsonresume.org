@@ -7,6 +7,7 @@ import { Effect, Schema } from 'effect';
 import { createRequire } from 'node:module';
 import { withRegionCodes } from './regions.ts';
 import { withoutEmptyImages } from './empty-images.ts';
+import { withoutUnreadableDates } from './dates.ts';
 import { withoutInvalidDates } from './invalid-dates.ts';
 import { withSchemaShapes } from './shapes.ts';
 import { ensureHtmlCharset } from './charset.ts';
@@ -166,13 +167,21 @@ export const renderTheme = Effect.fn('renderTheme')(function* (
       )
     )
   );
-  const html = yield* Effect.tryPromise({
-    try: async () => {
-      setThemeLocale(theme);
-      return quietly(() => renderable.render(prepared));
-    },
-    catch: (error) => failed(theme, error),
-  });
+  const run = (input: ResumeDocument) =>
+    Effect.tryPromise({
+      try: async () => {
+        setThemeLocale(theme);
+        return quietly(() => renderable.render(input));
+      },
+      catch: (error) => failed(theme, error),
+    });
+  // A theme that stops on a date it can't read gets one more go without it.
+  const html = yield* run(prepared).pipe(
+    Effect.catchTag('ThemeFailed', (error) => {
+      const retry = withoutUnreadableDates(prepared);
+      return retry ? run(retry) : Effect.fail(error);
+    })
+  );
   if (typeof html !== 'string') {
     return yield* new ThemeFailed({
       theme,

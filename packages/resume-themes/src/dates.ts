@@ -37,3 +37,32 @@ export const withDates = (out: Record<string, unknown>) => {
         : value;
   }
 };
+
+/**
+ * The resume without the dates no date parser reads ("2021-2022" as one
+ * date, "2022-13-01"): only for a theme that failed with them (pumpkin
+ * stops on any), so the page shows without those dates instead of an
+ * error. Undefined when there were none to take out.
+ */
+export const withoutUnreadableDates = (
+  resume: Record<string, unknown>
+): Record<string, unknown> | undefined => {
+  let changed = false;
+  const out: Record<string, unknown> = { ...resume };
+  for (const [section, value] of Object.entries(resume)) {
+    if (!Array.isArray(value)) continue;
+    out[section] = value.map((entry: unknown) => {
+      if (!Predicate.isObject(entry)) return entry;
+      const kept: Record<string, unknown> = { ...entry };
+      for (const key of DATES) {
+        const date = kept[key];
+        if (Predicate.isString(date) && Number.isNaN(Date.parse(date))) {
+          delete kept[key];
+          changed = true;
+        }
+      }
+      return kept;
+    });
+  }
+  return changed ? out : undefined;
+};

@@ -31,6 +31,17 @@ describe('renderTheme', () => {
     expect(html).toContain('Ada Lovelace');
   });
 
+  it.each(themeSlugs)('shows the employer and role in %s', async (theme) => {
+    const html = await Effect.runPromise(
+      renderTheme(theme, {
+        basics: { name: 'Ada Lovelace' },
+        work: [{ name: 'Analytical Engines', position: 'Programmer' }],
+      })
+    );
+    expect(html).toContain('Analytical Engines');
+    expect(html).toContain('Programmer');
+  });
+
   it('renders Handlebars themes again after others load', async () => {
     await render('macchiato');
     await render('pumpkin');
@@ -102,6 +113,15 @@ describe('renderTheme', () => {
     expect(html).toContain('CKA');
     expect(html).not.toMatch(/Published on|Issued on|undefined/);
     expect(html).toContain('Awarded on: Apr 01, 2019');
+  });
+
+  it('shows a page without the dates a theme stopped on (pumpkin)', async () => {
+    const odd = Schema.decodeUnknownSync(ResumeDocument)({
+      basics: { name },
+      awards: [{ title: 'Best talk', awarder: 'JSConf', date: '2021-2022' }],
+    });
+    const html = await Effect.runPromise(renderTheme('pumpkin', odd));
+    expect(html).toContain('Best talk');
   });
 
   it('fails for an unknown theme', async () => {
