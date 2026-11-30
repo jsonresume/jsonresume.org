@@ -22,6 +22,13 @@ const safeNext = (next: string | null) =>
     ? next
     : '/dashboard';
 
+/**
+ * Where a new account lands unless ?next= says: the editor, where a resume
+ * is made (import, form or example). Sign-ups landing on the overview
+ * mostly never made one (11 of 46 GitHub ones, week to 2026-11-30).
+ */
+export const NEW_ACCOUNT_HOME = '/dashboard/editor?welcome=1';
+
 const go = (location: string) =>
   HttpServerResponse.redirect(location, { status: 302 });
 
@@ -103,7 +110,12 @@ export const GithubRoutes = HttpRouter.use((router) =>
               ? { method: 'github', linked: true }
               : { method: 'github' }
           );
-          return yield* withSession(go(next), result.token);
+          return yield* withSession(
+            go(
+              result.created && next === '/dashboard' ? NEW_ACCOUNT_HOME : next
+            ),
+            result.token
+          );
         }
         const pending = yield* sealPending(identity);
         return yield* HttpServerResponse.setCookie(

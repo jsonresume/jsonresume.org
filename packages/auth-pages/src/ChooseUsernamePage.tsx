@@ -34,6 +34,7 @@ import {
   refusalMessage,
   safeNext,
 } from './shared';
+import { NEW_ACCOUNT_HOME } from './SignUpPage';
 
 function Choose({
   login,
@@ -68,7 +69,7 @@ function Choose({
     });
     const tag = errorTag(exit);
     if (tag === undefined)
-      return window.location.assign(safeNext(next, '/dashboard?welcome=1'));
+      return window.location.assign(safeNext(next, NEW_ACCOUNT_HOME));
     setBusy(false);
     setMessage(refusalMessage(usernameReason(exit), tag));
   };
