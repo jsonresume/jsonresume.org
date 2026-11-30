@@ -1,5 +1,6 @@
 import { Predicate } from 'effect';
 import { withDates } from './dates.ts';
+import { withSchemes } from './links.ts';
 import {
   asAward,
   asBasics,
@@ -188,5 +189,5 @@ export const withSchemaShapes = (resume: ResumeDocument): ResumeDocument => {
     name: Predicate.isString(basics['name']) ? basics['name'] : '',
     profiles: profiles(basics['profiles']),
   };
-  return out;
+  return withSchemes(out);
 };

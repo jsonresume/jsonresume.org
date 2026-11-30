@@ -197,6 +197,29 @@ describe('schema shapes', () => {
     expect(both['work']).toMatchObject([{ name: 'New' }]);
   });
 
+  it('gives links written without https:// their scheme', () => {
+    const out = withSchemaShapes({
+      basics: {
+        url: 'www.ada.dev',
+        profiles: [{ network: 'GitHub', url: 'github.com/ada' }],
+      },
+      projects: [
+        { name: 'P', url: 'ada.dev/engine?v=1' },
+        { name: 'Q', url: 'https://kept.test' },
+        { name: 'R', url: 'not a link' },
+      ],
+    });
+    expect(out['basics']).toMatchObject({
+      url: 'https://www.ada.dev',
+      profiles: [{ url: 'https://github.com/ada' }],
+    });
+    expect(out['projects']).toMatchObject([
+      { url: 'https://ada.dev/engine?v=1' },
+      { url: 'https://kept.test' },
+      { url: 'not a link' },
+    ]);
+  });
+
   it('reads an end written as a word as none, and drops blank dates', () => {
     const dated = withSchemaShapes({
       basics: { name: 'Ada' },
