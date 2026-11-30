@@ -4,7 +4,7 @@ import { Effect } from 'effect';
 import { HttpServerRequest } from 'effect/http';
 import { HttpApiBuilder } from 'effect/http-api';
 import { oidc } from './oidc';
-import { logRefusal } from './oauthLog';
+import { logRefusal, redirectOrigins } from './oauthLog';
 import { track } from '@repo/posthog';
 
 const toError = (e: OAuthFailure) =>
@@ -72,7 +72,10 @@ export const OAuthHandlers = HttpApiBuilder.group(
                 response_types: ['code'],
               })),
               Effect.mapError(toError),
-              logRefusal('register')
+              logRefusal('register', {
+                name: payload.client_name,
+                redirects: redirectOrigins(payload.redirect_uris),
+              })
             ),
         token: ({ payload: p }) =>
           Effect.gen(function* () {
@@ -102,7 +105,7 @@ export const OAuthHandlers = HttpApiBuilder.group(
             );
           }).pipe(
             Effect.catchTag('OAuthFailure', (e) => Effect.fail(toError(e))),
-            logRefusal('token', p.grant_type, p.client_id)
+            logRefusal('token', { grant: p.grant_type, client: p.client_id })
           ),
         revoke: ({ payload: p }) =>
           Effect.gen(function* () {
