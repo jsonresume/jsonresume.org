@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { formatResume } from './formats';
 import { qrPng } from './qr';
-import { isExampleUrl } from './read';
+import { isDeadPhoto, isExampleUrl } from './read';
 import { toRenderCv } from './rendercv';
 import { toText } from './text';
 
@@ -199,6 +199,24 @@ describe('isExampleUrl', () => {
     expect(isExampleUrl('https://example.community/a.png')).toBe(false);
     expect(isExampleUrl('https://notexample.com/a.png')).toBe(false);
     expect(isExampleUrl('https://avatars.githubusercontent.com/u/1')).toBe(
+      false
+    );
+  });
+});
+
+describe('isDeadPhoto', () => {
+  const now = Date.parse('2026-11-30T00:00:00Z');
+  const linkedin = (e: number) =>
+    `https://media.licdn.com/dms/image/C4D03AQH/x/0/1?e=${e}&v=beta&t=abc`;
+  it('knows example photos and LinkedIn links past their expiry', () => {
+    expect(isDeadPhoto('https://example.com/photo.jpg', now)).toBe(true);
+    expect(isDeadPhoto(linkedin(1_700_000_000), now)).toBe(true);
+    expect(isDeadPhoto(linkedin(1_800_000_000), now)).toBe(false);
+    expect(
+      isDeadPhoto('https://media.licdn.com/media/AAYQAQSOAAgAAQ.png', now)
+    ).toBe(false);
+    expect(isDeadPhoto('https://cdn.example.org/x?e=1', now)).toBe(true);
+    expect(isDeadPhoto('https://other.com/a.png?e=1600000000', now)).toBe(
       false
     );
   });

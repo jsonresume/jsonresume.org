@@ -4,7 +4,7 @@ import { withCurrentNames } from '@repo/resume-formats/names';
 import {
   employer,
   entries,
-  isExampleUrl,
+  isDeadPhoto,
   text,
   texts,
 } from '@repo/resume-formats/read';
@@ -53,7 +53,7 @@ const town = (location: unknown): string | null => {
 
 const httpsImage = (basics: Readonly<Record<string, unknown>>) => {
   const url = text(basics['image']) ?? text(basics['picture']);
-  return url && /^https:\/\/[^\s"'<>]+$/.test(url) && !isExampleUrl(url)
+  return url && /^https:\/\/[^\s"'<>]+$/.test(url) && !isDeadPhoto(url)
     ? url
     : null;
 };

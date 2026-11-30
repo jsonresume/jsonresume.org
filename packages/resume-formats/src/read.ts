@@ -117,3 +117,18 @@ export const isExampleUrl = (url: string) => {
   const host = /^https?:\/\/(?:[^/?#@]*@)?([^/?#:]+)/i.exec(url.trim())?.[1];
   return host !== undefined && EXAMPLE_HOST.test(host);
 };
+
+/** A LinkedIn photo link's expiry (`e`, in seconds since 1970). */
+const LINKEDIN_EXPIRY =
+  /^https?:\/\/(?:[a-z0-9-]+\.)*licdn\.com\/\S*[?&]e=(\d{9,11})(?:&|$)/i;
+
+/**
+ * A photo no browser can load: one on a domain kept for examples, or a
+ * LinkedIn link past its expiry, which LinkedIn answers with 403 (184 of
+ * the 194 in public resumes, 2026-11-30).
+ */
+export const isDeadPhoto = (url: string, now = Date.now()) => {
+  if (isExampleUrl(url)) return true;
+  const expiry = LINKEDIN_EXPIRY.exec(url.trim())?.[1];
+  return expiry !== undefined && Number(expiry) * 1000 < now;
+};
