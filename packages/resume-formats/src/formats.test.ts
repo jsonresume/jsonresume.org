@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { formatResume } from './formats';
 import { qrPng } from './qr';
+import { isExampleUrl } from './read';
 import { toRenderCv } from './rendercv';
 import { toText } from './text';
 
@@ -187,5 +188,18 @@ describe('qrPng', () => {
       'N',
       'G',
     ]);
+  });
+});
+
+describe('isExampleUrl', () => {
+  it('knows the domains kept for examples, and only those', () => {
+    expect(isExampleUrl('https://example.com/photo.jpg')).toBe(true);
+    expect(isExampleUrl('http://www.example.org')).toBe(true);
+    expect(isExampleUrl('https://me@cdn.example:8080/a.png')).toBe(true);
+    expect(isExampleUrl('https://example.community/a.png')).toBe(false);
+    expect(isExampleUrl('https://notexample.com/a.png')).toBe(false);
+    expect(isExampleUrl('https://avatars.githubusercontent.com/u/1')).toBe(
+      false
+    );
   });
 });

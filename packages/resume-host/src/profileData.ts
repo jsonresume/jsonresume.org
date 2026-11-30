@@ -1,6 +1,7 @@
 import {
   employer,
   entries,
+  isExampleUrl,
   prose,
   text,
   texts,
@@ -52,7 +53,8 @@ export const profileOf = (username: string, resume: unknown): Profile => {
   // Search results and link previews show text, not Markdown (#600).
   const summary = prose(basics['summary']);
   const photo = webUrl(basics['image']);
-  const image = photo?.startsWith('https:') ? photo : undefined;
+  const image =
+    photo?.startsWith('https:') && !isExampleUrl(photo) ? photo : undefined;
   return {
     username,
     name: text(basics['name']) ?? `@${username}`,

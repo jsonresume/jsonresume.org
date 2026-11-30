@@ -8,7 +8,7 @@ describe('the resume card', () => {
       label: 'Analyst <of> engines',
       email: 'ada@example.com',
       phone: '+44 1234',
-      image: 'https://example.com/ada.jpg',
+      image: 'https://photos.test/ada.jpg',
       location: { city: 'London', countryCode: 'GB', address: '12 St James' },
     },
     skills: [
@@ -22,7 +22,7 @@ describe('the resume card', () => {
     expect(html).toContain('<h1>Ada Lovelace</h1>');
     expect(html).toContain('Analyst &lt;of&gt; engines');
     expect(html).toContain('London, GB');
-    expect(html).toContain('src="https://example.com/ada.jpg"');
+    expect(html).toContain('src="https://photos.test/ada.jpg"');
     expect(html).toContain('<span>Mathematics</span>');
     expect(html).toContain('<span>Bernoulli numbers</span>');
     expect(html).toContain('jsonresume.org/@ada');
