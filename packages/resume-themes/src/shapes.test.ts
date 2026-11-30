@@ -98,6 +98,9 @@ describe('schema shapes', () => {
     const undated =
       '<li><p class="text-muted"><small>Published on: undefined</small></p><p class="text-muted"><small>Issued on: </small></p></li>';
     expect(withoutInvalidDates(undated)).toBe('<li></li>');
+    expect(
+      withoutInvalidDates('<p><strong>undefined, </strong>Welcome</p>')
+    ).toBe('<p>Welcome</p>');
     const dated = '<p class="text-muted"><small>Issued on: 2019-04</small></p>';
     expect(withoutInvalidDates(dated)).toBe(dated);
   });
@@ -143,6 +146,7 @@ describe('schema shapes', () => {
           { network: 'LinkedIn', url: 'https://www.linkedin.com/in/ada-l/' },
           { network: 'Blog', url: 'https://ada.github.io/' },
           { network: 'X', url: 'https://x.com/a', username: 'kept' },
+          { network: 'LinkedIn' },
         ],
       },
     });
@@ -171,6 +175,18 @@ describe('schema shapes', () => {
       { name: 'C', startDate: '2006-03-01', endDate: '2010' },
     ]);
     expect(dated['publications']).toEqual([{ name: 'P' }]);
+    const ranged = withSchemaShapes({
+      education: [
+        { institution: 'U', endDate: '2012-2014' },
+        { institution: 'V', startDate: '2001 – 2004', endDate: '2005' },
+      ],
+      awards: [{ title: 'A', date: '2021-2022' }],
+    });
+    expect(ranged['education']).toEqual([
+      { institution: 'U', startDate: '2012', endDate: '2014' },
+      { institution: 'V', startDate: '2001', endDate: '2005' },
+    ]);
+    expect(ranged['awards']).toEqual([{ title: 'A', date: '2021-2022' }]);
   });
 
   it('reads entries in highlights as text', () => {

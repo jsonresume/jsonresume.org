@@ -18,4 +18,6 @@ export const withoutInvalidDates = (html: string) =>
     .replace(/<time datetime="">Invalid Date<\/time>\s*–\s*Present/g, '')
     .replace(/<time datetime="">Invalid Date<\/time>\s*–\s*/g, '')
     .replace(/<time datetime="">Invalid Date<\/time>/g, '')
-    .replace(MISSING_DATE_LINE, '');
+    .replace(MISSING_DATE_LINE, '')
+    // elegant again: a volunteer entry without a position.
+    .replace(/<strong>undefined, <\/strong>/g, '');
