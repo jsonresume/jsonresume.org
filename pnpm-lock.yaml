@@ -2970,6 +2970,9 @@ importers:
       effect:
         specifier: 4.0.6
         version: 4.0.6
+      libphonenumber-js:
+        specifier: 1.12.43
+        version: 1.12.43
       qrcode:
         specifier: ^1.5.4
         version: 1.5.4
@@ -29793,6 +29796,10 @@ packages:
     dependencies:
       prelude-ls: 1.2.1
       type-check: 0.4.0
+
+  /libphonenumber-js@1.12.43:
+    resolution: {integrity: sha512-5n+HnmkNpgZCfaNVxrTGZHr6Lhv3gd0UtbD5lrzun3T2YNyVvCuJz9vkap2E0YWZWU1XF+0XljYAkrAJBbwbrg==}
+    dev: false
 
   /lie@3.3.0:
     resolution: {integrity: sha512-UaiMJzeWRlEujzAuw5LokY1L5ecNQYZKfmyZ9L7wDHb/p5etKaxXhohBcrw0EYby+G/NA52vRSN4N39dxHAIwQ==}

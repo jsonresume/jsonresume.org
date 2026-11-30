@@ -103,6 +103,17 @@ describe('toText', () => {
 });
 
 describe('toRenderCv', () => {
+  it('writes a local phone number internationally, in the resume’s country', () => {
+    const phoneOf = (phone: string, countryCode?: string) =>
+      toRenderCv({ basics: { name: 'Ada', phone, location: { countryCode } } });
+    expect(phoneOf('0411 021 021', 'AU')).toContain('phone: +61 411 021 021');
+    expect(phoneOf('(415) 555-2671', 'us')).toContain('phone: +1 415 555 2671');
+    expect(phoneOf('+44 20 7946 0958')).toContain('phone: +44 20 7946 0958');
+    // No country to read it in, or not a number there: left out.
+    expect(phoneOf('0411 021 021')).not.toContain('phone:');
+    expect(phoneOf('12', 'AU')).not.toContain('phone:');
+  });
+
   const cv = parse(formatResume('rendercv', resume).body).cv;
 
   it('carries the person and each section RenderCV has entries for', () => {

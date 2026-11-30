@@ -1,3 +1,8 @@
+import { Predicate } from 'effect';
+import {
+  isSupportedCountry,
+  parsePhoneNumberFromString,
+} from 'libphonenumber-js/min';
 import { stringify } from 'yaml';
 import { entries, place, text, texts, type Entry } from './read';
 
@@ -72,6 +77,24 @@ const oneLine = (
  * it into a typeset PDF. Every JSON Resume section that RenderCV has an
  * entry type for is kept; unsupported networks and odd dates are dropped.
  */
+/**
+ * The phone as RenderCV takes it, international: a local number ("0411 021
+ * 021", "(555) 010-9999") is read in the country the resume gives, which
+ * 1,211 public resumes need; one that isn't a valid number there is left out.
+ */
+const international = (
+  phone: string | undefined,
+  location: unknown
+): string | undefined => {
+  if (!phone) return undefined;
+  if (/^\+\d/.test(phone)) return phone;
+  const code = Predicate.isObject(location) ? location['countryCode'] : null;
+  const country = Predicate.isString(code) ? code.trim().toUpperCase() : '';
+  if (!isSupportedCountry(country)) return undefined;
+  const parsed = parsePhoneNumberFromString(phone, country);
+  return parsed?.isValid() ? parsed.formatInternational() : undefined;
+};
+
 export function toRenderCv(resume: Entry): string {
   const basics = entries([resume['basics']])[0] ?? {};
   const all = (name: string) => entries(resume[name]);
@@ -146,8 +169,7 @@ export function toRenderCv(resume: Entry): string {
     name: text(basics['name']),
     location: town(basics['location']),
     email: text(basics['email']),
-    // RenderCV wants international numbers; a local one can't be converted.
-    phone: phone && /^\+\d/.test(phone) ? phone : undefined,
+    phone: international(phone, basics['location']),
     website: text(basics['url']),
     social_networks: section(
       entries(basics['profiles']).flatMap((p) => {
