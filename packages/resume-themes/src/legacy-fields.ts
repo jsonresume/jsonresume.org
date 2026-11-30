@@ -22,15 +22,24 @@ export function withLegacyBasics(
   };
 }
 
-/** These older templates hide the entire role heading without `company`. */
+/**
+ * These older templates read `company` (and `website`), the schema's
+ * names before 1.0: without them a job shows no employer, or no heading.
+ * macchiato, flat and pumpkin found by rendering every theme (2026-11-30).
+ */
+const LEGACY_WORK = [
+  'paper-plus-plus',
+  'tan-responsive',
+  'macchiato',
+  'flat',
+  'pumpkin',
+];
+
 export function withLegacyWorkNames(
   theme: string,
   resume: ResumeDocument
 ): ResumeDocument {
-  if (
-    !['paper-plus-plus', 'tan-responsive'].includes(theme) ||
-    !Array.isArray(resume['work'])
-  )
+  if (!LEGACY_WORK.includes(theme) || !Array.isArray(resume['work']))
     return resume;
   return {
     ...resume,
