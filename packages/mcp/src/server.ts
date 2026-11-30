@@ -31,14 +31,18 @@ const SITE = 'https://jsonresume.org';
 const instructions = `jsonresume.org: the user's JSON Resume (resume.json) and everything around it.
 Read the resume with get_resume before changing it; save whole resumes with save_resume or one section with update_resume_section. Their page is jsonresume.org/@username; themes change how it looks. Jobs are Hacker News "Who is hiring?" posts: match_jobs ranks them against the resume, mark_job records what the user thinks. Ask before renaming the account.`;
 
-const unauthorized = (site: string, message: string) =>
+const unauthorized = (site: string, message: string, rejected: boolean) =>
   HttpServerResponse.jsonUnsafe(
     { error: 'unauthorized', error_description: message },
     {
       status: 401,
       headers: {
-        // Where clients learn how to get a token (RFC 9728).
-        'www-authenticate': `Bearer resource_metadata="${site}/.well-known/oauth-protected-resource"`,
+        // Where clients learn how to get a token (RFC 9728), and, when one
+        // was sent, that it no longer works (RFC 6750 §3.1): the cue for a
+        // client to refresh or sign in again rather than retry.
+        'www-authenticate': `Bearer ${
+          rejected ? 'error="invalid_token", ' : ''
+        }resource_metadata="${site}/.well-known/oauth-protected-resource"`,
       },
     }
   );
@@ -60,7 +64,11 @@ const authentication = (site: string) =>
             request.headers.authorization ?? ''
           )?.[1];
           if (!token) {
-            return unauthorized(site, 'Sign in to connect to jsonresume.org');
+            return unauthorized(
+              site,
+              'Sign in to connect to jsonresume.org',
+              false
+            );
           }
           // OAuth apps granted only some scopes (an HR tool reading the
           // resume) can't use the tools: those need the mcp scope.
@@ -92,7 +100,11 @@ const authentication = (site: string) =>
                 )
               );
           if (!found)
-            return unauthorized(site, 'That token is not valid (any more)');
+            return unauthorized(
+              site,
+              'That token is not valid (any more)',
+              true
+            );
           const { user, id, name, caller } = found;
           const tool = yield* reportUsage(track, user.id, caller);
           const started = yield* Clock.currentTimeMillis;

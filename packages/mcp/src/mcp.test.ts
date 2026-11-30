@@ -14,6 +14,19 @@ describe('the MCP server', () => {
     expect(response.headers.get('www-authenticate')).toContain(
       'oauth-protected-resource'
     );
+    expect(response.headers.get('www-authenticate')).not.toContain('error=');
+    // A token that no longer works says so, so the client signs in again.
+    const stale = await handler(
+      new Request('http://x/mcp', {
+        method: 'POST',
+        body: '{}',
+        headers: { authorization: 'Bearer jro_gone' },
+      })
+    );
+    expect(stale.status).toBe(401);
+    expect(stale.headers.get('www-authenticate')).toMatch(
+      /^Bearer error="invalid_token", resource_metadata="[^"]+oauth-protected-resource"$/
+    );
     // Only /mcp: other routes on the router are not behind it.
     const other = await handler(new Request('http://x/neighbour'));
     expect(await other.text()).toBe('open');
