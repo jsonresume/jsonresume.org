@@ -1,5 +1,10 @@
 /** Checks on what the person has done: jobs, skills, results, dates. */
-import { isCareerBreak, text, texts } from '@repo/resume-formats/read';
+import {
+  employer,
+  isCareerBreak,
+  text,
+  texts,
+} from '@repo/resume-formats/read';
 import type { AtsCheck, AtsIssue } from './report';
 import { check, issue, need, type Entry } from './scoring';
 
@@ -30,14 +35,14 @@ export const experience = (work: ReadonlyArray<Entry>): AtsCheck => {
     // A break has no employer or title to fill in.
     if (isCareerBreak(job)) return [];
     const gaps = [
-      text(job['name']) ? undefined : 'company',
+      employer(job) ? undefined : 'company',
       text(job['position']) ? undefined : 'job title',
       text(job['startDate']) ? undefined : 'start date',
       text(job['summary']) || texts(job['highlights']).length > 0
         ? undefined
         : 'description',
     ].filter((g) => g !== undefined);
-    return gaps.length > 0 ? [{ i, gaps, name: text(job['name']) }] : [];
+    return gaps.length > 0 ? [{ i, gaps, name: employer(job) }] : [];
   });
   const complete =
     1 - missing.reduce((n, m) => n + m.gaps.length, 0) / (jobs.length * 4);
@@ -165,7 +170,7 @@ export const dates = (
           issue(
             'warning',
             `work[${i}]`,
-            `${text(e['name']) ?? `Job ${i + 1}`} ends before it starts`,
+            `${employer(e) ?? `Job ${i + 1}`} ends before it starts`,
             'Check the start and end dates.'
           ),
         ]

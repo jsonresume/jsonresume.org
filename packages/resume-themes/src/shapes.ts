@@ -1,5 +1,6 @@
 import { Predicate } from 'effect';
 import { withDates } from './dates.ts';
+import { asAward, asJob } from './entryNames.ts';
 import type { ResumeDocument } from './render.ts';
 
 /* Shapes people write that themes crash on, or drop, read the way the
@@ -154,18 +155,6 @@ const withPhotoUrls = (basics: Entry): Entry => {
   return out;
 };
 
-/** An award as the schema names it: name → title, issuer → awarder. */
-const asAward = (entry: unknown): unknown => {
-  if (!Predicate.isObject(entry)) return entry;
-  const title = entry['title'] ?? entry['name'] ?? entry['award'];
-  const awarder = entry['awarder'] ?? entry['issuer'];
-  return {
-    ...entry,
-    title: Predicate.isString(title) ? title : '',
-    ...(awarder === undefined ? {} : { awarder }),
-  };
-};
-
 /** Every section a list of entries, their text lists, ratings and dates as themes read them, profiles named, and a name. */
 export const withSchemaShapes = (resume: ResumeDocument): ResumeDocument => {
   const out: Entry = { ...resume };
@@ -183,6 +172,7 @@ export const withSchemaShapes = (resume: ResumeDocument): ResumeDocument => {
     delete basics['languages'];
   }
   if (Array.isArray(out['awards'])) out['awards'] = out['awards'].map(asAward);
+  if (Array.isArray(out['work'])) out['work'] = out['work'].map(asJob);
   out['basics'] = {
     ...withPhotoUrls(basics),
     name: Predicate.isString(basics['name']) ? basics['name'] : '',

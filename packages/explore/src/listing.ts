@@ -1,6 +1,6 @@
 import type { ResumeListing } from '@repo/api';
 import { skillKey } from '@repo/jobs/skills';
-import { entries, text, texts } from '@repo/resume-formats/read';
+import { employer, entries, text, texts } from '@repo/resume-formats/read';
 
 /** A resume ready to search: what Explore shows, and the words it matches. */
 export interface Entry {
@@ -101,7 +101,7 @@ export const toEntry = (row: Row): Entry | undefined => {
     location,
     text(basics['summary']),
     ...skills,
-    ...work.flatMap((w) => [text(w['position']), text(w['name'])]),
+    ...work.flatMap((w) => [text(w['position']), employer(w)]),
   ]
     .filter(Boolean)
     .join(' \n ');

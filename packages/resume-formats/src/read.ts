@@ -28,6 +28,13 @@ export const proseList = (value: unknown): ReadonlyArray<string> =>
 export const isCareerBreak = (entry: Entry) =>
   text(entry['type'])?.toLowerCase() === 'career-break';
 
+/**
+ * Who a job was for: `name`, or `company` as the schema called it before
+ * 1.0, which a quarter of the jobs in public resumes still use.
+ */
+export const employer = (entry: Entry) =>
+  text(entry['name']) ?? text(entry['company']);
+
 /** A job's title, or "Career break" for a break written without one. */
 export const workTitle = (entry: Entry) =>
   text(entry['position']) ??
