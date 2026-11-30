@@ -95,6 +95,11 @@ describe('schema shapes', () => {
     expect(withoutInvalidDates(endOnly)).toBe(
       '<div><time datetime="2006-01-01">Jan 2006</time></div>'
     );
+    const undated =
+      '<li><p class="text-muted"><small>Published on: undefined</small></p><p class="text-muted"><small>Issued on: </small></p></li>';
+    expect(withoutInvalidDates(undated)).toBe('<li></li>');
+    const dated = '<p class="text-muted"><small>Issued on: 2019-04</small></p>';
+    expect(withoutInvalidDates(dated)).toBe(dated);
   });
 
   it('takes images with no source out of the HTML', () => {
