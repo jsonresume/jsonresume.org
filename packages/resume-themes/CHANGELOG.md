@@ -1,5 +1,12 @@
 # @repo/resume-themes
 
+## 0.0.7
+
+### Patch Changes
+
+- Updated dependencies [87b07c8]
+  - @jsonresume/jsonresume-theme-professional@1.0.33
+
 ## 0.0.6
 
 ### Patch Changes
