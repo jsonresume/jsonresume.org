@@ -10,7 +10,10 @@ const Education = ({ education }) => {
     <div>
       <Section title="Education">
         {education.map((e, key) => {
-          let subTitle = e.area ? `${e.studyType} in ${e.area}` : e.studyType;
+          let subTitle =
+            e.studyType && e.area
+              ? `${e.studyType} in ${e.area}`
+              : e.studyType || e.area;
 
           if (e.score) {
             subTitle = `${subTitle} (${e.score})`;

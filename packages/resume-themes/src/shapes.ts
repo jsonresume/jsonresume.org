@@ -1,4 +1,5 @@
 import { Predicate } from 'effect';
+import { withDates } from './dates.ts';
 import type { ResumeDocument } from './render.ts';
 
 /* Shapes people write that themes crash on, or drop, read the way the
@@ -46,14 +47,34 @@ const networkOf = (url: unknown): string | undefined => {
   }
 };
 
+/** The name an address ends in: "https://github.com/ada/" is ada, a site its host. */
+const usernameOf = (url: unknown): string | undefined => {
+  if (!Predicate.isString(url)) return undefined;
+  try {
+    const { hostname, pathname } = new URL(url);
+    const last = pathname.split('/').filter(Boolean).pop();
+    return last ? decodeURIComponent(last) : hostname.replace(/^www\./, '');
+  } catch {
+    return undefined;
+  }
+};
+
+/** A username from the address when it has none: themes print it and link it. */
+const withUsername = (p: Entry): Entry => {
+  const username = p['username'];
+  if (Predicate.isString(username) && username.trim()) return p;
+  const derived = usernameOf(p['url']);
+  return derived ? { ...p, username: derived } : p;
+};
+
 /** Profiles with a network (themes read it as a string), from the address if missing; empty ones go. */
 const profiles = (list: unknown): Entry[] =>
   (Array.isArray(list) ? list : []).flatMap((p: unknown) => {
     if (!Predicate.isObject(p)) return [];
     const network = p['network'];
-    if (Predicate.isString(network) && network.trim()) return [p];
+    if (Predicate.isString(network) && network.trim()) return [withUsername(p)];
     const named = networkOf(p['url']);
-    return named ? [{ ...p, network: named }] : [];
+    return named ? [withUsername({ ...p, network: named })] : [];
   });
 
 /** A list item as text: an object's text values joined ("Pump: built it"). */
@@ -72,6 +93,7 @@ const TEXT_RATINGS = ['level', 'fluency'];
 const withTextLists = (entry: unknown): unknown => {
   if (!Predicate.isObject(entry)) return entry;
   const out: Entry = { ...entry };
+  withDates(out);
   for (const key of TEXT_LISTS) {
     const list = out[key];
     if (Array.isArray(list)) out[key] = list.flatMap(asText);
@@ -139,7 +161,7 @@ const asAward = (entry: unknown): unknown => {
   };
 };
 
-/** Every section a list of entries, their text lists and ratings text, profiles named, and a name. */
+/** Every section a list of entries, their text lists, ratings and dates as themes read them, profiles named, and a name. */
 export const withSchemaShapes = (resume: ResumeDocument): ResumeDocument => {
   const out: Entry = { ...resume };
   for (const section of SECTIONS) {

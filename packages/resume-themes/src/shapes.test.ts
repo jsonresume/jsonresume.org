@@ -133,8 +133,44 @@ describe('schema shapes', () => {
   it('names profiles from their address and drops empty ones', () => {
     expect(fixed['basics']).toMatchObject({
       name: '',
-      profiles: [{ url: 'https://github.com/ada', network: 'GitHub' }],
+      profiles: [
+        { url: 'https://github.com/ada', network: 'GitHub', username: 'ada' },
+      ],
     });
+    const named = withSchemaShapes({
+      basics: {
+        profiles: [
+          { network: 'LinkedIn', url: 'https://www.linkedin.com/in/ada-l/' },
+          { network: 'Blog', url: 'https://ada.github.io/' },
+          { network: 'X', url: 'https://x.com/a', username: 'kept' },
+        ],
+      },
+    });
+    expect(named['basics']).toMatchObject({
+      profiles: [
+        { username: 'ada-l' },
+        { username: 'ada.github.io' },
+        { username: 'kept' },
+      ],
+    });
+  });
+
+  it('reads an end written as a word as none, and drops blank dates', () => {
+    const dated = withSchemaShapes({
+      basics: { name: 'Ada' },
+      work: [
+        { name: 'A', startDate: '2020-01', endDate: 'Present' },
+        { name: 'B', startDate: '', endDate: ' current ' },
+        { name: 'C', startDate: '2006-03-01T00:00:00.000Z', endDate: '2010' },
+      ],
+      publications: [{ name: 'P', releaseDate: '' }],
+    });
+    expect(dated['work']).toEqual([
+      { name: 'A', startDate: '2020-01' },
+      { name: 'B' },
+      { name: 'C', startDate: '2006-03-01', endDate: '2010' },
+    ]);
+    expect(dated['publications']).toEqual([{ name: 'P' }]);
   });
 
   it('reads entries in highlights as text', () => {
