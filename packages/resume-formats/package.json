@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./read": "./src/read.ts",
+    "./names": "./src/names.ts",
     "./testing": "./src/testing.ts"
   },
   "scripts": {

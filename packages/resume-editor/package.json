@@ -28,6 +28,7 @@
     "@repo/ats": "workspace:*",
     "@repo/content": "workspace:*",
     "@repo/posthog": "workspace:^",
+    "@repo/resume-formats": "workspace:*",
     "@repo/schema-explorer": "workspace:*",
     "@repo/url-state": "workspace:*",
     "@vanilla-extract/css": "^1.21.3",

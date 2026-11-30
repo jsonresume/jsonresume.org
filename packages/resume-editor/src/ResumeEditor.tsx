@@ -27,6 +27,7 @@ import {
   serialize,
 } from './state';
 import { EditorActions, SaveBar } from './Actions';
+import { OldNames } from './OldNames';
 import { CompactToolbar, EditorToolbar, type Mode, type View } from './Toolbar';
 import { useEditorSession } from './useEditorSession';
 import { useIssues } from './useIssues';
@@ -144,6 +145,7 @@ export function ResumeEditor({ username }: { username: string }) {
         ) : notice ? (
           <Callout tone={notice.tone}>{notice.text}</Callout>
         ) : null}
+        {mode !== 'json' ? <OldNames /> : null}
         {example ? (
           <Callout tone="info">
             This is the example. Change it to make it yours; it can’t be saved
