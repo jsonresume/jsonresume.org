@@ -10,6 +10,7 @@ import {
   employer,
   type Entry,
 } from './read';
+import { withCurrentNames } from './names';
 
 type Lines = ReadonlyArray<string | undefined>;
 
@@ -60,7 +61,8 @@ const header = (basics: Entry): Lines => [
  * A resume as plain text: readable in a terminal or an email, every
  * standard section in order, absent fields left out.
  */
-export function toText(resume: Entry): string {
+export function toText(input: Entry): string {
+  const resume = withCurrentNames(input);
   const basics = entries([resume['basics']])[0] ?? {};
   const list = (key: string) => entries(resume[key]);
   const summary = prose(basics['summary']);

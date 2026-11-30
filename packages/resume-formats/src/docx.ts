@@ -1,5 +1,6 @@
 import { Document, HeadingLevel, Packer, Paragraph } from 'docx';
 import { entries, place, prose, text, type Entry } from './read';
+import { withCurrentNames } from './names';
 import { body, details, direction, link, section } from './word/blocks';
 import { xmlSafe } from './word/clean';
 import { sections, web } from './word/sections';
@@ -68,7 +69,7 @@ export const toDocx = (
   input: Entry,
   paper: 'a4' | 'letter' = 'a4'
 ): Promise<Uint8Array<ArrayBuffer>> => {
-  const resume = entries([xmlSafe(input)])[0] ?? {};
+  const resume = withCurrentNames(entries([xmlSafe(input)])[0] ?? {});
   const basics = entries([resume['basics']])[0] ?? {};
   const name = text(basics['name']);
   const document = new Document({

@@ -1,6 +1,6 @@
 import { Predicate } from 'effect';
 import { withDates } from './dates.ts';
-import { asAward, asJob } from './entryNames.ts';
+import { asAward, asBasics, asEntry, asJob } from './entryNames.ts';
 import type { ResumeDocument } from './render.ts';
 
 /* Shapes people write that themes crash on, or drop, read the way the
@@ -173,8 +173,12 @@ export const withSchemaShapes = (resume: ResumeDocument): ResumeDocument => {
   }
   if (Array.isArray(out['awards'])) out['awards'] = out['awards'].map(asAward);
   if (Array.isArray(out['work'])) out['work'] = out['work'].map(asJob);
+  for (const section of ['volunteer', 'publications', 'education']) {
+    const list = out[section];
+    if (Array.isArray(list)) out[section] = list.map(asEntry);
+  }
   out['basics'] = {
-    ...withPhotoUrls(basics),
+    ...withPhotoUrls(asBasics(basics)),
     name: Predicate.isString(basics['name']) ? basics['name'] : '',
     profiles: profiles(basics['profiles']),
   };
