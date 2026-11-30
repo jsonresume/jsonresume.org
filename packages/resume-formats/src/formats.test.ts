@@ -34,6 +34,15 @@ describe('toText', () => {
     }
   });
 
+  it('keeps the score with the degree', () => {
+    const text = toText({
+      education: [
+        { institution: 'MIT', studyType: 'BSc', area: 'Physics', score: '3.9' },
+      ],
+    });
+    expect(text).toContain('BSc, Physics, 3.9');
+  });
+
   it('writes inline Markdown as its words', () => {
     const text = toText({
       basics: { summary: 'Engineer who **ships**.' },

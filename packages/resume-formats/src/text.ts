@@ -87,7 +87,10 @@ export function toText(resume: Entry): string {
       list('education').map((e) =>
         entry(
           [
-            joined([text(e['studyType']), text(e['area'])], ', '),
+            joined(
+              [text(e['studyType']), text(e['area']), text(e['score'])],
+              ', '
+            ),
             text(e['institution']),
           ],
           e
