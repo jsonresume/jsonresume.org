@@ -335,10 +335,10 @@ const Education = ({ education }) => {
           /* @__PURE__ */ jsxs("div", { className: "text-sm tabular-nums text-gray-500", children: [
             e.startDate,
             " - ",
-            e.endDate
+            e.endDate || "Present"
           ] })
         ] }) }),
-        /* @__PURE__ */ jsx(CardContent, { className: "mt-2", children: e.area })
+        /* @__PURE__ */ jsx(CardContent, { className: "mt-2", children: e.studyType && e.area ? `${e.studyType} in ${e.area}` : e.studyType || e.area })
       ] }, e.institution);
     })
   ] });

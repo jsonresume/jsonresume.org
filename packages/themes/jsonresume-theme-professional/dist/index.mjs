@@ -2576,6 +2576,12 @@ const Title = dt.div`
   margin-top: 20px;
   margin-bottom: 20px;
 `;
+const Label = dt.div`
+  font-size: 1.75rem;
+  text-align: center;
+  margin-top: -10px;
+  margin-bottom: 20px;
+`;
 const BasicInfo = dt.div`
   display: flex;
   gap: 10px 20px;
@@ -2601,7 +2607,8 @@ const Info = dt.div`
   }
 `;
 const HeroComponent = ({ basics }) => {
-  const { name, url, location, profiles, phone, email } = basics;
+  const { name, label, url, location, profiles, phone, email } = basics;
+  const place = [location?.city, location?.countryCode].filter(Boolean);
   const linkedin = profiles.find(
     ({ network }) => network.toLowerCase() === "linkedin"
   );
@@ -2613,12 +2620,11 @@ const HeroComponent = ({ basics }) => {
   );
   return /* @__PURE__ */ jsxs(SectionComponent, { children: [
     /* @__PURE__ */ jsx(Title, { children: name }),
+    label && /* @__PURE__ */ jsx(Label, { children: label }),
     /* @__PURE__ */ jsx("div", { className: "secondary", children: /* @__PURE__ */ jsxs(BasicInfo, { children: [
-      location && /* @__PURE__ */ jsxs(Info, { children: [
+      place.length > 0 && /* @__PURE__ */ jsxs(Info, { children: [
         /* @__PURE__ */ jsx(FaMapPin, {}),
-        location.city,
-        ", ",
-        location.countryCode
+        place.join(", ")
       ] }),
       email && /* @__PURE__ */ jsxs(Info, { children: [
         /* @__PURE__ */ jsx(FaEnvelope, {}),

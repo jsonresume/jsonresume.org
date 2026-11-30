@@ -6481,16 +6481,7 @@ function Resume({ resume }) {
       basics.name && /* @__PURE__ */ jsx(Name, { children: basics.name }),
       basics.label && /* @__PURE__ */ jsx(Tagline, { children: basics.label }),
       basics.summary && /* @__PURE__ */ jsx(InlineMarkdown, { as: Summary, text: basics.summary }),
-      /* @__PURE__ */ jsx(
-        StyledContactInfo,
-        {
-          email: basics.email,
-          phone: basics.phone,
-          url: basics.url,
-          location: basics.location,
-          profiles: basics.profiles
-        }
-      )
+      /* @__PURE__ */ jsx(StyledContactInfo, { basics })
     ] }),
     work.length > 0 && /* @__PURE__ */ jsxs(StyledSection, { children: [
       /* @__PURE__ */ jsx(StyledSectionTitle, { children: "Experience" }),

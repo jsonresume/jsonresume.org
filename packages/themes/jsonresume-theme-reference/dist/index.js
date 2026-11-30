@@ -6384,7 +6384,9 @@ function Resume({ resume }) {
       /* @__PURE__ */ jsx(
         BadgeList,
         {
-          items: interests.flatMap((i) => i.keywords || []),
+          items: interests.flatMap(
+            (i) => i.keywords?.length ? i.keywords : [i.name].filter(Boolean)
+          ),
           variant: "default"
         }
       )

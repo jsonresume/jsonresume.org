@@ -299,13 +299,7 @@ function Resume({ resume }) {
         {basics.summary && (
           <InlineMarkdown as={Summary} text={basics.summary} />
         )}
-        <StyledContactInfo
-          email={basics.email}
-          phone={basics.phone}
-          url={basics.url}
-          location={basics.location}
-          profiles={basics.profiles}
-        />
+        <StyledContactInfo basics={basics} />
       </Header>
 
       {work.length > 0 && (

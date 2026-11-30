@@ -6361,7 +6361,7 @@ function Resume({ resume }) {
       skills.length > 0 && /* @__PURE__ */ jsxs(SidebarSection, { children: [
         /* @__PURE__ */ jsx(SidebarTitle, { children: "SKILLS" }),
         /* @__PURE__ */ jsx(SkillsList, { children: skills.flatMap(
-          (skillGroup) => (skillGroup.keywords || []).map((skill, idx) => /* @__PURE__ */ jsx("li", { children: skill }, `${skillGroup.name}-${idx}`))
+          (skillGroup) => (skillGroup.keywords?.length ? skillGroup.keywords : [skillGroup.name].filter(Boolean)).map((skill, idx) => /* @__PURE__ */ jsx("li", { children: skill }, `${skillGroup.name}-${idx}`))
         ) })
       ] }),
       languages.length > 0 && /* @__PURE__ */ jsxs(SidebarSection, { children: [

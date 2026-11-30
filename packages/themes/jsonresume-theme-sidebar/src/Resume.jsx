@@ -416,7 +416,10 @@ function Resume({ resume }) {
             <SidebarTitle>SKILLS</SidebarTitle>
             <SkillsList>
               {skills.flatMap((skillGroup) =>
-                (skillGroup.keywords || []).map((skill, idx) => (
+                (skillGroup.keywords?.length
+                  ? skillGroup.keywords
+                  : [skillGroup.name].filter(Boolean)
+                ).map((skill, idx) => (
                   <li key={`${skillGroup.name}-${idx}`}>{skill}</li>
                 ))
               )}
