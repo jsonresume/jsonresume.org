@@ -390,7 +390,9 @@ function Resume({ resume }) {
         <Section id="interests">
           <SectionTitle>Interests</SectionTitle>
           <BadgeList
-            items={interests.flatMap((i) => i.keywords || [])}
+            items={interests.flatMap((i) =>
+              i.keywords?.length ? i.keywords : [i.name].filter(Boolean)
+            )}
             variant="default"
           />
         </Section>

@@ -6434,16 +6434,7 @@ function Resume({ resume }) {
     /* @__PURE__ */ jsxs(Header, { children: [
       basics.name && /* @__PURE__ */ jsx(Name, { children: basics.name }),
       basics.label && /* @__PURE__ */ jsx(Tagline, { children: basics.label }),
-      /* @__PURE__ */ jsx(
-        StyledContactInfo,
-        {
-          email: basics.email,
-          phone: basics.phone,
-          url: basics.url,
-          location: basics.location,
-          profiles: basics.profiles
-        }
-      ),
+      /* @__PURE__ */ jsx(StyledContactInfo, { basics }),
       basics.summary && /* @__PURE__ */ jsx(InlineMarkdown, { as: Summary, text: basics.summary })
     ] }),
     work.length > 0 && /* @__PURE__ */ jsxs(StyledSection, { children: [

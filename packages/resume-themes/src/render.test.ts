@@ -31,16 +31,27 @@ describe('renderTheme', () => {
     expect(html).toContain('Ada Lovelace');
   });
 
-  it.each(themeSlugs)('shows the employer and role in %s', async (theme) => {
-    const html = await Effect.runPromise(
-      renderTheme(theme, {
-        basics: { name: 'Ada Lovelace' },
-        work: [{ name: 'Analytical Engines', position: 'Programmer' }],
-      })
-    );
-    expect(html).toContain('Analytical Engines');
-    expect(html).toContain('Programmer');
-  });
+  it.each(themeSlugs)(
+    'shows the title, email, employer and role in %s',
+    async (theme) => {
+      const html = await Effect.runPromise(
+        renderTheme(theme, {
+          basics: {
+            name: 'Ada Lovelace',
+            label: 'Mathematician',
+            email: 'ada@engines.example',
+          },
+          work: [{ name: 'Analytical Engines', position: 'Programmer' }],
+        })
+      );
+      expect(html).toContain('Analytical Engines');
+      expect(html).toContain('Programmer');
+      // Five themes passed core's ContactInfo the wrong props and showed no
+      // contact line; professional never showed the label (2026-11-30).
+      expect(html).toContain('ada@engines.example');
+      expect(html).toContain('Mathematician');
+    }
+  );
 
   it('renders Handlebars themes again after others load', async () => {
     await render('macchiato');

@@ -17,6 +17,13 @@ const Title = styled.div`
   margin-bottom: 20px;
 `;
 
+const Label = styled.div`
+  font-size: 1.75rem;
+  text-align: center;
+  margin-top: -10px;
+  margin-bottom: 20px;
+`;
+
 const BasicInfo = styled.div`
   display: flex;
   gap: 10px 20px;
@@ -44,7 +51,8 @@ const Info = styled.div`
 `;
 
 const HeroComponent = ({ basics }) => {
-  const { name, url, location, profiles, phone, email } = basics;
+  const { name, label, url, location, profiles, phone, email } = basics;
+  const place = [location?.city, location?.countryCode].filter(Boolean);
 
   const linkedin = profiles.find(
     ({ network }) => network.toLowerCase() === 'linkedin'
@@ -59,12 +67,13 @@ const HeroComponent = ({ basics }) => {
   return (
     <Section>
       <Title>{name}</Title>
+      {label && <Label>{label}</Label>}
       <div className="secondary">
         <BasicInfo>
-          {location && (
+          {place.length > 0 && (
             <Info>
               <FaMapPin />
-              {location.city}, {location.countryCode}
+              {place.join(', ')}
             </Info>
           )}
           {email && (
