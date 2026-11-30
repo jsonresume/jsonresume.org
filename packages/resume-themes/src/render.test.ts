@@ -58,6 +58,18 @@ describe('renderTheme', () => {
     }
   );
 
+  // kendall and jacrys hid Languages for everyone (2026-11-30).
+  it.each(['kendall', 'jacrys'])('shows languages in %s', async (theme) => {
+    const html = await Effect.runPromise(
+      renderTheme(theme, {
+        basics: { name: 'Ada Lovelace' },
+        languages: [{ language: 'Esperanto', fluency: 'Fluent' }],
+      })
+    );
+    expect(html).toContain('Esperanto');
+    expect(html).toContain('Fluent');
+  });
+
   it('renders Handlebars themes again after others load', async () => {
     await render('macchiato');
     await render('pumpkin');

@@ -15,7 +15,7 @@ import { themeLoaders } from './loaders.ts';
 import { setThemeLocale } from './locale.ts';
 import { quietly } from './quiet.ts';
 import { withPrintStyles } from './print-styles.ts';
-import { withLegacyBasics, withLegacyWorkNames } from './legacy-fields.ts';
+import { withLegacyFields } from './legacy-fields.ts';
 
 /** The theme used when neither the request nor the resume names one. */
 export const DEFAULT_THEME = 'elegant';
@@ -151,17 +151,14 @@ export const renderTheme = Effect.fn('renderTheme')(function* (
   if (!isTheme(theme)) return yield* new ThemeNotFound({ theme });
   const renderable = yield* load(theme);
   // Some themes (elegant) rewrite the resume they're given; give them a copy.
-  const prepared = withLegacyWorkNames(
+  const prepared = withLegacyFields(
     theme,
-    withLegacyBasics(
-      theme,
-      withProjectSummaries(
-        withStringLocations(
-          normalizeDates(
-            withRegionCodes(
-              theme,
-              withSchemaShapes(withBasics(structuredClone(resume)))
-            )
+    withProjectSummaries(
+      withStringLocations(
+        normalizeDates(
+          withRegionCodes(
+            theme,
+            withSchemaShapes(withBasics(structuredClone(resume)))
           )
         )
       )
