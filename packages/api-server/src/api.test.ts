@@ -128,6 +128,28 @@ describe('the API, over HTTP', () => {
     expect(forged.headers.get('location')).toBe('/signin?error=github-expired');
   });
 
+  it('opens the editor for a new GitHub account, the overview after', async () => {
+    server = testServer();
+    server.identities.set('c3', {
+      id: 7,
+      login: 'newcomer',
+      avatarUrl: null,
+      email: null,
+    });
+    const signIn = async () => {
+      const start = await server.fetch('/api/auth/github');
+      const state = new URL(
+        start.headers.get('location') ?? ''
+      ).searchParams.get('state');
+      return (
+        await server.fetch(`/api/auth/callback/github?code=c3&state=${state}`)
+      ).headers.get('location');
+    };
+    expect(await signIn()).toBe('/dashboard/editor?welcome=1');
+    server.jar.clear();
+    expect(await signIn()).toBe('/dashboard');
+  });
+
   it('keeps ?next= for a GitHub sign-up that has to choose a name', async () => {
     server = testServer();
     await server.post('/api/auth/signup', ada);
