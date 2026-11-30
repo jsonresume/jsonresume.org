@@ -102,7 +102,7 @@ export const username = {
 /** A refused sign-in, by why (InvalidCredentials' hint). */
 export const signInHints: Record<string, string> = {
   'no-account':
-    'No account uses that email. Check the spelling, or sign up below.',
+    'No account uses that email. If your resume comes from a GitHub gist, use Continue with GitHub above: that signs you in as its owner. Otherwise check the spelling, or sign up below.',
   github:
     'That account signs in with GitHub: use Continue with GitHub above. To sign in with a password instead, set one with Forgot your password.',
   password:
