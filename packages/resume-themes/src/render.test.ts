@@ -90,6 +90,20 @@ describe('renderTheme', () => {
     expect(await render('elegant')).toBe(english);
   });
 
+  it('leaves out a date line when the entry has no date (elegant)', async () => {
+    const undated = Schema.decodeUnknownSync(ResumeDocument)({
+      basics: { name },
+      publications: [{ name: 'Backbone Tutorials', publisher: 'Self' }],
+      certificates: [{ name: 'CKA', issuer: 'CNCF' }],
+      awards: [{ title: 'Best talk', awarder: 'JSConf', date: '2019-04' }],
+    });
+    const html = await Effect.runPromise(renderTheme('elegant', undated));
+    expect(html).toContain('Backbone Tutorials');
+    expect(html).toContain('CKA');
+    expect(html).not.toMatch(/Published on|Issued on|undefined/);
+    expect(html).toContain('Awarded on: Apr 01, 2019');
+  });
+
   it('fails for an unknown theme', async () => {
     const error = await Effect.runPromise(
       Effect.flip(renderTheme('nope', resume))
