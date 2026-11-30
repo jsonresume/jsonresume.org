@@ -1,5 +1,11 @@
 # jsonresume-theme-berlin-grid
 
+## 0.2.17
+
+### Patch Changes
+
+- 9ff9a84: berlin-grid, californian-warm, french-atelier, london-bureau and pacific-horizon show the contact line again (email, phone, website, location, profiles): they passed `ContactInfo` the fields one by one and it reads `basics`. sidebar shows a skill without keywords by its name, and reference an interest without keywords. professional shows the label under the name, and a location without a city.
+
 ## 0.2.16
 
 ### Patch Changes
