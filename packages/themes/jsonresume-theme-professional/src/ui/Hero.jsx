@@ -90,7 +90,11 @@ const HeroComponent = ({ basics }) => {
           {linkedin && (
             <Info>
               <FaLinkedin />
-              <a href={`https://linkedin.com/in/${linkedin.username}`}>
+              <a
+                href={
+                  linkedin.url || `https://linkedin.com/in/${linkedin.username}`
+                }
+              >
                 {linkedin.username}
               </a>
             </Info>
@@ -98,7 +102,7 @@ const HeroComponent = ({ basics }) => {
           {github && (
             <Info>
               <FaGithub />
-              <a href={`https://github.com/${github.username}`}>
+              <a href={github.url || `https://github.com/${github.username}`}>
                 {github.username}
               </a>
             </Info>
@@ -106,7 +110,9 @@ const HeroComponent = ({ basics }) => {
           {twitter && (
             <Info>
               <FaTwitter />
-              <a href={`https://twitter.com/${twitter.username}`}>
+              <a
+                href={twitter.url || `https://twitter.com/${twitter.username}`}
+              >
                 {twitter.username}
               </a>
             </Info>

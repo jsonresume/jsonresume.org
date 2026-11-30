@@ -2636,15 +2636,27 @@ const HeroComponent = ({ basics }) => {
       ] }),
       linkedin && /* @__PURE__ */ jsxRuntime.jsxs(Info, { children: [
         /* @__PURE__ */ jsxRuntime.jsx(fa.FaLinkedin, {}),
-        /* @__PURE__ */ jsxRuntime.jsx("a", { href: `https://linkedin.com/in/${linkedin.username}`, children: linkedin.username })
+        /* @__PURE__ */ jsxRuntime.jsx(
+          "a",
+          {
+            href: linkedin.url || `https://linkedin.com/in/${linkedin.username}`,
+            children: linkedin.username
+          }
+        )
       ] }),
       github && /* @__PURE__ */ jsxRuntime.jsxs(Info, { children: [
         /* @__PURE__ */ jsxRuntime.jsx(fa.FaGithub, {}),
-        /* @__PURE__ */ jsxRuntime.jsx("a", { href: `https://github.com/${github.username}`, children: github.username })
+        /* @__PURE__ */ jsxRuntime.jsx("a", { href: github.url || `https://github.com/${github.username}`, children: github.username })
       ] }),
       twitter && /* @__PURE__ */ jsxRuntime.jsxs(Info, { children: [
         /* @__PURE__ */ jsxRuntime.jsx(fa.FaTwitter, {}),
-        /* @__PURE__ */ jsxRuntime.jsx("a", { href: `https://twitter.com/${twitter.username}`, children: twitter.username })
+        /* @__PURE__ */ jsxRuntime.jsx(
+          "a",
+          {
+            href: twitter.url || `https://twitter.com/${twitter.username}`,
+            children: twitter.username
+          }
+        )
       ] })
     ] }) })
   ] });
@@ -2660,7 +2672,7 @@ const Education = ({ education }) => {
     return null;
   }
   return /* @__PURE__ */ jsxRuntime.jsx("div", { children: /* @__PURE__ */ jsxRuntime.jsx(SectionComponent, { title: "Education", children: education.map((e, key) => {
-    let subTitle = e.area ? `${e.studyType} in ${e.area}` : e.studyType;
+    let subTitle = e.studyType && e.area ? `${e.studyType} in ${e.area}` : e.studyType || e.area;
     if (e.score) {
       subTitle = `${subTitle} (${e.score})`;
     }
