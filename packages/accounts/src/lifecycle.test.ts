@@ -3,6 +3,7 @@ import { Effect } from 'effect';
 import { describe, expect, it } from 'vitest';
 import { Accounts } from './accounts';
 import { compose } from './emailLayout';
+import { verifyLastCallEmail, verifyReminderEmail } from './emails';
 import { dueEmail, type Candidate } from './lifecycle';
 import { accountsStack } from './test/stack';
 
@@ -227,5 +228,31 @@ describe('campaign tags', () => {
       'https://jsonresume.org/api/auth/verify?token=t\n'
     );
     expect(mail.text).toContain('https://github.com/jsonresume\n');
+  });
+
+  it('says a saved resume goes with an unconfirmed account', () => {
+    const links = { settings: 'https://jsonresume.org/emails', headers: {} };
+    const held = new Date('2026-12-07T12:00:00Z');
+    const lastCall = (hasResume: boolean) =>
+      verifyLastCallEmail(held, links, hasResume)(
+        'ada@example.com',
+        'ada',
+        'https://jsonresume.org',
+        't'
+      ).text;
+    expect(lastCall(true)).toContain(
+      'we delete the account, with the resume you saved, and free the name @ada'
+    );
+    expect(lastCall(false)).toContain(
+      'we delete the account and free the name'
+    );
+    const reminder = verifyReminderEmail(held, links, true)(
+      'ada@example.com',
+      'ada',
+      'https://jsonresume.org',
+      't'
+    ).text;
+    expect(reminder).toContain('Your resume is saved');
+    expect(reminder).toContain('We hold the name @ada and your resume');
   });
 });

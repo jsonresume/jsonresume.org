@@ -132,8 +132,8 @@ export const lifecycleEmails = Effect.gen(function* () {
       yield* sendVerification(
         user,
         kind === 'verify_reminder'
-          ? verifyReminderEmail(heldUntil, links)
-          : verifyLastCallEmail(heldUntil, links)
+          ? verifyReminderEmail(heldUntil, links, c.hasResume)
+          : verifyLastCallEmail(heldUntil, links, c.hasResume)
       );
     });
 

@@ -47,7 +47,7 @@ export const verificationEmail: VerifyTemplate = (
 
 /** A day after sign-up, unconfirmed: a fresh link, as the first has run out. */
 export const verifyReminderEmail =
-  (heldUntil: Date, links: EmailLinks): VerifyTemplate =>
+  (heldUntil: Date, links: EmailLinks, hasResume = false): VerifyTemplate =>
   (to, username, siteUrl, token) =>
     compose({
       to,
@@ -57,21 +57,28 @@ export const verifyReminderEmail =
       preview: 'Here is a fresh link to confirm your email.',
       heading: 'One step left',
       intro: [
-        `You signed up for JSON Resume as @${username}, but your email isn’t confirmed yet, so your page isn’t live.`,
+        hasResume
+          ? `Your resume is saved on JSON Resume as @${username}, but your email isn’t confirmed yet, so your page isn’t live.`
+          : `You signed up for JSON Resume as @${username}, but your email isn’t confirmed yet, so your page isn’t live.`,
         'The first link has run out, so here is a new one.',
       ],
       action: { label: 'Confirm your email', url: verifyUrl(siteUrl, token) },
       outro: [
-        `We hold the name @${username} for you until ${day(
+        `We hold the name @${username}${
+          hasResume ? ' and your resume' : ''
+        } for you until ${day(
           heldUntil
         )}. If you didn’t sign up, ignore this email.`,
       ],
       ...optional('You signed up at JSON Resume.', links),
     });
 
-/** The day before an unconfirmed account and its name are let go. */
+/**
+ * The day before an unconfirmed account and its name are let go, with the
+ * resume saved in it (4 of the 6 left unconfirmed in the week to 2026-11-30).
+ */
 export const verifyLastCallEmail =
-  (heldUntil: Date, links: EmailLinks): VerifyTemplate =>
+  (heldUntil: Date, links: EmailLinks, hasResume = false): VerifyTemplate =>
   (to, username, siteUrl, token) =>
     compose({
       to,
@@ -83,7 +90,9 @@ export const verifyLastCallEmail =
       intro: [
         `Your email was never confirmed, so on ${day(
           heldUntil
-        )} we delete the account and free the name @${username} for someone else.`,
+        )} we delete the account${
+          hasResume ? ', with the resume you saved,' : ''
+        } and free the name @${username} for someone else.`,
         'To keep it, confirm your email. It takes one click.',
       ],
       action: { label: 'Keep my account', url: verifyUrl(siteUrl, token) },
