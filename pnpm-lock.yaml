@@ -2906,6 +2906,9 @@ importers:
       '@repo/posthog':
         specifier: workspace:^
         version: link:../posthog
+      '@repo/resume-formats':
+        specifier: workspace:*
+        version: link:../resume-formats
       '@repo/schema-explorer':
         specifier: workspace:*
         version: link:../schema-explorer
