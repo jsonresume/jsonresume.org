@@ -34,6 +34,15 @@ describe('toText', () => {
     }
   });
 
+  it('names the employer written as company (before schema 1.0)', () => {
+    expect(
+      toText({ work: [{ company: 'Engines', position: 'Programmer' }] })
+    ).toContain('Engines');
+    expect(
+      toRenderCv({ work: [{ company: 'Engines', position: 'Programmer' }] })
+    ).toContain('company: Engines');
+  });
+
   it('keeps the score with the degree', () => {
     const text = toText({
       education: [

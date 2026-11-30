@@ -41,10 +41,15 @@ describe('renderTheme', () => {
             label: 'Mathematician',
             email: 'ada@engines.example',
           },
-          work: [{ name: 'Analytical Engines', position: 'Programmer' }],
+          work: [
+            { name: 'Analytical Engines', position: 'Programmer' },
+            // The schema's name for it before 1.0, still in 24% of jobs.
+            { company: 'Difference Engines', position: 'Engineer' },
+          ],
         })
       );
       expect(html).toContain('Analytical Engines');
+      expect(html).toContain('Difference Engines');
       expect(html).toContain('Programmer');
       // Five themes passed core's ContactInfo the wrong props and showed no
       // contact line; professional never showed the label (2026-11-30).

@@ -7,6 +7,7 @@ import {
   prose,
   proseList,
   workTitle,
+  employer,
   type Entry,
 } from './read';
 
@@ -70,7 +71,7 @@ export function toText(resume: Entry): string {
     summary ? section('Summary', [[summary]]) : undefined,
     section(
       'Work',
-      list('work').map((w) => entry([workTitle(w), text(w['name'])], w))
+      list('work').map((w) => entry([workTitle(w), employer(w)], w))
     ),
     section(
       'Volunteer',

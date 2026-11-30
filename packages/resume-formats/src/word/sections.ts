@@ -9,6 +9,7 @@ import {
   prose,
   proseList,
   workTitle,
+  employer,
   type Entry,
 } from '../read';
 import {
@@ -46,7 +47,7 @@ export const sections = (resume: Entry): Paragraph[] => {
   return [
     ...section(
       'Work experience',
-      list('work').flatMap((w) => role(workTitle(w), text(w['name']), w))
+      list('work').flatMap((w) => role(workTitle(w), employer(w), w))
     ),
     ...section(
       'Volunteering',

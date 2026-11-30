@@ -4,7 +4,7 @@ import {
   parsePhoneNumberFromString,
 } from 'libphonenumber-js/min';
 import { stringify } from 'yaml';
-import { entries, place, text, texts, type Entry } from './read';
+import { employer, entries, place, text, texts, type Entry } from './read';
 
 /** Social networks RenderCV accepts; it rejects any other name. */
 const NETWORKS = [
@@ -104,7 +104,7 @@ export function toRenderCv(resume: Entry): string {
     summary: summary ? [summary] : undefined,
     experience: section(
       all('work').map((w) => ({
-        company: text(w['name']) ?? '',
+        company: employer(w) ?? '',
         position: text(w['position']),
         location: place(w['location']),
         ...dates(w),

@@ -64,6 +64,16 @@ describe('checkAts', () => {
     );
   });
 
+  it('reads company, the employer’s name before schema 1.0', () => {
+    const report = checkAts({
+      work: [{ company: 'Engines', position: 'Programmer', startDate: '2020' }],
+    });
+    const messages = report.checks.flatMap((c) =>
+      c.issues.map((i) => i.message)
+    );
+    expect(messages.join(' ')).not.toContain('no company');
+  });
+
   it('compares dates at the precision both have', () => {
     const report = checkAts({
       work: [{ name: 'A', startDate: '2015-09', endDate: '2015' }],

@@ -1,4 +1,10 @@
-import { entries, prose, text, texts } from '@repo/resume-formats/read';
+import {
+  employer,
+  entries,
+  prose,
+  text,
+  texts,
+} from '@repo/resume-formats/read';
 import type { Entry } from '@repo/resume-formats/read';
 
 /** Where resumes are served; canonical links always name it. */
@@ -80,7 +86,7 @@ export const profilePage = (username: string, resume: unknown) => {
   const worksFor = unique(
     entries(doc['work'])
       .filter((w) => !text(w['endDate']))
-      .flatMap((w) => text(w['name']) ?? [])
+      .flatMap((w) => employer(w) ?? [])
   ).map((name) => ({ '@type': 'Organization', name }));
   const alumniOf = unique(
     entries(doc['education']).flatMap((e) => text(e['institution']) ?? [])
