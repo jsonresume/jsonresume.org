@@ -15,6 +15,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as s from './start.css';
 import { extensionOf, fitImage } from './fitImage';
 import { readResumeJson } from './jsonFile';
+import { PickUp } from './PickUp';
 import { startImportAtom, startResumeAtom, startStepAtom } from './state';
 
 const failed = (tag: string | undefined) =>
@@ -95,6 +96,7 @@ export function Choose() {
 
   return (
     <>
+      <PickUp />
       {error && <Callout tone="danger">{error}</Callout>}
       {busy && (
         <Callout tone="info" title="Reading your resume">

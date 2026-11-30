@@ -154,6 +154,46 @@ describe('Choose', () => {
     );
     expect(resumeShown()).toEqual(resume);
   });
+
+  it('picks up a resume saved before sign-up, in its theme', async () => {
+    const theme = START_THEMES[1] ?? 'elegant';
+    const saved = withTheme({ basics: { name: 'Ada' } }, theme);
+    writeStartDraft(saved);
+    function Where() {
+      return (
+        <output data-testid="where">
+          {useAtomValue(startStepAtom)} {useAtomValue(startThemeAtom)}
+        </output>
+      );
+    }
+    render(
+      <RegistryProvider>
+        <Choose />
+        <Where />
+        <Resume />
+      </RegistryProvider>
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Pick up where you left off' })
+    );
+    expect(screen.getByTestId('where').textContent).toBe(`preview ${theme}`);
+    expect(resumeShown()).toEqual(saved);
+    clearStartDraft();
+  });
+
+  it('offers nothing without a draft, and Start over forgets one', async () => {
+    writeStartDraft({ basics: { name: 'Ada' } });
+    render(
+      <RegistryProvider>
+        <Choose />
+      </RegistryProvider>
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Start over' }));
+    expect(readStartDraft()).toBeUndefined();
+    expect(
+      screen.queryByRole('button', { name: 'Pick up where you left off' })
+    ).toBeNull();
+  });
 });
 
 describe('Guided', () => {

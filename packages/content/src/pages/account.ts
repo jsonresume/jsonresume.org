@@ -18,6 +18,9 @@ export const signUp = {
   title: 'Create your account',
   description:
     'Free and open source. Your resume stays plain JSON you can take anywhere.',
+  /** Arriving from Save it on /start: what happens to what they made. */
+  fromStart:
+    'Your resume is ready. Create an account and it becomes your page; until then it’s kept in this browser.',
   github: 'Sign up with GitHub',
   githubNote:
     'Use GitHub if you already keep resume.json in a gist: your page picks it up.',

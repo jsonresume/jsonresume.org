@@ -17,6 +17,7 @@ import {
   SubmitButton,
   UsernameStatus,
   refusalMessage,
+  useNext,
   safeNext,
 } from './shared';
 
@@ -29,6 +30,8 @@ export interface SignUpPageProps {
 export const NEW_ACCOUNT_HOME = '/dashboard/editor?welcome=1';
 
 function SignUpForm({ next, signInLink }: SignUpPageProps) {
+  // From Save it on /start; after hydration, as the page is prerendered.
+  const fromStart = useNext(next)?.includes('start=1') ?? false;
   const copy = account.signUp;
   const signUp = useAtomSet(signUpAtom, { mode: 'promiseExit' });
   const [name, setName] = useState('');
@@ -72,7 +75,7 @@ function SignUpForm({ next, signInLink }: SignUpPageProps) {
   return (
     <AuthCard
       title={copy.title}
-      description={copy.description}
+      description={fromStart ? copy.fromStart : copy.description}
       footer={
         <>
           {copy.footer.text} {signInLink}

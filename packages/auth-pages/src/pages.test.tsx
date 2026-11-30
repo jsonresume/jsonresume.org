@@ -147,6 +147,16 @@ describe('SignUpPage', () => {
       '10'
     );
   });
+
+  it('says the resume from /start is kept while you sign up', () => {
+    render(
+      <SignUpPage
+        next="/dashboard/editor?start=1"
+        signInLink={<a href="/signin">Sign in</a>}
+      />
+    );
+    expect(screen.getByText(/Your resume is ready/)).toBeInTheDocument();
+  });
 });
 
 describe('safeNext', () => {
