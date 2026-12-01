@@ -31,7 +31,10 @@ const overview = new Overview({
   devices: [{ label: 'desktop', value: 90 }],
   browsers: [{ label: 'Firefox', value: 60 }],
   themes: [{ label: 'elegant', value: 120 }],
-  downloaders: [{ label: 'TalentMatch-Sourcing', value: 6 }],
+  downloaders: [
+    { label: 'TalentMatch-Sourcing', value: 6 },
+    { label: 'Other', value: 2 },
+  ],
   recentDownloads: [
     {
       viewedAt: new Date().toISOString(),
@@ -91,6 +94,8 @@ describe('overview panels', () => {
     expect(screen.getByText('Australia')).toBeInTheDocument();
     expect(screen.getByText('Desktop')).toBeInTheDocument();
     expect(screen.getByText('Downloaded by')).toBeInTheDocument();
+    // A client naming no browser or tool is called what it almost always is.
+    expect(screen.getByText('Unidentified tool')).toBeInTheDocument();
     expect(screen.getByText('TalentMatch-Sourcing')).toBeInTheDocument();
   });
 
