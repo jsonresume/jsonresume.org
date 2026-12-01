@@ -1,5 +1,11 @@
 # @jsonresume/sample-data
 
+## 0.2.2
+
+### Patch Changes
+
+- 7bdca8c: Point `meta.canonical` in `complete-resume.json` at the file's current location instead of the archived `resume-schema` repository, where the URL returned 404.
+
 ## 0.2.1
 
 ### Patch Changes

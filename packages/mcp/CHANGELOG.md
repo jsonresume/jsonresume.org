@@ -1,5 +1,17 @@
 # @repo/mcp
 
+## 0.0.7
+
+### Patch Changes
+
+- @repo/accounts@0.0.3
+- @repo/ats@0.0.3
+- @repo/resume-editor@0.0.7
+- @repo/resume-formats@0.0.1
+- @repo/resume-versions@0.0.3
+- @repo/resume-import@0.0.6
+- @repo/job-digest@0.0.1
+
 ## 0.0.6
 
 ### Patch Changes
