@@ -18,19 +18,26 @@ export const McpActor = Context.Reference<Actor>('@repo/mcp/McpActor', {
   defaultValue: () => ({ kind: 'assistant', id: null, name: null }),
 });
 
-/** A tool call that can't be done; the message is for the agent and the user. */
+/**
+ * A tool call that can't be done; the message is for the agent and the
+ * user. `kind` names the failure for analytics, which never see the message
+ * (it can quote a resume).
+ */
 export class ToolError extends Schema.TaggedError<ToolError>()('ToolError', {
   message: Schema.String,
+  kind: Schema.optional(Schema.String),
 }) {}
 
-export const failWith = (message: string) => new ToolError({ message });
+export const failWith = (message: string, kind?: string) =>
+  new ToolError(kind === undefined ? { message } : { message, kind });
 
 /** The signed-in user, or a ToolError saying how to connect. */
 export const caller = Effect.gen(function* () {
   const user = yield* McpCaller;
   if (user) return user;
   return yield* failWith(
-    'Not signed in. Connect with OAuth, or an API key from https://jsonresume.org/dashboard/settings#api-keys'
+    'Not signed in. Connect with OAuth, or an API key from https://jsonresume.org/dashboard/settings#api-keys',
+    'not_signed_in'
   );
 });
 

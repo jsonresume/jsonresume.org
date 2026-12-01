@@ -16,7 +16,9 @@ const Reply = Schema.fromJsonString(
 );
 
 /** A tool's failure as its handler wrote it: { "_tag": "ImportFailed", ... }. */
-const Failure = Schema.fromJsonString(Schema.Struct({ _tag: Schema.String }));
+const Failure = Schema.fromJsonString(
+  Schema.Struct({ _tag: Schema.String, kind: Schema.optional(Schema.String) })
+);
 
 export interface Outcome {
   ok: boolean;
@@ -36,8 +38,8 @@ const message = (text: string) =>
 
 /**
  * Whether a tools/call worked, from its response: a JSON-RPC error
- * ("rpc_-32602"), a result marked isError (named by the failure's tag, else
- * "tool_error"), or a result. Undefined when the body isn't at hand (a
+ * ("rpc_-32602"), a result marked isError (named by the failure's tag and
+ * kind, "ToolError:no_variant", else "tool_error"), or a result. Undefined when the body isn't at hand (a
  * stream still open).
  */
 export const toolOutcome = (
@@ -59,7 +61,7 @@ export const toolOutcome = (
     ok: false,
     error: Option.match(failure, {
       onNone: () => 'tool_error',
-      onSome: (f) => f._tag.slice(0, 64),
+      onSome: (f) => (f.kind ? `${f._tag}:${f.kind}` : f._tag).slice(0, 64),
     }),
   };
 };

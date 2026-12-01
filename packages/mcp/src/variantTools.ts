@@ -97,11 +97,14 @@ export const VariantHandlers = VariantToolkit.toLayer(
             resume ?? (yield* accounts.currentResume(user.id)).resume;
           if (!isObject(base))
             return yield* failWith(
-              'There is no resume to copy yet: save one with save_resume, or pass resume.'
+              'There is no resume to copy yet: save one with save_resume, or pass resume.',
+              'no_resume'
             );
           const made = yield* variants
             .create(user.id, { name, resume: base, jobId: job_id ?? null })
-            .pipe(Effect.mapError((e) => failWith(e.reason)));
+            .pipe(
+              Effect.mapError((e) => failWith(e.reason, 'variant_refused'))
+            );
           return { ...info(user.username, made), resume: made.resume };
         }),
       get_variant: ({ slug }) =>
@@ -110,7 +113,8 @@ export const VariantHandlers = VariantToolkit.toLayer(
           const found = yield* variants.get(user.id, slug);
           if (!found)
             return yield* failWith(
-              `No variant ${slug}; list_variants lists them.`
+              `No variant ${slug}; list_variants lists them.`,
+              'no_variant'
             );
           return { ...info(user.username, found), resume: found.resume };
         }),
@@ -118,10 +122,15 @@ export const VariantHandlers = VariantToolkit.toLayer(
         Effect.gen(function* () {
           const user = yield* caller;
           if (!isObject(resume))
-            return yield* failWith('A resume is one JSON object.');
+            return yield* failWith(
+              'A resume is one JSON object.',
+              'not_object'
+            );
           const saved = yield* variants
             .save(user.id, slug, resume)
-            .pipe(Effect.mapError((e) => failWith(e.reason)));
+            .pipe(
+              Effect.mapError((e) => failWith(e.reason, 'variant_refused'))
+            );
           return info(user.username, saved);
         }),
       delete_variant: ({ slug }) =>
