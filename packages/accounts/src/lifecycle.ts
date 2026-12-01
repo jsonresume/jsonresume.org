@@ -1,6 +1,6 @@
 import { Clock, Config, Duration, Effect, Redacted, Schema } from 'effect';
 import { SqlClient } from 'effect/sql';
-import { accountsCore, UNVERIFIED_TTL } from './core';
+import { accountsCore, UNVERIFIED_RESUME_TTL, unverifiedHold } from './core';
 import { verifyLastCallEmail, verifyReminderEmail } from './emails';
 import { track } from '@repo/posthog';
 import { emailPrefs } from './emailPrefs';
@@ -28,12 +28,14 @@ export interface Candidate {
 const DAY = Duration.toMillis(Duration.days(1));
 /** A welcome later than this after confirming would be odd; skip it. */
 const WELCOME_WITHIN = Duration.toMillis(Duration.hours(2));
-const LOOKBACK = Duration.days(8);
+/** Long enough to reach every account still held unverified. */
+const LOOKBACK = Duration.sum(UNVERIFIED_RESUME_TTL, Duration.days(1));
 
 /**
  * Which email, if any, is due for an account now:
  * - unconfirmed: a fresh link after a day (the first runs out at 24 hours),
- *   and a last call the day before the account and its name are let go;
+ *   and a last call the day before the account and its name are let go
+ *   (after 7 days, or 30 with a resume saved: unverifiedHold);
  * - confirmed (or GitHub): a welcome, then one nudge if the page is still
  *   empty two days in. GitHub's private relay addresses get nothing.
  */
@@ -43,7 +45,7 @@ export function dueEmail(c: Candidate, now: Date): AccountEmail | undefined {
   const age = now.getTime() - c.createdAt.getTime();
   const confirmed = c.github || c.verifiedAt !== null;
   if (!confirmed) {
-    const ttl = Duration.toMillis(UNVERIFIED_TTL);
+    const ttl = Duration.toMillis(unverifiedHold(c.hasResume));
     if (age >= ttl) return undefined;
     if (age >= ttl - DAY)
       return sent.has('verify_last_call') ? undefined : 'verify_last_call';
@@ -121,7 +123,7 @@ export const lifecycleEmails = Effect.gen(function* () {
       const who = { to: c.email, username: c.username, site: siteUrl };
       const links = emailLinks(siteUrl, secret, c.userId, 'account');
       const heldUntil = new Date(
-        c.createdAt.getTime() + Duration.toMillis(UNVERIFIED_TTL)
+        c.createdAt.getTime() + Duration.toMillis(unverifiedHold(c.hasResume))
       );
       if (kind === 'welcome')
         return yield* mailer.send(welcomeEmail(who, c.hasResume, links));

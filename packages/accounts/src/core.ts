@@ -14,6 +14,11 @@ export const SESSION_TTL = Duration.days(30);
 const EMAIL_TOKEN_TTL = Duration.hours(24);
 /** Email accounts that never verify let go of their name after this. */
 export const UNVERIFIED_TTL = Duration.days(7);
+/** Or after this, with a resume saved in them: work isn't lost to a missed email. */
+export const UNVERIFIED_RESUME_TTL = Duration.days(30);
+/** How long an unverified account, and its name, are held. */
+export const unverifiedHold = (hasResume: boolean) =>
+  hasResume ? UNVERIFIED_RESUME_TTL : UNVERIFIED_TTL;
 
 export interface SignedIn {
   user: UserRecord;

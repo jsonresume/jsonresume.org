@@ -139,7 +139,13 @@ export class AccountStore extends Context.Service<
     account(userId: string): Effect.Effect<AccountRecord | undefined>;
     saveStoredResume(userId: string, resume: unknown): Effect.Effect<void>;
     setSource(userId: string, source: 'gist' | 'stored'): Effect.Effect<void>;
-    /** Delete email accounts left unverified since `before`; how many went. */
-    purgeUnverified(before: Date): Effect.Effect<number>;
+    /**
+     * Delete email accounts left unverified since `emptyBefore`, or since
+     * `resumeBefore` when a resume was saved in them; how many went.
+     */
+    purgeUnverified(
+      emptyBefore: Date,
+      resumeBefore: Date
+    ): Effect.Effect<number>;
   }
 >()('@repo/accounts/AccountStore') {}

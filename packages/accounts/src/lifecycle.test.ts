@@ -35,6 +35,13 @@ describe('dueEmail', () => {
     expect(dueEmail(candidate(), at(7 * DAY))).toBeUndefined();
   });
 
+  it('holds an unconfirmed account with a saved resume for 30 days', () => {
+    const saved = candidate({ hasResume: true, sent: ['verify_reminder'] });
+    expect(dueEmail(saved, at(6 * DAY + HOUR))).toBeUndefined();
+    expect(dueEmail(saved, at(29 * DAY + HOUR))).toBe('verify_last_call');
+    expect(dueEmail(saved, at(30 * DAY))).toBeUndefined();
+  });
+
   it('skips straight to the last call when the first reminder was missed', () => {
     expect(dueEmail(candidate(), at(6 * DAY + HOUR))).toBe('verify_last_call');
   });
