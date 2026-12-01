@@ -52,17 +52,23 @@ const bestOf = (words: ReadonlySet<string>, term: Term) => {
 const LEAD_SKILLS = 3;
 
 /**
- * How well an entry matches every term, or 0 when one is missing. A skill
+ * How well an entry matches every term, or 0 when one is missing (with
+ * `some`, how many terms it matches comes first instead). A skill
  * counts 3, one of the first listed 1 more, and the name or headline 2 on
  * top: with "python", a Python Developer comes before a wireless engineer
  * who lists it eighth (1,684 people list Python, and each used to tie).
  */
-const relevance = (entry: Entry, terms: ReadonlyArray<Term>) => {
+const relevance = (entry: Entry, terms: ReadonlyArray<Term>, some = false) => {
   let score = 0;
+  let found = 0;
   for (const term of terms) {
     const named = entry.skillKeys.has(term.key);
     const match = named ? 1 : bestOf(entry.words, term);
-    if (match === 0) return 0;
+    if (match === 0) {
+      if (some) continue;
+      return 0;
+    }
+    found += 1;
     const { name, label, username } = entry.listing;
     const skill = named ? 3 : 0;
     const lead = entry.skills
@@ -81,8 +87,25 @@ const relevance = (entry: Entry, terms: ReadonlyArray<Term>) => {
     const words = terms.map((t) => t.word).join(' ');
     if (said.includes(` ${words} `)) score += 4 * terms.length;
   }
-  return score;
+  return some && found > 0 ? found * 1000 + score : score;
 };
+
+/** Entries with a score above 0, best first. */
+const rank = (
+  all: ReadonlyArray<Entry>,
+  terms: ReadonlyArray<Term>,
+  some: boolean
+) =>
+  all
+    .map((entry) => ({ entry, score: relevance(entry, terms, some) }))
+    .filter((r) => r.score > 0)
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        b.entry.fullness - a.entry.fullness ||
+        newest(a.entry, b.entry)
+    )
+    .map((r) => r.entry);
 
 /** The listing with the skills a search matched shown first. */
 const matchedFirst = (entry: Entry, terms: ReadonlyArray<Term>) => {
@@ -132,7 +155,9 @@ export const popularSkills = (all: ReadonlyArray<Entry>, count = 16) => {
 /**
  * One page of people matching every word of the query, best matches first
  * (skills, then name and headline, then anywhere), fuller and newer
- * resumes breaking ties. With no query, the fullest resumes first.
+ * resumes breaking ties. With no query, the fullest resumes first. When
+ * nobody matches every word of a longer query, the people matching most
+ * of them, marked `partial` (2 in 10 two-word searches found nobody).
  */
 export const search = (
   all: ReadonlyArray<Entry>,
@@ -141,22 +166,15 @@ export const search = (
   page: number
 ): ExploreResults => {
   const terms = termsOf(query).map(termOf);
-  const ranked =
+  const every =
     terms.length === 0
       ? [...all].sort(
           (a, b) =>
             Math.round(b.fullness) - Math.round(a.fullness) || newest(a, b)
         )
-      : all
-          .map((entry) => ({ entry, score: relevance(entry, terms) }))
-          .filter((r) => r.score > 0)
-          .sort(
-            (a, b) =>
-              b.score - a.score ||
-              b.entry.fullness - a.entry.fullness ||
-              newest(a.entry, b.entry)
-          )
-          .map((r) => r.entry);
+      : rank(all, terms, false);
+  const partial = every.length === 0 && terms.length > 1;
+  const ranked = partial ? rank(all, terms, true) : every;
   const pageCount = Math.max(1, Math.ceil(ranked.length / PAGE_SIZE));
   const current = Math.min(Math.max(1, Math.floor(page) || 1), pageCount);
   return {
@@ -168,5 +186,6 @@ export const search = (
       .slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
       .map((e) => matchedFirst(e, terms)),
     popularSkills: [...popular],
+    ...(partial && ranked.length > 0 ? { partial: true } : {}),
   };
 };

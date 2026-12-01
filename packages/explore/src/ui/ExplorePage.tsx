@@ -46,7 +46,8 @@ export function ExplorePage({
   links: ExploreLinks;
 }) {
   const { query, people, total, page, pageCount, popularSkills } = results;
-  const opened = useExploreTracking(query, total, page, popularSkills);
+  const partial = results.partial === true;
+  const opened = useExploreTracking(query, total, page, popularSkills, partial);
   return (
     <>
       <Hero
@@ -85,7 +86,11 @@ export function ExplorePage({
               </ul>
             ) : null}
             <Text tone="muted" aria-live="polite">
-              {query
+              {partial
+                ? `Nobody matches every word of “${query}”. Closest: ${total.toLocaleString(
+                    'en'
+                  )} ${total === 1 ? 'person matches' : 'people match'} some.`
+                : query
                 ? `${total.toLocaleString('en')} ${
                     total === 1 ? 'person matches' : 'people match'
                   } “${query}”`

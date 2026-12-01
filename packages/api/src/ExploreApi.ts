@@ -29,6 +29,8 @@ export const ExploreResults = Schema.Struct({
   people: Schema.Array(ResumeListing),
   /** The skills most resumes list, to search by. */
   popularSkills: Schema.Array(Schema.String),
+  /** Nobody matched every word: these people match some of them. */
+  partial: Schema.optional(Schema.Boolean),
 });
 export type ExploreResults = typeof ExploreResults.Type;
 

@@ -31,7 +31,9 @@ export function useExploreTracking(
   query: string,
   total: number,
   page: number,
-  skills: ReadonlyArray<string>
+  skills: ReadonlyArray<string>,
+  /** Nobody matched every word, so these are the closest matches. */
+  partial = false
 ) {
   const skill = skillQuery(query, skills);
   useEffect(() => {
@@ -40,8 +42,9 @@ export function useExploreTracking(
       skills: skill,
       total,
       page,
+      partial,
     });
-  }, [query, skill, total, page]);
+  }, [query, skill, total, page, partial]);
 
   /** On the results: the card opened, by its place in the list. */
   return (event: MouseEvent<HTMLElement>) => {
@@ -55,6 +58,7 @@ export function useExploreTracking(
       skills: skill,
       rank: (page - 1) * PAGE_SIZE + index + 1,
       page,
+      partial,
     });
   };
 }

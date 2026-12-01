@@ -78,4 +78,26 @@ describe('ExplorePage', () => {
     );
     expect(screen.getByText('Nobody matches “cobol mars”')).toBeInTheDocument();
   });
+
+  it('says when the results are only the closest matches', () => {
+    render(
+      <ExplorePage
+        links={links}
+        results={{
+          query: 'rust cobol',
+          page: 1,
+          pageCount: 1,
+          total: 1,
+          people: [ada],
+          popularSkills: [],
+          partial: true,
+        }}
+      />
+    );
+    expect(
+      screen.getByText(
+        'Nobody matches every word of “rust cobol”. Closest: 1 person matches some.'
+      )
+    ).toBeInTheDocument();
+  });
 });
