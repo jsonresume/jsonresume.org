@@ -9,6 +9,7 @@ import {
 import { Exit } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
 import { useState } from 'react';
+import * as s from './authorize.css';
 import { ConsentMaker, ConsentScopes } from './ConsentScopes';
 import { LocalHandoff, useHandoff } from './LocalHandoff';
 import { Form, SubmitButton } from './shared';
@@ -38,6 +39,12 @@ function Problem({ text }: { text: string }) {
     </AuthCard>
   );
 }
+
+const Loading = () => (
+  <AuthCard title={TITLE}>
+    <Skeleton height="8rem" />
+  </AuthCard>
+);
 
 function Consent({
   request,
@@ -72,13 +79,8 @@ function Consent({
   ) {
     return <Problem text={UNSUPPORTED} />;
   }
-  if (!AsyncResult.isSuccess(client) || AsyncResult.isInitial(session)) {
-    return (
-      <AuthCard title={TITLE}>
-        <Skeleton height="8rem" />
-      </AuthCard>
-    );
-  }
+  if (!AsyncResult.isSuccess(client) || AsyncResult.isInitial(session))
+    return <Loading />;
   const here = `${window.location.pathname}${window.location.search}`;
   if (AsyncResult.isFailure(session)) {
     return (
@@ -186,13 +188,9 @@ export function AuthorizePage({ request }: { request: AuthorizeRequest }) {
   const isClient = useIsClient();
   return (
     <RegistryProvider>
-      {isClient ? (
-        <Authorize request={request} />
-      ) : (
-        <AuthCard title={TITLE}>
-          <Skeleton height="8rem" />
-        </AuthCard>
-      )}
+      <div className={s.page}>
+        {isClient ? <Authorize request={request} /> : <Loading />}
+      </div>
     </RegistryProvider>
   );
 }
