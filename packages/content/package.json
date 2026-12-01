@@ -13,7 +13,8 @@
     "./slugs": "./src/slugs.ts",
     "./pages": "./src/pages/index.ts",
     "./spec": "./src/spec.ts",
-    "./llms": "./src/llms.ts"
+    "./llms": "./src/llms.ts",
+    "./feed": "./src/feed.ts"
   },
   "sideEffects": [
     "**/*.css.ts"
