@@ -29,6 +29,7 @@ import * as s from './gallery.css';
 import { ThemeGrid, type ThemeLinks } from './ThemeGrid';
 import { GalleryPreview } from './GalleryPreview';
 import type { ThemePreviewProps } from './ThemePreview';
+import { useGalleryTracking } from './tracking';
 
 export interface ThemeGalleryProps extends ThemeLinks {
   /** More in the preview, under the theme's description. */
@@ -69,6 +70,16 @@ export function ThemeGallery({ details, ...links }: ThemeGalleryProps) {
   const [sort, setSort] = useAtom(themeSortAtom);
   const setOpen = useAtomSet(themeOpenAtom);
   const visible = useAtomValue(visibleThemesAtom);
+  const open = useAtomValue(themeOpenAtom);
+  useGalleryTracking({
+    open,
+    query,
+    style: tag,
+    layout,
+    color,
+    sort,
+    results: visible.length,
+  });
   // A filter's chip answers at once and the grid (up to 228 cards) follows:
   // re-rendering it inside the click made a tap take 216-424ms on a 4x
   // slowed CPU (INP), and 6.6s for one visitor.

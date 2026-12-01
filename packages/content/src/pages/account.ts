@@ -130,6 +130,8 @@ export const githubErrors: Record<string, string> = {
   github: 'GitHub sign-in didn’t finish. Try again.',
   'github-expired':
     'That sign-in took too long, or was opened twice. Try again.',
+  'github-cancelled':
+    'GitHub sign-in was cancelled. Continue with GitHub to try again, or use your email.',
   'github-down': 'GitHub isn’t answering. Try again in a minute.',
   'github-unavailable': 'GitHub sign-in isn’t set up on this server.',
 };
