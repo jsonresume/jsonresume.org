@@ -34,6 +34,9 @@ Rules worth knowing:
   `endDate` for a current position.
 - Unknown properties are allowed (`additionalProperties: true`), so tools can
   store their own data alongside the standard fields.
+- For the same reason, a misspelled field name (`startdate`, `postion`) still
+  validates, and the field you meant is silently missing. Validation can't
+  catch this; check field names against the table above.
 - For data with no standard field, use the optional `custom` object, allowed
   at the root, in `basics` and on every entry. Namespace keys by tool, e.g.
   `"custom": { "myTool": { "teamSize": 12 } }`. Themes don't render it.
