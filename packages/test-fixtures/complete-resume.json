@@ -281,7 +281,7 @@
     }
   ],
   "meta": {
-    "canonical": "https://github.com/jsonresume/resume-schema/blob/master/resume.json",
+    "canonical": "https://raw.githubusercontent.com/jsonresume/jsonresume.org/master/packages/sample-data/complete-resume.json",
     "version": "v1.0.0",
     "lastModified": "2024-01-01T00:00:00"
   }
