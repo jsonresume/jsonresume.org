@@ -19,9 +19,10 @@ const themeOf = (resume: Json): string | undefined => {
 };
 
 /**
- * The resume from Save it, when its owner came back without signing up
- * (one in four who reached sign-up from here left it within seconds):
- * back to its preview, in the theme they picked, instead of starting again.
+ * The resume last seen in the preview, when its owner came back without
+ * signing up (one in four who reached sign-up from here left it within
+ * seconds, and some who left the preview imported it again): back to its
+ * preview, in the theme they picked, instead of starting again.
  */
 export function PickUp() {
   const setResume = useAtomSet(startResumeAtom);

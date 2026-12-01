@@ -11,7 +11,7 @@ import {
 import { THEME_METADATA } from '@jsonresume/theme-metadata';
 import { useSignedInHint } from '@repo/api-client';
 import { AsyncResult } from 'effect/reactivity';
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useWide } from '../backup';
 import { writeStartDraft } from './draft';
 import { tidy } from './guided';
@@ -49,6 +49,12 @@ export function Preview() {
   const wide = useWide('(min-width: 48rem)');
   const clean = tidy(resume);
   const key = useSettledValue(JSON.stringify({ resume: clean, theme }), 300);
+  // Kept in this browser as soon as it's seen, not only on Save it: people
+  // who left here and came back imported the same resume again.
+  useEffect(() => {
+    writeStartDraft(withTheme(clean, theme));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
   const result = useAtomValue(startPreviewAtom(key));
   const last = useRef('');
   if (AsyncResult.isSuccess(result)) last.current = result.value;
