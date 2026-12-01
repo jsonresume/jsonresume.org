@@ -43,3 +43,10 @@ export const date = (iso: string) =>
     year: 'numeric',
     timeZone: 'UTC',
   });
+
+/**
+ * Who downloaded a resume. "Other" is a client naming no browser or tool
+ * (a bare "Mozilla/5.0 (…)"): almost always a script, so it says so.
+ */
+export const downloader = (s: string) =>
+  s === 'Other' ? 'Unidentified tool' : s;

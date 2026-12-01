@@ -1,6 +1,6 @@
 import { BarList, Card, CardContent, Grid } from '@jsonresume/ui';
 import type { Overview } from '@repo/api';
-import { count, country, label } from '../format';
+import { count, country, downloader, label } from '../format';
 
 type Rows = Overview['referrers'];
 
@@ -40,7 +40,7 @@ export function Breakdowns({ overview }: { overview: Overview }) {
     {
       title: 'Downloaded by',
       item: 'Browser or tool',
-      rows: items(overview.downloaders),
+      rows: items(overview.downloaders, downloader),
       unit: 'Downloads',
     },
   ];

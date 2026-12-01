@@ -9,7 +9,7 @@ import {
   Th,
 } from '@jsonresume/ui';
 import type { Overview } from '@repo/api';
-import { country, duration, label } from '../format';
+import { country, downloader, duration, label } from '../format';
 
 const kinds = {
   page: 'Page',
@@ -65,7 +65,7 @@ export function RecentViews({
                 <Td>{view.country ? country(view.country) : '—'}</Td>
                 <Td>
                   {(downloads
-                    ? view.browser
+                    ? view.browser && downloader(view.browser)
                     : [view.device && label(view.device), view.browser]
                         .filter(Boolean)
                         .join(' · ')) || '—'}
