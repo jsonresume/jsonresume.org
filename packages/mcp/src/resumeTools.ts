@@ -50,7 +50,8 @@ export const saveError = (e: { _tag: string; message?: string }) =>
       ? e.message ?? 'That is not a resume.'
       : e._tag === 'GistPermissionNeeded'
       ? 'Your page reads your resume from your GitHub gist, and GitHub has not let jsonresume.org write to it. Ask the user to allow it at https://jsonresume.org/dashboard/resume, or switch the source with set_resume_source.'
-      : 'GitHub did not answer, so the gist was not updated. Try again in a minute.'
+      : 'GitHub did not answer, so the gist was not updated. Try again in a minute.',
+    e._tag
   );
 
 /** Suggest instead of save: the person accepts or rejects it. */
@@ -137,7 +138,8 @@ export const ResumeHandlers = ResumeToolkit.toLayer(
           return yield* failWith(
             `Not saved: it would add schema problems. Fix these and save again:\n${added.join(
               '\n'
-            )}`
+            )}`,
+            'adds_schema_problems'
           );
         }
         if (options.propose) {
@@ -177,7 +179,8 @@ export const ResumeHandlers = ResumeToolkit.toLayer(
               : !Array.isArray(value)
           ) {
             return yield* failWith(
-              `${section} must be ${object ? 'an object' : 'an array'}.`
+              `${section} must be ${object ? 'an object' : 'an array'}.`,
+              'wrong_section_type'
             );
           }
           const { resume } = yield* current;

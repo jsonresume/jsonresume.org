@@ -67,6 +67,7 @@ describe('the MCP server', () => {
     const { call, send } = await connect(handler, key);
     expect((await call('import_resume', {})).isError).toBe(true);
     await send('tools/call', { name: 'no_such_tool', arguments: {} });
+    expect((await call('get_variant', { slug: 'nope' })).isError).toBe(true);
     const calls = events
       .filter((e) => e.event === 'mcp_tool_called')
       .map((e) => e.properties);
@@ -76,6 +77,12 @@ describe('the MCP server', () => {
       error: expect.stringMatching(/^[A-Za-z_]+$/),
     });
     expect(calls[1]).toMatchObject({ tool: 'no_such_tool', ok: false });
+    // A failure with a kind is named by it, never by its message.
+    expect(calls[2]).toMatchObject({
+      tool: 'get_variant',
+      ok: false,
+      error: 'ToolError:no_variant',
+    });
   });
 
   it('reports the OAuth app a client connected through', async () => {
