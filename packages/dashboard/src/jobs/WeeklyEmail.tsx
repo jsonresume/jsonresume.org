@@ -13,9 +13,9 @@ export function WeeklyEmail({
     <section className={s.section}>
       <h3 className={s.sectionTitle}>Weekly email</h3>
       <p className={s.sectionHint}>
-        On Mondays, up to five new jobs to apply for, decided as they are here.
-        No new ones that week, no email. Every email has a link that turns it
-        off.
+        On Mondays, up to five jobs to apply for from the last month of posts,
+        decided as they are here, none sent twice. Nothing new for you, no
+        email. Every email has a link that turns it off.
       </p>
       <Switch
         label="Email me new jobs that fit"

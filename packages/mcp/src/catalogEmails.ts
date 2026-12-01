@@ -6,7 +6,7 @@ export const emailTools: ReadonlyArray<McpToolInfo> = [
     name: 'get_email_settings',
     group: 'account',
     description:
-      'Which emails you get from jsonresume.org: accountEmails (a welcome, reminders to confirm your email, one nudge if your page stays empty) monthlyReport (early each month, who read your resume and where they came from, sent only when someone did) and weeklyJobs (a Monday email of new jobs that fit your resume). Password resets and sign-in links always come.',
+      'Which emails you get from jsonresume.org: accountEmails (a welcome, reminders to confirm your email, one nudge if your page stays empty) monthlyReport (early each month, who read your resume and where they came from, sent only when someone did) and weeklyJobs (a Monday email of jobs that fit your resume, none sent twice). Password resets and sign-in links always come.',
     writes: false,
   },
   {

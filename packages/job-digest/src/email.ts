@@ -32,8 +32,8 @@ export function digestEmail(
   const n = jobs.length;
   const subject =
     n === 1
-      ? `A new job that fits: ${jobs[0]?.title ?? ''}`
-      : `${n} new jobs that fit your resume`;
+      ? `A job that fits: ${jobs[0]?.title ?? ''}`
+      : `${n} jobs that fit your resume`;
   const applies = jobs.filter((job) => job.decision.verdict === 'apply').length;
   const { text, html } = compose({
     to: '',
@@ -44,9 +44,9 @@ export function digestEmail(
       .slice(0, 3)
       .map((job) => job.title)
       .join(' · '),
-    heading: n === 1 ? 'A new job for you' : `${n} new jobs for you`,
+    heading: n === 1 ? 'A job for you' : `${n} jobs for you`,
     intro: [
-      `New on the JSON Resume job board this week, decided against your resume and preferences${
+      `The best of this month’s Hacker News “Who is hiring?” posts for you, decided against your resume and preferences and not sent to you before${
         applies > 0 ? `: ${applies} to apply for` : ''
       }.`,
     ],

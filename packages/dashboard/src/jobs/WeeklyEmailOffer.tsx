@@ -38,8 +38,7 @@ export function WeeklyEmailOffer({
   if (state === 'on')
     return (
       <Callout tone="success">
-        On. New jobs to apply for will come on Mondays; every email can turn it
-        off.
+        On. Jobs to apply for will come on Mondays; every email can turn it off.
       </Callout>
     );
   const turnOn = async () => {
@@ -63,8 +62,8 @@ export function WeeklyEmailOffer({
     <Callout tone="brand" title="New jobs, by email">
       <Stack gap={3}>
         <Text as="span">
-          On Mondays, up to five new jobs to apply for, decided like these. No
-          new ones that week, no email.
+          On Mondays, up to five jobs to apply for from the last month of posts,
+          decided like these, none sent twice. Nothing new for you, no email.
         </Text>
         <Stack direction="row" wrap gap={2}>
           <Button
