@@ -23,7 +23,7 @@ Some accomplishments so far:
 - Over 1400 stars on the [resume CLI](https://github.com/jsonresume/resume-cli)
 - 97 issues created for the specification, [52 closed](https://github.com/jsonresume/resume-schema/issues?q=is%3Aissue+is%3Aclosed)
 - Built a [modular theme system](https://github.com/jsonresume/theme-manager) using npm for version management
-- Active [theme development](http://node-modules.com/search?q=jsonresume-theme-*) underway
+- Active [theme development](https://www.npmjs.com/search?q=keywords%3Ajsonresume-theme) underway
 - Progress made on [LinkedIn export](https://jmperezperez.com/linkedin-to-json-resume/)
 - Build your `resume.json` with a GUI, coming in the next few days ([screenshot](https://i.imgur.com/RYqIdUp.png))
 - Organized a [standards committee](/team)
