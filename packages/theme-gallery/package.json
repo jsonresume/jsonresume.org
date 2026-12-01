@@ -22,6 +22,7 @@
     "@jsonresume/theme-metadata": "workspace:*",
     "@jsonresume/ui": "workspace:*",
     "@repo/domain": "workspace:*",
+    "@repo/posthog": "workspace:*",
     "@repo/url-state": "workspace:*",
     "effect": "4.0.6"
   },

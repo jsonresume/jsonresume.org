@@ -69,6 +69,9 @@ export const GithubRoutes = HttpRouter.use((router) =>
     yield* router.add('GET', '/api/auth/callback/github', (request) =>
       Effect.gen(function* () {
         const url = new URL(request.url, site);
+        // Cancelled on GitHub's page: not an expired sign-in.
+        if (url.searchParams.get('error') === 'access_denied')
+          return go('/signin?error=github-cancelled');
         const started = yield* openOAuth(request.cookies[OAUTH_COOKIE]);
         const code = url.searchParams.get('code');
         if (
