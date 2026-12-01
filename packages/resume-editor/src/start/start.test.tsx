@@ -248,14 +248,30 @@ describe('the preview', () => {
       }
     )
   );
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    clearStartDraft();
+  });
 
   const at = (theme: string) =>
     render(
-      <RegistryProvider initialValues={[[startThemeAtom, theme]]}>
+      <RegistryProvider
+        initialValues={[
+          [startThemeAtom, theme],
+          [startResumeAtom, { basics: { name: 'Ada' } }],
+        ]}
+      >
         <Preview />
       </RegistryProvider>
     );
+
+  it('keeps the resume in this browser as soon as it is seen', () => {
+    const theme = START_THEMES[0] ?? 'elegant';
+    at(theme);
+    expect(readStartDraft()?.resume).toEqual(
+      withTheme({ basics: { name: 'Ada' } }, theme)
+    );
+  });
 
   it('says the listed themes read cleanly in applicant-tracking systems', () => {
     at(START_THEMES[0] ?? 'elegant');
