@@ -2,8 +2,9 @@ import { useAtomSet } from '@effect/atom-react';
 import { Button, Callout, Stack, Text } from '@jsonresume/ui';
 import type { JobPreferences } from '@repo/api';
 import { keys, saveJobPreferencesAtom } from '@repo/api-client';
+import { track } from '@repo/posthog/browser';
 import { Exit } from 'effect';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const DISMISSED = 'jr:weekly-email-offer';
 
@@ -33,6 +34,14 @@ export function WeeklyEmailOffer({
   const [state, setState] = useState<'offer' | 'busy' | 'on' | 'hidden'>(() =>
     dismissedHere() ? 'hidden' : 'offer'
   );
+  // Whether the offer is what keeps the email small (3 subscribers on
+  // 2026-12-01): how often it is seen, taken and put off.
+  const shown = !preferences.weeklyEmail && state === 'offer' && waiting > 0;
+  useEffect(() => {
+    if (shown) track('weekly_email_offer', { action: 'shown', waiting });
+    // Once per time it appears, not per change in the count.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shown]);
   if (preferences.weeklyEmail && state !== 'on') return null;
   if (state === 'hidden' || waiting === 0) return null;
   if (state === 'on')
@@ -49,6 +58,8 @@ export function WeeklyEmailOffer({
       reactivityKeys: keys.jobs,
     });
     setState(Exit.isSuccess(exit) ? 'on' : 'offer');
+    if (Exit.isSuccess(exit))
+      track('weekly_email_offer', { action: 'accepted', waiting });
   };
   const notNow = () => {
     try {
@@ -57,6 +68,7 @@ export function WeeklyEmailOffer({
       // Private mode: it just shows again next time.
     }
     setState('hidden');
+    track('weekly_email_offer', { action: 'dismissed', waiting });
   };
   return (
     <Callout tone="brand" title="New jobs, by email">
