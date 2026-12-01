@@ -1,5 +1,12 @@
 # @jsonresume/theme-kit
 
+## 1.2.2
+
+### Patch Changes
+
+- Updated dependencies [7bdca8c]
+  - @jsonresume/sample-data@0.2.2
+
 ## 1.2.1
 
 ### Patch Changes

@@ -1,5 +1,14 @@
 # @repo/resume-editor
 
+## 0.0.7
+
+### Patch Changes
+
+- Updated dependencies [7bdca8c]
+  - @jsonresume/sample-data@0.2.2
+  - @repo/ats@0.0.3
+  - @repo/resume-formats@0.0.1
+
 ## 0.0.6
 
 ### Patch Changes

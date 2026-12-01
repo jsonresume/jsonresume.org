@@ -1,5 +1,11 @@
 # @repo/accounts
 
+## 0.0.3
+
+### Patch Changes
+
+- @repo/resume-versions@0.0.3
+
 ## 0.0.2
 
 ### Patch Changes

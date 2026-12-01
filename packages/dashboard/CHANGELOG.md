@@ -1,5 +1,12 @@
 # @repo/dashboard
 
+## 0.0.7
+
+### Patch Changes
+
+- @repo/ats@0.0.3
+- @repo/auth-pages@0.0.7
+
 ## 0.0.6
 
 ### Patch Changes

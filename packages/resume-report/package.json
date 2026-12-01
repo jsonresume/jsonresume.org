@@ -1,6 +1,6 @@
 {
   "name": "@repo/resume-report",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "private": true,
   "description": "The monthly resume report email: how many people read your resume and where they came from, sent early each month when someone did",
   "type": "module",
