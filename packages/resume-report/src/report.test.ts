@@ -84,6 +84,8 @@ describe('the email', () => {
     expect(mail.text).toContain('12 readers (up from 4)');
     expect(mail.text).toContain('24 page views');
     expect(mail.text).toContain('1m 20s typical read');
+    // Downloads are mostly collectors: not counted as readers' interest.
+    expect(mail.text).not.toContain('downloads');
     expect(mail.text).toContain(
       'Where they came from: google.com (9), Direct (5) and github.com (2).'
     );
