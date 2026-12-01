@@ -24,6 +24,8 @@ export interface PageHeadInput {
   jsonLd?: ReadonlyArray<JsonLd>;
   /** The link-preview image, a path here, with its size; else the site's card. */
   image?: { path: string; width: number; height: number };
+  /** A feed of this page's content, as a path here (the blog's Atom feed). */
+  feed?: { title: string; path: string };
 }
 
 /**
@@ -39,6 +41,7 @@ export function pageHead({
   crumb,
   jsonLd = [],
   image = { path: '/og.png', width: 1200, height: 630 },
+  feed,
 }: PageHeadInput) {
   const fullTitle = /JSON Resume/.test(title)
     ? title
@@ -68,7 +71,19 @@ export function pageHead({
       { name: 'twitter:title', content: fullTitle },
       { name: 'twitter:description', content: description },
     ],
-    links: url ? [{ rel: 'canonical', href: url }] : [],
+    links: [
+      ...(url ? [{ rel: 'canonical', href: url }] : []),
+      ...(feed
+        ? [
+            {
+              rel: 'alternate',
+              type: 'application/atom+xml',
+              title: feed.title,
+              href: `${siteUrl}${feed.path}`,
+            },
+          ]
+        : []),
+    ],
     scripts: [...jsonLd, ...trail].map((data) => ({
       type: 'application/ld+json',
       // JSON that can't close the script tag it sits in.

@@ -5,6 +5,9 @@ import { blogPosting, pageHead, paths } from '@repo/site';
 import { createRoute, notFound } from '@tanstack/react-router';
 import { siteRoute } from './root';
 
+/** The blog's Atom feed (served by server/blogFeed.ts). */
+const BLOG_FEED = { title: 'JSON Resume blog', path: '/blog/feed.xml' };
+
 export const blogRoute = createRoute({
   getParentRoute: () => siteRoute,
   path: paths.blog,
@@ -14,6 +17,7 @@ export const blogRoute = createRoute({
       title: 'Blog',
       description: 'Announcements and notes from the JSON Resume project.',
       path: paths.blog,
+      feed: BLOG_FEED,
     }),
 }).lazy(() => import('./blog.lazy').then((m) => m.IndexRoute));
 
@@ -39,6 +43,7 @@ export const postRoute = createRoute({
       type: 'article',
       parents: [{ name: 'Blog', path: paths.blog }],
       jsonLd: [blogPosting({ ...post, path })],
+      feed: BLOG_FEED,
     });
   },
 }).lazy(() => import('./blog.lazy').then((m) => m.PostRoute));
