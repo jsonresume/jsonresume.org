@@ -18,7 +18,7 @@ Here is what's new.
 Signed in, the [editor](/dashboard/editor) shows your resume beside a live preview in any theme. It also gives you:
 
 - **Version history**, with who saved each version, a diff, and restore.
-- **Versions for a job**, each at its own address: `/@you/<slug>`.
+- **Versions for a job**, each at its own address: `/@you/frontend-engineer`.
 - **An ATS check** whose every issue takes you straight to the field.
 - **Private details.** Your email, phone or street address can stay off your public page, or the whole page can stay private while you keep using your account.
 - **Older field names.** The editor offers to rename fields written with their pre-1.0 names.
