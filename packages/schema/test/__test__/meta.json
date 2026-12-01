@@ -7,7 +7,7 @@
   },
   "canonicalValid": {
     "meta": {
-      "canonical": "https://raw.githubusercontent.com/jsonresume/resume-schema/master/resume.json"
+      "canonical": "https://raw.githubusercontent.com/jsonresume/jsonresume.org/master/packages/schema/sample.resume.json"
     }
   },
   "canonicalInvalid": {
