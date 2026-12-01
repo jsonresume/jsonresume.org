@@ -122,8 +122,20 @@ export const resumeSaving = (gist: Effect.Success<typeof gistSync>) =>
           message: 'Link GitHub first to use your gist.',
         });
       }
+      // Leaving the gist with nothing saved here yet: what the gist holds now
+      // becomes the copy here (people asked to switch right after saving to
+      // their gist, and were told to upload a resume first).
       if (source === 'stored' && !account?.hasStoredResume) {
-        return yield* new InvalidResume({ message: 'Upload a resume first.' });
+        const found = yield* store.resumeOf(userId);
+        const fresh = found?.gistId
+          ? yield* gist.readGist(userId, found.gistId)
+          : undefined;
+        const resume = fresh ?? found?.mirror;
+        if (!Predicate.isObject(resume) || Array.isArray(resume))
+          return yield* new InvalidResume({
+            message: 'Upload a resume first.',
+          });
+        yield* store.saveStoredResume(userId, resume);
       }
       yield* store.setSource(userId, source);
     });

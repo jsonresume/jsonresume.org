@@ -157,4 +157,34 @@ describe('saving to the gist', () => {
       })
     );
   });
+
+  it('keeps what the gist holds when the page leaves it with nothing saved here', async () => {
+    const { run, gists } = accountsStack();
+    gists.owners.set('tok', 5);
+    gists.gists.set('g5', { ownerId: 5, content: '{}' });
+    await run(
+      Effect.gen(function* () {
+        const accounts = yield* Accounts;
+        const profiles = yield* Profiles;
+        yield* profiles.resume('ghosty' as Username); // the ghost, mirroring gist g5
+        const result = yield* accounts.githubSignIn(ghosty('tok'));
+        if (result._tag !== 'SignedIn') throw new Error('expected sign-in');
+        const id = result.user.id;
+        yield* accounts.saveResume(id, { basics: { name: 'Ada' } }, userActor);
+        expect((yield* accounts.account(id))?.hasStoredResume).toBe(false);
+
+        yield* accounts.setSource(id, 'stored');
+        const account = yield* accounts.account(id);
+        expect(account).toMatchObject({
+          source: 'stored',
+          hasStoredResume: true,
+        });
+        // The gist is left alone, and the page reads the copy here.
+        gists.gists.set('g5', { ownerId: 5, content: '{"basics":{}}' });
+        expect((yield* accounts.currentResume(id)).resume).toEqual({
+          basics: { name: 'Ada' },
+        });
+      })
+    );
+  });
 });
