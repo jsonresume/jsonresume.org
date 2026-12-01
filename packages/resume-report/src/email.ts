@@ -70,9 +70,9 @@ export function reportEmail(
     ...(totals.medianSeconds > 0
       ? [{ value: duration(totals.medianSeconds), label: 'typical read' }]
       : []),
-    ...(totals.dataReads > 0
-      ? [{ value: count(totals.dataReads), label: 'downloads' }]
-      : []),
+    // No downloads: in the 30 days to 2026-12-01, 40,704 of 42,640 were
+    // collectors and API keys, not browsers, and some of the rest only pose
+    // as one. A count here reads as recruiters; the dashboard names them.
   ];
   const from = listed(overview.referrers);
   const where = listed(overview.countries, country);
