@@ -1,5 +1,31 @@
-import { Config, Context, Effect, Layer, Option, Redacted } from 'effect';
-import { FetchHttpClient, HttpClient, HttpClientRequest } from 'effect/http';
+import {
+  Config,
+  Context,
+  Duration,
+  Effect,
+  Layer,
+  Option,
+  Redacted,
+  Schedule,
+  Semaphore,
+} from 'effect';
+import {
+  FetchHttpClient,
+  HttpClient,
+  HttpClientError,
+  HttpClientRequest,
+} from 'effect/http';
+
+/**
+ * Resend allows a few requests a second per account: sent one at a time this
+ * far apart, and a refused one (429) retried, a batch like the monthly
+ * report (59 in 4s on 2026-12-01, 20 refused) all arrives.
+ */
+export const SEND_GAP = Duration.millis(600);
+const RETRY = Schedule.exponential(Duration.seconds(1));
+const refused = (error: unknown) =>
+  error instanceof HttpClientError.HttpClientError &&
+  error.response?.status === 429;
 
 export interface Mail {
   to: string;
@@ -42,31 +68,36 @@ export class Mailer extends Context.Service<
         Config.withDefault('JSON Resume <no-reply@jsonresume.org>')
       );
       if (Option.isNone(key)) return Mailer.log;
-      return Layer.effect(
-        Mailer,
-        Effect.gen(function* () {
-          const client = HttpClient.filterStatusOk(
-            yield* HttpClient.HttpClient
-          );
-          return Mailer.of({
-            enabled: true,
-            send: (mail) =>
-              HttpClientRequest.post('https://api.resend.com/emails').pipe(
-                HttpClientRequest.bearerToken(Redacted.value(key.value)),
-                HttpClientRequest.bodyJsonUnsafe({ from, ...mail }),
-                client.execute,
-                Effect.asVoid,
-                // A failed send is logged; the person can ask for another link.
-                Effect.catch((error) =>
-                  Effect.logError('Email failed to send', {
-                    to: mail.to,
-                    error: String(error),
-                  })
-                )
-              ),
-          });
-        })
-      ).pipe(Layer.provide(FetchHttpClient.layer));
+      return Layer.effect(Mailer, resendMailer(key.value, from)).pipe(
+        Layer.provide(FetchHttpClient.layer)
+      );
     })
   );
 }
+
+/** Sending through Resend with the HTTP client given (tests pass a fake). */
+export const resendMailer = (key: Redacted.Redacted, from: string) =>
+  Effect.gen(function* () {
+    const client = HttpClient.filterStatusOk(yield* HttpClient.HttpClient);
+    const turns = yield* Semaphore.make(1);
+    return Mailer.of({
+      enabled: true,
+      send: (mail) =>
+        HttpClientRequest.post('https://api.resend.com/emails').pipe(
+          HttpClientRequest.bearerToken(Redacted.value(key)),
+          HttpClientRequest.bodyJsonUnsafe({ from, ...mail }),
+          client.execute,
+          Effect.retry({ schedule: RETRY, times: 4, while: refused }),
+          Effect.asVoid,
+          Effect.ensuring(Effect.sleep(SEND_GAP)),
+          turns.withPermits(1),
+          // A failed send is logged; the person can ask for another link.
+          Effect.catch((error) =>
+            Effect.logError('Email failed to send', {
+              to: mail.to,
+              error: String(error),
+            })
+          )
+        ),
+    });
+  });
