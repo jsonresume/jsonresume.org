@@ -42,7 +42,7 @@ export const problems: Record<
     file === 'resume.json'
       ? {
           title: `@${username} hasn’t published a resume`,
-          body: `We looked for a public gist with a file named \`resume.json\` on ${username}’s GitHub account and didn’t find one.`,
+          body: `We looked for a public gist with a file named \`resume.json\` on ${username}’s GitHub account and didn’t find one. A secret gist can’t be seen here; you can make it public from its page on GitHub.`,
         }
       : {
           title: `@${username} has no ${file}`,
