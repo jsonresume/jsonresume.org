@@ -42,4 +42,3 @@ A bunch of people have already migrated to the new system and we believe it to b
 - [https://registry.jsonresume.org/jmondragon](https://registry.jsonresume.org/jmondragon)
 - [https://registry.jsonresume.org/beeman](https://registry.jsonresume.org/beeman)
 - [https://registry.jsonresume.org/rolandnsharp](https://registry.jsonresume.org/rolandnsharp)
-- [https://registry.jsonresume.org/pmrourkie](https://registry.jsonresume.org/pmrourkie)

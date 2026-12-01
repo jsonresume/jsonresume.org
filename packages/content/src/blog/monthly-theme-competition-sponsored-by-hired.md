@@ -16,8 +16,6 @@ Thanks to some talented developers, we already have a variety of great themes. B
 
 When we launched JSON Resume, many companies reached out to offer their support. One of these companies, [Hired.com](https://hired.com/?utm_source=sponsor&utm_medium=jsonresume), loved the idea of a portable resume format. We are proud to have them as our sponsor, and believe they are at the frontier of modern hiring practices. They not only give developers more of a say in the hiring process but also dramatically expand the total number of possible opportunities.
 
-[![Hired](https://dmrxx81gnj0ct.cloudfront.net/assets/hired-square-b21c3bb015f0de89a42ecdbb8f2a994a.png)](https://hired.com/?utm_source=sponsor&utm_medium=jsonresume)
-
 > Hired connects talented technical jobseekers like you with top tech companies — everything from large public companies to early-stage startups. Join to get transparent, upfront job offers and find an opportunity you love.
 
 Visit the [themes page](/themes) to vote for your favorite.
