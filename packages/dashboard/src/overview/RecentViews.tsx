@@ -17,6 +17,7 @@ const kinds = {
   yaml: 'YAML',
   txt: 'Text',
   docx: 'Word',
+  pdf: 'PDF',
 } as const;
 
 /** The latest page views, or downloads, newest first. */
