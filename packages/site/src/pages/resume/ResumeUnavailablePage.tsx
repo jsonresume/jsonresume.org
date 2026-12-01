@@ -10,6 +10,8 @@ import {
 } from '@jsonresume/ui';
 import { gettingStarted, resumeHosting } from '@repo/content/pages';
 import type { ResumeProblem } from '@repo/domain';
+import { track } from '@repo/posthog/browser';
+import { useEffect } from 'react';
 import { InlineMarkdown } from '../../InlineMarkdown';
 import { paths, resumeUrl as resumePath } from '../../links';
 import { SiteLink } from '../../SiteLink';
@@ -120,6 +122,11 @@ function Actions({ problem }: { problem: ResumeProblem }) {
 /** /@username when there is no resume to show: what happened, what to do. */
 export function ResumeUnavailablePage({ problem }: { problem: ResumeProblem }) {
   const copy = resumeHosting.problems[problem.kind](problem);
+  // Which problems people meet at /@name (a page view alone can't tell
+  // a missing gist from a typo), to see which copy is worth improving.
+  useEffect(() => {
+    track('resume_unavailable', { problem: problem.kind });
+  }, [problem.kind]);
   const detail =
     problem.kind === 'not-json' || problem.kind === 'not-object'
       ? problem.message

@@ -42,7 +42,7 @@ export const gistSteps: Step[] = [
   },
   {
     title: 'Save it as a Gist',
-    body: 'Create a public [GitHub Gist](https://gist.github.com) with one file named `resume.json`.',
+    body: 'Create a public [GitHub Gist](https://gist.github.com) with one file named `resume.json`. GitHub’s main button makes a secret gist, which we can’t see: open the menu beside it and choose **Create public gist**.',
   },
   {
     title: 'Open your page',
