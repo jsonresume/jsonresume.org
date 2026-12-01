@@ -11,7 +11,7 @@ export const ExploreToolkit = Toolkit.make(
     parameters: Schema.Struct({
       query: optional(
         Schema.String,
-        'Words that must all match: skills, a role, a place, a name or an employer, e.g. "rust berlin"'
+        'Words to match, all of them if anyone has them: skills, a role, a place, a name or an employer, e.g. "rust berlin"'
       ),
       page: optional(Count),
     }),

@@ -172,3 +172,33 @@ describe('ranking', () => {
     ).toEqual(['phrase', 'apart']);
   });
 });
+
+describe('when nobody matches every word', () => {
+  const all = [
+    person('both', ['Rust', 'Go', 'Kafka']),
+    person('rust', ['Rust', 'Linux']),
+    person('go', ['Go', 'Kafka']),
+    person('none', ['Excel']),
+  ].flatMap((e) => e ?? []);
+
+  it('shows who matches the most words, marked partial', () => {
+    const results = search(all, [], 'rust kafka cobol', 1);
+    expect(results.partial).toBe(true);
+    const names = results.people.map((p) => p.username);
+    // Two words before one; nobody with none.
+    expect(names[0]).toBe('both');
+    expect([...names].sort()).toEqual(['both', 'go', 'rust']);
+  });
+
+  it('is not partial when someone matches every word', () => {
+    const results = search(all, [], 'rust kafka', 1);
+    expect(results.partial).toBeUndefined();
+    expect(results.people.map((p) => p.username)).toEqual(['both']);
+  });
+
+  it('finds nobody for one word nobody has', () => {
+    const results = search(all, [], 'cobol', 1);
+    expect(results.partial).toBeUndefined();
+    expect(results.total).toBe(0);
+  });
+});
