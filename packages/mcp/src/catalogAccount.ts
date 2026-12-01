@@ -20,7 +20,7 @@ export const accountTools: ReadonlyArray<McpToolInfo> = [
     name: 'set_resume_source',
     group: 'account',
     description:
-      'Choose where your page reads your resume from: your GitHub gist ("gist") or the copy saved on jsonresume.org ("stored").',
+      'Choose where your page reads your resume from: your GitHub gist ("gist") or the copy saved on jsonresume.org ("stored"). Switching to "stored" with nothing saved there yet copies what the gist holds now; the gist itself is left as it is.',
     writes: true,
   },
   {
