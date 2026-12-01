@@ -6,7 +6,7 @@ claims the ghost at their login, or picks a name if an account holds it;
 linking GitHub merges that ghost into the account as a redirect. Sessions
 are random tokens stored hashed; passwords are scrypt; verification links
 come by email (`Mailer`: Resend with `RESEND_API_KEY`, otherwise logged).
-Unverified email accounts give their name back after 7 days.
+Unverified email accounts give their name back after 7 days, or 30 when a resume was saved in them.
 
 Account emails (`lifecycle.ts`, sent every five minutes by `AccountJobs` in
 `@repo/api-server`) go to accounts made in the last eight days, each kind at

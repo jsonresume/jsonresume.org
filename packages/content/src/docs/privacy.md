@@ -40,7 +40,7 @@ They process data only to provide those services to us.
 
 ## How long we keep it
 
-Your account and everything in it are kept until you delete your account. Deleting it (in [Settings](/dashboard/settings)) removes your account, saved resume, reader statistics, job marks, keys and connected apps at once, and frees your username. Accounts whose email address is never confirmed are deleted after 7 days. Database backups are kept for 30 days, so deleted data is gone from them within 30 days too. Copies of gist resumes shown without an account are refreshed from GitHub and go when the gist goes.
+Your account and everything in it are kept until you delete your account. Deleting it (in [Settings](/dashboard/settings)) removes your account, saved resume, reader statistics, job marks, keys and connected apps at once, and frees your username. Accounts whose email address is never confirmed are deleted after 7 days, or after 30 days if a resume was saved in them. Database backups are kept for 30 days, so deleted data is gone from them within 30 days too. Copies of gist resumes shown without an account are refreshed from GitHub and go when the gist goes.
 
 ## Your choices
 

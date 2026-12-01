@@ -31,7 +31,7 @@ import {
   normalName,
   refuseSignIn,
   unreachable,
-  UNVERIFIED_TTL,
+  unverifiedHold,
   type SignedIn,
 } from './core';
 import { gistSync } from './gistSync';
@@ -185,12 +185,12 @@ const make = Effect.gen(function* () {
     restoreVersion,
     setSource,
     emailDelivery: mailer.enabled,
-    /** Free the names of email accounts never verified within UNVERIFIED_TTL. */
+    /** Free the names of email accounts never verified within their hold. */
     purgeUnverified: Effect.gen(function* () {
       const now = yield* Clock.currentTimeMillis;
-      return yield* store.purgeUnverified(
-        new Date(now - Duration.toMillis(UNVERIFIED_TTL))
-      );
+      const before = (hasResume: boolean) =>
+        new Date(now - Duration.toMillis(unverifiedHold(hasResume)));
+      return yield* store.purgeUnverified(before(false), before(true));
     }),
   };
 });
