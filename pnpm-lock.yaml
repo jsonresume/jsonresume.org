@@ -4208,6 +4208,9 @@ importers:
       '@repo/domain':
         specifier: workspace:*
         version: link:../domain
+      '@repo/posthog':
+        specifier: workspace:*
+        version: link:../posthog
       '@repo/url-state':
         specifier: workspace:*
         version: link:../url-state

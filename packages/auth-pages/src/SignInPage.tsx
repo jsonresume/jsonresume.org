@@ -9,7 +9,7 @@ import {
 } from '@repo/api-client';
 import { account } from '@repo/content/pages';
 import { track } from '@repo/posthog/browser';
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import {
   ErrorNote,
   Form,
@@ -39,6 +39,9 @@ function SignInForm({ next, error, signUpLink, forgotLink }: SignInPageProps) {
   // first render matches that HTML.
   const githubError =
     useIsClient() && error ? account.githubErrors[error] : undefined;
+  useEffect(() => {
+    if (githubError && error) track('github_sign_in_failed', { reason: error });
+  }, [githubError, error]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

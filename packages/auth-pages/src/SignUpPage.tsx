@@ -64,8 +64,11 @@ function SignUpForm({ next, signInLink }: SignUpPageProps) {
     // A new email account has no resume yet: land where one is made (import,
     // blank or example). From the overview, 21 of 22 such accounts in 30
     // days to 2026-11-23 never made one.
-    if (tag === undefined)
+    if (tag === undefined) {
+      // The server's user_signed_up can't tell where the sign-up began.
+      track('sign_up_completed', { method: 'password', from_start: fromStart });
       return window.location.assign(safeNext(next, NEW_ACCOUNT_HOME));
+    }
     setBusy(false);
     const reason = usernameReason(exit);
     track('sign_up_failed', { reason: reason ?? tag ?? 'default' });

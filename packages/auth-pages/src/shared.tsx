@@ -9,6 +9,7 @@ import {
 import { usernameCheckAtom, useIsClient } from '@repo/api-client';
 import { useAtomValue } from '@effect/atom-react';
 import { account } from '@repo/content/pages';
+import { track } from '@repo/posthog/browser';
 import { AsyncResult } from 'effect/reactivity';
 import type { FormHTMLAttributes, ReactNode } from 'react';
 
@@ -54,7 +55,15 @@ export function GithubButton({
   });
   return (
     <Button asChild variant="ink" fullWidth>
-      <a href={`/api/auth/github?${query}`}>
+      <a
+        href={`/api/auth/github?${query}`}
+        onClick={() =>
+          track('github_auth_started', {
+            intent,
+            from_start: kept?.includes('start=1') ?? false,
+          })
+        }
+      >
         <GithubIcon />
         {label}
       </a>
