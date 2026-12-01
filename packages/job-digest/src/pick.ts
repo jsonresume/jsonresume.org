@@ -2,12 +2,18 @@ import type { DecidedJob } from '@repo/api';
 
 /** At most this many jobs in one email. */
 export const DIGEST_SIZE = 5;
-/** New means posted within this many days (a little over a week). */
-export const NEW_DAYS = 8;
+/**
+ * How far back a job can be posted and still be sent: a month, one
+ * "Who is hiring?" thread. Nearly every post lands in a thread's first
+ * days, so a one-week window left most Mondays empty and made anyone who
+ * turned the email on mid-month wait for the next thread. Each week sends
+ * the best jobs not yet sent instead.
+ */
+export const RECENT_DAYS = 31;
 
 /**
  * The jobs one email carries: unmarked apply jobs, then stretch, posted in
- * the last NEW_DAYS and never sent before, in the dashboard's order (best
+ * the last RECENT_DAYS and never sent before, in the dashboard's order (best
  * value first within each verdict).
  */
 export function pickJobs(
@@ -15,7 +21,7 @@ export function pickJobs(
   sent: ReadonlySet<number>,
   now: Date
 ): ReadonlyArray<DecidedJob> {
-  const since = now.getTime() - NEW_DAYS * 24 * 60 * 60 * 1000;
+  const since = now.getTime() - RECENT_DAYS * 24 * 60 * 60 * 1000;
   const fresh = jobs.filter(
     (job) =>
       job.mark === null &&

@@ -68,7 +68,7 @@ describe('which jobs the email carries', () => {
     const picked = pickJobs(
       [
         job(1, 'apply', 90, { mark: 'interested' }),
-        job(2, 'apply', 80, { postedAt: daysAgo(20) }),
+        job(2, 'apply', 80, { postedAt: daysAgo(40) }),
         job(3, 'apply', 70),
         job(4, 'apply', 60),
       ],
@@ -76,6 +76,15 @@ describe('which jobs the email carries', () => {
       now
     );
     expect(picked.map((j) => j.id)).toEqual([4]);
+  });
+
+  it('still sends a job from earlier in the month that was never sent', () => {
+    const picked = pickJobs(
+      [job(1, 'apply', 90, { postedAt: daysAgo(20) })],
+      new Set(),
+      now
+    );
+    expect(picked.map((j) => j.id)).toEqual([1]);
   });
 
   it(`sends at most ${DIGEST_SIZE}`, () => {
@@ -96,7 +105,7 @@ describe('the email', () => {
   );
 
   it('links each job and the way out', () => {
-    expect(email.subject).toBe('2 new jobs that fit your resume');
+    expect(email.subject).toBe('2 jobs that fit your resume');
     expect(email.text).toContain('Apply: Engineer 7');
     expect(email.text).toContain('Acme · Remote · $150k');
     expect(email.text).toContain('https://jsonresume.org/jobs/7');
