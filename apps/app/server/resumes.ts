@@ -12,6 +12,7 @@ import { Effect, type Layer, ManagedRuntime } from 'effect';
 import { randomUUID } from 'node:crypto';
 import type { RouterContext } from '../src/routes/root';
 import { bareName } from './bareNames';
+import { familiarPath } from './familiarPaths';
 import { strayPunctuation } from './strayPunctuation';
 import { isOwner } from './owner';
 import { gateRead } from './readers';
@@ -117,10 +118,11 @@ export function createResumeHandler<E>(
 
   /**
    * After everything else missed: a link with a sentence's punctuation on
-   * its end (strayPunctuation), or /name without the @ (bareNames).
+   * its end (strayPunctuation), another site's page name such as /login
+   * (familiarPaths), or /name without the @ (bareNames).
    */
   const bare = (request: Request) =>
-    Promise.resolve(strayPunctuation(request)).then(
+    Promise.resolve(strayPunctuation(request) ?? familiarPath(request)).then(
       (moved) => moved ?? runtime.runPromise(bareName(request))
     );
 
