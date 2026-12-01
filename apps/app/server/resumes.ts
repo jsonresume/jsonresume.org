@@ -23,13 +23,17 @@ export type Render = (
   context: RouterContext
 ) => Promise<Response>;
 
-/** Count a .json, .yaml, .txt or .docx read; themed pages count themselves. */
+/**
+ * Count a .json, .yaml, .txt, .docx or .pdf read, not by its signed-in
+ * owner (as page views aren't); themed pages count themselves.
+ */
 const recordRead = (
   read: NonNullable<Extract<ResumeOutcome, { _tag: 'Respond' }>['read']>,
   request: Request,
   reader?: string
 ) =>
   Effect.gen(function* () {
+    if (yield* isOwner(request, read.username)) return;
     const analytics = yield* Analytics;
     yield* analytics.view(
       {

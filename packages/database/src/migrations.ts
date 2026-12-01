@@ -5,6 +5,7 @@ import { emailMigrations } from './emailMigrations';
 import { importMigrations } from './importMigrations';
 import { pageMigrations } from './pageMigrations';
 import { laterMigrations } from './laterMigrations';
+import { viewMigrations } from './viewMigrations';
 
 /**
  * Every schema change, run once each, in order, at startup. Tables live in
@@ -436,4 +437,5 @@ export const migrations: Record<
   ...importMigrations,
   ...emailMigrations,
   ...pageMigrations,
+  ...viewMigrations,
 };

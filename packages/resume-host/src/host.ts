@@ -126,7 +126,7 @@ export const resumeOutcome = Effect.fn('resumeOutcome')(function* (
   // Files point search engines at the page (see withCanonicalLink).
   const asFile = (response: Response) => withCanonicalLink(response, username);
   if (format === 'qr') return respond(asFile(yield* qrResponse(username)));
-  // A download like .json, counted the same way.
+  // A download like .json, counted the same way (so is .pdf, below).
   if (format === 'docx')
     return respond(
       asFile(
@@ -164,13 +164,13 @@ export const resumeOutcome = Effect.fn('resumeOutcome')(function* (
                 username,
                 theme
               ),
-              {
-                headers: headers('text/html; charset=utf-8'),
-              }
+              { headers: headers('text/html; charset=utf-8') }
             )
           )
     ),
-    Effect.map((response) => respond(response)),
+    Effect.map((r) =>
+      respond(r, format === 'pdf' ? { username, format } : undefined)
+    ),
     Effect.catchTags({
       PdfFailed: (e) =>
         Effect.as(
