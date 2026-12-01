@@ -17,7 +17,12 @@ import {
   Text,
 } from '@jsonresume/ui';
 import type { Account } from '@repo/api';
-import { accountAtom, keys, setSourceAtom } from '@repo/api-client';
+import {
+  accountAtom,
+  currentResumeAtom,
+  keys,
+  setSourceAtom,
+} from '@repo/api-client';
 import { AsyncResult } from 'effect/reactivity';
 import { AtsCard } from './AtsCard';
 import { HistoryCard } from './history/HistoryCard';
@@ -92,6 +97,10 @@ function GistCard({ account, use }: { account: Account; use: () => void }) {
 /** Where /@username reads the resume, and whether it is live. */
 export function ResumePage() {
   const result = useAtomValue(accountAtom);
+  // The cards under the two sources wait for the resume, so they appear
+  // with the tracking-systems card above them instead of being pushed down
+  // the screen by it (layout shift 0.19 on a 1728px-wide screen).
+  const resume = useAtomValue(currentResumeAtom);
   const setSource = useAtomSet(setSourceAtom, { mode: 'promiseExit' });
   if (!AsyncResult.isSuccess(result))
     return <AppPage title="Resume">{null}</AppPage>;
@@ -144,10 +153,14 @@ export function ResumePage() {
         <GistCard account={account} use={use('gist')} />
         <StoredCard account={account} use={use('stored')} />
       </Grid>
-      <AtsCard />
-      <VariantsCard />
-      <ProposalsCard />
-      <HistoryCard gist={account.source === 'gist'} />
+      {AsyncResult.isInitial(resume) ? null : (
+        <>
+          <AtsCard />
+          <VariantsCard />
+          <ProposalsCard />
+          <HistoryCard gist={account.source === 'gist'} />
+        </>
+      )}
     </AppPage>
   );
 }
