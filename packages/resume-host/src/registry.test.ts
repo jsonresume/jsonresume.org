@@ -58,6 +58,20 @@ describe('registryRedirect', () => {
     );
   });
 
+  it('sends this site’s own sections to the same path, not to a resume', () => {
+    expect(from('/themes')).toBe('https://jsonresume.org/themes');
+    expect(from('/themes/elegant')).toBe(
+      'https://jsonresume.org/themes/elegant'
+    );
+    expect(from('/blog/first-service-integration')).toBe(
+      'https://jsonresume.org/blog/first-service-integration'
+    );
+    expect(from('/schema')).toBe('https://jsonresume.org/schema');
+    expect(from('/examples?role=nurse')).toBe(
+      'https://jsonresume.org/examples?role=nurse'
+    );
+  });
+
   it('sends the files every site has to the same file here', () => {
     expect(from('/robots.txt')).toBe('https://jsonresume.org/robots.txt');
     expect(from('/favicon.ico')).toBe('https://jsonresume.org/favicon.ico');
