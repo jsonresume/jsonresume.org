@@ -5,6 +5,7 @@ import { hnUrl } from './format';
 import { JobCard } from './JobCard';
 import { JobFilterBar, useFilteredJobs } from './JobFilters';
 import { JobList } from './JobList';
+import { rankClicked, useBoardTracking } from './boardTracking';
 
 export interface JobLinks {
   /** A job's page. */
@@ -15,13 +16,16 @@ export interface JobLinks {
 
 function Board({ board, links }: { board: JobBoard; links: JobLinks }) {
   const jobs = useFilteredJobs(board.jobs);
+  const opened = useBoardTracking(jobs.length);
   return (
     <>
       <JobFilterBar resultCount={jobs.length} />
-      <JobList
-        jobs={jobs}
-        renderJob={(job) => <JobCard job={job} href={links.job(job.id)} />}
-      />
+      <div onClickCapture={opened}>
+        <JobList
+          jobs={jobs}
+          renderJob={(job) => <JobCard job={job} href={links.job(job.id)} />}
+        />
+      </div>
     </>
   );
 }
@@ -57,7 +61,9 @@ export function JobBoardPage({
         }
         actions={
           <Button asChild variant="primary">
-            <a href={links.matches}>Rank them against my resume</a>
+            <a href={links.matches} onClick={rankClicked}>
+              Rank them against my resume
+            </a>
           </Button>
         }
       />
