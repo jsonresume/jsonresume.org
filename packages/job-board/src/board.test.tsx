@@ -2,13 +2,18 @@ import { RegistryProvider } from '@effect/atom-react';
 import type { Job, JobSummary } from '@repo/api';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import axe from 'axe-core';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { filterJobs, noFilters } from './filters';
 import { postedText, remoteText, salaryText } from './format';
 import { CompanyPage } from './CompanyPage';
 import { JobBoardPage } from './JobBoardPage';
 import { JobPage } from './JobPage';
 import { applyHref } from './Linkified';
+
+const track = vi.fn();
+vi.mock('@repo/posthog/browser', () => ({
+  track: (...args: unknown[]) => track(...args),
+}));
 
 const job = (overrides: Partial<JobSummary> = {}): JobSummary => ({
   id: 1,
@@ -186,6 +191,15 @@ describe('JobPage', () => {
       screen.getByRole('link', { name: 'The company (company.json)' })
     ).toHaveAttribute('href', '/api/companies/acme/document');
     expect(await violations(container)).toEqual([]);
+
+    // What visitors do there: the action and whether the post is closed.
+    for (const name of ['Apply', 'Write a cover letter', 'This job (job.json)'])
+      fireEvent.click(screen.getByRole('link', { name }));
+    expect(track.mock.calls).toEqual([
+      ['job_page_action', { action: 'apply', closed: true }],
+      ['job_page_action', { action: 'cover-letter', closed: true }],
+      ['job_page_action', { action: 'job-json', closed: true }],
+    ]);
   });
 });
 

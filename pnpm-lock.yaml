@@ -2413,6 +2413,9 @@ importers:
       '@repo/api-client':
         specifier: workspace:*
         version: link:../api-client
+      '@repo/posthog':
+        specifier: workspace:*
+        version: link:../posthog
       '@repo/url-state':
         specifier: workspace:*
         version: link:../url-state

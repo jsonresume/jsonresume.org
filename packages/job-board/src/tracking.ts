@@ -1,0 +1,35 @@
+import { track } from '@repo/posthog/browser';
+import type { MouseEvent } from 'react';
+
+/** What a job page's links and buttons do, named on each as data-action. */
+export const JOB_ACTIONS = [
+  'apply',
+  'hacker-news',
+  'tailor',
+  'cover-letter',
+  'interview',
+  'company',
+  'job-json',
+  'company-json',
+  'make-version',
+  'open-version',
+  'tailor-version',
+] as const;
+export type JobAction = (typeof JOB_ACTIONS)[number];
+
+const isAction = (value: string | null | undefined): value is JobAction =>
+  (JOB_ACTIONS as ReadonlyArray<string>).includes(value ?? '');
+
+/**
+ * A job page's clicks, to see what its visitors do there (about 60 a week
+ * opened one, and nothing said whether anyone applied): the action, and
+ * whether the post is still on the board. Never the job or the person.
+ */
+export const jobPageClicks =
+  (closed: boolean) => (event: MouseEvent<HTMLElement>) => {
+    if (!(event.target instanceof Element)) return;
+    const action = event.target
+      .closest<HTMLElement>('[data-action]')
+      ?.getAttribute('data-action');
+    if (isAction(action)) track('job_page_action', { action, closed });
+  };

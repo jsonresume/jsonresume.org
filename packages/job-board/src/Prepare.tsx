@@ -16,14 +16,17 @@ export function Prepare({
   })`;
   const questions = [
     [
+      'tailor',
       'Tailor my resume to it',
       `Tailor my resume to ${role}. Show me each change before saving.`,
     ],
     [
+      'cover-letter',
       'Write a cover letter',
       `Write a cover letter for ${role}, from my resume.`,
     ],
     [
+      'interview',
       'Practise the interview',
       `Give me a mock interview for ${role}, one question at a time, with feedback.`,
     ],
@@ -36,9 +39,9 @@ export function Prepare({
       <Text size="sm" tone="muted">
         Our career copilot reads your resume and this post.
       </Text>
-      {questions.map(([label, question]) => (
+      {questions.map(([action, label, question]) => (
         <Button key={label} asChild variant="secondary" size="sm">
-          <a href={ask(question)} rel="nofollow">
+          <a href={ask(question)} rel="nofollow" data-action={action}>
             {label}
           </a>
         </Button>

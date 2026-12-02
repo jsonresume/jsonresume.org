@@ -42,12 +42,15 @@ function Make({ job, ask }: Props) {
     return (
       <Callout tone="success" title="Your version for this job">
         It starts as a copy of your resume, at its own link.{' '}
-        <a href={made.path}>Open it</a>
+        <a href={made.path} data-action="open-version">
+          Open it
+        </a>
         {ask ? (
           <>
             {' '}
             or{' '}
             <a
+              data-action="tailor-version"
               href={ask(
                 `Tailor my resume variant "${made.slug}" for job ${job.id}: reorder and reword my highlights and skills to fit it, keeping everything true.`
               )}
@@ -61,7 +64,12 @@ function Make({ job, ask }: Props) {
     );
   return (
     <>
-      <Button variant="secondary" loading={busy} onClick={() => void make()}>
+      <Button
+        variant="secondary"
+        loading={busy}
+        onClick={() => void make()}
+        data-action="make-version"
+      >
         Make a version for this job
       </Button>
       {made && 'error' in made ? (
