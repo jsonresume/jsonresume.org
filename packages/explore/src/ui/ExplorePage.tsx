@@ -47,7 +47,15 @@ export function ExplorePage({
 }) {
   const { query, people, total, page, pageCount, popularSkills } = results;
   const partial = results.partial === true;
-  const opened = useExploreTracking(query, total, page, popularSkills, partial);
+  const { suggestion } = results;
+  const { opened, suggestionOpened } = useExploreTracking(
+    query,
+    total,
+    page,
+    popularSkills,
+    partial,
+    suggestion !== undefined
+  );
   return (
     <>
       <Hero
@@ -96,6 +104,15 @@ export function ExplorePage({
                   } “${query}”`
                 : `${total.toLocaleString('en')} people, fullest resumes first`}
             </Text>
+            {suggestion ? (
+              <Text>
+                Did you mean{' '}
+                <a href={links.search(suggestion)} onClick={suggestionOpened}>
+                  {suggestion}
+                </a>
+                ?
+              </Text>
+            ) : null}
             {people.length === 0 ? (
               <EmptyState
                 title={`Nobody matches “${query}”`}

@@ -25,7 +25,8 @@ const skillQuery = (query: string, skills: ReadonlyArray<string>) => {
 /**
  * What Explore tracks, to see what people look for and whether they find
  * it: each search (how many words and matches, the page, and the words
- * when they are all skills) and which result was opened (its rank).
+ * when they are all skills), which result was opened (its rank), and
+ * whether a "Did you mean" spelling was taken.
  */
 export function useExploreTracking(
   query: string,
@@ -33,7 +34,9 @@ export function useExploreTracking(
   page: number,
   skills: ReadonlyArray<string>,
   /** Nobody matched every word, so these are the closest matches. */
-  partial = false
+  partial = false,
+  /** A word was in nobody's resume and "Did you mean" offered a spelling. */
+  suggested = false
 ) {
   const skill = skillQuery(query, skills);
   useEffect(() => {
@@ -43,11 +46,12 @@ export function useExploreTracking(
       total,
       page,
       partial,
+      suggested,
     });
-  }, [query, skill, total, page, partial]);
+  }, [query, skill, total, page, partial, suggested]);
 
   /** On the results: the card opened, by its place in the list. */
-  return (event: MouseEvent<HTMLElement>) => {
+  const opened = (event: MouseEvent<HTMLElement>) => {
     if (!(event.target instanceof Element)) return;
     const link = event.target.closest('a[href^="/@"]');
     const cards = [...event.currentTarget.querySelectorAll('a[href^="/@"]')];
@@ -61,4 +65,12 @@ export function useExploreTracking(
       partial,
     });
   };
+
+  /** "Did you mean" taken: whether a misspelling offered a way on. */
+  const suggestionOpened = () =>
+    track('explore_suggestion_opened', {
+      terms: termsOf(query).length,
+      total,
+    });
+  return { opened, suggestionOpened };
 }

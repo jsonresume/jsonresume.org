@@ -2,8 +2,11 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import axe from 'axe-core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ExplorePage, type ExploreLinks } from './ExplorePage';
+
+const track = vi.hoisted(() => vi.fn());
+vi.mock('@repo/posthog/browser', () => ({ track }));
 
 afterEach(cleanup);
 
@@ -99,5 +102,34 @@ describe('ExplorePage', () => {
         'Nobody matches every word of “rust cobol”. Closest: 1 person matches some.'
       )
     ).toBeInTheDocument();
+  });
+
+  it('offers a spelling, and tracks taking it', () => {
+    render(
+      <ExplorePage
+        links={links}
+        results={{
+          query: 'Embeeded',
+          page: 1,
+          pageCount: 1,
+          total: 0,
+          people: [],
+          popularSkills: [],
+          suggestion: 'embedded',
+        }}
+      />
+    );
+    const link = screen.getByRole('link', { name: 'embedded' });
+    expect(link).toHaveAttribute('href', '/explore?q=embedded');
+    expect(track).toHaveBeenCalledWith(
+      'explore_searched',
+      expect.objectContaining({ suggested: true, total: 0 })
+    );
+    link.addEventListener('click', (e) => e.preventDefault());
+    link.click();
+    expect(track).toHaveBeenCalledWith('explore_suggestion_opened', {
+      terms: 1,
+      total: 0,
+    });
   });
 });

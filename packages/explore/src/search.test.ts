@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { lastModifiedOf, toEntry } from './listing';
-import { popularSkills, search } from './search';
+import { popularSkills } from './popular';
+import { search } from './search';
 
 const person = (username: string, keywords: string[]) =>
   toEntry({

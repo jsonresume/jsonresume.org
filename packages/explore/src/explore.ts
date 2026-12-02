@@ -3,7 +3,9 @@ import { parseHandle, reservedUsernames } from '@repo/profiles';
 import { Context, Effect, Layer, Ref, Schema } from 'effect';
 import { SqlClient } from 'effect/sql';
 import { dropTemplates, toEntry, type Entry, type Row } from './listing';
-import { popularSkills, search } from './search';
+import { popularSkills } from './popular';
+import { search } from './search';
+import { vocabularyOf, type Vocabulary } from './suggest';
 
 /** How long a built index serves searches before it is read again. */
 const FRESH = '10 minutes';
@@ -20,6 +22,7 @@ const Listed = Schema.Array(Schema.Struct({ listed: Schema.Boolean }));
 interface Index {
   index: ReadonlyArray<Entry>;
   popular: ReadonlyArray<string>;
+  vocabulary: Vocabulary;
 }
 
 /** Only what Explore reads of a resume, so rows stay small. */
@@ -84,7 +87,11 @@ export class Explore extends Context.Service<
         }
         const people = dropTemplates(index);
         yield* Effect.logInfo('explore index built', { people: people.length });
-        return { index: people, popular: popularSkills(people) };
+        return {
+          index: people,
+          popular: popularSkills(people),
+          vocabulary: vocabularyOf(people),
+        };
       }).pipe(Effect.orDie);
 
       // Searches read the latest index, rebuilt in the background, so
@@ -114,8 +121,8 @@ export class Explore extends Context.Service<
 
       return Explore.of({
         search: (query, page) =>
-          Effect.map(current, ({ index, popular }) =>
-            search(index, popular, query, page)
+          Effect.map(current, ({ index, popular, vocabulary }) =>
+            search(index, popular, query, page, vocabulary)
           ),
         listings: Effect.map(current, ({ index }) =>
           index.map((entry) => entry.listing)
