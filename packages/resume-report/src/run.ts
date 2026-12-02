@@ -22,6 +22,8 @@ export interface Reader {
   username: string;
   /** When the resume last changed, if known. */
   updated: Date | null;
+  /** Whether /@username shows a resume now (not when its gist went). */
+  showing: boolean;
 }
 
 /** A resume not changed in this long gets a word about it in the report. */
@@ -61,7 +63,12 @@ export const runReports = (deps: ReportDeps, now: Date, site: string) =>
       if (!(yield* deps.claim(reader.userId, kind))) continue;
       yield* deps.send(
         reportEmail(
-          { to: reader.email, username: reader.username, site },
+          {
+            to: reader.email,
+            username: reader.username,
+            site,
+            showing: reader.showing,
+          },
           overview,
           deps.links(reader.userId),
           reader.updated &&

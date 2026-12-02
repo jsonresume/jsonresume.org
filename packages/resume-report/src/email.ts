@@ -50,15 +50,18 @@ const listed = (rows: Overview['referrers'], name = (s: string) => s) => {
  * The report: who read the resume in the last 30 days, and from where.
  * `stale`: when the resume last changed, given only when that was over
  * half a year ago, so people being read know theirs may be out of date.
+ * `showing: false`: the page has nothing to show now (its gist went), so
+ * the report says so first: 4 of December's went to pages that were 404.
  */
 export function reportEmail(
-  who: { to: string; username: string; site: string },
+  who: { to: string; username: string; site: string; showing?: boolean },
   overview: Overview,
   links: EmailLinks,
   stale?: Date
 ) {
   const { totals, previous } = overview;
   const { site, username } = who;
+  const gone = who.showing === false;
   const change = versus(totals.visitors, previous.visitors);
   const figures: Array<EmailStat> = [
     {
@@ -81,7 +84,11 @@ export function reportEmail(
     site,
     campaign: 'report',
     // Sent in the first week of a month, about the 30 days before it.
-    subject: `${people(totals.visitors)} read your resume in the past month`,
+    subject: gone
+      ? `${people(
+          totals.visitors
+        )} looked for your resume, but it isn’t showing`
+      : `${people(totals.visitors)} read your resume in the past month`,
     preview: [
       change ? `That’s ${change}.` : '',
       from && `Most came from ${from}.`,
@@ -99,7 +106,17 @@ export function reportEmail(
     ],
     stats: figures,
     action: { label: 'See all your numbers', url: `${site}/dashboard` },
-    ...(stale
+    ...(gone
+      ? {
+          items: [
+            {
+              title: 'Your page isn’t showing a resume now',
+              text: 'Visitors now see that there’s no resume here: we can’t read a public resume.json gist on your GitHub. Make the gist public again, or save a resume here.',
+              url: `${site}/dashboard/resume`,
+            },
+          ],
+        }
+      : stale
       ? {
           items: [
             {

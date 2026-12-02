@@ -10,6 +10,7 @@ const Reader = Schema.Struct({
   email: Schema.String,
   username: Schema.String,
   updated: Schema.NullOr(Schema.Date),
+  showing: Schema.Boolean,
 });
 const decodeReaders = Schema.decodeUnknownEffect(Schema.Array(Reader));
 
@@ -34,7 +35,10 @@ export const sendReports = Effect.gen(function* () {
           SELECT u.id, u.email, p.username,
                  -- A save here, or the gist's own last change.
                  CASE WHEN p.source = 'stored' THEN p.stored_at
-                      ELSE p.gist_updated_at END AS updated
+                      ELSE p.gist_updated_at END AS updated,
+                 -- Nothing to show: the gist went (deleted or made secret).
+                 (p.resume IS NOT NULL OR p.stored_resume IS NOT NULL)
+                   AS showing
           FROM app.users u
           JOIN app.profiles p ON p.user_id = u.id AND p.kind = 'account'
           WHERE u.email IS NOT NULL AND u.monthly_report
@@ -54,6 +58,7 @@ export const sendReports = Effect.gen(function* () {
               email: r.email,
               username: r.username,
               updated: r.updated,
+              showing: r.showing,
             }))
           ),
           Effect.orDie
