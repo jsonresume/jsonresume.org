@@ -2,6 +2,9 @@ import { RegistryProvider, useAtom, useAtomValue } from '@effect/atom-react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearStartDraft, readStartDraft, writeStartDraft } from './draft';
+
+const track = vi.hoisted(() => vi.fn());
+vi.mock('@repo/posthog/browser', () => ({ track }));
 import { parseSkills, skillsText, tidy } from './guided';
 import { Choose } from './Choose';
 import { Guided } from './Guided';
@@ -193,6 +196,35 @@ describe('Choose', () => {
     expect(
       screen.queryByRole('button', { name: 'Pick up where you left off' })
     ).toBeNull();
+  });
+});
+
+describe('Choose, signed in', () => {
+  afterEach(() => {
+    document.cookie = 'jr_signed_in=; max-age=0';
+  });
+
+  it('points to the editor only for someone signed in', () => {
+    const { unmount } = render(
+      <RegistryProvider>
+        <Choose />
+      </RegistryProvider>
+    );
+    expect(
+      screen.queryByRole('link', { name: 'Open it in the editor' })
+    ).toBeNull();
+    unmount();
+    document.cookie = 'jr_signed_in=1';
+    render(
+      <RegistryProvider>
+        <Choose />
+      </RegistryProvider>
+    );
+    const link = screen.getByRole('link', { name: 'Open it in the editor' });
+    expect(link).toHaveAttribute('href', '/dashboard/editor');
+    link.addEventListener('click', (e) => e.preventDefault());
+    fireEvent.click(link);
+    expect(track).toHaveBeenCalledWith('start_editor_opened', {});
   });
 });
 
