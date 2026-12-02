@@ -29,7 +29,7 @@ export const WebhookHandlers = WebhookToolkit.toLayer(
         Effect.gen(function* () {
           const user = yield* caller;
           const made = yield* hooks.subscribe(user.id, client_id, url);
-          if (!made.ok) return yield* failWith(made.reason);
+          if (!made.ok) return yield* failWith(made.reason, 'webhook_refused');
           return { webhook: made.subscription };
         }),
     };

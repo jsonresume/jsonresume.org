@@ -113,7 +113,8 @@ export const JobHandlers = JobToolkit.toLayer(
             .pipe(
               Effect.mapError(() =>
                 failWith(
-                  'Your resume is empty. Add to it with save_resume first.'
+                  'Your resume is empty. Add to it with save_resume first.',
+                  'empty_resume'
                 )
               )
             );
@@ -133,7 +134,9 @@ export const JobHandlers = JobToolkit.toLayer(
         Effect.gen(function* () {
           const job = yield* board
             .job(id)
-            .pipe(Effect.mapError(() => failWith(`No job ${id}.`)));
+            .pipe(
+              Effect.mapError(() => failWith(`No job ${id}.`, 'not_found'))
+            );
           const user = yield* Effect.option(caller);
           const mark =
             user._tag === 'Some'
@@ -144,12 +147,12 @@ export const JobHandlers = JobToolkit.toLayer(
       get_job_document: ({ id }) =>
         board
           .document(id)
-          .pipe(Effect.mapError(() => failWith(`No job ${id}.`))),
+          .pipe(Effect.mapError(() => failWith(`No job ${id}.`, 'not_found'))),
       mark_job: ({ id, mark, note, reason }) =>
         Effect.gen(function* () {
           const user = yield* caller;
           if (!(yield* matcher.exists(id)))
-            return yield* failWith(`No job ${id}.`);
+            return yield* failWith(`No job ${id}.`, 'not_found');
           const shown = yield* matcher.mark(user.id, id, mark, note ?? null, {
             reason,
             source: 'mcp',
@@ -171,7 +174,10 @@ export const JobHandlers = JobToolkit.toLayer(
             .rank(resume, user.id)
             .pipe(
               Effect.mapError(() =>
-                failWith('Your resume is empty. Add to it first.')
+                failWith(
+                  'Your resume is empty. Add to it first.',
+                  'empty_resume'
+                )
               )
             );
           return careerDirections(ranked, resume);

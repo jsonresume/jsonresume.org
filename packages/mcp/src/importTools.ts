@@ -39,7 +39,8 @@ export const ImportHandlers = ImportToolkit.toLayer(
           const user = yield* caller;
           if ((text === undefined) === (url === undefined))
             return yield* failWith(
-              'Give either text or url (exactly one of them).'
+              'Give either text or url (exactly one of them).',
+              'bad_input'
             );
           yield* limiter.hit(`import:user:${user.id}`, PER_HOUR, 3600);
           const input: ImportInput =
@@ -53,17 +54,19 @@ export const ImportHandlers = ImportToolkit.toLayer(
               failWith(
                 `Too many imports: try again in ${Math.ceil(
                   e.retryAfterSeconds / 60
-                )} minutes.`
+                )} minutes.`,
+                'too_many_attempts'
               ),
             ImportTooLarge: (e) =>
               failWith(
                 `That is too large to import (the limit is ${
                   e.maxBytes / 1024 / 1024
-                } MB).`
+                } MB).`,
+                'too_large'
               ),
-            UnsupportedImport: (e) => failWith(e.message),
-            NothingToImport: (e) => failWith(e.message),
-            ImportFailed: (e) => failWith(e.message),
+            UnsupportedImport: (e) => failWith(e.message, e._tag),
+            NothingToImport: (e) => failWith(e.message, e._tag),
+            ImportFailed: (e) => failWith(e.message, e._tag),
           })
         ),
     };

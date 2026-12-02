@@ -37,7 +37,10 @@ export const ProposalToolkit = Toolkit.make(
 );
 
 const missing = (id: string) =>
-  failWith(`No pending proposal ${id}; list_proposals lists them.`);
+  failWith(
+    `No pending proposal ${id}; list_proposals lists them.`,
+    'not_found'
+  );
 
 /** Needs Proposals and Accounts. */
 export const ProposalHandlers = ProposalToolkit.toLayer(

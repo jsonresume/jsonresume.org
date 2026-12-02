@@ -84,8 +84,10 @@ export const TreeToolkit = Toolkit.make(
   }).annotateMerge(hints('delete_pathway_plan', true))
 );
 
-const noResume = () => failWith('Your resume is empty. Add to it first.');
-const noPlan = () => failWith('No such plan; list_pathway_plans lists them.');
+const noResume = () =>
+  failWith('Your resume is empty. Add to it first.', 'empty_resume');
+const noPlan = () =>
+  failWith('No such plan; list_pathway_plans lists them.', 'not_found');
 
 /** Needs Accounts and CareerGraphs. */
 export const TreeHandlers = TreeToolkit.toLayer(

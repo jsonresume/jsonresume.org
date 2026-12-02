@@ -102,7 +102,8 @@ export const ExportHandlers = ExportToolkit.toLayer(
           // A PDF in a theme that doesn't exist would be a link to a 404.
           if (format === 'pdf' && theme && !findTheme(theme)) {
             return yield* failWith(
-              `No theme "${theme}". list_themes gives the slugs.`
+              `No theme "${theme}". list_themes gives the slugs.`,
+              'no_theme'
             );
           }
           const { user, resume } = yield* current;

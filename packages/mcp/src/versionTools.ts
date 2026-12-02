@@ -71,7 +71,7 @@ export const VersionToolkit = Toolkit.make(
 );
 
 const noVersion = (n: number) =>
-  failWith(`No version ${n}; list_versions lists them.`);
+  failWith(`No version ${n}; list_versions lists them.`, 'not_found');
 
 /** Needs Accounts and ResumeVersions. */
 export const VersionHandlers = VersionToolkit.toLayer(
@@ -116,7 +116,8 @@ export const VersionHandlers = VersionToolkit.toLayer(
                         ? 'Your page reads your GitHub gist, and GitHub has not let jsonresume.org write to it. Ask the user to allow it at https://jsonresume.org/dashboard/resume.'
                         : e._tag === 'GithubUnreachable'
                         ? 'GitHub did not answer, so the gist was not updated. Try again in a minute.'
-                        : 'That version could not be saved.'
+                        : 'That version could not be saved.',
+                      e._tag
                     )
               )
             );
