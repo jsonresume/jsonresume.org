@@ -50,6 +50,7 @@ function UseThemeButton({ theme }: { theme: ThemeSummary }) {
         className={s.action}
         loading={busy}
         onClick={() => void use()}
+        data-action="use"
       >
         Use {theme.name}
       </Button>
