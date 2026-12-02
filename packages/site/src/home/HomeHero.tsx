@@ -52,9 +52,9 @@ export function HomeHero() {
           <Button asChild size="lg">
             <SiteLink href={paths.themes}>Browse themes</SiteLink>
           </Button>
-          <Button asChild variant="ghost" size="lg">
-            <SiteLink href={paths.gettingStarted}>For developers</SiteLink>
-          </Button>
+          <SiteLink href={paths.gettingStarted} className={s.devLink}>
+            For developers →
+          </SiteLink>
         </>
       }
       media={<ResumeDemo />}
