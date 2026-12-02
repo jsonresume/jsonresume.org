@@ -88,6 +88,31 @@ const SITE_FILES = new Set([
   'apple-touch-icon-precomposed.png',
 ]);
 
+/**
+ * This site's own sections, asked for on the registry's host (crawlers and
+ * old links: /themes, /blog/...): the same path here, not /@themes, which
+ * is no one. No account holds any of these names.
+ */
+const SITE_PAGES = new Set([
+  'apps',
+  'blog',
+  'cli',
+  'company-schema',
+  'contributors',
+  'examples',
+  'getting-started',
+  'guides',
+  'job-description-schema',
+  'mcp',
+  'projects',
+  'schema',
+  'spec',
+  'start',
+  'team',
+  'theme-development',
+  'themes',
+]);
+
 /** Formats the registry served that are pages here: the theme. */
 const PAGE_FORMATS = new Set(['html', 'template']);
 
@@ -103,6 +128,7 @@ export function registryRedirect(url: URL): string {
   const [first, second, ...rest] = segments;
   if (!first) return `${SITE}/registry`;
   if (SITE_FILES.has(first) && second === undefined) return `${SITE}/${first}`;
+  if (SITE_PAGES.has(first)) return `${SITE}${url.pathname}${url.search}`;
   // The jobs CLI's API is here now, at the same paths.
   if (first === 'api' && second === 'v1')
     return `${SITE}${url.pathname}${url.search}`;
