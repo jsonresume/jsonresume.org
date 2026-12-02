@@ -176,6 +176,10 @@ export const chipList = style({
 
 export const segmented = style({
   display: 'inline-flex',
+  // Onto a second row when the options don't fit (five on /contributors
+  // ran 130px past a 360px phone's edge), instead of widening the page.
+  flexWrap: 'wrap',
+  maxWidth: '100%',
   padding: '2px',
   border: `1px solid ${color.border.default}`,
   borderRadius: radius.md,
