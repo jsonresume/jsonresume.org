@@ -97,6 +97,18 @@ export function Choose() {
   return (
     <>
       <PickUp />
+      {signedIn ? (
+        <Text size="sm" tone="muted">
+          Already have a resume here?{' '}
+          <a
+            href="/dashboard/editor"
+            onClick={() => startEvent('start_editor_opened', {})}
+          >
+            Open it in the editor
+          </a>
+          .
+        </Text>
+      ) : null}
       {error && <Callout tone="danger">{error}</Callout>}
       {busy && (
         <Callout tone="info" title="Reading your resume">
