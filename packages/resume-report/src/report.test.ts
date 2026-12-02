@@ -133,6 +133,8 @@ describe('runReports', () => {
                 : i === 2
                 ? new Date('2026-10-01T00:00:00Z')
                 : null,
+            // user3's gist went: nothing shows on the page now.
+            showing: i !== 3,
           }))
             .filter((r) => !claimed.has(`${r.userId}:${kind}`))
             .slice(0, limit)
@@ -174,6 +176,19 @@ describe('runReports', () => {
     expect(old).toContain('https://jsonresume.org/dashboard/editor');
     expect(recent).not.toContain('Last updated');
     expect(unknown).not.toContain('Last updated');
+  });
+
+  it('says first when the page being read has nothing to show now', async () => {
+    const { deps, sent } = setup(4);
+    await Effect.runPromise(runReports(deps, due, site));
+    const [old, , gone] = sent;
+    expect(gone?.subject).toBe(
+      '7 people looked for your resume, but it isn’t showing'
+    );
+    expect(gone?.text).toContain('Your page isn’t showing a resume now');
+    expect(gone?.text).toContain('https://jsonresume.org/dashboard/resume');
+    expect(old?.subject).toBe('7 people read your resume in the past month');
+    expect(old?.text).not.toContain('isn’t showing');
   });
 
   it('keeps to the daily cap, and sends nothing when not due', async () => {
