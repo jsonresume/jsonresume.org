@@ -11,7 +11,9 @@ import {
   type Task,
 } from '@jsonresume/ui';
 import { accountAtom, currentResumeAtom } from '@repo/api-client';
+import { track } from '@repo/posthog/browser';
 import { AsyncResult } from 'effect/reactivity';
+import { useEffect } from 'react';
 
 const record = (value: unknown): Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -35,11 +37,29 @@ export const themeOf = (resume: unknown) => {
   return typeof theme === 'string' && theme.trim() !== '' ? theme : null;
 };
 
-const go = (href: string, label: string) => (
+/** Which step people act on (get_started_clicked), never more than its id. */
+const clicked = (task: string) => () => track('get_started_clicked', { task });
+
+const go = (task: string, href: string, label: string) => (
   <Button asChild size="sm" variant="secondary">
-    <a href={href}>{label}</a>
+    <a href={href} onClick={clicked(task)}>
+      {label}
+    </a>
   </Button>
 );
+
+/** The required steps not done yet, in order: "write,theme". */
+const remaining = (
+  account: { emailVerified: boolean; github: unknown },
+  resume: unknown
+) =>
+  [
+    account.emailVerified || account.github !== null ? null : 'confirm',
+    hasContent(resume) ? null : 'write',
+    themeOf(resume) !== null ? null : 'theme',
+  ]
+    .filter((id) => id !== null)
+    .join(',');
 
 /**
  * Shown until the first view: what is left before the page is worth
@@ -48,6 +68,13 @@ const go = (href: string, label: string) => (
 export function GetStarted({ url }: { url: string }) {
   const account = useAtomValue(accountAtom);
   const current = useAtomValue(currentResumeAtom);
+  const ready =
+    AsyncResult.isSuccess(account) && AsyncResult.isSuccess(current);
+  // Which steps are left when it shows, to see where new accounts stall.
+  const left = ready ? remaining(account.value, current.value.resume) : '';
+  useEffect(() => {
+    if (ready) track('get_started_shown', { left });
+  }, [ready, left]);
   if (!AsyncResult.isSuccess(account) || !AsyncResult.isSuccess(current))
     return null;
   const { emailVerified, github } = account.value;
@@ -64,14 +91,14 @@ export function GetStarted({ url }: { url: string }) {
       title: 'Write your resume',
       description: 'Your work, skills and education, or import a resume.json.',
       done: hasContent(resume),
-      action: go('/dashboard/editor', 'Open the editor'),
+      action: go('write', '/dashboard/editor', 'Open the editor'),
     },
     {
       id: 'theme',
       title: 'Choose a theme',
       description: 'Your page and its PDF use it. Pick one in the editor.',
       done: themeOf(resume) !== null,
-      action: go('/dashboard/editor', 'Choose a theme'),
+      action: go('theme', '/dashboard/editor', 'Choose a theme'),
     },
     {
       id: 'github',
@@ -79,14 +106,18 @@ export function GetStarted({ url }: { url: string }) {
       description: 'Keep resume.json in a gist and your page follows it.',
       done: github !== null,
       optional: true,
-      action: go('/dashboard/resume', 'Link GitHub'),
+      action: go('github', '/dashboard/resume', 'Link GitHub'),
     },
     {
       id: 'share',
       title: 'Share your link',
       description: 'Views show up here within seconds of someone reading it.',
       done: false,
-      action: <CopyButton value={url} label="Copy your link" />,
+      action: (
+        <span onClick={clicked('share')}>
+          <CopyButton value={url} label="Copy your link" />
+        </span>
+      ),
     },
   ];
   return (
