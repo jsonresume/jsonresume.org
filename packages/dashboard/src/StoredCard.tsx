@@ -11,22 +11,28 @@ import {
   Stack,
 } from '@jsonresume/ui';
 import type { Account } from '@repo/api';
-import { errorTag, keys, saveResumeAtom } from '@repo/api-client';
+import {
+  errorTag,
+  keys,
+  saveResumeAtom,
+  setSourceAtom,
+} from '@repo/api-client';
 import { account as copy } from '@repo/content/pages';
+import { track } from '@repo/posthog/browser';
+import { Exit } from 'effect';
 import { useState } from 'react';
 
 const InUse = ({ when }: { when: boolean }) =>
   when ? <Badge tone="success">In use</Badge> : null;
 
-/** The copy saved on jsonresume.org: upload one, or switch the page to it. */
-export function StoredCard({
-  account,
-  use,
-}: {
-  account: Account;
-  use: () => void;
-}) {
+/**
+ * The copy saved on jsonresume.org: upload one, or switch the page to it.
+ * A page reading a gist with no copy here can switch too: the gist's
+ * resume is copied (224 GitHub accounts had no way to but uploading it).
+ */
+export function StoredCard({ account }: { account: Account }) {
   const save = useAtomSet(saveResumeAtom, { mode: 'promiseExit' });
+  const setSource = useAtomSet(setSourceAtom, { mode: 'promiseExit' });
   const [message, setMessage] = useState<{
     tone: 'success' | 'danger';
     text: string;
@@ -59,6 +65,28 @@ export function StoredCard({
     );
   };
 
+  const switchHere = async () => {
+    const copied = !account.hasStoredResume;
+    const exit = await setSource({
+      payload: { source: 'stored' },
+      reactivityKeys: keys.account,
+    });
+    const ok = Exit.isSuccess(exit);
+    track('resume_source_changed', { to: 'stored', copied, ok });
+    if (!ok)
+      return setMessage({
+        tone: 'danger',
+        text: copied
+          ? 'Your gist has no resume we can copy. Upload resume.json instead.'
+          : copy.errors['default'] ?? '',
+      });
+    if (copied)
+      setMessage({
+        tone: 'success',
+        text: 'Copied your resume from the gist. Your page shows the copy here now; the gist is left as it is.',
+      });
+  };
+
   return (
     <Card>
       <CardHeader>
@@ -80,9 +108,11 @@ export function StoredCard({
             title="Upload resume.json"
             hint="Your page shows it straight away. Upload again to update."
           />
-          {account.hasStoredResume && account.source !== 'stored' ? (
-            <Button variant="secondary" onClick={use}>
-              Use the saved copy
+          {account.source !== 'stored' ? (
+            <Button variant="secondary" onClick={() => void switchHere()}>
+              {account.hasStoredResume
+                ? 'Use the saved copy'
+                : 'Keep a copy here instead of the gist'}
             </Button>
           ) : null}
         </Stack>
