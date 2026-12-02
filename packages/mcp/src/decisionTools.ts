@@ -60,7 +60,8 @@ export const DecisionHandlers = DecisionToolkit.toLayer(
             .pipe(
               Effect.mapError(() =>
                 failWith(
-                  'Your resume is empty. Add to it with save_resume first.'
+                  'Your resume is empty. Add to it with save_resume first.',
+                  'empty_resume'
                 )
               )
             );
@@ -69,7 +70,8 @@ export const DecisionHandlers = DecisionToolkit.toLayer(
             .pipe(
               Effect.mapError(() =>
                 failWith(
-                  'Your resume is empty. Add to it with save_resume first.'
+                  'Your resume is empty. Add to it with save_resume first.',
+                  'empty_resume'
                 )
               )
             );

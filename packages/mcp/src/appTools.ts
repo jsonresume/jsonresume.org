@@ -26,7 +26,7 @@ const toApp = (a: OAuthAppRecord) => ({
   users: a.users,
 });
 
-const toToolError = (e: OAuthFailure) => failWith(e.description);
+const toToolError = (e: OAuthFailure) => failWith(e.description, e.error);
 
 export const AppToolkit = Toolkit.make(
   Tool.make('list_connected_apps', {
@@ -114,7 +114,8 @@ export const AppHandlers = AppToolkit.toLayer(
           const list = yield* oauth.connections(user.id);
           if (!list.some((c) => c.client_id === client_id)) {
             return yield* failWith(
-              `No connected app ${client_id}; list_connected_apps lists them.`
+              `No connected app ${client_id}; list_connected_apps lists them.`,
+              'not_found'
             );
           }
           yield* oauth.disconnect(user.id, client_id);
@@ -147,7 +148,8 @@ export const AppHandlers = AppToolkit.toLayer(
           const apps = yield* oauth.apps(user.id);
           if (!apps.some((a) => a.id === client_id)) {
             return yield* failWith(
-              `No app ${client_id} of yours; list_oauth_apps lists them.`
+              `No app ${client_id} of yours; list_oauth_apps lists them.`,
+              'not_found'
             );
           }
           yield* oauth.deleteApp(user.id, client_id);

@@ -71,10 +71,11 @@ describe('the MCP server', () => {
     const calls = events
       .filter((e) => e.event === 'mcp_tool_called')
       .map((e) => e.properties);
+    // Every failure names its kind: here, neither text nor url was given.
     expect(calls[0]).toMatchObject({
       tool: 'import_resume',
       ok: false,
-      error: expect.stringMatching(/^[A-Za-z_]+$/),
+      error: 'ToolError:bad_input',
     });
     expect(calls[1]).toMatchObject({ tool: 'no_such_tool', ok: false });
     // A failure with a kind is named by it, never by its message.

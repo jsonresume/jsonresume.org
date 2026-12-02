@@ -38,7 +38,7 @@ export const DirectoryHandlers = DirectoryToolkit.toLayer(
           const user = yield* caller;
           yield* oauth
             .setListing(user.id, client_id, { listed, description })
-            .pipe(Effect.mapError((e) => failWith(e.description)));
+            .pipe(Effect.mapError((e) => failWith(e.description, e.error)));
           return { listed };
         }),
     };

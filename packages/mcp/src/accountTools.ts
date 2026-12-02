@@ -114,7 +114,8 @@ export const AccountHandlers = AccountToolkit.toLayer(
           const theme = findTheme(slug);
           if (!theme) {
             return yield* failWith(
-              `No theme "${slug}". list_themes gives the slugs.`
+              `No theme "${slug}". list_themes gives the slugs.`,
+              'no_theme'
             );
           }
           const user = yield* caller;
@@ -125,7 +126,8 @@ export const AccountHandlers = AccountToolkit.toLayer(
                 failWith(
                   e._tag === 'NoResume'
                     ? 'There is no resume to theme yet. Save one with save_resume first.'
-                    : 'The resume could not be saved (see save_resume for why saves fail).'
+                    : 'The resume could not be saved (see save_resume for why saves fail).',
+                  e._tag
                 )
               )
             );
@@ -158,7 +160,7 @@ export const AccountHandlers = AccountToolkit.toLayer(
           const user = yield* caller;
           yield* accounts
             .setSource(user.id, source)
-            .pipe(Effect.mapError((e) => failWith(e.message)));
+            .pipe(Effect.mapError((e) => failWith(e.message, e._tag)));
           return { source };
         }),
       change_username: ({ username }) =>
@@ -171,7 +173,8 @@ export const AccountHandlers = AccountToolkit.toLayer(
                 failWith(
                   e._tag === 'UsernameUnavailable'
                     ? `“${username}” can’t be used (${e.reason}).`
-                    : 'GitHub could not be asked whether the name is free; try again.'
+                    : 'GitHub could not be asked whether the name is free; try again.',
+                  e._tag
                 )
               )
             );
