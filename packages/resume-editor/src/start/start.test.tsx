@@ -310,6 +310,35 @@ describe('the preview', () => {
     expect(screen.getByText(/These themes read cleanly/)).toBeInTheDocument();
   });
 
+  it('lets someone without an account take resume.json, and tracks it', async () => {
+    const theme = START_THEMES[0] ?? 'elegant';
+    const blobs: Blob[] = [];
+    // jsdom has no object URLs.
+    Object.assign(URL, {
+      createObjectURL: (b: Blob) => (blobs.push(b), 'blob:x'),
+      revokeObjectURL: () => undefined,
+    });
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
+    at(theme);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Download resume.json' })
+    );
+    expect(track).toHaveBeenCalledWith('start_json_downloaded', { theme });
+    expect(click).toHaveBeenCalledOnce();
+    // jsdom's Blob has no text().
+    const text = await new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.readAsText(blobs[0] ?? new Blob());
+    });
+    expect(JSON.parse(text)).toEqual(
+      withTheme({ basics: { name: 'Ada' } }, theme)
+    );
+    click.mockRestore();
+  });
+
   it('names a theme picked from the gallery as the reader’s own choice', () => {
     at('kendall');
     expect(

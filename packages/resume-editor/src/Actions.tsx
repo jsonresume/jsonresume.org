@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
   Text,
 } from '@jsonresume/ui';
+import { downloadJson } from './downloadJson';
 import * as s from './editor.css';
 import { dirtyAtom, draftAtom, serialize } from './state';
 
@@ -68,17 +69,7 @@ export function EditorActions({
   ...save
 }: SaveProps & { path: string; withSave: boolean }) {
   const draft = useAtomValue(draftAtom);
-  const download = () => {
-    const url = URL.createObjectURL(
-      new Blob([serialize(draft)], { type: 'application/json' })
-    );
-    const a = Object.assign(document.createElement('a'), {
-      href: url,
-      download: 'resume.json',
-    });
-    a.click();
-    URL.revokeObjectURL(url);
-  };
+  const download = () => downloadJson(serialize(draft));
   return (
     <>
       <DropdownMenu>
