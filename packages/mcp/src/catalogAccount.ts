@@ -34,7 +34,7 @@ export const accountTools: ReadonlyArray<McpToolInfo> = [
     name: 'search_resumes',
     group: 'explore',
     description:
-      'Search the public resumes on jsonresume.org (Explore) by skills, role, place, name or employer: every word must match (when nobody matches all of them, the people matching most, with partial: true). Returns people with their headline, location, top skills and page URL, 24 a page.',
+      'Search the public resumes on jsonresume.org (Explore) by skills, role, place, name or employer: every word must match (when nobody matches all of them, the people matching most, with partial: true; when a word is in no resume, suggestion is the query spelt as people write it). Returns people with their headline, location, top skills and page URL, 24 a page.',
     writes: false,
   },
   {

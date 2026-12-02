@@ -31,6 +31,11 @@ export const ExploreResults = Schema.Struct({
   popularSkills: Schema.Array(Schema.String),
   /** Nobody matched every word: these people match some of them. */
   partial: Schema.optional(Schema.Boolean),
+  /**
+   * The query spelt as people write it, when a word of it is in nobody's
+   * resume and a close one is: "embedded" for "embeeded".
+   */
+  suggestion: Schema.optional(Schema.String),
 });
 export type ExploreResults = typeof ExploreResults.Type;
 
