@@ -4,6 +4,7 @@ import { accountAtom, errorTag, keys, saveResumeAtom } from '@repo/api-client';
 import { AsyncResult } from 'effect/reactivity';
 import { useEffect, useRef, useState } from 'react';
 import { clearBackup, useBackup } from './backup';
+import { editorEvent } from './events';
 import { clearStartDraft, readStartDraft } from './start/draft';
 import { isUntouchedExample } from './Start';
 import {
@@ -69,6 +70,11 @@ export function useEditorSession(username: string) {
     setDraft(opening);
     setSaved(serialize(saved));
     setText(serialize(opening));
+    editorEvent('editor_opened', {
+      hadResume: saved !== null,
+      fromStart: start !== undefined,
+      source: loaded.value.source,
+    });
     if (!start) return;
     clearStartDraft();
     url.searchParams.delete('start');
@@ -82,6 +88,14 @@ export function useEditorSession(username: string) {
   }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useBackup(username, draft, dirty);
+  // The first change this visit: whether people who open it start editing
+  // (not the resume from /start, which arrives unsaved and saves itself).
+  const edited = useRef(false);
+  useEffect(() => {
+    if (!dirty || edited.current || fromStart === 'save') return;
+    edited.current = true;
+    editorEvent('editor_edited', { hadResume: hadResume.current ?? false });
+  }, [dirty]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) =>
       dirty ? e.preventDefault() : undefined;
@@ -100,11 +114,14 @@ export function useEditorSession(username: string) {
     });
     setSaving(false);
     const tag = errorTag(exit);
-    if (tag !== undefined)
+    if (tag !== undefined) {
+      editorEvent('editor_save_failed', { reason: tag });
       return setNotice({ tone: 'danger', text: saveError(tag) });
+    }
     setSaved(serialize(draft));
     clearBackup(username);
     const first = hadResume.current === false;
+    editorEvent('editor_saved', { first, source });
     hadResume.current = true;
     setNotice({
       live: first && !waitingForEmail,
