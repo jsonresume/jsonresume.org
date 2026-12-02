@@ -12,7 +12,6 @@ import {
   THEME_STYLES,
   THEME_LAYOUTS,
   THEME_COLORS,
-  THEME_USAGE_SOURCE,
 } from '@jsonresume/theme-metadata';
 import {
   themeQueryAtom,
@@ -30,6 +29,7 @@ import { ThemeGrid, type ThemeLinks } from './ThemeGrid';
 import { GalleryPreview } from './GalleryPreview';
 import type { ThemePreviewProps } from './ThemePreview';
 import { useGalleryTracking } from './tracking';
+import { UsageNote } from './UsageNote';
 
 export interface ThemeGalleryProps extends ThemeLinks {
   /** More in the preview, under the theme's description. */
@@ -41,12 +41,6 @@ const styles = facetCounts(themes, 'style').map(({ value, count }) => ({
   label: THEME_STYLES[value],
   count,
 }));
-const updated = new Intl.DateTimeFormat('en-AU', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-}).format(new Date(THEME_USAGE_SOURCE.asOf));
 
 const urlBindings = [
   textParam('q', themeQueryAtom),
@@ -161,13 +155,7 @@ export function ThemeGallery({ details, ...links }: ThemeGalleryProps) {
         value={tag === 'research-informed' ? null : tag}
         onValueChange={setTag}
       />
-      <p className={s.usageNote}>
-        Recommended themes come first: each passes the ATS check and prints on
-        A4 and Letter without clipping. Most used ranks stored choices across{' '}
-        {THEME_USAGE_SOURCE.population.toLocaleString('en')} public resumes.
-        Most used includes unchanged defaults; explicitly chosen excludes them.
-        Updated {updated}.
-      </p>
+      <UsageNote sort={sort} />
       {shown.length ? (
         <ThemeGrid
           themes={shown}
