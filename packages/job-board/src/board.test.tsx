@@ -140,6 +140,27 @@ describe('JobBoardPage', () => {
       screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
     ).toEqual(['Designer']);
     expect(await violations(container)).toEqual([]);
+
+    // The search, once settled (never its words), and the job opened.
+    track.mockClear();
+    await act(() => new Promise((done) => setTimeout(done, 1100)));
+    fireEvent.click(screen.getByRole('link', { name: 'Designer' }));
+    expect(track.mock.calls).toEqual([
+      [
+        'jobs_filtered',
+        {
+          searched: true,
+          where: null,
+          seniority: null,
+          minSalary: null,
+          results: 1,
+        },
+      ],
+      [
+        'jobs_board_action',
+        { action: 'open-job', position: 1, filtered: true },
+      ],
+    ]);
   });
 });
 
@@ -195,7 +216,9 @@ describe('JobPage', () => {
     // What visitors do there: the action and whether the post is closed.
     for (const name of ['Apply', 'Write a cover letter', 'This job (job.json)'])
       fireEvent.click(screen.getByRole('link', { name }));
-    expect(track.mock.calls).toEqual([
+    expect(
+      track.mock.calls.filter(([event]) => event === 'job_page_action')
+    ).toEqual([
       ['job_page_action', { action: 'apply', closed: true }],
       ['job_page_action', { action: 'cover-letter', closed: true }],
       ['job_page_action', { action: 'job-json', closed: true }],
