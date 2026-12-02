@@ -16,7 +16,7 @@ it('tracks the way to a theme taken, and the snippet only when copied', () => {
         Start one
       </a>
       <div data-action="copy-meta">
-        <pre>"meta": {'{}'}</pre>
+        <pre>{'"meta": {}'}</pre>
         <button type="button">Copy</button>
       </div>
     </section>
