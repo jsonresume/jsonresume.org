@@ -115,6 +115,12 @@ describe('schema shapes', () => {
     expect(withoutEmptyImages("<p><img alt='x' src=''></p>")).toBe('<p></p>');
     const kept = '<img src="a.jpg" alt=""><img data-src="" src=b.png>';
     expect(withoutEmptyImages(kept)).toBe(kept);
+    // holder.js placeholders, which no theme loads, go; the photo stays.
+    expect(
+      withoutEmptyImages(
+        '<img class="a" data-src="holder.js/100x100" alt="Ada" src="https://x.test/a.png">'
+      )
+    ).toBe('<img class="a" alt="Ada" src="https://x.test/a.png">');
   });
 
   it('reads a photo written as an object (Reactive Resume) as its URL', () => {
