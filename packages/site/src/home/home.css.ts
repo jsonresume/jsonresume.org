@@ -137,3 +137,16 @@ export const actions = style({
   justifyContent: 'center',
   gap: space[3],
 });
+
+/*
+ * The hero's third way in, as a link rather than a third button: beside two
+ * large buttons it wraps on desktop, and a wrapped ghost button's padding
+ * left its words indented from everything above them.
+ */
+export const devLink = style({
+  alignSelf: 'center',
+  fontWeight: font.weight.semibold,
+  color: color.text.default,
+  textUnderlineOffset: '0.2em',
+  ':hover': { color: color.text.strong },
+});
