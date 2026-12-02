@@ -69,7 +69,7 @@ export function Copilot({
                   key={q}
                   type="button"
                   className={s.starter}
-                  onClick={() => send(q)}
+                  onClick={() => send(q, 'starter')}
                 >
                   {q}
                 </button>
@@ -120,7 +120,7 @@ export function Copilot({
           label="Message Pathways"
           placeholder="Ask about your next move…"
           busy={busy}
-          onSubmit={send}
+          onSubmit={(text) => send(text, 'typed')}
           actions={
             busy ? (
               <Button size="sm" variant="ghost" onClick={stop}>
