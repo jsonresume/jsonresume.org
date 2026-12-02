@@ -9,16 +9,23 @@ const withScheme = (value: unknown) =>
     ? `https://${value.trim()}`
     : value;
 
-const linked = (entry: unknown): unknown =>
-  Predicate.isObject(entry) && Predicate.isString(entry['url'])
-    ? { ...entry, url: withScheme(entry['url']) }
-    : entry;
+/** The address fields: `url`, and `website` as older resumes call it. */
+const LINK_FIELDS = ['url', 'website'] as const;
+
+const linked = (entry: unknown): unknown => {
+  if (!Predicate.isObject(entry)) return entry;
+  const out: Record<string, unknown> = { ...entry };
+  for (const field of LINK_FIELDS)
+    if (Predicate.isString(entry[field])) out[field] = withScheme(entry[field]);
+  return out;
+};
 
 /**
- * Links written without https:// (about 70 public resumes): a theme puts
- * them in href as they are, so a reader's click went to
- * jsonresume.org/github.com/ada, a 404. Every url in basics, its profiles
- * and each section's entries gets the scheme.
+ * Links written without https:// (about 70 public resumes, and 94 more in
+ * the older `website` field): a theme puts them in href as they are, so a
+ * reader's click went to jsonresume.org/github.com/ada, a 404. Every url
+ * and website in basics, its profiles and each section's entries gets the
+ * scheme.
  */
 export const withSchemes = (
   resume: Record<string, unknown>
