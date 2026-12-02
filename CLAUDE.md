@@ -84,6 +84,11 @@ Don't remove or deprecate themes without the maintainer's approval. 27 legacy th
 - Logs: `journalctl -u jsonresume@app` (the app) and `journalctl -u caddy -o cat` (JSON access logs, for status codes and latency).
 - Secrets live only in `/etc/jsonresume/*.env` (root, 600). Never commit or print them.
 - Product analytics: PostHog project 134598, cookie-free, queried with HogQL.
+  - Browser events go through `track` from `@repo/posthog/browser`, from one small module per area (`start/events.ts`, `resume-editor/src/events.ts`, `job-board/src/tracking.ts`, `pathways/tracking.ts`) whose doc comment says what is asked and why. Server events use `track(userId, …)` from `@repo/posthog`.
+  - Plain values only. Never text a person wrote (resume content, search words, copilot questions), names, emails or usernames: send counts, ids of our own options, booleans.
+  - Patterns: filters are tracked once they settle (1s, as `themes_filtered`); clicks through one capture-phase handler reading `data-action` (job pages) or a link's place in a list (Explore, /jobs).
+  - Ad-hoc HogQL does not apply the project's test-account filters: add `ifNull(properties.$screen_width,0) != 800` and the zh-CN square-screen bot filter. Visitor ids are cookieless and rotate daily.
+  - posthog-js sends nothing from headless browsers (Playwright): check a new event from real data, and cover its call in a unit test with `vi.mock('@repo/posthog/browser')`.
 
 ## Code standards
 
