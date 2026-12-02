@@ -248,6 +248,15 @@ describe('schema shapes', () => {
       { url: 'https://kept.test' },
       { url: 'not a link' },
     ]);
+    // `website`, as older resumes write it, the same way.
+    const older = withSchemaShapes({
+      basics: { website: 'www.linkedin.com/in/ada/' },
+      work: [{ name: 'Engines', website: 'engines.test' }],
+    });
+    expect(older['basics']).toMatchObject({
+      website: 'https://www.linkedin.com/in/ada/',
+    });
+    expect(older['work']).toMatchObject([{ website: 'https://engines.test' }]);
   });
 
   it('reads an end written as a word as none, and drops blank dates', () => {
