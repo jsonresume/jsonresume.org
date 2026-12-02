@@ -26,6 +26,7 @@ import { applyHref, Linkified } from './Linkified';
 import { JobLinks } from './JobLinks';
 import { Prepare } from './Prepare';
 import { VariantForJob } from './VariantForJob';
+import { jobPageClicks } from './tracking';
 
 function List({ title, items }: { title: string; items: readonly string[] }) {
   if (items.length === 0) return null;
@@ -95,7 +96,7 @@ export function JobPage({
           <BreadcrumbItem href={boardHref}>Jobs</BreadcrumbItem>
           <BreadcrumbItem current>{companyText(job.company)}</BreadcrumbItem>
         </Breadcrumbs>
-        <div className={s.layout}>
+        <div className={s.layout} onClickCapture={jobPageClicks(job.closed)}>
           <article className={s.article}>
             <header className={s.header}>
               <Heading level={1} size="title">
@@ -119,13 +120,15 @@ export function JobPage({
               <div className={s.actions}>
                 {apply && (
                   <Button asChild variant="primary">
-                    <a href={apply} rel="nofollow noopener">
+                    <a href={apply} rel="nofollow noopener" data-action="apply">
                       Apply
                     </a>
                   </Button>
                 )}
                 <Button asChild variant="secondary">
-                  <a href={hnUrl(job.id)}>View on Hacker News</a>
+                  <a href={hnUrl(job.id)} data-action="hacker-news">
+                    View on Hacker News
+                  </a>
                 </Button>
               </div>
               <VariantForJob job={job} ask={ask} />

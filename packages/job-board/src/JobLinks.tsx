@@ -17,6 +17,7 @@ export function JobLinks({ job, boardHref }: { job: Job; boardHref: string }) {
       </Heading>
       {company && (
         <a
+          data-action="company"
           href={
             job.companySlug
               ? `${boardHref}/companies/${job.companySlug}`
@@ -29,9 +30,14 @@ export function JobLinks({ job, boardHref }: { job: Job; boardHref: string }) {
       <Text size="sm" tone="muted">
         For other tools, as JSON Resume documents:
       </Text>
-      <a href={`${API}/jobs/${job.id}/document`}>This job (job.json)</a>
+      <a href={`${API}/jobs/${job.id}/document`} data-action="job-json">
+        This job (job.json)
+      </a>
       {job.companySlug && (
-        <a href={`${API}/companies/${job.companySlug}/document`}>
+        <a
+          href={`${API}/companies/${job.companySlug}/document`}
+          data-action="company-json"
+        >
           The company (company.json)
         </a>
       )}

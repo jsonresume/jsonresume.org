@@ -22,6 +22,7 @@
     "@repo/api-client": "workspace:*",
     "@jsonresume/ui": "workspace:*",
     "@repo/api": "workspace:*",
+    "@repo/posthog": "workspace:*",
     "@repo/url-state": "workspace:*",
     "effect": "4.0.6"
   },
