@@ -151,7 +151,7 @@ export function ResumePage() {
     >
       <Grid gap={6} minColumnWidth="18rem" stretch>
         <GistCard account={account} use={use('gist')} />
-        <StoredCard account={account} use={use('stored')} />
+        <StoredCard account={account} />
       </Grid>
       {AsyncResult.isInitial(resume) ? null : (
         <>

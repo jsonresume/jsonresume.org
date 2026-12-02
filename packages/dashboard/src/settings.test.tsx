@@ -1,7 +1,9 @@
 import { RegistryProvider } from '@effect/atom-react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Account } from '@repo/api';
 import { DeleteAccount } from './settings/DeleteAccount';
+import { StoredCard } from './StoredCard';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -50,5 +52,50 @@ describe('deleting the account', () => {
       confirm: 'ada',
       reason: 'private',
     });
+  });
+});
+
+describe('the copy saved here', () => {
+  const gistAccount = new Account({
+    username: 'ada',
+    path: '/@ada',
+    public: true,
+    pagePrivate: false,
+    email: null,
+    emailVerified: true,
+    github: { login: 'ada', avatarUrl: null },
+    source: 'gist',
+    hasStoredResume: false,
+    emailDelivery: true,
+    gistWrite: true,
+  });
+
+  it('offers a page reading a gist a copy here, and says when there is nothing to copy', async () => {
+    // Refused (the API client keeps the first fetch it is given, so the
+    // request itself is checked in @repo/accounts, not here).
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        Response.json(
+          { _tag: 'InvalidResume', message: 'Upload a resume first.' },
+          { status: 400, headers: { 'content-type': 'application/json' } }
+        )
+      )
+    );
+    render(
+      <RegistryProvider>
+        <StoredCard account={gistAccount} />
+      </RegistryProvider>
+    );
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: 'Keep a copy here instead of the gist',
+        })
+      );
+    });
+    expect(
+      await screen.findByText(/Your gist has no resume we can copy/)
+    ).toBeInTheDocument();
   });
 });
