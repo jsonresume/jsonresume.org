@@ -2,6 +2,7 @@ import type { CopilotEvent, CopilotMessage } from '@repo/api';
 import { Effect, Fiber, Stream } from 'effect';
 import { useEffect, useRef, useState } from 'react';
 import { reply } from './stream';
+import { pathwaysEvent, type AskedFrom } from './tracking';
 
 export interface ToolUse {
   id: string;
@@ -68,8 +69,18 @@ export function useCopilot(username: string) {
   const updateLast = (f: (turn: Turn) => Turn) =>
     setTurns((all) => [...all.slice(0, -1), f(all[all.length - 1] as Turn)]);
 
-  const send = (text: string) => {
+  const stopped = useRef(false);
+  const send = (text: string, from: AskedFrom = 'typed') => {
     if (!text.trim() || running.current) return;
+    pathwaysEvent('copilot_asked', {
+      from,
+      before: turns.filter((t) => t.role === 'user').length,
+    });
+    // How the reply ends, counted as it streams (never its text).
+    const started = Date.now();
+    const tools = new Set<string>();
+    let failed = false;
+    stopped.current = false;
     const history: CopilotMessage[] = [
       ...turns
         .filter((t) => t.text && !t.error)
@@ -84,10 +95,20 @@ export function useCopilot(username: string) {
     running.current = Effect.runFork(
       reply(history).pipe(
         Stream.runForEach((event) =>
-          Effect.sync(() => updateLast((turn) => apply(turn, event)))
+          Effect.sync(() => {
+            if (event.type === 'tool') tools.add(event.id);
+            if (event.type === 'error') failed = true;
+            updateLast((turn) => apply(turn, event));
+          })
         ),
         Effect.ensuring(
           Effect.sync(() => {
+            pathwaysEvent('copilot_replied', {
+              ok: !failed,
+              stopped: stopped.current,
+              tools: tools.size,
+              seconds: Math.round((Date.now() - started) / 1000),
+            });
             running.current = undefined;
             updateLast((turn) => ({ ...turn, streaming: false }));
           })
@@ -97,7 +118,9 @@ export function useCopilot(username: string) {
   };
 
   const stop = () => {
-    if (running.current) Effect.runFork(Fiber.interrupt(running.current));
+    if (!running.current) return;
+    stopped.current = true;
+    Effect.runFork(Fiber.interrupt(running.current));
   };
 
   const reset = () => {

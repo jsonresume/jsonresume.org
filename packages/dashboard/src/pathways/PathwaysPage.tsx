@@ -14,6 +14,7 @@ import { CareerMap } from './career/CareerTab';
 import { Copilot } from './Copilot';
 import { Directions } from './Directions';
 import { Swipe } from './Swipe';
+import { pathwaysEvent, type AskedFrom } from './tracking';
 import { useCopilot } from './useCopilot';
 
 type Tab = 'copilot' | 'tree' | 'directions' | 'swipe';
@@ -47,14 +48,14 @@ export function PathwaysPage() {
     ? (tabParam as Tab)
     : 'copilot';
   const setTab = (next: Tab) => setTabParam(next === 'copilot' ? null : next);
-  const ask = (question: string) => {
+  const ask = (question: string, from: AskedFrom = 'map') => {
     setTab('copilot');
-    copilot.send(question);
+    copilot.send(question, from);
   };
   useEffect(() => {
     if (!asked || copilot.busy) return;
     setAsked(null);
-    ask(asked);
+    ask(asked, 'link');
     // Once per question in the URL.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [asked]);
@@ -65,7 +66,13 @@ export function PathwaysPage() {
       description="Where your career could go next, from your resume and the jobs open today."
       fill={tab === 'copilot'}
     >
-      <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
+      <Tabs
+        value={tab}
+        onValueChange={(v) => {
+          pathwaysEvent('pathways_tab', { tab: v });
+          setTab(v as Tab);
+        }}
+      >
         <TabsList aria-label="Pathways">
           <TabsTrigger value="copilot">Copilot</TabsTrigger>
           <TabsTrigger value="tree">Tree</TabsTrigger>
