@@ -5,6 +5,8 @@ const { space, color, font } = vars;
 
 export const controls = style({
   display: 'grid',
+  // No wider than the page on a phone (an auto column took its widest child).
+  gridTemplateColumns: 'minmax(0, 1fr)',
   gap: space[3],
   marginBlock: space[6],
   '@media': {

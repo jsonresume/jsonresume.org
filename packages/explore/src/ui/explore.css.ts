@@ -5,6 +5,9 @@ const { space } = vars;
 
 export const search = style({
   display: 'grid',
+  // One column no wider than the page: an auto column took the large
+  // search input's natural width, 17px past a 360px phone's edge.
+  gridTemplateColumns: 'minmax(0, 1fr)',
   gap: space[3],
   '@media': {
     [media.md]: { gridTemplateColumns: 'minmax(0, 1fr) auto' },
@@ -33,5 +36,6 @@ globalStyle(`${skills} a`, {
 
 export const results = style({
   display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr)',
   gap: space[6],
 });
