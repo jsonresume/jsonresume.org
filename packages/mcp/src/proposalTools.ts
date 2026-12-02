@@ -4,7 +4,7 @@ import { proposerOf, Proposals, savedProperties } from '@repo/resume-versions';
 import { Effect, Schema } from 'effect';
 import { Tool, Toolkit } from 'effect/ai';
 import { caller, describe, failing, failWith, hints } from './context';
-import { saveError } from './resumeTools';
+import { saveError } from './saveError';
 
 const Change = Schema.Struct({ kind: Schema.String, path: Schema.String });
 const ProposalInfo = Schema.Struct({

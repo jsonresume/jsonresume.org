@@ -15,6 +15,7 @@ import {
   McpActor,
 } from './context';
 import { optional, SectionArg } from './params';
+import { saveError } from './saveError';
 
 const schema = schemaJson as JsonSchemaNode;
 const SITE = 'https://jsonresume.org';
@@ -43,16 +44,6 @@ const Issues = Schema.Array(Schema.String);
 /** Schema problems as "work › 0 › startDate: Should be a date…" lines. */
 export const problems = (resume: unknown): string[] =>
   validate(resume, schema).map((i) => `${pathLabel(i.path)}: ${i.message}`);
-
-export const saveError = (e: { _tag: string; message?: string }) =>
-  failWith(
-    e._tag === 'InvalidResume'
-      ? e.message ?? 'That is not a resume.'
-      : e._tag === 'GistPermissionNeeded'
-      ? 'Your page reads your resume from your GitHub gist, and GitHub has not let jsonresume.org write to it. Ask the user to allow it at https://jsonresume.org/dashboard/resume, or switch the source with set_resume_source.'
-      : 'GitHub did not answer, so the gist was not updated. Try again in a minute.',
-    e._tag
-  );
 
 /** Suggest instead of save: the person accepts or rejects it. */
 const Propose = {
