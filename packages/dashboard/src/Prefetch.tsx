@@ -7,7 +7,8 @@ import {
   connectionsAtom,
   currentResumeAtom,
   exploreListingAtom,
-  jobMatchesAtom,
+  jobDecisionsAtom,
+  jobDecisionsNowAtom,
   overviewAtom,
 } from '@repo/api-client';
 import { Schema } from 'effect';
@@ -41,7 +42,8 @@ export const pageData = (
         oauthAppsAtom,
       ];
     case '/dashboard/jobs':
-      return [jobMatchesAtom];
+      // What JobsPage reads: decided so far, and decided by the models.
+      return [jobDecisionsNowAtom, jobDecisionsAtom];
     default:
       return [];
   }
