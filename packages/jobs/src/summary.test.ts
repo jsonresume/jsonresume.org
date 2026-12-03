@@ -15,22 +15,11 @@ describe('a job as listed', () => {
     expect(toSummary(row(' Staff Engineer ')).title).toBe('Staff Engineer');
   });
 
-  it('names each part of a place once', () => {
-    const at = (
-      city: string | null,
-      region: string | null,
-      countryCode: string | null
-    ) => placeOf(posting({ city, region, countryCode }));
-    expect(at('Berlin', 'Berlin', 'DE')).toBe('Berlin, DE');
-    expect(at('Long Beach', 'CA', 'US')).toBe('Long Beach, CA, US');
-    expect(at('New York, NY', 'NY', 'US')).toBe('New York, NY, US');
-    expect(at('Remote (US), Washington DC', 'US', 'US')).toBe(
-      'Remote (US), Washington DC'
-    );
-    expect(at('Durham, NC and McLean, VA', null, 'US')).toBe(
-      'Durham, NC and McLean, VA, US'
-    );
-    expect(at(null, 'CA', 'US')).toBe('CA, US');
-    expect(at(null, null, null)).toBeNull();
+  it('names each part of a place once (see placeText)', () => {
+    expect(
+      placeOf(
+        posting({ city: 'New York, NY', region: 'NY', countryCode: 'US' })
+      )
+    ).toBe('New York, NY, US');
   });
 });
