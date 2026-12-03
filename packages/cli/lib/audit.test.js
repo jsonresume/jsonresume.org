@@ -39,7 +39,16 @@ describe('formatAuditReport', () => {
     failed: 1,
     checks: [
       { name: 'Semantic HTML', score: 10, maxScore: 10, passed: true },
-      { name: 'Single-Column Layout', score: 6, maxScore: 15, passed: false },
+      {
+        name: 'Single-Column Layout',
+        score: 6,
+        maxScore: 15,
+        passed: false,
+        issues: [
+          { severity: 'warning', message: 'Multi-column CSS detected' },
+          { severity: 'info', message: 'Flexbox layout detected' },
+        ],
+      },
     ],
   };
 
@@ -52,6 +61,14 @@ describe('formatAuditReport', () => {
     expect(report).toContain('Single-Column Layout (6/15)');
     expect(report).toContain('Recommendations:');
     expect(report).toContain('fix the layout');
+  });
+
+  it('lists what cost each check its points, under the check', () => {
+    const report = formatAuditReport(result, []);
+    const lines = report.split('\n');
+    const at = lines.findIndex((l) => l.includes('Single-Column Layout'));
+    expect(lines[at + 1]).toContain('Multi-column CSS detected');
+    expect(lines[at + 2]).toContain('Flexbox layout detected');
   });
 
   it('omits the recommendations block when there are none', () => {

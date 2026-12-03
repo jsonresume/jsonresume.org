@@ -40,6 +40,11 @@ export const formatAuditReport = (result, recommendations) => {
   result.checks.forEach((check) => {
     const mark = check.passed ? chalk.green('✓') : chalk.red('✗');
     lines.push(`  ${mark} ${check.name} (${check.score}/${check.maxScore})`);
+    // What cost the points: without it, "Single-Column Layout (6/15)" came
+    // with only "Review and fix issues in this category".
+    (check.issues || []).forEach((issue) => {
+      lines.push(chalk.gray(`      ${issue.message}`));
+    });
   });
 
   if (recommendations.length > 0) {
