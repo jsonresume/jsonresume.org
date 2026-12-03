@@ -5,9 +5,9 @@ const LENIENT = { allowTrailingComma: true, disallowComments: false };
 
 /**
  * A gist file's JSON. Trailing commas and comments are let through: on
- * 2026-12-03, 19 of the 46 resume.json gists that wouldn't parse failed
- * only on a trailing comma, and 2 on a `//` comment, so their pages
- * showed an error instead of the resume. Anything else fails with the
+ * 2026-12-03, 17 of the 46 resume.json gists that wouldn't parse failed
+ * only on trailing commas or `//` comments, so their pages showed an
+ * error instead of the resume. Anything else fails with the
  * parser's own message, which says where ("…at position 330 (line 13
  * column 7)").
  */
