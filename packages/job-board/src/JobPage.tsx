@@ -20,6 +20,7 @@ import {
   remoteText,
   salaryText,
   seniorityLabels,
+  skillText,
 } from './format';
 import * as s from './job.css';
 import { applyHref, Linkified } from './Linkified';
@@ -136,14 +137,7 @@ export function JobPage({
             {job.summary && <Text size="md">{job.summary}</Text>}
             <List title="What you’ll do" items={job.responsibilities} />
             <List title="What they’re looking for" items={job.qualifications} />
-            <List
-              title="Skills"
-              items={job.skillDetails.map((skill) =>
-                skill.keywords.length
-                  ? `${skill.name}: ${skill.keywords.join(', ')}`
-                  : skill.name
-              )}
-            />
+            <List title="Skills" items={job.skillDetails.map(skillText)} />
             <section className={s.block}>
               <Heading level={2} size="subsection">
                 The post

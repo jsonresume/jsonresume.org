@@ -172,7 +172,10 @@ describe('JobPage', () => {
       timezones: null,
       visa: 'yes',
       equity: null,
-      skillDetails: [{ name: 'Go', keywords: ['gRPC'] }],
+      skillDetails: [
+        { name: 'Go', keywords: ['gRPC', 'go'] },
+        { name: 'React', keywords: ['React'] },
+      ],
       responsibilities: ['Build APIs'],
       qualifications: ['5 years of Go'],
       apply: 'jobs@acme.com',
@@ -202,6 +205,9 @@ describe('JobPage', () => {
       screen.getByRole('link', { name: 'https://acme.com/jobs' })
     ).toBeInTheDocument();
     expect(screen.getByText('No longer on the board')).toBeInTheDocument();
+    // A keyword that only repeats the skill's name isn't shown again.
+    expect(screen.getByText('Go: gRPC')).toBeInTheDocument();
+    expect(screen.getByText('React')).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: `Other jobs at ${full.company}` })
     ).toHaveAttribute('href', '/jobs/companies/acme');
