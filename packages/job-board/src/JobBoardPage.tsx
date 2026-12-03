@@ -1,6 +1,7 @@
 import { RegistryProvider } from '@effect/atom-react';
 import { Button, Container, Hero, Section, Text } from '@jsonresume/ui';
 import type { JobBoard } from '@repo/api';
+import { useSignedInHint } from '@repo/api-client';
 import { hnUrl } from './format';
 import { JobCard } from './JobCard';
 import { JobFilterBar, useFilteredJobs } from './JobFilters';
@@ -13,6 +14,14 @@ export interface JobLinks {
   /** Jobs ranked against your resume (signs in first if needed). */
   matches: string;
 }
+
+/**
+ * Where ranking takes a visitor: their ranked jobs, or for someone not
+ * signed in, sign-up on the way there. It sent everyone to sign-in, where
+ * 25 visitors without an account stopped in two weeks (2026-12-03).
+ */
+export const rankHref = (matches: string, signedIn: boolean) =>
+  signedIn ? matches : `/signup?next=${encodeURIComponent(matches)}`;
 
 function Board({ board, links }: { board: JobBoard; links: JobLinks }) {
   const jobs = useFilteredJobs(board.jobs);
@@ -38,6 +47,7 @@ export function JobBoardPage({
   board: JobBoard;
   links: JobLinks;
 }) {
+  const signedIn = useSignedInHint();
   return (
     <>
       <Hero
@@ -61,7 +71,10 @@ export function JobBoardPage({
         }
         actions={
           <Button asChild variant="primary">
-            <a href={links.matches} onClick={rankClicked}>
+            <a
+              href={rankHref(links.matches, signedIn)}
+              onClick={() => rankClicked(signedIn)}
+            >
               Rank them against my resume
             </a>
           </Button>
