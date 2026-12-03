@@ -5,7 +5,12 @@
     "moduleResolution": "node",
     "noEmit": true,
     "allowJs": true,
-    "checkJs": false
+    "checkJs": false,
+    "skipLibCheck": false,
+    "types": []
   },
-  "include": ["dist/**/*.d.ts", "index.js"]
+  "include": [
+    "dist/**/*.d.ts",
+    "index.js"
+  ]
 }

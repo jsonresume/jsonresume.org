@@ -24,7 +24,7 @@ export type SkillReference =
        */
       level?: string;
       keywords?: string[];
-      [k: string]: any;
+      [k: string]: any | undefined;
     };
 
 export interface Resume {
@@ -71,7 +71,7 @@ export interface Resume {
   projects?: ProjectItem[];
   meta?: ResumeMeta;
   custom?: Custom;
-  [k: string]: any;
+  [k: string]: any | undefined;
 }
 export interface ResumeBasics {
   name?: string;
@@ -105,7 +105,7 @@ export interface ResumeBasics {
    */
   profiles?: ResumeProfile[];
   custom?: Custom;
-  [k: string]: any;
+  [k: string]: any | undefined;
 }
 export interface ResumeLocation {
   /**
@@ -130,7 +130,7 @@ export interface ResumeLocation {
    * The general region where you live. Can be a US state, or a province, for instance.
    */
   region?: string;
-  [k: string]: any;
+  [k: string]: any | undefined;
 }
 export interface ResumeProfile {
   /**
@@ -145,13 +145,13 @@ export interface ResumeProfile {
    * e.g. http://twitter.example.com/neutralthoughts
    */
   url?: string;
-  [k: string]: any;
+  [k: string]: any | undefined;
 }
 /**
  * Tool- or author-specific data that has no standard field yet (#316). Keys are free-form; namespace them by tool (e.g. "myTool": { ... }) to avoid collisions. Themes are not expected to render it, and tools should preserve it unchanged when reading and writing resumes.
  */
 export interface Custom {
-  [k: string]: any;
+  [k: string]: any | undefined;
 }
 export interface WorkItem {
   /**
@@ -194,7 +194,7 @@ export interface WorkItem {
    */
   skills?: SkillReference[];
   custom?: Custom;
-  [k: string]: any;
+  [k: string]: any | undefined;
 }
 export interface Location {
   /**
@@ -219,7 +219,7 @@ export interface Location {
    * The general region where you live. Can be a US state, or a province, for instance.
    */
   region?: string;
-  [k: string]: any;
+  [k: string]: any | undefined;
 }
 export interface VolunteerItem {
   /**
@@ -250,7 +250,7 @@ export interface VolunteerItem {
    */
   skills?: SkillReference[];
   custom?: Custom;
-  [k: string]: any;
+  [k: string]: any | undefined;
 }
 export interface EducationItem {
   /**
@@ -289,7 +289,7 @@ export interface EducationItem {
    */
   skills?: SkillReference[];
   custom?: Custom;
-  [k: string]: any;
+  [k: string]: any | undefined;
 }
 export interface AwardItem {
   /**
@@ -306,7 +306,7 @@ export interface AwardItem {
    */
   summary?: string;
   custom?: Custom;
-  [k: string]: any;
+  [k: string]: any | undefined;
 }
 export interface CertificateItem {
   /**
@@ -332,7 +332,7 @@ export interface CertificateItem {
    */
   summary?: string;
   custom?: Custom;
-  [k: string]: any;
+  [k: string]: any | undefined;
 }
 export interface PublicationItem {
   /**
@@ -376,7 +376,7 @@ export interface PublicationItem {
      * e.g. 2101.00001
      */
     arxiv?: string;
-    [k: string]: string;
+    [k: string]: string | undefined;
   };
   /**
    * e.g. http://www.computer.org.example.com/csdl/mags/co/1996/10/rx069-abs.html
@@ -391,7 +391,7 @@ export interface PublicationItem {
    */
   type?: string;
   custom?: Custom;
-  [k: string]: any;
+  [k: string]: any | undefined;
 }
 export interface SkillItem {
   /**
@@ -411,7 +411,7 @@ export interface SkillItem {
    */
   keywords?: string[];
   custom?: Custom;
-  [k: string]: any;
+  [k: string]: any | undefined;
 }
 export interface LanguageItem {
   /**
@@ -434,10 +434,10 @@ export interface LanguageItem {
      * The level on that scale as it writes it, e.g. 'C1', '3+', 'Advanced Mid', 'N2'
      */
     level?: string;
-    [k: string]: any;
+    [k: string]: any | undefined;
   };
   custom?: Custom;
-  [k: string]: any;
+  [k: string]: any | undefined;
 }
 export interface InterestItem {
   /**
@@ -446,7 +446,7 @@ export interface InterestItem {
   name?: string;
   keywords?: string[];
   custom?: Custom;
-  [k: string]: any;
+  [k: string]: any | undefined;
 }
 export interface ReferenceItem {
   /**
@@ -471,7 +471,7 @@ export interface ReferenceItem {
    */
   availableOnRequest?: boolean;
   custom?: Custom;
-  [k: string]: any;
+  [k: string]: any | undefined;
 }
 export interface ProjectItem {
   /**
@@ -517,7 +517,7 @@ export interface ProjectItem {
    */
   skills?: SkillReference[];
   custom?: Custom;
-  [k: string]: any;
+  [k: string]: any | undefined;
 }
 /**
  * The schema version and any other tooling configuration lives here
@@ -551,9 +551,9 @@ export interface ResumeMeta {
      * URL (as per RFC 3986) of that document
      */
     url?: string;
-    [k: string]: any;
+    [k: string]: any | undefined;
   }[];
-  [k: string]: any;
+  [k: string]: any | undefined;
 }
 
 export interface JobDescription {
@@ -598,7 +598,7 @@ export interface JobDescription {
      * Anything else the applicant must do, e.g. 'Mention HN in your cover letter'
      */
     instructions?: string;
-    [k: string]: any;
+    [k: string]: any | undefined;
   };
   location?: {
     /**
@@ -615,7 +615,7 @@ export interface JobDescription {
      * The general region where you live. Can be a US state, or a province, for instance.
      */
     region?: string;
-    [k: string]: any;
+    [k: string]: any | undefined;
   };
   /**
    * the level of remote work available
@@ -645,7 +645,7 @@ export interface JobDescription {
      * What each amount is paid for
      */
     period?: 'hour' | 'day' | 'week' | 'month' | 'year';
-    [k: string]: any;
+    [k: string]: any | undefined;
   };
   /**
    * Senior or Junior or Mid-level
@@ -683,7 +683,7 @@ export interface JobDescription {
      * Whether compensation comes from numbers the post states, was inferred, or is missing
      */
     salaryProvenance?: 'stated' | 'inferred' | 'absent';
-    [k: string]: any;
+    [k: string]: any | undefined;
   };
   /**
    * what the job entails
@@ -709,7 +709,7 @@ export interface JobDescription {
      * List some keywords pertaining to this skill
      */
     keywords?: string[];
-    [k: string]: any;
+    [k: string]: any | undefined;
   }[];
   /**
    * The schema version and any other tooling configuration lives here
@@ -727,9 +727,9 @@ export interface JobDescription {
      * Using ISO 8601 with YYYY-MM-DDThh:mm:ss
      */
     lastModified?: string;
-    [k: string]: any;
+    [k: string]: any | undefined;
   };
-  [k: string]: any;
+  [k: string]: any | undefined;
 }
 
 /**
@@ -806,10 +806,10 @@ export interface Company {
    * Extension data, keyed by tool, as in the resume schema
    */
   custom?: {
-    [k: string]: any;
+    [k: string]: any | undefined;
   };
   meta?: CompanyMeta;
-  [k: string]: any;
+  [k: string]: any | undefined;
 }
 /**
  * How many people work there, as a range. Equal min and max for an exact count
@@ -817,7 +817,7 @@ export interface Company {
 export interface CompanyEmployees {
   min?: number;
   max?: number;
-  [k: string]: any;
+  [k: string]: any | undefined;
 }
 export interface CompanyLocation {
   /**
@@ -834,7 +834,7 @@ export interface CompanyLocation {
    * A state or province, for instance
    */
   region?: string;
-  [k: string]: any;
+  [k: string]: any | undefined;
 }
 export interface CompanyProfile {
   /**
@@ -849,7 +849,7 @@ export interface CompanyProfile {
    * e.g. https://github.com/microsoft
    */
   url?: string;
-  [k: string]: any;
+  [k: string]: any | undefined;
 }
 /**
  * About the document, not the company
@@ -867,5 +867,5 @@ export interface CompanyMeta {
    * Using ISO 8601 with YYYY-MM-DDThh:mm:ss
    */
   lastModified?: string;
-  [k: string]: any;
+  [k: string]: any | undefined;
 }
