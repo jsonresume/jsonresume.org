@@ -206,7 +206,24 @@ describe('Profiles.resume', () => {
     });
     return Effect.gen(function* () {
       const error = yield* Effect.flip((yield* Profiles).resume(foo));
-      expect(error._tag).toBe('ResumeNotJson');
+      expect(error).toMatchObject({
+        _tag: 'ResumeNotJson',
+        message: expect.stringContaining('position 1'),
+      });
+    }).pipe(run(layer));
+  });
+
+  it('shows a gist whose only slip is a trailing comma', () => {
+    const { github, layer } = setup();
+    github.state.users.set('foo', {
+      id: 7,
+      gists: [
+        { id: 'g4', files: { 'resume.json': '{"basics":{"name":"F",},}' } },
+      ],
+    });
+    return Effect.gen(function* () {
+      const result = yield* (yield* Profiles).resume(foo);
+      expect(result).toMatchObject({ resume: { basics: { name: 'F' } } });
     }).pipe(run(layer));
   });
 
