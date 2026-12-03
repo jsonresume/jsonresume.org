@@ -1,5 +1,12 @@
 # resume-cli
 
+## 3.9.6
+
+### Patch Changes
+
+- dde8f75: `resume audit` lists what cost each check its points under the check (e.g. "Multi-column CSS detected …"), instead of only the score.
+- 92e84ea: `resume init` with the name or email left blank (or without a terminal) keeps the sample's values instead of writing empty strings, so `resume validate` passes on a fresh resume.json. `resume themes` suggests `--theme even`, the default, rather than the alphabetically first theme.
+
 ## 3.9.5
 
 ### Patch Changes
