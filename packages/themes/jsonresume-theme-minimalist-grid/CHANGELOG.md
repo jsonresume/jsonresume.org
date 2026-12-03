@@ -1,5 +1,11 @@
 # jsonresume-theme-minimalist-grid
 
+## 0.2.16
+
+### Patch Changes
+
+- @jsonresume/core@0.4.3
+
 ## 0.2.15
 
 ### Patch Changes

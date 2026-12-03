@@ -1,5 +1,11 @@
 # jsonresume-theme-berlin-grid
 
+## 0.2.18
+
+### Patch Changes
+
+- @jsonresume/core@0.4.3
+
 ## 0.2.17
 
 ### Patch Changes
