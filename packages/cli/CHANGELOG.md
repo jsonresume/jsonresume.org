@@ -1,5 +1,11 @@
 # resume-cli
 
+## 3.9.5
+
+### Patch Changes
+
+- 34f756c: `-theme .` now works like `--theme .` (it was read as `-t heme`), and a theme path that doesn't exist says so instead of suggesting `npm install jsonresume-theme-.`
+
 ## 3.9.4
 
 ### Patch Changes
