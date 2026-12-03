@@ -24,6 +24,11 @@ const COMPILE_OPTS = {
   style: { singleQuote: true },
   declareExternallyReferenced: true,
   unknownAny: false,
+  // Optional properties next to an index signature (publication identifiers:
+  // doi?, isbn?, arxiv? plus any scheme) are only valid TypeScript under
+  // strict when the signature allows undefined. Without it the published
+  // d.ts failed with TS2411 in projects without skipLibCheck.
+  strictIndexSignatures: true,
 };
 
 // Deep clone so we never mutate the imported schema modules.
