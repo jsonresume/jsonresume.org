@@ -224,6 +224,45 @@ describe('the decided jobs page', () => {
     expect(screen.getByText('Still deciding')).toBeInTheDocument();
   });
 
+  it('waits, instead of listing skips, until something is worth applying for', () => {
+    const skipsOnly = decided({
+      jobs: [job(5, 'Skipped Engineer', { verdict: 'skip' })],
+      counts: { apply: 0, stretch: 0, skip: 1, ruled_out: 0 },
+      waitingFor: ['jobs', 'resume'],
+    });
+    const { rerender } = show(skipsOnly);
+    expect(
+      screen.getByText('Reading the jobs against your resume')
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 2 })).toBeNull();
+    rerender(
+      <RegistryProvider>
+        <Decided result={decided()} />
+      </RegistryProvider>
+    );
+    expect(titles()).toEqual(['Frontend Engineer']);
+  });
+
+  it('moves to the first tab with jobs as decisions arrive, until one is picked', () => {
+    const early = decided({
+      jobs: [job(5, 'Skipped Engineer', { verdict: 'skip' })],
+      counts: { apply: 0, stretch: 0, skip: 1, ruled_out: 0 },
+    });
+    const { rerender } = show(early);
+    expect(titles()).toEqual(['Skipped Engineer']);
+    const again = (result: JobDecisions) =>
+      rerender(
+        <RegistryProvider>
+          <Decided result={result} />
+        </RegistryProvider>
+      );
+    again(decided());
+    expect(titles()).toEqual(['Frontend Engineer']);
+    fireEvent.click(screen.getByRole('button', { name: /Stretch\s*1/ }));
+    again(decided({ waitingFor: [] }));
+    expect(titles()).toEqual(['Platform Engineer']);
+  });
+
   it('shows what is decided so far while the models still work', () => {
     render(
       <RegistryProvider

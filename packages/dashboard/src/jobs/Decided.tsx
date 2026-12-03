@@ -1,5 +1,5 @@
 import { useAtomSet } from '@effect/atom-react';
-import { Callout, Stack } from '@jsonresume/ui';
+import { Callout, Skeleton, Stack } from '@jsonresume/ui';
 import type { DecidedJob, JobDecisions, JobMark } from '@repo/api';
 import { markJobAtom } from '@repo/api-client';
 import { JobFilterBar, JobList, useFilteredJobs } from '@repo/job-board';
@@ -48,18 +48,22 @@ export function Decided({ result }: { result: JobDecisions }) {
       ),
     [result.jobs, overrides]
   );
-  const [view, setView] = useState<View>(() => firstView(result.jobs));
+  // Until they pick a tab, the first with jobs in it: decisions sharpen
+  // while the models work, and a first look had nothing but skips.
+  const [picked, setPicked] = useState<View | null>(null);
+  const view = picked ?? firstView(result.jobs);
   const listed = useMemo(() => inView(jobs, view), [jobs, view]);
   const shown = useFilteredJobs(listed);
 
   const onView = (next: View) => {
-    setView(next);
+    setPicked(next);
     jobsEvent('jobs_view_changed', {
       view: next,
       count: inView(jobs, next).length,
     });
   };
   const onMark = (job: DecidedJob) => (change: MarkChange) => {
+    setPicked(view);
     setOverrides((prev) => new Map(prev).set(job.id, change.mark));
     void mark({
       params: { id: job.id },
@@ -83,6 +87,58 @@ export function Decided({ result }: { result: JobDecisions }) {
         preferences={result.preferences}
         waiting={result.counts.apply + result.counts.stretch}
       />
+      {deciding(result) ? (
+        <Stack gap={3} aria-busy="true" aria-label="Deciding jobs">
+          <Callout tone="note" title="Reading the jobs against your resume">
+            The first time takes a minute or two. Jobs worth applying for show
+            here as soon as they’re decided.
+          </Callout>
+          {[0, 1, 2].map((i) => (
+            <Skeleton key={i} height="9rem" />
+          ))}
+        </Stack>
+      ) : (
+        <Listed
+          jobs={jobs}
+          result={result}
+          view={view}
+          onView={onView}
+          shown={shown}
+          onMark={onMark}
+        />
+      )}
+    </Stack>
+  );
+}
+
+/**
+ * Still deciding, with nothing to apply for or stretch to yet: before the
+ * model reads them, every job looked like a skip, and first visits left
+ * there (2026-12-02).
+ */
+const deciding = (result: JobDecisions) =>
+  result.waitingFor.length > 0 &&
+  result.counts.apply + result.counts.stretch === 0 &&
+  result.jobs.every((j) => j.mark === null);
+
+/** The verdict tabs, and the jobs in the one chosen. */
+function Listed({
+  jobs,
+  result,
+  view,
+  onView,
+  shown,
+  onMark,
+}: {
+  jobs: ReadonlyArray<DecidedJob>;
+  result: JobDecisions;
+  view: View;
+  onView: (next: View) => void;
+  shown: ReadonlyArray<DecidedJob>;
+  onMark: (job: DecidedJob) => (change: MarkChange) => void;
+}) {
+  return (
+    <>
       <VerdictTabs
         jobs={jobs}
         sent={result.jobs}
@@ -115,6 +171,6 @@ export function Decided({ result }: { result: JobDecisions }) {
           />
         )}
       />
-    </Stack>
+    </>
   );
 }
