@@ -12,14 +12,19 @@ const EXAMPLE_PHOTO =
 const LINKEDIN_EXPIRY =
   /^\s*https?:\/\/(?:[a-z0-9-]+\.)*licdn\.com\/\S*[?&]e=(\d{9,11})(?:&|\s*$)/i;
 
+/** A web address or an inline image: what a page on this site can load. */
+const WEB_PHOTO = /^\s*(?:https?:)?\/\/|^\s*data:image\//i;
+
 /**
  * A photo no browser can load: one on a domain kept for examples (the
- * starter's https://example.com/photo.jpg, in 685 public resumes), or a
+ * starter's https://example.com/photo.jpg, in 685 public resumes), a
  * LinkedIn link past its expiry, which LinkedIn answers with 403 (184 of
- * the 194 in public resumes, 2026-11-30).
+ * the 194 in public resumes, 2026-11-30), or a path on the writer's own
+ * site or computer, such as profile.jpg or file:///C:/..., which is looked
+ * for on jsonresume.org (37 public resumes, 2026-12-03).
  */
 const unloadable = (url: string, now: number) => {
-  if (EXAMPLE_PHOTO.test(url)) return true;
+  if (!WEB_PHOTO.test(url) || EXAMPLE_PHOTO.test(url)) return true;
   const expiry = LINKEDIN_EXPIRY.exec(url)?.[1];
   return expiry !== undefined && Number(expiry) * 1000 < now;
 };

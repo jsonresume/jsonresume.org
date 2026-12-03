@@ -169,6 +169,25 @@ describe('schema shapes', () => {
     });
   });
 
+  it('drops a photo given as a path, which only loads on its own site', () => {
+    const shaped = withSchemaShapes({
+      basics: {
+        name: 'Ada',
+        picture: './images/ada.jpg',
+        image: 'file:///C:/Users/ada/photo.jpg',
+        photo: '//cdn.ada.dev/ada.png',
+      },
+    });
+    expect(shaped['basics']).not.toHaveProperty('picture');
+    expect(shaped['basics']).not.toHaveProperty('image');
+    expect(shaped['basics']).toMatchObject({ photo: '//cdn.ada.dev/ada.png' });
+    expect(
+      withSchemaShapes({
+        basics: { name: 'Ada', image: 'data:image/png;base64,iVBORw0KGgo=' },
+      })['basics']
+    ).toMatchObject({ image: 'data:image/png;base64,iVBORw0KGgo=' });
+  });
+
   it('names profiles from their address and drops empty ones', () => {
     expect(fixed['basics']).toMatchObject({
       name: '',
