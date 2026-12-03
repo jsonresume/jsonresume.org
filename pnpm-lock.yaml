@@ -1922,8 +1922,8 @@ importers:
         specifier: ^1.16.1
         version: 1.16.1
       jsonresume-theme-even:
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 0.27.0
+        version: 0.27.0
       mime-types:
         specifier: ^2.1.27
         version: 2.1.35
@@ -18782,6 +18782,11 @@ packages:
     resolution: {integrity: sha512-JtyZR+mqgBibTo8xea3B6ZRmzZiM/YeVBtUkas6zMuXjAlfIFIW2FgqeM9eLyvEaYX66vr6DJMK+4U6LV0KhNw==}
     dev: false
 
+  /@rbardini/html@1.0.1:
+    resolution: {integrity: sha512-sVnvDG2ujW5R0mfubZDCnxnxHSsM1kS4ExY+Z3j7XQkY4Y7RKnM4tPi6E8OkkUmbD3NUeVWV2ObSmgaaZUHIDw==}
+    engines: {node: '>=20'}
+    dev: false
+
   /@redis/bloom@6.3.0(@redis/client@6.3.0):
     resolution: {integrity: sha512-NQ5poYpZr0jv6zazN1cy6JY5kIipKFZ3R9GTL4kOUTX3a9YAfY29U8bsE4lWhVQEM+G4V0BXVC57mubIdDijeA==}
     engines: {node: '>= 20.0.0'}
@@ -24135,11 +24140,6 @@ packages:
       browserslist: 4.28.9
     dev: true
 
-  /core-js@3.46.0:
-    resolution: {integrity: sha512-vDMm9B0xnqqZ8uSBpZ8sNtRtOdmfShrvT6h2TuQGLs0Is+cR0DYbj/KWP6ALVNbWPpqA/qPLoOuppJN07humpA==}
-    requiresBuild: true
-    dev: false
-
   /core-js@3.49.0:
     resolution: {integrity: sha512-es1U2+YTtzpwkxVLwAFdSpaIMyQaq0PBgm3YD1W3Qpsn1NAmO3KSgZfu+oGSWVu6NvLHoHCV/aYcsE5wiB7ALg==}
     requiresBuild: true
@@ -26521,7 +26521,7 @@ packages:
     resolution: {integrity: sha512-0TaCFTnBTVCz6U+baY2UJNKne5ifGh7sMG4ZC2LoBWCZdIyPa+y6UiR4lEYGws1JOFWdee8KAsAIvu0VcXqiqA==}
     dependencies:
       classnames: 2.5.1
-      core-js: 3.46.0
+      core-js: 3.49.0
     dev: false
 
   /fflate@0.4.9:
@@ -29521,11 +29521,14 @@ packages:
       - supports-color
     dev: false
 
-  /jsonresume-theme-even@0.6.0:
-    resolution: {integrity: sha512-y7kLsFc6znWulaXjUKunJpH8dTlOHUPRplV7YpIF3ia5LdnqEukjTDpdkwz9DBlzZ6HuYqj3GuNnT2d3mahszw==}
+  /jsonresume-theme-even@0.27.0:
+    resolution: {integrity: sha512-V02KbSmbeygfLYZA57PRV6W2BnuDnBiORR1RFjk69pemt8epD3Wai5/fRNFfAZ9+gZgQySNJgaB1QNWHH9hS7A==}
+    hasBin: true
     dependencies:
-      handlebars: 4.7.10
+      '@rbardini/html': 1.0.1
+      feather-icons: 4.29.2
       micromark: 2.11.4
+      striptags: 3.2.0
     transitivePeerDependencies:
       - supports-color
     dev: false
