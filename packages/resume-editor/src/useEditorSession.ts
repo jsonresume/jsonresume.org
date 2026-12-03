@@ -5,7 +5,7 @@ import { AsyncResult } from 'effect/reactivity';
 import { useEffect, useRef, useState } from 'react';
 import { clearBackup, useBackup } from './backup';
 import { editorEvent } from './events';
-import { clearStartDraft, readStartDraft } from './start/draft';
+import { clearStartDraft, readStartDraft, startOpening } from './start/draft';
 import { isUntouchedExample } from './Start';
 import {
   dirtyAtom,
@@ -58,33 +58,41 @@ export function useEditorSession(username: string) {
   if (ready && hadResume.current === undefined)
     hadResume.current = loaded.value.resume !== null;
 
-  // A resume made on /start before sign-up arrives as ?start=1: it is
-  // saved at once when the account has none, else opened for review.
+  // A resume made on /start before sign-up (startOpening): saved at once
+  // into an empty account, opened for review over a saved one, or opened
+  // unsaved when the editor was reached some other way.
   const [fromStart, setFromStart] = useState<'save' | 'review'>();
   useEffect(() => {
     if (!AsyncResult.isSuccess(loaded) || draft !== null) return;
     const saved = loaded.value.resume;
     const url = new URL(window.location.href);
-    const start = url.searchParams.has('start') ? readStartDraft() : undefined;
+    const asked = url.searchParams.has('start');
+    const start = startOpening(asked, saved !== null, readStartDraft());
     const opening = start ? start.resume : saved;
     setDraft(opening);
     setSaved(serialize(saved));
     setText(serialize(opening));
     editorEvent('editor_opened', {
       hadResume: saved !== null,
-      fromStart: start !== undefined,
+      fromStart: start !== undefined && start.mode !== 'found',
+      // Opened a /start draft without ?start=1: how often that happens.
+      startDraft: start?.mode === 'found',
       source: loaded.value.source,
     });
     if (!start) return;
     clearStartDraft();
-    url.searchParams.delete('start');
-    window.history.replaceState(window.history.state, '', url);
-    setFromStart(saved === null ? 'save' : 'review');
-    if (saved !== null)
-      setNotice({
-        tone: 'info',
-        text: 'The resume you made is open. Save it to replace the one your page shows now.',
-      });
+    if (asked) {
+      url.searchParams.delete('start');
+      window.history.replaceState(window.history.state, '', url);
+    }
+    if (start.mode === 'save') return setFromStart('save');
+    setNotice({
+      tone: 'info',
+      text:
+        start.mode === 'found'
+          ? 'The resume you made before signing up is open. Save it to put it on your page.'
+          : 'The resume you made is open. Save it to replace the one your page shows now.',
+    });
   }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useBackup(username, draft, dirty);
