@@ -7,7 +7,9 @@ searchable by name, headline, place, skill and employer.
   accounts that haven't opted out (`app.profiles.listed`): pages that open.
   The registry's copies (`public.resumes`) are not listed; most of their
   gists are gone, and a live one becomes a ghost when its page is visited.
-  Resumes with only a name are left out.
+  Resumes with no section (work, education, skills, projects and the
+  like) are left out: a name and a tagline is a template or an advert.
+  The sitemap's resume files list the same people.
 - **Search:** every word must match; skills count most, then name and
   headline. A skill matches by any name `@repo/jobs`' `SKILL_ALIASES`
   knows it by (`spellings.ts`): "nodejs", "node" and "Node.js" find the

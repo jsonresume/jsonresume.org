@@ -76,6 +76,19 @@ const skillsOf = (resume: Readonly<Record<string, unknown>>) => {
   });
 };
 
+/** The sections that make a resume more than a name and a headline. */
+const SECTIONS = [
+  'work',
+  'volunteer',
+  'education',
+  'awards',
+  'certificates',
+  'publications',
+  'skills',
+  'languages',
+  'projects',
+];
+
 /** A row as Explore lists it, or undefined when there is nothing to show. */
 export const toEntry = (row: Row): Entry | undefined => {
   const found = entries([row.resume])[0];
@@ -87,8 +100,11 @@ export const toEntry = (row: Row): Entry | undefined => {
   const label = text(basics['label']) ?? null;
   const skills = skillsOf(resume);
   const work = entries(resume['work']);
-  // A name and something about them, or it is an empty template.
-  if (!name || (!label && skills.length === 0 && work.length === 0))
+  // A name and at least one section, or it is an empty template or an
+  // advert: on 2026-12-03, 17 of the 22 accounts made in 30 days for a
+  // product or site (a quiz, a directory, an SEO agency) were listed here
+  // and in the sitemap with only a name, a tagline and a link.
+  if (!name || !SECTIONS.some((key) => entries(resume[key]).length > 0))
     return undefined;
   const location = town(basics['location']);
   const image = httpsImage(basics);

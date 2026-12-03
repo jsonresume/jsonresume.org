@@ -170,7 +170,10 @@ describe('search', () => {
   it('ignores http images and empty templates', () => {
     const entry = toEntry({
       username: 'x',
-      resume: { basics: { name: 'X', label: 'Y', image: 'http://a/b.png' } },
+      resume: {
+        basics: { name: 'X', label: 'Y', image: 'http://a/b.png' },
+        skills: [{ name: 'Go' }],
+      },
       updatedAt: null,
     });
     expect(entry?.listing.image).toBeNull();
@@ -182,6 +185,7 @@ describe('search', () => {
           label: 'Y',
           picture: 'https://example.com/photo.jpg',
         },
+        education: [{ institution: 'Uni' }],
       },
       updatedAt: null,
     });
@@ -193,5 +197,25 @@ describe('search', () => {
         updatedAt: null,
       })
     ).toBeUndefined();
+  });
+
+  it('leaves out a name, a tagline and a link with no sections', () => {
+    const advert = {
+      basics: {
+        name: 'Quiz',
+        label: 'Free online quiz',
+        url: 'https://q.example',
+      },
+    };
+    expect(
+      toEntry({ username: 'q', resume: advert, updatedAt: null })
+    ).toBeUndefined();
+    expect(
+      toEntry({
+        username: 'q',
+        resume: { ...advert, projects: [{ name: 'Q' }] },
+        updatedAt: null,
+      })
+    ).toBeDefined();
   });
 });
