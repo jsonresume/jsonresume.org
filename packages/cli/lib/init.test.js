@@ -21,14 +21,15 @@ describe('init without an interactive terminal', () => {
     process.exitCode = undefined;
   });
 
-  it('writes a resume with blank name and email instead of exiting silently', async () => {
+  it('writes the sample resume, which validates, instead of exiting silently', async () => {
     const resumePath = path.join(dir, 'resume.json');
 
     await init({ resumePath, interactive: false });
 
     const written = JSON.parse(fs.readFileSync(resumePath, 'utf8'));
-    expect(written.basics.name).toBe('');
-    expect(written.basics.email).toBe('');
+    // Blank answers keep the sample's values; an empty email failed validation.
+    expect(written.basics.name).toBe('Richard Hendriks');
+    expect(written.basics.email).toBe('richard.hendriks@mail.com');
     expect(log).toHaveBeenCalledWith(
       expect.stringContaining('not interactive'),
     );
