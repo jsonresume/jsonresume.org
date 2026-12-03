@@ -18,6 +18,7 @@ const path = require('path');
 const { ThemeNotFoundError, formatThemeNotFound } = require('./theme-errors');
 const { formatOkSummary } = require('./validate-errors');
 const { discoverThemes, formatThemesList } = require('./list-themes');
+const { longFlags } = require('./long-flags');
 
 // Best-effort guess at the global `node_modules` root so `resume themes` also
 // surfaces globally-installed themes (e.g. `npm install -g`). Derived from the
@@ -213,7 +214,12 @@ const normalizeTheme = (value, defaultValue) => {
       });
     });
 
-  await program.parseAsync(process.argv);
+  await program.parseAsync(
+    longFlags(
+      process.argv,
+      program.options.map((option) => option.long),
+    ),
+  );
 
   const validCommands = program.commands.map((cmd) => {
     return cmd._name;
