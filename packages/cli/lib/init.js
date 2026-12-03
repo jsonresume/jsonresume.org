@@ -28,7 +28,7 @@ export default async ({ resumePath, interactive = process.stdin.isTTY }) => {
     }
   }
   if (!interactive) {
-    // No TTY (CI, piped stdin): write the resume as if every prompt was left
+    // No TTY (CI, piped stdin): write the sample as if every prompt was left
     // blank rather than exiting without a word.
     console.log('stdin is not interactive; skipping the name/email prompts.');
     await writeFile(
@@ -59,9 +59,12 @@ export default async ({ resumePath, interactive = process.stdin.isTTY }) => {
   printNextSteps(resumePath);
 };
 
+// A field left blank keeps the sample's value: an empty email fails the
+// schema's email format, so `resume init` then `resume validate` failed.
 function personalize(fields) {
   return Object.entries(fields).reduce(
-    (acc, [key, value]) => set(acc, `basics.${key}`, value),
+    (acc, [key, value]) =>
+      value && value.trim() ? set(acc, `basics.${key}`, value.trim()) : acc,
     resume,
   );
 }

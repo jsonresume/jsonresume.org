@@ -142,9 +142,13 @@ const formatThemesList = (themes) => {
       lines.push(`  ${slug}${version}`);
     }
     lines.push('');
+    // The example names `even` (the default, which renders sparse resumes)
+    // when it's there: alphabetical first was `elegant`, which throws on a
+    // resume without basics.location.
+    const example = themes.find((t) => t.slug === 'even') ?? themes[0];
     lines.push(
       `Use it:         ${chalk.cyan(
-        `resume export resume.html --theme ${themes[0].slug}`,
+        `resume export resume.html --theme ${example.slug}`,
       )}`,
     );
   }

@@ -138,8 +138,16 @@ describe('formatThemesList', () => {
     expect(output).toContain('Installed themes (2)');
     expect(output).toContain('elegant');
     expect(output).toContain('even');
-    expect(output).toContain('--theme elegant');
+    // The example is the default theme, not the alphabetical first.
+    expect(output).toContain('resume export resume.html --theme even');
     expect(output).toContain('https://jsonresume.org/themes/');
+  });
+
+  it('falls back to the first theme for the example without even', () => {
+    const output = formatThemesList([
+      { slug: 'flat', name: 'jsonresume-theme-flat', version: '0.3.7' },
+    ]);
+    expect(output).toContain('resume export resume.html --theme flat');
   });
 
   it('prints an install hint and the gallery link when nothing is installed', () => {
