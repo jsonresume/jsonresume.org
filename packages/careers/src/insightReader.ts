@@ -78,6 +78,11 @@ export const InsightReaderLive = Layer.effect(
   Effect.gen(function* () {
     const model = yield* OpenAiLanguageModel.model(MODEL, {
       reasoning: { effort: 'low' },
+      // Someone opening their jobs waits on this reading (the request waits
+      // 40s, then answers without it). Priority processing read the complete
+      // sample resume in 20-21s against 48-53s (2026-12-03, two runs each),
+      // at about twice the price per token.
+      service_tier: 'priority',
     }).captureRequirements;
     return InsightReader.of({
       read: (resume, entries) =>
