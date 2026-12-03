@@ -11,6 +11,7 @@ import {
   unavailable,
   type GithubCredentials,
 } from './githubApi';
+import { parseGistJson } from './gistJson';
 import { makeScans } from './scans';
 
 const GistFile = Schema.Struct({
@@ -28,9 +29,6 @@ const Gist = Schema.Struct({
 type Gist = typeof Gist.Type;
 const decodeGists = Schema.decodeUnknownEffect(Schema.Array(Gist));
 const decodeGist = Schema.decodeUnknownEffect(Gist);
-const decodeJson = Schema.decodeUnknownEffect(
-  Schema.fromJsonString(Schema.Unknown)
-);
 
 /** A resume read from a gist, with what identifies where it came from. */
 export interface GistResume {
@@ -96,10 +94,9 @@ export class GithubGists extends Context.Service<
                 Effect.flatMap((r) => r.text),
                 Effect.mapError(decodeError)
               );
-        const resume = yield* decodeJson(text).pipe(
+        const resume = yield* parseGistJson(text).pipe(
           Effect.mapError(
-            (e) =>
-              new ResumeNotJson({ username: login, file, message: e.message })
+            (message) => new ResumeNotJson({ username: login, file, message })
           )
         );
         return {

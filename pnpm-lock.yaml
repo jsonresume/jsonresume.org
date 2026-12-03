@@ -2754,6 +2754,9 @@ importers:
       effect:
         specifier: 4.0.6
         version: 4.0.6
+      jsonc-parser:
+        specifier: ^3.3.1
+        version: 3.3.1
     devDependencies:
       '@repo/eslint-config-custom':
         specifier: workspace:*
