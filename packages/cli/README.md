@@ -4,11 +4,11 @@
 
 This is the command line tool for [JSON Resume](https://jsonresume.org), the open-source initiative to create a JSON-based standard for resumes.
 
-> **Note:** `resume-cli` has been revived and now lives in the [jsonresume.org monorepo](https://github.com/jsonresume/jsonresume.org) as `packages/cli` (modernized for Node.js 18+). It keeps its npm identity as [`resume-cli`](https://www.npmjs.com/package/resume-cli) and is published from this workspace. The old standalone [jsonresume/resume-cli](https://github.com/jsonresume/resume-cli) repository is archived — please open issues and PRs against the monorepo.
+> **Note:** `resume-cli` has been revived and now lives in the [jsonresume.org monorepo](https://github.com/jsonresume/jsonresume.org) as `packages/cli` (modernized for Node.js 20+). It keeps its npm identity as [`resume-cli`](https://www.npmjs.com/package/resume-cli) and is published from this workspace. The old standalone [jsonresume/resume-cli](https://github.com/jsonresume/resume-cli) repository is archived — please open issues and PRs against the monorepo.
 
 ## Getting Started
 
-Requires Node.js 18 or newer.
+Requires Node.js 20 or newer.
 
 Install the command-line tool:
 
@@ -182,9 +182,9 @@ the slug to pass to `--theme` for `export` / `serve`:
 $ resume themes
 Installed themes (2) — pass the slug to --theme:
   elegant v1.16.1
-  even    v0.6.0
+  even    v0.27.0
 
-Use it:         resume export resume.html --theme elegant
+Use it:         resume export resume.html --theme even
 Browse the full gallery:  https://jsonresume.org/themes/
 ```
 
