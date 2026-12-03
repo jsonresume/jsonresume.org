@@ -9,6 +9,7 @@ import { CompanyPage } from './CompanyPage';
 import { JobBoardPage } from './JobBoardPage';
 import { JobPage } from './JobPage';
 import { applyHref } from './Linkified';
+import { SIGNED_IN_HINT } from '@repo/api/cookies';
 
 const track = vi.fn();
 vi.mock('@repo/posthog/browser', () => ({
@@ -161,6 +162,37 @@ describe('JobBoardPage', () => {
         { action: 'open-job', position: 1, filtered: true },
       ],
     ]);
+  });
+});
+
+describe('ranking against a resume', () => {
+  const page = () =>
+    render(
+      <RegistryProvider>
+        <JobBoardPage
+          board={{ jobs, thread: null }}
+          links={{ job: (id) => `/jobs/${id}`, matches: '/dashboard/jobs' }}
+        />
+      </RegistryProvider>
+    );
+  const rank = () =>
+    screen.getByRole('link', { name: 'Rank them against my resume' });
+
+  it('signs a visitor up on the way, and goes straight there once signed in', () => {
+    track.mockClear();
+    const { unmount } = page();
+    expect(rank()).toHaveAttribute('href', '/signup?next=%2Fdashboard%2Fjobs');
+    rank().addEventListener('click', (e) => e.preventDefault());
+    fireEvent.click(rank());
+    expect(track).toHaveBeenCalledWith('jobs_board_action', {
+      action: 'rank',
+      signedIn: false,
+    });
+    unmount();
+    document.cookie = `${SIGNED_IN_HINT}=1`;
+    page();
+    expect(rank()).toHaveAttribute('href', '/dashboard/jobs');
+    document.cookie = `${SIGNED_IN_HINT}=; max-age=0`;
   });
 });
 

@@ -50,4 +50,5 @@ export function useBoardTracking(results: number) {
 }
 
 /** The board's call to rank every job against your resume. */
-export const rankClicked = () => track('jobs_board_action', { action: 'rank' });
+export const rankClicked = (signedIn: boolean) =>
+  track('jobs_board_action', { action: 'rank', signedIn });
