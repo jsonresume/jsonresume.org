@@ -11,6 +11,8 @@ const Reader = Schema.Struct({
   username: Schema.String,
   updated: Schema.NullOr(Schema.Date),
   showing: Schema.Boolean,
+  github: Schema.NullOr(Schema.String),
+  password: Schema.Boolean,
 });
 const decodeReaders = Schema.decodeUnknownEffect(Schema.Array(Reader));
 
@@ -38,7 +40,9 @@ export const sendReports = Effect.gen(function* () {
                       ELSE p.gist_updated_at END AS updated,
                  -- Nothing to show: the gist went (deleted or made secret).
                  (p.resume IS NOT NULL OR p.stored_resume IS NOT NULL)
-                   AS showing
+                   AS showing,
+                 u.github_login AS github,
+                 (u.password_hash IS NOT NULL) AS password
           FROM app.users u
           JOIN app.profiles p ON p.user_id = u.id AND p.kind = 'account'
           WHERE u.email IS NOT NULL AND u.monthly_report
@@ -59,6 +63,8 @@ export const sendReports = Effect.gen(function* () {
               username: r.username,
               updated: r.updated,
               showing: r.showing,
+              github: r.github,
+              password: r.password,
             }))
           ),
           Effect.orDie

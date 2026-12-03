@@ -135,6 +135,9 @@ describe('runReports', () => {
                 : null,
             // user3's gist went: nothing shows on the page now.
             showing: i !== 3,
+            // user1 signs in with GitHub only, user2 with both.
+            github: i === 1 ? 'octo' : i === 2 ? 'cat' : null,
+            password: i !== 1,
           }))
             .filter((r) => !claimed.has(`${r.userId}:${kind}`))
             .slice(0, limit)
@@ -189,6 +192,17 @@ describe('runReports', () => {
     expect(gone?.text).toContain('https://jsonresume.org/dashboard/resume');
     expect(old?.subject).toBe('7 people read your resume in the past month');
     expect(old?.text).not.toContain('isn’t showing');
+  });
+
+  it('says how each account signs in', async () => {
+    const { deps, sent } = setup(4);
+    await Effect.runPromise(runReports(deps, due, site));
+    const [github, both, email] = sent.map((m) => m.text);
+    expect(github).toContain('You sign in with GitHub, as octo.');
+    expect(both).toContain(
+      'You sign in with GitHub (as cat) or this email address.'
+    );
+    expect(email).toContain('You sign in with this email address.');
   });
 
   it('keeps to the daily cap, and sends nothing when not due', async () => {
