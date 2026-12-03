@@ -575,6 +575,33 @@ describe('ATS Validator', () => {
       expect(recs.some((r) => r.includes('Great!'))).toBe(true);
     });
 
+    it('names the critical errors, and holds back "Great!" while there are any', () => {
+      const result = {
+        score: 90,
+        checks: [
+          {
+            name: 'Contact Information',
+            score: 2,
+            maxScore: 10,
+            passed: false,
+            issues: [],
+          },
+        ],
+        issues: [{ severity: 'error', message: 'No email address found' }],
+      };
+
+      const recs = getRecommendations(result);
+
+      expect(
+        recs.some(
+          (r) =>
+            r.includes('1 critical error') &&
+            r.includes('No email address found')
+        )
+      ).toBe(true);
+      expect(recs.some((r) => r.includes('Great!'))).toBe(false);
+    });
+
     it('lists failed check categories', () => {
       const result = {
         score: 65,
