@@ -30,6 +30,24 @@ const month = new Intl.DateTimeFormat('en', {
   timeZone: 'UTC',
 });
 
+/** How the account signs in, when it isn't obvious: a GitHub login or a password. */
+export interface SignIn {
+  github: string | null;
+  password: boolean;
+}
+
+/**
+ * The way back in. 110 of December's 146 reports went to GitHub-only
+ * accounts; of 11 people their link sent to the sign-in page, 3 went on
+ * to Getting started and 3 left.
+ */
+export const signInLine = ({ github, password }: SignIn) =>
+  github === null
+    ? 'You sign in with this email address.'
+    : password
+    ? `You sign in with GitHub (as ${github}) or this email address.`
+    : `You sign in with GitHub, as ${github}.`;
+
 const people = (n: number) => (n === 1 ? '1 person' : `${count(n)} people`);
 
 /** How this month compares: "up from 12", "down from 30", or nothing. */
@@ -54,7 +72,13 @@ const listed = (rows: Overview['referrers'], name = (s: string) => s) => {
  * the report says so first: 4 of December's went to pages that were 404.
  */
 export function reportEmail(
-  who: { to: string; username: string; site: string; showing?: boolean },
+  who: {
+    to: string;
+    username: string;
+    site: string;
+    showing?: boolean;
+    signIn?: SignIn;
+  },
   overview: Overview,
   links: EmailLinks,
   stale?: Date
@@ -103,6 +127,7 @@ export function reportEmail(
       )}/@${username} had ${count(totals.views)} ${
         totals.views === 1 ? 'view' : 'views'
       } from ${people(totals.visitors)}. Your own visits aren’t counted.`,
+      ...(who.signIn ? [signInLine(who.signIn)] : []),
     ],
     stats: figures,
     action: { label: 'See all your numbers', url: `${site}/dashboard` },

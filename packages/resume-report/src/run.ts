@@ -24,6 +24,10 @@ export interface Reader {
   updated: Date | null;
   /** Whether /@username shows a resume now (not when its gist went). */
   showing: boolean;
+  /** The GitHub login it signs in with, if any. */
+  github: string | null;
+  /** Whether it also has a password. */
+  password: boolean;
 }
 
 /** A resume not changed in this long gets a word about it in the report. */
@@ -68,6 +72,7 @@ export const runReports = (deps: ReportDeps, now: Date, site: string) =>
             username: reader.username,
             site,
             showing: reader.showing,
+            signIn: { github: reader.github, password: reader.password },
           },
           overview,
           deps.links(reader.userId),
