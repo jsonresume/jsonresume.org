@@ -1,5 +1,12 @@
 # resume-cli
 
+## 3.10.1
+
+### Patch Changes
+
+- Updated dependencies [8055c54]
+  - @jsonresume/ats-validator@0.3.1
+
 ## 3.10.0
 
 ### Minor Changes

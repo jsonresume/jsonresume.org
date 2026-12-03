@@ -1,5 +1,11 @@
 # jsonresume-theme-architects-portfolio
 
+## 1.1.16
+
+### Patch Changes
+
+- @jsonresume/core@0.4.3
+
 ## 1.1.15
 
 ### Patch Changes

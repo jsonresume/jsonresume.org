@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.3
+
+### Patch Changes
+
+- Updated dependencies [b6518e0]
+  - @jsonresume/types@0.9.1
+  - @jsonresume/utils@0.5.0
+
 ## 0.4.2
 
 ### Patch Changes

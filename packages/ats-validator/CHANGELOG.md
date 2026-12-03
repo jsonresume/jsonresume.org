@@ -1,5 +1,11 @@
 # @jsonresume/ats-validator
 
+## 0.3.1
+
+### Patch Changes
+
+- 8055c54: `getRecommendations` names the critical errors it counts, and no longer adds "✅ Great! Your resume is highly ATS-compatible" alongside them (a page with no contact details scored 90 and got both).
+
 ## 0.3.0
 
 ### Minor Changes

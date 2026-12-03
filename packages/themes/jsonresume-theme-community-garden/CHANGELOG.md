@@ -1,5 +1,11 @@
 # jsonresume-theme-community-garden
 
+## 0.1.18
+
+### Patch Changes
+
+- @jsonresume/core@0.4.3
+
 ## 0.1.17
 
 ### Patch Changes

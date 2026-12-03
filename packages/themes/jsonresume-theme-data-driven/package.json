@@ -1,6 +1,6 @@
 {
   "name": "jsonresume-theme-data-driven",
-  "version": "0.2.14",
+  "version": "0.2.15",
   "description": "Data-driven analytical theme with sky blue accent - built with @resume/core",
   "type": "module",
   "main": "./dist/index.js",
