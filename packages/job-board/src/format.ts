@@ -78,3 +78,18 @@ export const hnUrl = (id: number) =>
 
 /** The company, or a note that the post doesn't name one. */
 export const companyText = (company: string) => company || 'Company not named';
+
+/**
+ * A skill as one line, its keywords after its name: "Go: gRPC". Keywords
+ * that only repeat the name are dropped: 1 skill in 18 on the board
+ * repeated it, showing as "React: React".
+ */
+export const skillText = (skill: {
+  name: string;
+  keywords: ReadonlyArray<string>;
+}) => {
+  const extra = skill.keywords.filter(
+    (k) => k.trim().toLowerCase() !== skill.name.trim().toLowerCase()
+  );
+  return extra.length ? `${skill.name}: ${extra.join(', ')}` : skill.name;
+};
