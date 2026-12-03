@@ -1,4 +1,5 @@
 import type { ResumeListing } from '@repo/api';
+import { placeText } from '@repo/jobs/place';
 import { skillKey } from '@repo/jobs/skills';
 import { withCurrentNames } from '@repo/resume-formats/names';
 import {
@@ -45,10 +46,9 @@ export const lastModifiedOf = (value: unknown, now = Date.now()) => {
 
 const town = (location: unknown): string | null => {
   const l = entries([location])[0];
-  const parts = l
-    ? ['city', 'region', 'countryCode'].flatMap((k) => text(l[k]) ?? [])
-    : [];
-  return parts.length > 0 ? parts.join(', ') : null;
+  return l
+    ? placeText(text(l['city']), text(l['region']), text(l['countryCode']))
+    : null;
 };
 
 const httpsImage = (basics: Readonly<Record<string, unknown>>) => {

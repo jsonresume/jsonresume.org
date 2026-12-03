@@ -1,5 +1,6 @@
 import type { Job, JobSummary } from '@repo/api';
 import type { Posting } from './posting';
+import { placeText } from './place';
 import { postParagraphs } from './postText';
 
 export interface JobRow {
@@ -27,30 +28,9 @@ export const companySlug = (name: string) =>
 export const titleOf = (p: Posting) =>
   PLACEHOLDER.test(p.title.trim()) ? '' : p.title.trim();
 
-/** The places a city string already names: "New York, NY" → new york, ny. */
-const named = (city: string) =>
-  new Set(
-    city
-      .split(/[,;/()]|\s+(?:or|and)\s+/i)
-      .map((part) => part.trim().toLowerCase())
-      .filter(Boolean)
-  );
-
-/**
- * Where a job is, each part once: posts often put the state or country in
- * the city too ("New York, NY" in NY, US), which read "New York, NY, NY, US".
- */
-export const placeOf = (p: Posting): string | null => {
-  const has = named(p.city ?? '');
-  const parts: string[] = [];
-  for (const part of [p.city, p.region, p.countryCode]) {
-    const key = part?.trim().toLowerCase();
-    if (!part || !key || (parts.length > 0 && has.has(key))) continue;
-    if (parts.some((seen) => seen.toLowerCase() === key)) continue;
-    parts.push(part.trim());
-  }
-  return parts.join(', ') || null;
-};
+/** Where a job is, each part once (see placeText). */
+export const placeOf = (p: Posting): string | null =>
+  placeText(p.city, p.region, p.countryCode);
 
 export const toSummary = ({
   id,

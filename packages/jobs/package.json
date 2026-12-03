@@ -6,7 +6,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./skills": "./src/skillNames.ts"
+    "./skills": "./src/skillNames.ts",
+    "./place": "./src/place.ts"
   },
   "scripts": {
     "test": "vitest run",
