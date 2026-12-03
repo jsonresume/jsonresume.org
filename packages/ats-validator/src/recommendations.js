@@ -18,16 +18,20 @@ export function getRecommendations(validationResult) {
     }
   });
 
-  const errorCount = validationResult.issues.filter(
-    (i) => i.severity === 'error'
-  ).length;
+  const errors = validationResult.issues.filter((i) => i.severity === 'error');
+  const errorCount = errors.length;
   if (errorCount > 0) {
+    // Name them: the count alone left people looking for what to fix.
     recs.push(
-      `🚨 ${errorCount} critical error(s) found - these will likely prevent ATS parsing`
+      `🚨 ${errorCount} critical error(s) found - these will likely prevent ATS parsing: ${errors
+        .map((e) => e.message)
+        .join('; ')}`
     );
   }
 
-  if (validationResult.score >= 80) {
+  // Not alongside a critical error: a page with no contact details scored
+  // 90 and was told both "will likely prevent ATS parsing" and "Great!".
+  if (validationResult.score >= 80 && errorCount === 0) {
     recs.push(
       '✅ Great! Your resume is highly ATS-compatible. Minor improvements possible.'
     );
