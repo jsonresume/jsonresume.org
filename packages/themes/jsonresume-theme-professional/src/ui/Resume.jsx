@@ -20,22 +20,30 @@ const Layout = styled.div`
   margin-bottom: 40px;
 `;
 
-const Resume = ({ resume }) => {
+// Every part of a resume is optional, and null where a tool wrote one:
+// basics as an object, each section as a list, or left out.
+const object = (v) =>
+  v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+const list = (v) => (Array.isArray(v) ? v : undefined);
+
+const Resume = ({ resume: given }) => {
+  const resume = object(given);
+  const basics = object(resume.basics);
   return (
     <Layout>
-      <Hero basics={resume.basics} />
-      <Summary basics={resume.basics} />
-      <Work work={resume.work} />
-      <Projects projects={resume.projects} />
-      <Education education={resume.education} />
-      <Certificates certificates={resume.certificates} />
-      <Publications publications={resume.publications} />
-      <Awards awards={resume.awards} />
-      <Volunteer volunteer={resume.volunteer} />
-      <Languages languages={resume.languages} />
-      <Skills skills={resume.skills} />
-      <Interests interests={resume.interests} />
-      <References references={resume.references} />
+      <Hero basics={basics} />
+      <Summary basics={basics} />
+      <Work work={list(resume.work)} />
+      <Projects projects={list(resume.projects)} />
+      <Education education={list(resume.education)} />
+      <Certificates certificates={list(resume.certificates)} />
+      <Publications publications={list(resume.publications)} />
+      <Awards awards={list(resume.awards)} />
+      <Volunteer volunteer={list(resume.volunteer)} />
+      <Languages languages={list(resume.languages)} />
+      <Skills skills={list(resume.skills)} />
+      <Interests interests={list(resume.interests)} />
+      <References references={list(resume.references)} />
     </Layout>
   );
 };

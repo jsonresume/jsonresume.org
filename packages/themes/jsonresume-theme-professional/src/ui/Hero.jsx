@@ -50,19 +50,17 @@ const Info = styled.div`
   }
 `;
 
-const HeroComponent = ({ basics }) => {
-  const { name, label, url, location, profiles, phone, email } = basics;
+const HeroComponent = ({ basics = {} }) => {
+  // Every field is optional: a resume with a name and nothing else
+  // crashed here ("Cannot read properties of undefined (reading 'find')").
+  const { name, label, url, location, profiles = [], phone, email } = basics;
   const place = [location?.city, location?.countryCode].filter(Boolean);
 
-  const linkedin = profiles.find(
-    ({ network }) => network.toLowerCase() === 'linkedin'
-  );
-  const github = profiles.find(
-    ({ network }) => network.toLowerCase() === 'github'
-  );
-  const twitter = profiles.find(
-    ({ network }) => network.toLowerCase() === 'twitter'
-  );
+  const profile = (network) =>
+    profiles.find((p) => p?.network?.toLowerCase() === network);
+  const linkedin = profile('linkedin');
+  const github = profile('github');
+  const twitter = profile('twitter');
 
   return (
     <Section>
