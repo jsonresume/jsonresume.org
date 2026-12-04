@@ -1,5 +1,11 @@
 # @jsonresume/jsonresume-theme-professional
 
+## 1.0.36
+
+### Patch Changes
+
+- 0d2d859: Renders sparse resumes instead of throwing: a resume without `basics.profiles` (e.g. a name only) failed with "Cannot read properties of undefined (reading 'find')", and one without `basics` failed on the page title. Missing or `null` sections are skipped. Full resumes render byte-for-byte the same.
+
 ## 1.0.35
 
 ### Patch Changes

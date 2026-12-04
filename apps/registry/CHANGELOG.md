@@ -1,5 +1,19 @@
 # registry
 
+## 1.1.27
+
+### Patch Changes
+
+- Updated dependencies [0d2d859]
+- Updated dependencies [088d4bf]
+  - @jsonresume/jsonresume-theme-professional@1.0.36
+  - @jsonresume/jsonresume-theme-consultant-polished@1.0.7
+  - @jsonresume/jsonresume-theme-creative-studio@1.1.8
+  - jsonresume-theme-executive-slate@1.1.17
+  - jsonresume-theme-product-manager-canvas@0.2.17
+  - @jsonresume/jsonresume-theme-tokyo-modernist@1.0.12
+  - jsonresume-theme-urban-techno@0.2.18
+
 ## 1.1.26
 
 ### Patch Changes
