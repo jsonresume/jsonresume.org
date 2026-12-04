@@ -187,16 +187,20 @@ jobs:
             const titleFor = (key) =>
               `Uptime: ${LABELS[key] || key} down`;
 
-            // Find an existing uptime issue for a surface by exact title.
-            async function findIssue(title) {
-              const q = `repo:${owner}/${repo} in:title "${title}"`;
-              const res = await github.rest.search.issuesAndPullRequests({
-                q,
-                per_page: 20,
-              });
-              return res.data.items.find(
+            // The uptime issues, by title, from the "ops" label (every issue
+            // this workflow opens carries it). Not the search API: its results
+            // came back empty on runs where the surface was up, so issues
+            // opened in June 2026 were never auto-closed. An open issue wins
+            // over a closed one with the same title.
+            const opsIssues = await github.paginate(
+              github.rest.issues.listForRepo,
+              { owner, repo, labels: 'ops', state: 'all', per_page: 100 }
+            );
+            function findIssue(title) {
+              const same = opsIssues.filter(
                 (i) => i.title === title && !i.pull_request
               );
+              return same.find((i) => i.state === 'open') || same[0];
             }
 
             for (const { key, status, detail } of rows) {
@@ -211,7 +215,7 @@ jobs:
                 continue;
               }
 
-              const existing = await findIssue(title);
+              const existing = findIssue(title);
               const isOpen = existing && existing.state === 'open';
 
               if (status === 'down') {
