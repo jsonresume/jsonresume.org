@@ -79,7 +79,7 @@ export const render = (resume) => {
   </style>`,
     lang: 'en',
     dir: 'ltr',
-    title: `${resume.basics.name} - Resume`,
+    title: resume?.basics?.name ? `${resume.basics.name} - Resume` : 'Resume',
     includeTokensCss: false,
   });
 };

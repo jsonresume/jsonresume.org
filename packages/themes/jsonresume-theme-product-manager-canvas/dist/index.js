@@ -6593,7 +6593,7 @@ function render(resume) {
     fonts: [
       "https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"
     ],
-    title: `${resume.basics.name} - Resume`,
+    title: resume?.basics?.name ? `${resume.basics.name} - Resume` : "Resume",
     includeTokensCss: false
   });
 }

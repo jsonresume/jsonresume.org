@@ -6432,10 +6432,10 @@ function Resume({ resume }) {
           /* @__PURE__ */ jsx("a", { href: safeUrl(basics.url), children: basics.url })
         ] }),
         basics.profiles?.slice(0, 2).map((profile, index) => /* @__PURE__ */ jsxs(ContactItem, { children: [
-          profile.network.toUpperCase(),
+          (profile.network || "Profile").toUpperCase(),
           ":",
           " ",
-          /* @__PURE__ */ jsx("a", { href: safeUrl(profile.url), children: profile.username })
+          /* @__PURE__ */ jsx("a", { href: safeUrl(profile.url), children: profile.username || profile.url })
         ] }, index))
       ] })
     ] }),

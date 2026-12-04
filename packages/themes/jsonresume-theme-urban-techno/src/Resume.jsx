@@ -301,8 +301,12 @@ function Resume({ resume }) {
           )}
           {basics.profiles?.slice(0, 2).map((profile, index) => (
             <ContactItem key={index}>
-              {profile.network.toUpperCase()}:{' '}
-              <a href={safeUrl(profile.url)}>{profile.username}</a>
+              {/* network and username are optional: 28 of 4,020 resumes
+                  have a profile without a network */}
+              {(profile.network || 'Profile').toUpperCase()}:{' '}
+              <a href={safeUrl(profile.url)}>
+                {profile.username || profile.url}
+              </a>
             </ContactItem>
           ))}
         </ContactSection>

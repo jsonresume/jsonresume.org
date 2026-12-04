@@ -70,7 +70,7 @@ export const render = (resume) => {
       box-sizing: border-box;
     }
   </style>`,
-    title: `${resume.basics.name} - Resume`,
+    title: resume?.basics?.name ? `${resume.basics.name} - Resume` : 'Resume',
     includeTokensCss: false,
   });
 };
