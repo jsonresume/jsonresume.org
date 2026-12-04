@@ -2608,18 +2608,13 @@ const Info = dt.div`
     }
   }
 `;
-const HeroComponent = ({ basics }) => {
-  const { name, label, url, location, profiles, phone, email } = basics;
+const HeroComponent = ({ basics = {} }) => {
+  const { name, label, url, location, profiles = [], phone, email } = basics;
   const place = [location?.city, location?.countryCode].filter(Boolean);
-  const linkedin = profiles.find(
-    ({ network }) => network.toLowerCase() === "linkedin"
-  );
-  const github = profiles.find(
-    ({ network }) => network.toLowerCase() === "github"
-  );
-  const twitter = profiles.find(
-    ({ network }) => network.toLowerCase() === "twitter"
-  );
+  const profile = (network) => profiles.find((p2) => p2?.network?.toLowerCase() === network);
+  const linkedin = profile("linkedin");
+  const github = profile("github");
+  const twitter = profile("twitter");
   return /* @__PURE__ */ jsxRuntime.jsxs(SectionComponent, { children: [
     /* @__PURE__ */ jsxRuntime.jsx(Title, { children: name }),
     label && /* @__PURE__ */ jsxRuntime.jsx(Label, { children: label }),
@@ -2852,21 +2847,25 @@ const Layout = dt.div`
   line-height: calc(1ex / 0.32);
   margin-bottom: 40px;
 `;
-const Resume = ({ resume }) => {
+const object = (v2) => v2 && typeof v2 === "object" && !Array.isArray(v2) ? v2 : {};
+const list = (v2) => Array.isArray(v2) ? v2 : void 0;
+const Resume = ({ resume: given }) => {
+  const resume = object(given);
+  const basics = object(resume.basics);
   return /* @__PURE__ */ jsxRuntime.jsxs(Layout, { children: [
-    /* @__PURE__ */ jsxRuntime.jsx(HeroComponent, { basics: resume.basics }),
-    /* @__PURE__ */ jsxRuntime.jsx(SummaryComponent, { basics: resume.basics }),
-    /* @__PURE__ */ jsxRuntime.jsx(Work, { work: resume.work }),
-    /* @__PURE__ */ jsxRuntime.jsx(Work$1, { projects: resume.projects }),
-    /* @__PURE__ */ jsxRuntime.jsx(Education, { education: resume.education }),
-    /* @__PURE__ */ jsxRuntime.jsx(Certificates, { certificates: resume.certificates }),
-    /* @__PURE__ */ jsxRuntime.jsx(Publications, { publications: resume.publications }),
-    /* @__PURE__ */ jsxRuntime.jsx(Awards, { awards: resume.awards }),
-    /* @__PURE__ */ jsxRuntime.jsx(Volunteer, { volunteer: resume.volunteer }),
-    /* @__PURE__ */ jsxRuntime.jsx(Languages, { languages: resume.languages }),
-    /* @__PURE__ */ jsxRuntime.jsx(Skills, { skills: resume.skills }),
-    /* @__PURE__ */ jsxRuntime.jsx(Interests, { interests: resume.interests }),
-    /* @__PURE__ */ jsxRuntime.jsx(References, { references: resume.references })
+    /* @__PURE__ */ jsxRuntime.jsx(HeroComponent, { basics }),
+    /* @__PURE__ */ jsxRuntime.jsx(SummaryComponent, { basics }),
+    /* @__PURE__ */ jsxRuntime.jsx(Work, { work: list(resume.work) }),
+    /* @__PURE__ */ jsxRuntime.jsx(Work$1, { projects: list(resume.projects) }),
+    /* @__PURE__ */ jsxRuntime.jsx(Education, { education: list(resume.education) }),
+    /* @__PURE__ */ jsxRuntime.jsx(Certificates, { certificates: list(resume.certificates) }),
+    /* @__PURE__ */ jsxRuntime.jsx(Publications, { publications: list(resume.publications) }),
+    /* @__PURE__ */ jsxRuntime.jsx(Awards, { awards: list(resume.awards) }),
+    /* @__PURE__ */ jsxRuntime.jsx(Volunteer, { volunteer: list(resume.volunteer) }),
+    /* @__PURE__ */ jsxRuntime.jsx(Languages, { languages: list(resume.languages) }),
+    /* @__PURE__ */ jsxRuntime.jsx(Skills, { skills: list(resume.skills) }),
+    /* @__PURE__ */ jsxRuntime.jsx(Interests, { interests: list(resume.interests) }),
+    /* @__PURE__ */ jsxRuntime.jsx(References, { references: list(resume.references) })
   ] });
 };
 const render = (resume) => {
@@ -2941,7 +2940,7 @@ const render = (resume) => {
   </style>`,
       lang: "en",
       dir: "ltr",
-      title: `${resume.basics.name} - Resume`,
+      title: resume?.basics?.name ? `${resume.basics.name} - Resume` : "Resume",
       includeTokensCss: false
     }
   );
