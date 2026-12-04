@@ -1,5 +1,11 @@
 # jsonresume-theme-executive-slate
 
+## 1.1.17
+
+### Patch Changes
+
+- 088d4bf: Render a resume without `basics` (the page title read `basics.name`; 36 published resumes have no `basics`), and, in urban-techno, a profile without a `network` (28 resumes). Full resumes render byte-for-byte the same.
+
 ## 1.1.16
 
 ### Patch Changes
