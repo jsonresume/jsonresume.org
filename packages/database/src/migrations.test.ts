@@ -44,6 +44,7 @@ it('applies every migration to an empty database', async () => {
     'resume_versions',
     'resume_views',
     'role_archetypes',
+    'seeker_posts',
     'sessions',
     'skill_aliases',
     'skills',

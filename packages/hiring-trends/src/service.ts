@@ -3,12 +3,13 @@ import { Explore } from '@repo/explore';
 import { skillKey } from '@repo/jobs';
 import { Clock, Context, Duration, Effect, Layer, Option } from 'effect';
 import { SqlClient } from 'effect/sql';
-import { loadPosts } from './load';
+import { loadPosts, loadSeekers } from './load';
 import { hiringTrends } from './overview';
 import type { TrendPost } from './post';
 import { skillCounts } from './skills';
 import { MIN_POSTS, skillTrend } from './skillTrend';
 import { slugName } from './slug';
+import type { SeekerPost } from './supply';
 
 /** Threads change a few times a day at most: read them hourly. */
 const FRESH = Duration.toMillis(Duration.hours(1));
@@ -19,6 +20,7 @@ interface Snapshot {
   asOfDay: number;
   overview: HiringTrends;
   resumes: ReadonlyMap<string, number>;
+  seekers: ReadonlyArray<SeekerPost>;
   /** Skills with enough posts for a page, most asked for first. */
   tracked: ReadonlyArray<string>;
 }
@@ -60,11 +62,15 @@ export class HiringTrendsService extends Context.Service<
         const { posts, asOfDay } = yield* loadPosts.pipe(
           Effect.provideService(SqlClient.SqlClient, sql)
         );
+        const seekers = yield* loadSeekers.pipe(
+          Effect.provideService(SqlClient.SqlClient, sql)
+        );
         snapshot = {
           at: now,
           posts,
           asOfDay,
-          overview: hiringTrends(posts, asOfDay, new Date(now)),
+          overview: hiringTrends(posts, asOfDay, new Date(now), seekers),
+          seekers,
           resumes: yield* resumeSkills,
           tracked: [...skillCounts(posts)]
             .filter(([, n]) => n >= MIN_POSTS)
@@ -83,7 +89,8 @@ export class HiringTrendsService extends Context.Service<
               s.posts,
               key,
               s.asOfDay,
-              s.resumes.get(key) ?? 0
+              s.resumes.get(key) ?? 0,
+              s.seekers
             );
             return trend
               ? Effect.succeed(trend)

@@ -16,6 +16,12 @@ the MCP tools `get_hiring_trends` and `get_skill_trend` return.
 - **Remote** keeps the parser's distinction: within named regions, or from
   anywhere.
 - **Resumes** listing a skill come from Explore's index (public, listed).
+- **Seekers** are "Ask HN: Who wants to be hired?" posts (`app.seeker_posts`),
+  read from their template lines (Location / Remote / Willing to relocate /
+  Technologies) by `seekers/parse.ts`: no model, and only those facts are
+  kept, never text, names, emails or links. The jobs runner imports the
+  newest two threads each run (`SEEKER_THREADS` reaches back; July 2014 on).
+  Supply compares the same months on both sides.
 
 `HiringTrendsService` reads every post once an hour and computes everything in
 memory (`overview.ts`, `skillTrend.ts`, pure functions with tests). The pages

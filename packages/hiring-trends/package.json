@@ -7,7 +7,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./slug": "./src/slug.ts",
-    "./ui": "./src/ui/index.ts"
+    "./ui": "./src/ui/index.ts",
+    "./seekers": "./src/seekers/import.ts"
   },
   "scripts": {
     "test": "vitest run",

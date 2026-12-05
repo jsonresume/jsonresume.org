@@ -28,7 +28,8 @@ export const byMonth = (posts: ReadonlyArray<TrendPost>) => {
  */
 export function monthTrends(
   posts: ReadonlyArray<TrendPost>,
-  asOfDay: number
+  asOfDay: number,
+  seekers: ReadonlyMap<string, number> = new Map()
 ): { months: MonthTrend[]; gaps: string[] } {
   const grouped = byMonth(posts);
   const present = [...grouped.keys()].sort();
@@ -57,6 +58,7 @@ export function monthTrends(
       payMedian: payStats(pay, 5)?.median ?? null,
       visa: list.filter((p) => p.visa === 'yes').length,
       complete: month !== last || asOfDay >= 30,
+      seekers: seekers.get(month) ?? null,
     });
   }
   const gaps = monthRange(first, last).filter((m) => !grouped.has(m));

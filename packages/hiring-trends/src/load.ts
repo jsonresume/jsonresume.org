@@ -76,3 +76,26 @@ export const loadPosts = Effect.gen(function* () {
   const posts = (yield* decodeRows(rows)).flatMap((r) => toPost(r) ?? []);
   return { posts, asOfDay: Number(newest?.age ?? 0) };
 }).pipe(Effect.orDie);
+
+const SeekerRow = Schema.Struct({
+  month: Schema.String,
+  skills: Schema.Array(Schema.String),
+  remote: Schema.String,
+  relocate: Schema.String,
+  country: Schema.NullOr(Schema.String),
+});
+const decodeSeekers = Schema.decodeUnknownEffect(Schema.Array(SeekerRow));
+
+/** Every imported "Who wants to be hired?" post, by its thread's month. */
+export const loadSeekers = Effect.gen(function* () {
+  const sql = yield* SqlClient.SqlClient;
+  const rows = yield* sql`
+    WITH t AS (
+      SELECT thread_id, min(posted_at) AS opened
+      FROM app.seeker_posts GROUP BY thread_id
+    )
+    SELECT to_char(t.opened AT TIME ZONE 'UTC', 'YYYY-MM') AS month,
+           s.skills, s.remote, s.relocate, s.country
+    FROM app.seeker_posts s JOIN t USING (thread_id)`;
+  return yield* decodeSeekers(rows);
+}).pipe(Effect.orDie);
