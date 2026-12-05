@@ -53,6 +53,8 @@ const services = (people: ReadonlyArray<ResumeListing>) =>
         ),
         skill: () => unused,
         skillKeys: Effect.succeed(['rust', 'machine learning']),
+        industry: () => unused,
+        industryKeys: Effect.succeed(['developer_tools']),
         market: () => unused,
       })
     ),
@@ -155,6 +157,7 @@ describe('/sitemap.xml', () => {
       'https://jsonresume.org/jobs/trends',
       'https://jsonresume.org/jobs/trends/rust',
       'https://jsonresume.org/jobs/trends/machine-learning',
+      'https://jsonresume.org/jobs/trends/industries/developer-tools',
     ]);
     expect(text).toContain('<lastmod>2026-11-02</lastmod>');
   });

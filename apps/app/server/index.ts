@@ -41,7 +41,7 @@ import {
   variantPath,
   type Render,
 } from './resumes';
-import { createTrendPages, skillTrendPath, trendsPath } from './trendPages';
+import { createTrendPages, trendRoutes } from './trendPages';
 import { createSitemaps, liveSitemapPath, sitemapPath } from './sitemaps';
 import { createTimelinePage, timelinePath } from './timelinePage';
 import { appServices } from './services';
@@ -168,8 +168,7 @@ const main = Effect.gen(function* () {
       { path: jobsPath, fetch: jobs.board },
       { path: jobPath, fetch: jobs.job },
       { path: companyPath, fetch: jobs.company },
-      { path: trendsPath, fetch: trends.overview },
-      { path: skillTrendPath, fetch: trends.skill },
+      ...trendRoutes(trends),
       { path: explorePath, fetch: explore.fetch },
       { path: sitemapPath, fetch: sitemaps.index },
       { path: liveSitemapPath, fetch: sitemaps.file },

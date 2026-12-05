@@ -1,7 +1,13 @@
-import { HiringTrends, SkillsMarket, SkillTrend } from '@repo/api';
+import {
+  HiringTrends,
+  IndustryTrend,
+  SkillsMarket,
+  SkillTrend,
+} from '@repo/api';
 import { Accounts } from '@repo/accounts';
 import {
   HiringTrendsService,
+  industrySlug,
   resumeSkillNames,
   skillSlug,
 } from '@repo/hiring-trends';
@@ -29,6 +35,17 @@ export const TrendToolkit = Toolkit.make(
     success: Schema.Struct({ ...SkillTrend.fields, url: Schema.String }),
     ...failing,
   }).annotateMerge(hints('get_skill_trend')),
+  Tool.make('get_industry_trend', {
+    description: describe('get_industry_trend'),
+    parameters: Schema.Struct({
+      industry: Schema.String.annotate({
+        description:
+          'An industry by name or key: "fintech", "AI", "developer tools", "healthcare"',
+      }),
+    }),
+    success: Schema.Struct({ ...IndustryTrend.fields, url: Schema.String }),
+    ...failing,
+  }).annotateMerge(hints('get_industry_trend')),
   Tool.make('get_my_skills_market', {
     description: describe('get_my_skills_market'),
     parameters: Tool.EmptyParams,
@@ -64,6 +81,24 @@ export const TrendHandlers = TrendToolkit.toLayer(
           return {
             ...trend,
             url: `${SITE}/jobs/trends/${skillSlug(trend.key)}`,
+          };
+        }),
+      get_industry_trend: ({ industry }) =>
+        Effect.gen(function* () {
+          yield* caller;
+          const trend = yield* trends
+            .industry(industry)
+            .pipe(
+              Effect.catchTag('IndustryNotTracked', () =>
+                failWith(
+                  `Too few "Who is hiring?" posts come from "${industry}" companies to show a trend, or it isn't an industry we read. get_hiring_trends lists the industries with their share of posts.`,
+                  'not_tracked'
+                )
+              )
+            );
+          return {
+            ...trend,
+            url: `${SITE}/jobs/trends/industries/${industrySlug(trend.key)}`,
           };
         }),
       get_my_skills_market: () =>

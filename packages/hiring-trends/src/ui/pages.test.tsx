@@ -39,7 +39,11 @@ const posts: TrendPost[] = months.flatMap((month) =>
   }))
 );
 const trends = hiringTrends(posts, 5, new Date('2026-12-06'));
-const links = { board: '/jobs', skill: (k: string) => `/jobs/trends/${k}` };
+const links = {
+  board: '/jobs',
+  skill: (k: string) => `/jobs/trends/${k}`,
+  industry: (k: string) => `/jobs/trends/industries/${k}`,
+};
 
 describe('TrendsPage', () => {
   it('leads with the last complete month and says how the newest compares', () => {

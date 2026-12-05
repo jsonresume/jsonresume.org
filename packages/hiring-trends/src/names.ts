@@ -1,5 +1,6 @@
 import type {
   HiringTrends,
+  IndustryTrend,
   SeekerShift,
   SkillShare,
   SkillSupply,
@@ -84,3 +85,12 @@ export const namedSkill = (
     supply: trend.supply ? r(trend.supply) : null,
   };
 };
+
+/** One industry's trend, its skills named the same way. */
+export const namedIndustry = (
+  trend: IndustryTrend,
+  names: ReadonlyMap<string, string>
+): IndustryTrend => ({
+  ...trend,
+  skills: trend.skills.map(rename(names)),
+});

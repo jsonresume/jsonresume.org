@@ -1,5 +1,9 @@
 import { Explore } from '@repo/explore';
-import { HiringTrendsService, skillSlug } from '@repo/hiring-trends';
+import {
+  HiringTrendsService,
+  industrySlug,
+  skillSlug,
+} from '@repo/hiring-trends';
 import { companySlug, JobBoard } from '@repo/jobs';
 import { chunk, sitemapIndex, urlSet } from '@repo/server/sitemap';
 import { Effect, type Layer, ManagedRuntime } from 'effect';
@@ -26,7 +30,8 @@ const xml = (body: string) =>
 /**
  * /sitemap.xml, an index of: the prerendered pages, every open job
  * (/jobs/:id) and hiring company (/jobs/companies/:slug), the hiring trends
- * and each skill's (/jobs/trends/:skill), and every resume Explore lists (/@username), in files of at
+ * and each skill's (/jobs/trends/:skill) and industry's
+ * (/jobs/trends/industries/:industry), and every resume Explore lists (/@username), in files of at
  * most 40,000. Resumes that opted out of Explore are left out.
  */
 export function createSitemaps<E>(
@@ -50,6 +55,7 @@ export function createSitemaps<E>(
     const service = yield* HiringTrendsService;
     const trends = yield* service.overview;
     const skills = yield* service.skillKeys;
+    const industries = yield* service.industryKeys;
     // Newest first, so a company's first job gives its lastmod.
     const companies = new Map<string, string>();
     for (const job of board.jobs) {
@@ -68,6 +74,10 @@ export function createSitemaps<E>(
       { path: '/jobs/trends', lastmod: trends.updatedAt },
       ...skills.map((key) => ({
         path: `/jobs/trends/${skillSlug(key)}`,
+        lastmod: trends.updatedAt,
+      })),
+      ...industries.map((key) => ({
+        path: `/jobs/trends/industries/${industrySlug(key)}`,
         lastmod: trends.updatedAt,
       })),
     ];
