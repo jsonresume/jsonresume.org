@@ -1,10 +1,16 @@
-import { SkillNotTracked, type HiringTrends, type SkillTrend } from '@repo/api';
+import {
+  SkillNotTracked,
+  type HiringTrends,
+  type SkillsMarket,
+  type SkillTrend,
+} from '@repo/api';
 import { Explore } from '@repo/explore';
 import { skillKey } from '@repo/jobs';
 import { Clock, Context, Duration, Effect, Layer, Option } from 'effect';
 import { SqlClient } from 'effect/sql';
 import { loadHistory } from './history';
 import { loadPosts, loadSeekers } from './load';
+import { skillsMarket } from './market';
 import { namedSkill, namedTrends } from './names';
 import { hiringTrends } from './overview';
 import type { TrendPost } from './post';
@@ -37,6 +43,8 @@ export class HiringTrendsService extends Context.Service<
     skill(slug: string): Effect.Effect<SkillTrend, SkillNotTracked>;
     /** Skills with a page, for the sitemap and links. */
     readonly skillKeys: Effect.Effect<ReadonlyArray<string>>;
+    /** A resume's skills (names and keywords) in the market. */
+    market(names: ReadonlyArray<string>): Effect.Effect<SkillsMarket>;
   }
 >()('@repo/hiring-trends/HiringTrends') {
   static readonly layer = Layer.effect(
@@ -107,6 +115,17 @@ export class HiringTrendsService extends Context.Service<
               : Effect.fail(new SkillNotTracked({ key }));
           }),
         skillKeys: Effect.map(read, (s) => s.tracked),
+        market: (names) =>
+          Effect.map(read, (s) =>
+            skillsMarket(
+              s.posts,
+              s.seekers,
+              s.asOfDay,
+              names,
+              new Set(s.tracked),
+              s.names
+            )
+          ),
       });
     })
   );

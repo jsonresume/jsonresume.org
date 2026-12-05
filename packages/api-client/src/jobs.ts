@@ -18,3 +18,7 @@ export const saveJobPreferencesAtom = ApiClient.mutation(
 export const directionsAtom = ApiClient.query('myJobs', 'directions', {
   reactivityKeys: [...keys.jobs, ...keys.account],
 });
+/** The resume's skills in the "Who is hiring?" market (/jobs/trends). */
+export const mySkillsMarketAtom = ApiClient.query('myTrends', 'skills', {
+  reactivityKeys: [...keys.account],
+});

@@ -12,6 +12,19 @@ describe('hiring trends tools', () => {
       isError: false,
       value: { url: 'https://jsonresume.org/jobs/trends', months: [] },
     });
+    // Ada's resume lists no skills yet.
+    expect(await call('get_my_skills_market', {})).toMatchObject({
+      isError: true,
+      value: { kind: 'no_skills' },
+    });
+    await call('update_resume_section', {
+      section: 'skills',
+      value: [{ name: 'Rust', keywords: ['Tokio'] }],
+    });
+    expect(await call('get_my_skills_market', {})).toMatchObject({
+      isError: false,
+      value: { skills: [{ key: 'rust' }, { key: 'tokio' }] },
+    });
     expect(await call('get_skill_trend', { skill: 'COBOL' })).toMatchObject({
       isError: true,
       value: { kind: 'not_tracked' },

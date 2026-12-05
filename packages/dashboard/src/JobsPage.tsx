@@ -16,6 +16,7 @@ import { Exit } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
 import { useEffect, type ReactNode } from 'react';
 import { Decided } from './jobs/Decided';
+import { SkillsMarket } from './jobs/SkillsMarket';
 
 /** /dashboard/jobs: every open job decided for the user: apply, stretch, skip or ruled out. */
 export function JobsPage() {
@@ -51,7 +52,12 @@ export function JobsPage() {
   );
 
   if (AsyncResult.isSuccess(result))
-    return page(<Decided result={result.value} />);
+    return page(
+      <Stack gap={6}>
+        <Decided result={result.value} />
+        <SkillsMarket />
+      </Stack>
+    );
   if (AsyncResult.isFailure(result)) {
     return page(
       errorTag(Exit.failCause(result.cause)) === 'NoResume' ? (

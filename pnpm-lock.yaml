@@ -2143,6 +2143,9 @@ importers:
       '@repo/content':
         specifier: workspace:*
         version: link:../content
+      '@repo/hiring-trends':
+        specifier: workspace:*
+        version: link:../hiring-trends
       '@repo/images':
         specifier: workspace:*
         version: link:../images
