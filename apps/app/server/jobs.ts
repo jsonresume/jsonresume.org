@@ -55,8 +55,18 @@ const main = Effect.gen(function* () {
     Config.withDefault(pipelineDefaults.days)
   );
   const reparse = yield* Config.option(Config.String('JOBS_REPARSE_BEFORE'));
+  // A one-off backfill of older months (the timer imports the newest two
+  // threads): JOBS_THREADS=40 JOBS_DAYS=1300 JOBS_PARSE_LIMIT=4000.
+  const threads = yield* Config.Int('JOBS_THREADS').pipe(
+    Config.withDefault(pipelineDefaults.threads)
+  );
+  const parseLimit = yield* Config.Int('JOBS_PARSE_LIMIT').pipe(
+    Config.withDefault(pipelineDefaults.parseLimit)
+  );
   yield* runPipeline({
     ...pipelineDefaults,
+    threads,
+    parseLimit,
     days,
     ...(Option.isSome(reparse) && { reparseBefore: new Date(reparse.value) }),
   });
