@@ -106,6 +106,17 @@ export const HiringTrends = Schema.Struct({
   rising: Schema.Array(SkillShare),
   falling: Schema.Array(SkillShare),
   pay: Schema.Array(PayBand),
+  /**
+   * Every thread since April 2011 ("Who wants to be hired?" since 2014):
+   * its top-level posts as counted today, no post read.
+   */
+  history: Schema.Array(
+    Schema.Struct({
+      month: Schema.String,
+      jobs: Schema.NullOr(Schema.Number),
+      seekers: Schema.NullOr(Schema.Number),
+    })
+  ),
   /** Skills by seekers per job post, most contested first. */
   supply: Schema.Array(SkillSupply),
   /** Countries named by posts, as shares of posts that name one. */

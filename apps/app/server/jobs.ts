@@ -18,6 +18,7 @@ import {
   RoleReaderFromEnv,
 } from '@repo/careers/roles';
 import { PgLive } from '@repo/database';
+import { countThreads } from '@repo/hiring-trends/history';
 import { importSeekers } from '@repo/hiring-trends/seekers';
 import {
   HackerNews,
@@ -60,6 +61,11 @@ const seekers = Effect.gen(function* () {
   const count = yield* Config.Int('SEEKER_THREADS').pipe(Config.withDefault(2));
   const done = yield* importSeekers(count);
   yield* Effect.logInfo('Seekers imported', done);
+  // Posts per thread, back to 2011 with HN_THREAD_COUNTS=200: the long chart.
+  const threads = yield* Config.Int('HN_THREAD_COUNTS').pipe(
+    Config.withDefault(2)
+  );
+  yield* Effect.logInfo('Threads counted', yield* countThreads(threads));
 }).pipe(
   Effect.provide(FetchHttpClient.layer),
   Effect.catchCause((cause) =>

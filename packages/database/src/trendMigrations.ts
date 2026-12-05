@@ -24,4 +24,19 @@ export const trendMigrations: Record<
     `;
     yield* sql`CREATE INDEX seeker_posts_thread ON app.seeker_posts (thread_id)`;
   }),
+
+  // Every whoishiring thread and how many top-level posts it has, back to
+  // April 2011: the long-run chart, without reading any post.
+  '33_hn_threads': Effect.gen(function* () {
+    const sql = yield* SqlClient.SqlClient;
+    yield* sql`
+      CREATE TABLE app.hn_threads (
+        id bigint PRIMARY KEY,
+        kind text NOT NULL CHECK (kind IN ('hiring', 'seekers')),
+        month text NOT NULL,
+        posts integer NOT NULL,
+        counted_at timestamptz NOT NULL DEFAULT now()
+      )
+    `;
+  }),
 };

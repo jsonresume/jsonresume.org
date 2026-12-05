@@ -147,14 +147,19 @@ export function Method() {
       </Heading>
       <Text size="sm" tone="muted">
         Every top-level comment in the monthly “Ask HN: Who is hiring?” thread
-        is a post. An AI model (gpt-5-mini, the same prompt for every month)
-        reads each one for its role, company, level, place, remote terms, pay,
-        visa sponsorship and skills; posts that aren’t job ads are left out.
-        Posts deleted later still count: they were posted.
+        is a post. Each is read by AI, with the same instructions for every
+        month, for its role, company, level, place, remote terms, pay, visa
+        sponsorship and skills; posts that aren’t job ads are left out. Posts
+        deleted later still count: they were posted. Months read with earlier,
+        different instructions aren’t compared, so the detail starts in
+        September 2025; the long chart counts every thread’s posts since 2011
+        without reading them.
       </Text>
       <Text size="sm" tone="muted">
         A month is its thread. The newest thread is still taking posts, so it is
-        compared by day: posts made by the same day of each thread. Pay is only
+        compared by day: posts made by the same day of each thread. “Who wants
+        to be hired?” posts are read from their template lines (location,
+        remote, relocation, technologies); nothing personal is kept. Pay is only
         what posts state, in annual USD. Everything is recomputed hourly from
         the threads; the same numbers are in the API (GET /api/trends) and for
         AI assistants over MCP (get_hiring_trends).

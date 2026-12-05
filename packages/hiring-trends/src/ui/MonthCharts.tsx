@@ -1,0 +1,115 @@
+import { Heading, LineChart, TimeSeriesChart } from '@jsonresume/ui';
+import type { HiringTrends, MonthTrend } from '@repo/api';
+import { monthLabel, monthOfDate, stated } from './format';
+import * as s from './trends.css';
+
+/** Every thread since 2011: the long view, counted without reading a post. */
+export function History({ trends }: { trends: HiringTrends }) {
+  const months = trends.history.filter((m) => m.jobs !== null);
+  if (months.length < 24) return null;
+  const peak = months.reduce((a, b) => ((b.jobs ?? 0) > (a.jobs ?? 0) ? b : a));
+  return (
+    <section className={s.section} aria-labelledby="history">
+      <Heading level={2} size="section" id="history">
+        Since {monthLabel(months[0]?.month ?? '')}
+      </Heading>
+      <TimeSeriesChart
+        title="Posts in every thread"
+        summary="Top-level posts in every monthly “Who is hiring?” thread since April 2011, and in “Who wants to be hired?” since 2014."
+        data={months.map((m) => ({
+          date: `${m.month}-01`,
+          values: {
+            jobs: m.jobs ?? 0,
+            ...(m.seekers !== null ? { seekers: m.seekers } : {}),
+          },
+        }))}
+        series={[
+          { key: 'jobs', label: 'Job posts' },
+          { key: 'seekers', label: 'People seeking work', mark: 'line' },
+        ]}
+        formatDate={monthOfDate}
+      />
+      <p className={s.note}>
+        Every post in each thread as Hacker News counts it today (posts deleted
+        since aren’t counted). The busiest month was {monthLabel(peak.month)},
+        with {peak.jobs} job posts.
+      </p>
+    </section>
+  );
+}
+
+/** Job posts and seekers in the months read in full. */
+export function PostsChart({
+  complete,
+  gaps,
+}: {
+  complete: ReadonlyArray<MonthTrend>;
+  gaps: ReadonlyArray<string>;
+}) {
+  return (
+    <section className={s.section} aria-labelledby="posts">
+      <Heading level={2} size="section" id="posts">
+        Posts each month
+      </Heading>
+      <TimeSeriesChart
+        title="Job posts and people seeking work"
+        summary="Job posts in each month’s “Who is hiring?” thread, and posts in its “Who wants to be hired?” thread."
+        data={complete.map((m) => ({
+          date: `${m.month}-01`,
+          values: {
+            posts: m.posts,
+            ...(m.seekers !== null ? { seekers: m.seekers } : {}),
+          },
+        }))}
+        series={[
+          { key: 'posts', label: 'Job posts' },
+          { key: 'seekers', label: 'People seeking work', mark: 'line' },
+        ]}
+        formatDate={monthOfDate}
+      />
+      {gaps.length > 0 && (
+        <p className={s.note}>
+          No thread imported for {gaps.map(monthLabel).join(', ')}.
+        </p>
+      )}
+    </section>
+  );
+}
+
+const WHERE = {
+  onsite: 'On-site',
+  hybrid: 'Hybrid',
+  region: 'Remote, in a region',
+  anywhere: 'Remote, anywhere',
+} as const;
+
+/** Shares of posts by where the work is, month by month. */
+export function WhereChart({
+  complete,
+}: {
+  complete: ReadonlyArray<MonthTrend>;
+}) {
+  return (
+    <section className={s.section} aria-labelledby="where">
+      <Heading level={2} size="section" id="where">
+        Where the work is
+      </Heading>
+      <LineChart
+        title="Share of posts by where the work is"
+        summary="Of posts that say where the work is, the share on-site, hybrid, remote within a region and remote from anywhere, each month."
+        labels={complete.map((m) => monthLabel(m.month))}
+        series={(Object.keys(WHERE) as Array<keyof typeof WHERE>).map((k) => ({
+          name: WHERE[k],
+          values: complete.map((m) =>
+            Math.round((m.remote[k] / Math.max(stated(m.remote), 1)) * 100)
+          ),
+        }))}
+        formatValue={(v) => `${v}%`}
+      />
+      <p className={s.note}>
+        “Remote” usually comes with a region: US-only, Europe, a time zone. Only
+        posts that say anyone may apply count as anywhere.
+      </p>
+    </section>
+  );
+}

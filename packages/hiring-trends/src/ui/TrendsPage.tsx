@@ -11,6 +11,7 @@ import {
 import type { HiringTrends, MonthTrend } from '@repo/api';
 import { addMonths } from '../post';
 import { monthLabel, monthOfDate, percent, stated, usd } from './format';
+import { History, PostsChart, WhereChart } from './MonthCharts';
 import { perJobText, Supply } from './Supply';
 import { Method, Places, PayByLevel, Skills } from './TrendSections';
 import * as s from './trends.css';
@@ -128,68 +129,15 @@ export function TrendsPage({
               <SoFar trends={trends} />
             </section>
           )}
-          <section className={s.section} aria-labelledby="posts">
-            <Heading level={2} size="section" id="posts">
-              Posts each month
-            </Heading>
-            <TimeSeriesChart
-              title="Job posts and people seeking work"
-              summary="Job posts in each month’s “Who is hiring?” thread, and posts in its “Who wants to be hired?” thread."
-              data={complete.map((m) => ({
-                date: `${m.month}-01`,
-                values: {
-                  posts: m.posts,
-                  ...(m.seekers !== null ? { seekers: m.seekers } : {}),
-                },
-              }))}
-              series={[
-                { key: 'posts', label: 'Job posts' },
-                { key: 'seekers', label: 'People seeking work', mark: 'line' },
-              ]}
-              formatDate={monthOfDate}
-            />
-            {trends.gaps.length > 0 && (
-              <p className={s.note}>
-                No thread imported for {trends.gaps.map(monthLabel).join(', ')}.
-              </p>
-            )}
-          </section>
-          <section className={s.section} aria-labelledby="where">
-            <Heading level={2} size="section" id="where">
-              Where the work is
-            </Heading>
-            <LineChart
-              title="Share of posts by where the work is"
-              summary="Of posts that say where the work is, the share on-site, hybrid, remote within a region and remote from anywhere, each month."
-              labels={complete.map((m) => monthLabel(m.month))}
-              series={(['onsite', 'hybrid', 'region', 'anywhere'] as const).map(
-                (k) => ({
-                  name: {
-                    onsite: 'On-site',
-                    hybrid: 'Hybrid',
-                    region: 'Remote, in a region',
-                    anywhere: 'Remote, anywhere',
-                  }[k],
-                  values: complete.map((m) =>
-                    Math.round(
-                      (m.remote[k] / Math.max(stated(m.remote), 1)) * 100
-                    )
-                  ),
-                })
-              )}
-              formatValue={(v) => `${v}%`}
-            />
-            <p className={s.note}>
-              “Remote” usually comes with a region: US-only, Europe, a time
-              zone. Only posts that say anyone may apply count as anywhere.
-            </p>
-          </section>
+          <PostsChart complete={complete} gaps={trends.gaps} />
+          <WhereChart complete={complete} />
           <Skills trends={trends} skillHref={links.skill} />
           <Supply trends={trends} skillHref={links.skill} />
           <div className={s.pair}>
             <PayByLevel trends={trends} />
             <Places trends={trends} />
           </div>
+          <History trends={trends} />
           <Method />
         </div>
       </Container>

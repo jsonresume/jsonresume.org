@@ -26,6 +26,13 @@ const Row = Schema.Struct({
 });
 const decodeRows = Schema.decodeUnknownEffect(Schema.Array(Row));
 
+/**
+ * Parses made since the current prompt took over (the move from the old
+ * registry, 2026-10-24). Older ones came from several prompt versions:
+ * skills per post swung 3.5 to 9 by month, so they aren't compared.
+ */
+export const CURRENT_PARSER = new Date('2026-10-25T00:00:00Z');
+
 /** Stated pay outside this is a typo or not annual USD: left out. */
 const plausible = (n: number | null | undefined) =>
   n !== null && n !== undefined && n >= 10_000 && n <= 2_000_000 ? n : null;
@@ -69,7 +76,7 @@ export const loadPosts = Effect.gen(function* () {
            floor(extract(epoch FROM j.posted_at - t.opened) / 86400)::int AS day,
            j.parsed
     FROM app.jobs j JOIN t USING (thread_id)
-    WHERE j.parsed IS NOT NULL`;
+    WHERE j.parsed IS NOT NULL AND j.parsed_at >= ${CURRENT_PARSER}`;
   const [newest] = yield* sql<{ age: number }>`
     SELECT floor(extract(epoch FROM now() - max(opened)) / 86400)::int AS age
     FROM (SELECT min(posted_at) AS opened FROM app.jobs GROUP BY thread_id) t`;
