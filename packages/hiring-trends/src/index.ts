@@ -4,6 +4,7 @@ export { skillTrend } from './skillTrend';
 export { industrySlug, MIN_INDUSTRY_PAGE, skillSlug, slugName } from './slug';
 export { industryKeyOf, industryTrend } from './industryTrend';
 export type { TrendPost } from './post';
+export { CURRENT_PARSER } from './load';
 export { resumeSkillNames, skillsMarket } from './market';
 export { skillCardHtml, TRENDS_CARD, trendsCardHtml } from './card';
 export { industryCardHtml } from './industryCard';
