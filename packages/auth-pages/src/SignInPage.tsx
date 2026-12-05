@@ -11,6 +11,7 @@ import { account } from '@repo/content/pages';
 import { track } from '@repo/posthog/browser';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { carryEmail } from './carriedEmail';
+import { ResetOffer } from './ResetOffer';
 import {
   ErrorNote,
   Form,
@@ -48,6 +49,11 @@ function SignInForm({
   // 2026-12-05, 6 sessions were told "no account" 13 times; 4 retried or
   // went round the forgot-password page, and 1 signed up.
   const [unknownEmail, setUnknownEmail] = useState<string>();
+  // A wrong password: offer the reset link for that email (ResetOffer).
+  const [knownEmail, setKnownEmail] = useState<string>();
+  // The confirm link opened where they aren't signed in (another device):
+  // the dashboard sends them here with it as next.
+  const confirmed = /[?&]verified=1\b/.test(next ?? '');
   // The page is prerendered without ?error=: show it once hydrated, so the
   // first render matches that HTML.
   const githubError =
@@ -75,6 +81,7 @@ function SignInForm({
     const hint = signInHint(exit);
     track('sign_in_failed', { reason: hint ?? tag });
     setUnknownEmail(hint === 'no-account' ? email : undefined);
+    setKnownEmail(hint === 'password' || hint === 'github' ? email : undefined);
     setMessage((hint && account.signInHints[hint]) || errorMessage(tag));
   };
 
@@ -88,7 +95,13 @@ function SignInForm({
         </>
       }
     >
+      {confirmed && !message ? (
+        <Text size="sm" role="status">
+          {copy.confirmed}
+        </Text>
+      ) : null}
       <ErrorNote message={message ?? githubError} />
+      {knownEmail ? <ResetOffer key={knownEmail} email={knownEmail} /> : null}
       {unknownEmail && signUpHref ? (
         <Button asChild variant="secondary">
           <a
