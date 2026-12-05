@@ -22,6 +22,8 @@ import * as s from './trends.css';
 export interface TrendLinks {
   board: string;
   skill: (key: string) => string;
+  /** An industry's page, by its sector key. */
+  industry: (key: string) => string;
 }
 
 const remoteShare = (m: MonthTrend) =>
@@ -140,7 +142,7 @@ export function TrendsPage({
           <WhereChart complete={complete} />
           <Skills trends={trends} skillHref={links.skill} />
           <Supply trends={trends} skillHref={links.skill} />
-          <Industries trends={trends} />
+          <Industries trends={trends} industryHref={links.industry} />
           <div className={s.pair}>
             <PayByLevel trends={trends} />
             <Places trends={trends} />

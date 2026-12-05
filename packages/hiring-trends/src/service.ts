@@ -1,6 +1,9 @@
 import {
+  IndustryNotTracked,
   SkillNotTracked,
   type HiringTrends,
+  type IndustryTrend,
+  type Sector,
   type SkillsMarket,
   type SkillTrend,
 } from '@repo/api';
@@ -11,12 +14,14 @@ import { SqlClient } from 'effect/sql';
 import { loadHistory } from './history';
 import { loadPosts, loadSeekers } from './load';
 import { skillsMarket } from './market';
-import { namedSkill, namedTrends } from './names';
+import { industryKeyOf, industryTrend } from './industryTrend';
+import { namedIndustry, namedSkill, namedTrends } from './names';
 import { hiringTrends } from './overview';
 import type { TrendPost } from './post';
 import { skillCounts } from './skills';
 import { MIN_POSTS, skillTrend } from './skillTrend';
-import { slugName } from './slug';
+import { MIN_INDUSTRY_PAGE, slugName } from './slug';
+import { monthRange } from './post';
 import { type SeekerYear, seekerYears } from './seekerYears';
 import type { SeekerPost } from './supply';
 
@@ -38,6 +43,12 @@ interface Snapshot {
   trackedSet: ReadonlySet<string>;
 }
 
+/** Industries with enough posts in the window for a page. */
+const industryPages = (s: Snapshot): ReadonlyArray<Sector> =>
+  (s.overview.industries?.industries ?? [])
+    .filter((i) => i.posts >= MIN_INDUSTRY_PAGE)
+    .map((i) => i.key);
+
 /** Hiring trends from every imported "Who is hiring?" thread. */
 export class HiringTrendsService extends Context.Service<
   HiringTrendsService,
@@ -47,6 +58,10 @@ export class HiringTrendsService extends Context.Service<
     skill(slug: string): Effect.Effect<SkillTrend, SkillNotTracked>;
     /** Skills with a page, for the sitemap and links. */
     readonly skillKeys: Effect.Effect<ReadonlyArray<string>>;
+    /** One industry, by its slug, key or name ("developer-tools", "Fintech"). */
+    industry(slug: string): Effect.Effect<IndustryTrend, IndustryNotTracked>;
+    /** Industries with a page, biggest first. */
+    readonly industryKeys: Effect.Effect<ReadonlyArray<Sector>>;
     /** A resume's skills (names and keywords) in the market. */
     market(names: ReadonlyArray<string>): Effect.Effect<SkillsMarket>;
   }
@@ -124,6 +139,24 @@ export class HiringTrendsService extends Context.Service<
               : Effect.fail(new SkillNotTracked({ key }));
           }),
         skillKeys: Effect.map(read, (s) => s.tracked),
+        industryKeys: Effect.map(read, industryPages),
+        industry: (slug) =>
+          Effect.flatMap(read, (s) => {
+            const key = industryKeyOf(slug);
+            const trend =
+              key && industryPages(s).includes(key)
+                ? industryTrend(
+                    s.posts,
+                    key,
+                    s.overview.months,
+                    monthRange(s.overview.window.from, s.overview.window.to),
+                    (k) => s.trackedSet.has(k)
+                  )
+                : undefined;
+            return trend
+              ? Effect.succeed(namedIndustry(trend, s.names))
+              : Effect.fail(new IndustryNotTracked({ key: key ?? slug }));
+          }),
         market: (names) =>
           Effect.map(read, (s) =>
             skillsMarket(

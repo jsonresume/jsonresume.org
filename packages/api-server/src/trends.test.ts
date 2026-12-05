@@ -56,6 +56,10 @@ describe('hiring trends', () => {
       together: [{ key: 'postgresql', share: 1 }],
     });
     expect((await server.fetch('/api/trends/skills/cobol')).status).toBe(404);
+    // Test posts carry no company facts: no industry has a page.
+    expect((await server.fetch('/api/trends/industries/fintech')).status).toBe(
+      404
+    );
   });
 
   it('puts the signed-in user’s skills in the market', async () => {

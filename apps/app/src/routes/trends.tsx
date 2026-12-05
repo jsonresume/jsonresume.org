@@ -68,3 +68,31 @@ export const skillTrendRoute = createRoute({
     });
   },
 }).lazy(() => import('./trends.lazy').then((m) => m.SkillTrendRoute));
+
+export const industryTrendRoute = createRoute({
+  getParentRoute: () => siteRoute,
+  path: '/jobs/trends/industries/$industry',
+  loader: ({ context, location }) => {
+    if (context.industryTrend === null) throw notFound();
+    if (context.industryTrend) return context.industryTrend;
+    throw reload(location.href);
+  },
+  head: ({ loaderData: trend, params }) => {
+    if (!trend) return {};
+    const paid = trend.pay
+      ? `, at a median stated $${Math.round(trend.pay.median / 1000)}k a year`
+      : '';
+    return pageHead({
+      title: `${trend.name} jobs on Hacker News: who is hiring and pay`,
+      crumb: trend.name,
+      description: `${percent(
+        trend.share
+      )} of Hacker News “Who is hiring?” posts are from ${trend.name.toLowerCase()} companies${paid}. How remote they are, the skills they ask for and who is hiring.`,
+      path: paths.jobIndustryTrend(params.industry),
+      parents: [
+        { name: 'Jobs', path: paths.jobs },
+        { name: 'Trends', path: paths.jobTrends },
+      ],
+    });
+  },
+}).lazy(() => import('./trends.lazy').then((m) => m.IndustryTrendRoute));

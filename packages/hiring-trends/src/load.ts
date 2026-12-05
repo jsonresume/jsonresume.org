@@ -1,4 +1,4 @@
-import { Sector } from '@repo/api';
+import { CompanyStage, Sector } from '@repo/api';
 import { skillKey } from '@repo/jobs';
 import { Effect, Schema } from 'effect';
 import { SqlClient } from 'effect/sql';
@@ -26,8 +26,10 @@ const Row = Schema.Struct({
   day: Schema.Number,
   parsed: Schema.Unknown,
   sectors: Schema.NullOr(Schema.Array(Schema.String)),
+  stage: Schema.NullOr(Schema.String),
 });
 const isSector = Schema.is(Sector);
+const isStage = Schema.is(CompanyStage);
 const decodeRows = Schema.decodeUnknownEffect(Schema.Array(Row));
 
 /**
@@ -69,6 +71,7 @@ const toPost = (
     countryCode: p.countryCode ?? null,
     skills: [...skills],
     ...(row.sectors ? { sectors: row.sectors.filter(isSector) } : {}),
+    ...(isStage(row.stage) ? { stage: row.stage } : {}),
   };
 };
 
@@ -86,7 +89,8 @@ export const loadPosts = Effect.gen(function* () {
     SELECT j.id::int AS id,
            to_char(t.opened AT TIME ZONE 'UTC', 'YYYY-MM') AS month,
            floor(extract(epoch FROM j.posted_at - t.opened) / 86400)::int AS day,
-           j.parsed, f.facts->'sectors' AS sectors
+           j.parsed, f.facts->'sectors' AS sectors,
+           f.facts->>'stage' AS stage
     FROM app.jobs j JOIN t USING (thread_id)
     LEFT JOIN app.job_facts f ON f.job_id = j.id
     WHERE j.parsed IS NOT NULL AND j.parsed_at >= ${CURRENT_PARSER}`;

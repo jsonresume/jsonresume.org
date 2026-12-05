@@ -3,18 +3,10 @@ import { Industries } from './Industries';
 import { SeekersSince } from './SeekersSince';
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api';
 import { Seniority } from './jobFacets';
+import { IndustryTrend, IndustryNotTracked } from './IndustryTrend';
+import { PayStats, RemoteMix } from './trendParts';
 
-/** Posts by where the work is: the post's own words, read by the parser. */
-export const RemoteMix = Schema.Struct({
-  onsite: Schema.Number,
-  hybrid: Schema.Number,
-  /** Remote within named countries or regions ("Remote (US)"). */
-  region: Schema.Number,
-  /** Remote from anywhere. */
-  anywhere: Schema.Number,
-  unspecified: Schema.Number,
-});
-export type RemoteMix = typeof RemoteMix.Type;
+export { PayStats, RemoteMix } from './trendParts';
 
 /** One month's "Who is hiring?" thread. */
 export const MonthTrend = Schema.Struct({
@@ -55,16 +47,6 @@ export const SkillShare = Schema.Struct({
   before: Schema.NullOr(Schema.Number),
 });
 export type SkillShare = typeof SkillShare.Type;
-
-/** Stated pay, annual USD: the middle of each post's range. */
-export const PayStats = Schema.Struct({
-  median: Schema.Number,
-  p25: Schema.Number,
-  p75: Schema.Number,
-  /** Posts behind the numbers. */
-  n: Schema.Number,
-});
-export type PayStats = typeof PayStats.Type;
 
 /** Stated pay at one level. */
 export const PayBand = Schema.Struct({
@@ -195,6 +177,11 @@ export class TrendsApi extends HttpApiGroup.make('trends')
       params: { key: Schema.String },
       success: SkillTrend,
       error: SkillNotTracked,
+    }),
+    HttpApiEndpoint.get('industry', '/industries/:key', {
+      params: { key: Schema.String },
+      success: IndustryTrend,
+      error: IndustryNotTracked,
     })
   )
   .prefix('/trends') {}

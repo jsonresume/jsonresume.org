@@ -9,7 +9,7 @@ export const MIN_INDUSTRY_POSTS = 5;
 const TOP_SKILLS = 5;
 
 /** The window's months whose posts have (nearly) all been read for sectors. */
-const readMonths = (
+export const readMonths = (
   posts: ReadonlyArray<TrendPost>,
   window: ReadonlyArray<string>
 ) =>
@@ -20,7 +20,7 @@ const readMonths = (
   });
 
 /** Of posts that say where the work is, the share that are remote. */
-const remoteShare = (posts: ReadonlyArray<TrendPost>) => {
+export const remoteShare = (posts: ReadonlyArray<TrendPost>) => {
   const mix = remoteMix(posts);
   const stated = mix.onsite + mix.hybrid + mix.region + mix.anywhere;
   return stated > 0 ? (mix.region + mix.anywhere) / stated : 0;

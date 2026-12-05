@@ -29,5 +29,9 @@ describe('hiring trends tools', () => {
       isError: true,
       value: { kind: 'not_tracked' },
     });
+    // No posts have been read for industries yet.
+    expect(
+      await call('get_industry_trend', { industry: 'fintech' })
+    ).toMatchObject({ isError: true, value: { kind: 'not_tracked' } });
   });
 });

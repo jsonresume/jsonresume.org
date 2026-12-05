@@ -14,3 +14,9 @@ export const slugName = (slug: string) => {
     return slug.replace(/-/g, ' ');
   }
 };
+
+/** Industries with this many posts in the window get a page. */
+export const MIN_INDUSTRY_PAGE = 15;
+
+/** An industry (sector key) in a path: "developer_tools" → "developer-tools". */
+export const industrySlug = (key: string) => key.replace(/_/g, '-');

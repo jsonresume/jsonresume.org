@@ -43,6 +43,8 @@ export const paths = {
   jobTrends: '/jobs/trends',
   /** A skill's trend page, by its slug (skillSlug in @repo/hiring-trends). */
   jobSkillTrend: (slug: string) => `/jobs/trends/${slug}`,
+  /** An industry's trend page, by its slug (industrySlug). */
+  jobIndustryTrend: (slug: string) => `/jobs/trends/industries/${slug}`,
   dashboard: '/dashboard',
   dashboardJobs: '/dashboard/jobs',
   jobEmailStop: '/jobs/email/stop',

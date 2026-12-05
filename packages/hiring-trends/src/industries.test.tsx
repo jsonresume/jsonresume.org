@@ -3,9 +3,11 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { industries } from './industries';
+import { industryKeyOf, industryTrend } from './industryTrend';
 import { hiringTrends } from './overview';
 import type { TrendPost } from './post';
 import { Industries } from './ui/Industries';
+import { IndustryPage } from './ui/IndustryPage';
 
 afterEach(cleanup);
 
@@ -95,7 +97,12 @@ describe('Industries section', () => {
       ...many(20, m, { sectors: ['developer_tools'], remote: 'remote_global' }),
       ...many(20, m, { sectors: ['hardware_robotics'], remote: 'onsite' }),
     ]);
-    render(<Industries trends={hiringTrends(posts, 5, new Date())} />);
+    render(
+      <Industries
+        trends={hiringTrends(posts, 5, new Date())}
+        industryHref={(k) => `/i/${k}`}
+      />
+    );
     expect(
       screen.getByRole('heading', { name: 'Who’s hiring, by industry' })
     ).toBeInTheDocument();
@@ -108,8 +115,110 @@ describe('Industries section', () => {
 
   it('shows nothing before any month is read', () => {
     const { container } = render(
-      <Industries trends={hiringTrends(many(30, '2026-10'), 5, new Date())} />
+      <Industries
+        trends={hiringTrends(many(30, '2026-10'), 5, new Date())}
+        industryHref={(k) => `/i/${k}`}
+      />
     );
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe('industryTrend', () => {
+  const months = ['2026-09', '2026-10', '2026-11', '2026-12'];
+  const posts = [
+    ...many(30, '2026-09', { sectors: undefined, skills: ['rust'] }),
+    ...months.slice(1).flatMap((m) => [
+      ...many(10, m, {
+        sectors: ['fintech'],
+        stage: 'early',
+        skills: ['go', 'postgresql'],
+        remote: 'remote_global',
+        salaryMin: 200_000,
+        salaryMax: 200_000,
+        company: 'Ledger Co',
+      }),
+      ...many(30, m, {
+        sectors: ['ai_ml'],
+        skills: ['python'],
+        salaryMin: 100_000,
+        salaryMax: 100_000,
+      }),
+    ]),
+  ];
+  const all = hiringTrends(posts, 5, new Date());
+  const trend = industryTrend(
+    posts,
+    'fintech',
+    all.months,
+    ['2026-09', '2026-10', '2026-11'],
+    (k) => k === 'go'
+  );
+
+  it('describes the read months of the window', () => {
+    expect(trend).toMatchObject({
+      key: 'fintech',
+      name: 'Fintech',
+      from: '2026-10',
+      to: '2026-11',
+      posts: 20,
+      share: 0.25,
+    });
+    expect(trend?.remote.anywhere).toBe(20);
+    expect(trend?.pay?.median).toBe(200_000);
+    expect(trend?.allPay?.median).toBe(100_000);
+    expect(trend?.stages.find((x) => x.stage === 'early')?.posts).toBe(20);
+    expect(trend?.companies).toEqual([{ name: 'Ledger Co', posts: 20 }]);
+  });
+
+  it('weighs each skill against every post', () => {
+    expect(trend?.skills[0]).toMatchObject({
+      key: 'go',
+      share: 1,
+      overall: 0.25,
+      tracked: true,
+    });
+  });
+
+  it('charts only months read, the newest marked in progress', () => {
+    expect(trend?.months.map((m) => [m.month, m.complete])).toEqual([
+      ['2026-10', true],
+      ['2026-11', true],
+      ['2026-12', false],
+    ]);
+  });
+
+  it('renders a page with its skills linked when they have one', () => {
+    if (!trend) throw new Error('no trend');
+    render(
+      <IndustryPage
+        trend={trend}
+        links={{ board: '/jobs', trends: '/t', skill: (k) => `/t/${k}` }}
+      />
+    );
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'Fintech jobs on Hacker News',
+      })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Go' })).toHaveAttribute(
+      'href',
+      '/t/go'
+    );
+    expect(screen.getByText('Series A–B')).toBeInTheDocument();
+  });
+});
+
+describe('industryKeyOf', () => {
+  it('reads slugs, keys, names and unique starts', () => {
+    expect(industryKeyOf('developer-tools')).toBe('developer_tools');
+    expect(industryKeyOf('ai_ml')).toBe('ai_ml');
+    expect(industryKeyOf('Fintech')).toBe('fintech');
+    expect(industryKeyOf('AI')).toBe('ai_ml');
+    expect(industryKeyOf('crypto')).toBe('crypto_web3');
+    expect(industryKeyOf('Games')).toBe('gaming');
+    expect(industryKeyOf('constructor')).toBeUndefined();
+    expect(industryKeyOf('e')).toBeUndefined();
   });
 });

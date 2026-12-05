@@ -13,7 +13,8 @@ export const TrendsHandlers = HttpApiBuilder.group(
       const trends = yield* HiringTrendsService;
       return handlers
         .handle('overview', () => trends.overview)
-        .handle('skill', ({ params }) => trends.skill(params.key));
+        .handle('skill', ({ params }) => trends.skill(params.key))
+        .handle('industry', ({ params }) => trends.industry(params.key));
     })
 );
 

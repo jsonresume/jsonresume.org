@@ -73,6 +73,13 @@ export const jobTools: ReadonlyArray<McpToolInfo> = [
     writes: false,
   },
   {
+    name: 'get_industry_trend',
+    group: 'jobs',
+    description:
+      'One industry among the companies posting in “Who is hiring?” (what they work on, read from each post since October 2026), as on jsonresume.org/jobs/trends/industries/<industry>: its share of posts each month, and for the last complete months its remote mix, stated pay against all posts, levels, company stages (seed, Series A–B, public, bootstrapped…), the skills it asks for against every post, and the companies hiring. Industries: AI and machine learning, developer tools, cloud and infrastructure, security, data and analytics, business software, fintech, healthcare, hardware and robotics, education and more; get_hiring_trends lists them with their share of posts.',
+    writes: false,
+  },
+  {
     name: 'get_my_skills_market',
     group: 'jobs',
     description:

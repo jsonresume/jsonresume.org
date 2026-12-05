@@ -1,6 +1,7 @@
 import { BarList, Heading } from '@jsonresume/ui';
 import type { HiringTrends, IndustryShare } from '@repo/api';
 import { monthLabel, percent, percentValue, usd } from './format';
+import { MIN_INDUSTRY_PAGE } from '../slug';
 import * as s from './trends.css';
 
 /** Industries this big are compared on how remote they are. */
@@ -24,7 +25,13 @@ const span = (from: string, to: string) =>
  * What the companies hiring work on: AI, business software, healthcare.
  * Read from each post with the company's other facts, from October 2026.
  */
-export function Industries({ trends }: { trends: HiringTrends }) {
+export function Industries({
+  trends,
+  industryHref,
+}: {
+  trends: HiringTrends;
+  industryHref: (key: string) => string;
+}) {
   const read = trends.industries;
   if (!read || read.industries.length === 0) return null;
   const top = read.industries.slice(0, 3);
@@ -56,6 +63,9 @@ export function Industries({ trends }: { trends: HiringTrends }) {
             label: i.name,
             value: pct(i.share),
             detail: detail(i),
+            ...(i.posts >= MIN_INDUSTRY_PAGE
+              ? { href: industryHref(i.key) }
+              : {}),
           }))}
           formatValue={percentValue}
           valueLabel="Share of posts"
@@ -68,6 +78,9 @@ export function Industries({ trends }: { trends: HiringTrends }) {
             label: i.name,
             value: pct(i.remote),
             detail: `of ${i.posts} posts`,
+            ...(i.posts >= MIN_INDUSTRY_PAGE
+              ? { href: industryHref(i.key) }
+              : {}),
           }))}
           formatValue={percentValue}
           valueLabel="Remote"
