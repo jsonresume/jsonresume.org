@@ -4,6 +4,8 @@ import type { SkillMarket } from '@repo/api';
 import { mySkillsMarketAtom } from '@repo/api-client';
 import { skillSlug } from '@repo/hiring-trends/slug';
 import { AsyncResult } from 'effect/reactivity';
+import { useEffect } from 'react';
+import { jobsEvent } from './labels';
 
 const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 const month = (m: string) =>
@@ -23,9 +25,14 @@ const demand = (s: SkillMarket) => {
   )} pts)`;
 };
 
-const name = (s: SkillMarket) =>
+const name = (s: SkillMarket, position: number) =>
   s.tracked ? (
-    <a href={`/jobs/trends/${skillSlug(s.key)}`}>{s.name}</a>
+    <a
+      href={`/jobs/trends/${skillSlug(s.key)}`}
+      onClick={() => jobsEvent('skills_market_clicked', { position })}
+    >
+      {s.name}
+    </a>
   ) : (
     s.name
   );
@@ -37,11 +44,24 @@ const name = (s: SkillMarket) =>
  */
 export function SkillsMarket() {
   const result = useAtomValue(mySkillsMarketAtom);
-  if (!AsyncResult.isSuccess(result)) return null;
-  const { window, skills } = result.value;
-  const asked = skills.filter((s) => s.posts > 0);
-  if (asked.length === 0) return null;
-  const shown = [...asked, ...skills.filter((s) => s.posts === 0)].slice(0, 15);
+  const market = AsyncResult.isSuccess(result) ? result.value : undefined;
+  const asked = market?.skills.filter((s) => s.posts > 0) ?? [];
+  const shown = [
+    ...asked,
+    ...(market?.skills.filter((s) => s.posts === 0) ?? []),
+  ].slice(0, 15);
+  // New on 2026-12-05: whether people see it, and follow it to the trends.
+  useEffect(() => {
+    if (asked.length > 0)
+      jobsEvent('skills_market_shown', {
+        skills: shown.length,
+        asked: asked.length,
+      });
+    // Once when it appears.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asked.length > 0]);
+  if (!market || asked.length === 0) return null;
+  const { window } = market;
   return (
     <Card tone="raised">
       <Stack gap={3}>
@@ -63,9 +83,9 @@ export function SkillsMarket() {
             </tr>
           </thead>
           <tbody>
-            {shown.map((s) => (
+            {shown.map((s, i) => (
               <tr key={s.key}>
-                <Td>{name(s)}</Td>
+                <Td>{name(s, i)}</Td>
                 <Td>{demand(s)}</Td>
                 <Td>{s.perJob === null ? '–' : s.perJob.toFixed(1)}</Td>
                 <Td>

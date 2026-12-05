@@ -31,7 +31,9 @@ export const jobsEvent = (
     | 'job_opened'
     | 'job_apply_clicked'
     | 'job_preferences_opened'
-    | 'job_suggestion_answered',
+    | 'job_suggestion_answered'
+    | 'skills_market_shown'
+    | 'skills_market_clicked',
   properties: Readonly<Record<string, string | number | boolean | null>>
 ) => track(event, properties);
 
