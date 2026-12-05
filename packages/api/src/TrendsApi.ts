@@ -165,6 +165,17 @@ export const SkillTrend = Schema.Struct({
   ),
   /** Public resumes on jsonresume.org that list it. */
   resumes: Schema.Number,
+  /**
+   * The share of each year's "Who wants to be hired?" posts listing it,
+   * since 2014, oldest first (years with 300+ posts).
+   */
+  seekerYears: Schema.Array(
+    Schema.Struct({
+      year: Schema.String,
+      seekers: Schema.Number,
+      share: Schema.Number,
+    })
+  ),
 });
 export type SkillTrend = typeof SkillTrend.Type;
 
