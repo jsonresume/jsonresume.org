@@ -5,7 +5,7 @@ import { addMonths, companyKey, payOf, quantile, type TrendPost } from './post';
 import { skillTrend } from './skillTrend';
 import { resumeSkillNames, skillsMarket } from './market';
 import { namedTrends, spellingCounter } from './names';
-import { trendsCardHtml } from './card';
+import { skillCardHtml, trendsCardHtml } from './card';
 import { skillSlug, slugName } from './slug';
 import { trendsSummary } from './summary';
 
@@ -284,5 +284,25 @@ describe('trendsCardHtml', () => {
     );
     expect(html).toContain('<b>100%</b><span>remote</span>');
     expect(trendsCardHtml(hiringTrends([], 0, new Date()))).toBeUndefined();
+  });
+});
+
+describe('skillCardHtml', () => {
+  it('draws a skill, escaped, through the last complete month', () => {
+    const months = ['2025-03', '2026-02', '2026-03', '2026-04'];
+    const posts = months.flatMap((m) =>
+      many(20, m, { skills: ['rust'], salaryMin: 150_000, salaryMax: 170_000 })
+    );
+    const rust = skillTrend(posts, 'rust', 3, 0);
+    if (!rust) throw new Error('rust should have a trend');
+    const html = skillCardHtml(
+      { ...rust, name: 'Rust <3' },
+      '/jobs/trends/rust',
+      '2026-03'
+    );
+    expect(html).toContain('Rust &lt;3 jobs on Hacker News');
+    expect(html).toContain('<b>$160k</b><span>median stated pay</span>');
+    expect(html).toContain('March 2025 to March 2026');
+    expect(html).toContain('jsonresume.org/jobs/trends/rust');
   });
 });
