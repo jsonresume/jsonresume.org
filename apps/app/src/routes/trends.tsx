@@ -1,3 +1,4 @@
+import { trendsSummary } from '@repo/hiring-trends/summary';
 import { pageHead, paths } from '@repo/site';
 import { createRoute, notFound, redirect } from '@tanstack/react-router';
 import { siteRoute } from './root';
@@ -16,11 +17,14 @@ export const trendsRoute = createRoute({
     if (context.hiringTrends) return context.hiringTrends;
     throw reload(location.href);
   },
-  head: () =>
+  head: ({ loaderData: trends }) =>
     pageHead({
       title: 'Hacker News hiring trends',
       crumb: 'Trends',
+      // The latest month in numbers, when there is one: what a search
+      // result or a shared link shows.
       description:
+        (trends && trendsSummary(trends).slice(0, 3).join(' ')) ||
         'Job posts, companies, remote work, pay and the skills asked for, month by month, from every Hacker News “Who is hiring?” post, read by AI. Updated hourly.',
       path: paths.jobTrends,
       parents: [{ name: 'Jobs', path: paths.jobs }],
