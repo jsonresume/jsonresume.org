@@ -16,6 +16,7 @@ const kinds = {
   json: 'JSON',
   yaml: 'YAML',
   txt: 'Text',
+  md: 'Markdown',
   docx: 'Word',
   pdf: 'PDF',
 } as const;

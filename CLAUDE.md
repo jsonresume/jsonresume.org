@@ -24,7 +24,7 @@ Follow AGENTS.md for all new code (stack, packages, conventions): @AGENTS.md
 
   - `.pdf`: Chromium via `@repo/resume-pdf`, printing the HTML on `about:blank` and loading only the public web. Relative URLs don't resolve there, and cross-origin fonts need CORS (the site's `/fonts/` sends it).
   - `.docx`, via `@repo/resume-formats`.
-  - `.json`, `.yaml`, `.txt`, `.rendercv` and `.qr`.
+  - `.json`, `.yaml`, `.txt`, `.md` (Markdown), `.rendercv` and `.qr`.
 
   There are also variants at `/@username/<slug>` and `/@username/timeline`. Gist resumes are mirrored, so a stored copy is served while GitHub is down. Explore (`/explore`) indexes every public resume.
 

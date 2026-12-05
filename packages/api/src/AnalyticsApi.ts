@@ -25,7 +25,7 @@ export const Breakdown = Schema.Array(
 
 export const RecentView = Schema.Struct({
   viewedAt: Schema.String,
-  kind: Schema.Literals(['page', 'json', 'yaml', 'txt', 'docx', 'pdf']),
+  kind: Schema.Literals(['page', 'json', 'yaml', 'txt', 'md', 'docx', 'pdf']),
   country: Schema.NullOr(Schema.String),
   device: Schema.NullOr(Schema.String),
   browser: Schema.NullOr(Schema.String),

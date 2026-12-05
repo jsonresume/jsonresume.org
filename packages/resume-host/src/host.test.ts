@@ -184,6 +184,19 @@ describe('resumeOutcome', () => {
     );
   });
 
+  it('serves Markdown, counted', async () => {
+    const outcome = await get('/@foo.md');
+    expect(outcome?._tag === 'Respond' && outcome.read).toEqual({
+      username: 'foo',
+      format: 'md',
+    });
+    const res = response(outcome);
+    expect(res.headers.get('content-type')).toBe(
+      'text/markdown; charset=utf-8'
+    );
+    expect(await res.text()).toMatch(/^# Foo Bar\n/);
+  });
+
   it('serves RenderCV, uncounted', async () => {
     const outcome = await get('/@foo.rendercv');
     expect(outcome?._tag === 'Respond' && outcome.read).toBeUndefined();

@@ -32,6 +32,7 @@ const AccountInfo = Schema.Struct({
     json: Schema.String,
     yaml: Schema.String,
     text: Schema.String,
+    markdown: Schema.String,
     rendercv: Schema.String,
     qr: Schema.String,
   }),
@@ -45,6 +46,7 @@ const links = (username: string) => ({
   json: `${SITE}/@${username}.json`,
   yaml: `${SITE}/@${username}.yaml`,
   text: `${SITE}/@${username}.txt`,
+  markdown: `${SITE}/@${username}.md`,
   rendercv: `${SITE}/@${username}.rendercv`,
   qr: `${SITE}/@${username}.qr`,
 });

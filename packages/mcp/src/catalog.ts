@@ -132,7 +132,7 @@ export const tools: ReadonlyArray<McpToolInfo> = [
     name: 'export_resume',
     group: 'resume',
     description:
-      'Your resume as a file: a PDF of your page in any theme (A4 or Letter; fit: true shrinks one that runs slightly over a page to fit on one), a Word document (.docx, editable), JSON, YAML, plain text, RenderCV (for the rendercv CLI), or a QR code linking to your page. Returns its URL, and the text itself for the text formats.',
+      'Your resume as a file: a PDF of your page in any theme (A4 or Letter; fit: true shrinks one that runs slightly over a page to fit on one), a Word document (.docx, editable), JSON, YAML, plain text, Markdown, RenderCV (for the rendercv CLI), or a QR code linking to your page. Returns its URL, and the text itself for the text formats.',
     writes: false,
   },
   {

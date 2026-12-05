@@ -5,7 +5,7 @@ import { Context, type Effect } from 'effect';
 export interface ViewRecord {
   id: string;
   username: string;
-  kind: 'page' | 'json' | 'yaml' | 'txt' | 'docx' | 'pdf';
+  kind: 'page' | 'json' | 'yaml' | 'txt' | 'md' | 'docx' | 'pdf';
   theme: string | null;
   referrer: string | null;
   /** Two-letter code from Cloudflare (CF-IPCountry), when known. */

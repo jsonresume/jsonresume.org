@@ -3,7 +3,7 @@ import { Profiles, type Username } from '@repo/profiles';
 import { Effect } from 'effect';
 
 /** The downloads counted as reads (see @repo/analytics). */
-export type ReadFormat = 'json' | 'yaml' | 'txt' | 'docx' | 'pdf';
+export type ReadFormat = 'json' | 'yaml' | 'txt' | 'md' | 'docx' | 'pdf';
 
 /** What a /@username request comes to: a response, or a problem to explain. */
 export type ResumeOutcome =

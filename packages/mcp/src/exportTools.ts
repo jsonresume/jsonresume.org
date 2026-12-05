@@ -37,6 +37,7 @@ const ExportFormat = Schema.Literals([
   'json',
   'yaml',
   'txt',
+  'md',
   'rendercv',
   'qr',
 ]);

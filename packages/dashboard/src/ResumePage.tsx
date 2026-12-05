@@ -36,6 +36,7 @@ const formats = [
   { label: 'JSON', ext: 'json' },
   { label: 'YAML', ext: 'yaml' },
   { label: 'Plain text', ext: 'txt' },
+  { label: 'Markdown', ext: 'md' },
   { label: 'RenderCV (YAML)', ext: 'rendercv' },
   { label: 'QR code to your page', ext: 'qr' },
 ];
