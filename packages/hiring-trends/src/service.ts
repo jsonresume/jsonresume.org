@@ -5,6 +5,7 @@ import { Clock, Context, Duration, Effect, Layer, Option } from 'effect';
 import { SqlClient } from 'effect/sql';
 import { loadHistory } from './history';
 import { loadPosts, loadSeekers } from './load';
+import { namedSkill, namedTrends } from './names';
 import { hiringTrends } from './overview';
 import type { TrendPost } from './post';
 import { skillCounts } from './skills';
@@ -22,6 +23,7 @@ interface Snapshot {
   overview: HiringTrends;
   resumes: ReadonlyMap<string, number>;
   seekers: ReadonlyArray<SeekerPost>;
+  names: ReadonlyMap<string, string>;
   /** Skills with enough posts for a page, most asked for first. */
   tracked: ReadonlyArray<string>;
 }
@@ -60,7 +62,7 @@ export class HiringTrendsService extends Context.Service<
       const read = Effect.gen(function* () {
         const now = yield* Clock.currentTimeMillis;
         if (snapshot && now - snapshot.at < FRESH) return snapshot;
-        const { posts, asOfDay } = yield* loadPosts.pipe(
+        const { posts, asOfDay, names } = yield* loadPosts.pipe(
           Effect.provideService(SqlClient.SqlClient, sql)
         );
         const seekers = yield* loadSeekers.pipe(
@@ -73,13 +75,11 @@ export class HiringTrendsService extends Context.Service<
           at: now,
           posts,
           asOfDay,
-          overview: hiringTrends(
-            posts,
-            asOfDay,
-            new Date(now),
-            seekers,
-            history
+          overview: namedTrends(
+            hiringTrends(posts, asOfDay, new Date(now), seekers, history),
+            names
           ),
+          names,
           seekers,
           resumes: yield* resumeSkills,
           tracked: [...skillCounts(posts)]
@@ -103,7 +103,7 @@ export class HiringTrendsService extends Context.Service<
               s.seekers
             );
             return trend
-              ? Effect.succeed(trend)
+              ? Effect.succeed(namedSkill(trend, s.names))
               : Effect.fail(new SkillNotTracked({ key }));
           }),
         skillKeys: Effect.map(read, (s) => s.tracked),
