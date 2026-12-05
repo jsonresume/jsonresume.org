@@ -83,6 +83,8 @@ describe('every page', () => {
             served.includes(target) ||
             target.startsWith('/api/') ||
             /^\/jobs(\/\d+)?$/.test(target) ||
+            // A skill's or an industry's trends, read live from the posts.
+            /^\/jobs\/trends\/(industries\/)?[a-z0-9%.-]+$/.test(target) ||
             /^\/@[a-z0-9-]+(\.[a-z]+|\/timeline)?$/.test(target) ||
             existsSync(publicDir + target);
           if (!ok) broken.push(`${path} -> ${href}`);
