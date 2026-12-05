@@ -3,6 +3,7 @@ import { AuthCard, Button, Divider, Field, Input, Text } from '@jsonresume/ui';
 import { errorTag, keys, signUpAtom, usernameReason } from '@repo/api-client';
 import { track } from '@repo/posthog/browser';
 import { account } from '@repo/content/pages';
+import { takeCarriedEmail } from './carriedEmail';
 import {
   useEffect,
   useRef,
@@ -38,9 +39,14 @@ function SignUpForm({ next, signInLink }: SignUpPageProps) {
   // Uncontrolled, so a name typed (or filled in) before the page hydrates
   // survives it; picked up here once it has.
   const nameInput = useRef<HTMLInputElement>(null);
+  const emailInput = useRef<HTMLInputElement>(null);
   useEffect(() => {
     const typed = nameInput.current?.value.trim().toLowerCase();
     if (typed) setName(typed);
+    // The email a sign-in just found no account for (carriedEmail).
+    const carried = takeCarriedEmail();
+    if (carried && emailInput.current && !emailInput.current.value)
+      emailInput.current.value = carried;
   }, []);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string>();
@@ -114,7 +120,13 @@ function SignUpForm({ next, signInLink }: SignUpPageProps) {
           />
         </Field>
         <Field label={copy.email} hint={copy.emailHint} required>
-          <Input name="email" type="email" autoComplete="email" required />
+          <Input
+            name="email"
+            type="email"
+            autoComplete="email"
+            ref={emailInput}
+            required
+          />
         </Field>
         <Field label={copy.password} hint={copy.passwordHint} required>
           <Input

@@ -12,6 +12,8 @@ export const signIn = {
   password: 'Password',
   submit: 'Sign in',
   footer: { text: 'New to JSON Resume?', link: 'Create an account' },
+  /** After "No account uses that email": the way on, with that email. */
+  createWith: (email: string) => `Create an account with ${email}`,
 };
 
 export const signUp = {

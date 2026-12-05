@@ -10,6 +10,7 @@ import {
 import { account } from '@repo/content/pages';
 import { track } from '@repo/posthog/browser';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { carryEmail } from './carriedEmail';
 import {
   ErrorNote,
   Form,
@@ -28,13 +29,25 @@ export interface SignInPageProps {
   signUpLink: ReactNode;
   /** The link to the forgotten-password page. */
   forgotLink?: ReactNode;
+  /** The sign-up page's address, for "Create an account with …". */
+  signUpHref?: string;
 }
 
-function SignInForm({ next, error, signUpLink, forgotLink }: SignInPageProps) {
+function SignInForm({
+  next,
+  error,
+  signUpLink,
+  forgotLink,
+  signUpHref,
+}: SignInPageProps) {
   const copy = account.signIn;
   const signIn = useAtomSet(signInAtom, { mode: 'promiseExit' });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string>();
+  // An email with no account: offer to make one with it. In 14 days to
+  // 2026-12-05, 6 sessions were told "no account" 13 times; 4 retried or
+  // went round the forgot-password page, and 1 signed up.
+  const [unknownEmail, setUnknownEmail] = useState<string>();
   // The page is prerendered without ?error=: show it once hydrated, so the
   // first render matches that HTML.
   const githubError =
@@ -47,9 +60,10 @@ function SignInForm({ next, error, signUpLink, forgotLink }: SignInPageProps) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setBusy(true);
+    const email = String(form.get('email'));
     const exit = await signIn({
       payload: {
-        email: String(form.get('email')),
+        email,
         password: String(form.get('password')),
       },
       reactivityKeys: keys.session,
@@ -60,6 +74,7 @@ function SignInForm({ next, error, signUpLink, forgotLink }: SignInPageProps) {
     setBusy(false);
     const hint = signInHint(exit);
     track('sign_in_failed', { reason: hint ?? tag });
+    setUnknownEmail(hint === 'no-account' ? email : undefined);
     setMessage((hint && account.signInHints[hint]) || errorMessage(tag));
   };
 
@@ -74,6 +89,19 @@ function SignInForm({ next, error, signUpLink, forgotLink }: SignInPageProps) {
       }
     >
       <ErrorNote message={message ?? githubError} />
+      {unknownEmail && signUpHref ? (
+        <Button asChild variant="secondary">
+          <a
+            href={signUpHref}
+            onClick={() => {
+              carryEmail(unknownEmail);
+              track('sign_up_from_sign_in', {});
+            }}
+          >
+            {copy.createWith(unknownEmail)}
+          </a>
+        </Button>
+      ) : null}
       <GithubButton label={copy.github} next={next} />
       <Divider label={copy.or} />
       <Form onSubmit={submit}>

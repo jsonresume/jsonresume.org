@@ -32,6 +32,7 @@ export const SignInRoute = createLazyRoute('/_site/signin')({
             {account.forgotPassword.link}
           </SiteLink>
         }
+        signUpHref={signUpHref}
       />
     );
   },
