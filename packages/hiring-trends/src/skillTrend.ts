@@ -26,7 +26,9 @@ export function skillTrend(
   asOfDay: number,
   resumes: number,
   seekers: ReadonlyArray<SeekerPost> = [],
-  years: ReadonlyArray<SeekerYear> = seekerYears(seekers)
+  years: ReadonlyArray<SeekerYear> = seekerYears(seekers),
+  /** Whether a skill has a page: only those are listed alongside, as links. */
+  tracked: (key: string) => boolean = () => true
 ): SkillTrend | undefined {
   const asking = posts.filter((p) => p.skills.includes(key));
   if (asking.length < MIN_POSTS) return undefined;
@@ -106,7 +108,7 @@ export function skillTrend(
         posts: asking.filter((p) => p.seniority === seniority).length,
       })),
     together: skillShares(mineNow, undefined, 3)
-      .filter((s) => s.key !== key)
+      .filter((s) => s.key !== key && tracked(s.key))
       .slice(0, 12),
     companies: [...companies.values()]
       .sort((a, b) => b.posts - a.posts || a.name.localeCompare(b.name))
