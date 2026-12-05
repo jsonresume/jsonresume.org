@@ -16,6 +16,8 @@ export interface TrendPost {
   salaryMax: number | null;
   visa: string;
   countryCode: string | null;
+  /** Where a remote post is open, as the post says ("US", "Europe"). */
+  remoteRegions?: ReadonlyArray<string>;
   /** Skill keys (skillKey), each once. */
   skills: ReadonlyArray<string>;
   /** What the company works on; absent until the post's facts are read. */

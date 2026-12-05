@@ -2,6 +2,7 @@ import type { HiringTrends, PayBand } from '@repo/api';
 import { Seniority } from '@repo/api';
 import { Schema } from 'effect';
 import { industries } from './industries';
+import { countryReach } from './reach';
 import { monthTrends, recentMonths } from './months';
 import { payOf, payStats, type TrendPost } from './post';
 import { seekersSince } from './seekersSince';
@@ -97,6 +98,10 @@ export function hiringTrends(
       seekers.filter((s) => window.includes(s.month))
     ),
     places: places(current),
+    reach: countryReach(
+      current,
+      seekers.filter((s) => window.includes(s.month))
+    ),
     seekersSince: seekersSince(seekerYears(seekers), tracked),
     industries: industries(posts, window, (key) => tracked.has(key)),
   };

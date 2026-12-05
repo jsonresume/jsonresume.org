@@ -1,6 +1,7 @@
 import { BarList, Heading, Text } from '@jsonresume/ui';
 import type { HiringTrends, SkillShare } from '@repo/api';
 import {
+  countryName,
   monthLabel,
   percent,
   percentValue,
@@ -9,15 +10,6 @@ import {
   usd,
 } from './format';
 import * as s from './trends.css';
-
-const countries = new Intl.DisplayNames(['en'], { type: 'region' });
-const countryName = (code: string) => {
-  try {
-    return countries.of(code) ?? code;
-  } catch {
-    return code;
-  }
-};
 
 const windowText = (trends: HiringTrends) =>
   `${monthLabel(trends.window.from)}–${monthLabel(trends.window.to)}`;

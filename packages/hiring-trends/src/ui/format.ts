@@ -68,3 +68,13 @@ export const seniorityLabels: Record<string, string> = {
 /** Posts that say where the work is: the base for remote shares. */
 export const stated = (mix: RemoteMix) =>
   mix.onsite + mix.hybrid + mix.region + mix.anywhere;
+
+const countries = new Intl.DisplayNames(['en'], { type: 'region' });
+/** "IN" → "India". */
+export const countryName = (code: string) => {
+  try {
+    return countries.of(code) ?? code;
+  } catch {
+    return code;
+  }
+};

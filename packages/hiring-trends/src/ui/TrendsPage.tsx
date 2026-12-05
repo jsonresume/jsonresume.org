@@ -13,6 +13,7 @@ import { addMonths } from '../post';
 import { trendsSummary } from '../summary';
 import { monthLabel, monthOfDate, percent, stated, usd } from './format';
 import { Industries } from './Industries';
+import { Reach } from './Reach';
 import { History, PostsChart, WhereChart } from './MonthCharts';
 import { perJobText, Supply } from './Supply';
 import { Method, Places, PayByLevel, Skills } from './TrendSections';
@@ -143,6 +144,7 @@ export function TrendsPage({
           <Skills trends={trends} skillHref={links.skill} />
           <Supply trends={trends} skillHref={links.skill} />
           <Industries trends={trends} industryHref={links.industry} />
+          <Reach trends={trends} />
           <div className={s.pair}>
             <PayByLevel trends={trends} />
             <Places trends={trends} />
