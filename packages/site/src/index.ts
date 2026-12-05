@@ -6,10 +6,12 @@ export { pageHead, type PageHeadInput } from './head';
 export {
   blogPosting,
   breadcrumbList,
+  jobPosting,
   organization,
   webSite,
   type Crumb,
   type JsonLd,
+  type PostingInput,
 } from './structuredData';
 export {
   external,
