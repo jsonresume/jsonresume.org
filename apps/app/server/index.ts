@@ -25,7 +25,7 @@ import {
   sessionless,
 } from './agents';
 import { cardPath, createCardHandler } from './cards';
-import { createTrendsCard, skillCardPath, trendsCardPath } from './trendsCard';
+import { createTrendsCard, trendsCardRoutes } from './trendsCard';
 import { pruneCaches } from './prune';
 import { createExplorePage, explorePath } from './explorePage';
 import {
@@ -162,8 +162,7 @@ const main = Effect.gen(function* () {
       { path: themeFontPath, fetch: themeFont },
       { path: imageProxyPath, fetch: images },
       { path: cardPath, fetch: cards.fetch },
-      { path: trendsCardPath, fetch: trendsCard.overview },
-      { path: skillCardPath, fetch: trendsCard.skill },
+      ...trendsCardRoutes(trendsCard),
       { path: timelinePath, fetch: timeline.fetch },
       { path: jobsPath, fetch: jobs.board },
       { path: jobPath, fetch: jobs.job },

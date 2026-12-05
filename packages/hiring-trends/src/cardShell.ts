@@ -42,19 +42,43 @@ export interface CardSeries {
   values: ReadonlyArray<number>;
 }
 
-/** A trends card: a title, up to three numbers, a chart and its span, a link. */
+/**
+ * A trends card: a title, up to three numbers, a chart and its span (or,
+ * with no series, a line of text), a link.
+ */
 export function cardHtml(card: {
   title: string;
   stats: ReadonlyArray<CardStat>;
   series: ReadonlyArray<CardSeries>;
   span: string;
   url: string;
+  /** Shown in place of the chart when there are no series. */
+  line?: string;
 }): string {
   const paths = lines(card.series.map((s) => s.values));
   const stat = ({ value, label, note }: CardStat) =>
     `<div class="stat"><b>${escape(value)}</b><span>${escape(label)}</span>${
       note ? `<i>${escape(note)}</i>` : ''
     }</div>`;
+  const chart =
+    card.series.length === 0
+      ? `<p class="line">${escape(card.line ?? '')}</p>`
+      : `<svg width="1072" height="150" viewBox="0 0 1072 150" aria-hidden="true">${card.series
+          .map(
+            (s, i) =>
+              `<polyline points="${paths[i] ?? ''}" fill="none" stroke="${
+                s.color
+              }" stroke-width="5" stroke-linejoin="round"/>`
+          )
+          .join('')}</svg>
+<div class="key">${card.series
+          .map(
+            (s) =>
+              `<span><b style="background:${s.color}"></b>${escape(
+                s.label
+              )}</span>`
+          )
+          .join('')}<span>${escape(card.span)}</span></div>`;
   return `<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Ubuntu:wght@700&display=block">
 <style>
@@ -71,25 +95,13 @@ h1{font:700 52px/1.1 Ubuntu,sans-serif;padding:34px 64px 0;white-space:nowrap;ov
 svg{margin:24px 64px 0;overflow:visible}
 .key{display:flex;gap:24px;padding:10px 64px 0;font-size:18px;color:#555}
 .key b{display:inline-block;width:22px;height:4px;vertical-align:middle;margin-right:8px}
+.line{padding:40px 64px 0;font-size:30px;line-height:1.35;color:#333}
 .url{margin-top:auto;padding:0 64px 30px;font-size:24px;font-weight:600;color:#ce2424}
 </style></head><body>
 <div class="band">JSON Resume</div>
 <h1>${escape(card.title)}</h1>
 <div class="stats">${card.stats.map(stat).join('')}</div>
-<svg width="1072" height="150" viewBox="0 0 1072 150" aria-hidden="true">${card.series
-    .map(
-      (s, i) =>
-        `<polyline points="${paths[i] ?? ''}" fill="none" stroke="${
-          s.color
-        }" stroke-width="5" stroke-linejoin="round"/>`
-    )
-    .join('')}</svg>
-<div class="key">${card.series
-    .map(
-      (s) =>
-        `<span><b style="background:${s.color}"></b>${escape(s.label)}</span>`
-    )
-    .join('')}<span>${escape(card.span)}</span></div>
+${chart}
 <div class="url">${escape(card.url)}</div>
 </body></html>`;
 }

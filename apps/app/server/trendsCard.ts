@@ -1,5 +1,6 @@
 import {
   HiringTrendsService,
+  industryCardHtml,
   skillCardHtml,
   TRENDS_CARD,
   trendsCardHtml,
@@ -17,6 +18,7 @@ import { join } from 'node:path';
  */
 export const trendsCardPath = '/_card/hiring/trends.png';
 export const skillCardPath = '/_card/hiring/skills/:file{[^/]+\\.png}';
+export const industryCardPath = '/_card/hiring/industries/:file{[^/]+\\.png}';
 
 const PNG = {
   'content-type': 'image/png',
@@ -103,5 +105,27 @@ export function createTrendsCard<E>(
     );
   };
 
-  return { overview, skill, dispose: () => runtime.dispose() };
+  const industry = (request: Request) => {
+    const file = new URL(request.url).pathname.split('/').pop() ?? '';
+    const slug = file.replace(/\.png$/, '');
+    return respond(
+      Effect.gen(function* () {
+        const trend = yield* (yield* HiringTrendsService).industry(slug);
+        return yield* draw(
+          industryCardHtml(trend, `/jobs/trends/industries/${slug}`)
+        );
+      })
+    );
+  };
+
+  return { overview, skill, industry, dispose: () => runtime.dispose() };
 }
+
+/** The cards' paths with their handlers, for the server's routes. */
+export const trendsCardRoutes = (
+  cards: ReturnType<typeof createTrendsCard>
+) => [
+  { path: trendsCardPath, fetch: () => cards.overview() },
+  { path: skillCardPath, fetch: cards.skill },
+  { path: industryCardPath, fetch: cards.industry },
+];

@@ -89,6 +89,11 @@ export const industryTrendRoute = createRoute({
         trend.share
       )} of Hacker News “Who is hiring?” posts are from ${trend.name.toLowerCase()} companies${paid}. How remote they are, the skills they ask for and who is hiring.`,
       path: paths.jobIndustryTrend(params.industry),
+      image: {
+        path: `/_card/hiring/industries/${params.industry}.png`,
+        width: 1200,
+        height: 630,
+      },
       parents: [
         { name: 'Jobs', path: paths.jobs },
         { name: 'Trends', path: paths.jobTrends },

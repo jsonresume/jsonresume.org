@@ -3,6 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { industries } from './industries';
+import { industryCardHtml } from './industryCard';
 import { industryKeyOf, industryTrend } from './industryTrend';
 import { hiringTrends } from './overview';
 import type { TrendPost } from './post';
@@ -186,6 +187,34 @@ describe('industryTrend', () => {
       ['2026-11', true],
       ['2026-12', false],
     ]);
+  });
+
+  it('draws a card: skills in words until three months are read', () => {
+    if (!trend) throw new Error('no trend');
+    const html = industryCardHtml(
+      { ...trend, name: 'Fin<tech>' },
+      '/jobs/trends/industries/fintech'
+    );
+    expect(html).toContain('Fin&lt;tech&gt; jobs on Hacker News');
+    expect(html).toContain('<b>25%</b><span>of job posts</span>');
+    expect(html).toContain('<b>100%</b><span>remote</span>');
+    expect(html).toContain('$100k across all posts');
+    expect(html).toContain('Asks most for Go, PostgreSQL');
+    expect(html).not.toContain('<svg');
+    const charted = industryCardHtml(
+      {
+        ...trend,
+        months: ['2026-08', '2026-09', '2026-10'].map((month) => ({
+          month,
+          posts: 10,
+          share: 0.2,
+          complete: true,
+        })),
+      },
+      '/x'
+    );
+    expect(charted).toContain('<polyline');
+    expect(charted).toContain('August 2026 to October 2026');
   });
 
   it('renders a page with its skills linked when they have one', () => {
