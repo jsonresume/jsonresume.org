@@ -18,6 +18,8 @@ export const signIn = {
   resetWith: 'Email me a link to set a new password',
   /** Arriving from the email's confirm link, signed out on this device. */
   confirmed: 'Your email is confirmed. Sign in to continue.',
+  /** From an email to an account that only signs in with GitHub. */
+  viaGithub: 'Your account signs in with GitHub: use Continue with GitHub.',
 };
 
 export const signUp = {
