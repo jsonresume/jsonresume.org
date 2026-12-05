@@ -17,6 +17,7 @@ import type { TrendPost } from './post';
 import { skillCounts } from './skills';
 import { MIN_POSTS, skillTrend } from './skillTrend';
 import { slugName } from './slug';
+import { type SeekerYear, seekerYears } from './seekerYears';
 import type { SeekerPost } from './supply';
 
 /** Threads change a few times a day at most: read them hourly. */
@@ -29,6 +30,8 @@ interface Snapshot {
   overview: HiringTrends;
   resumes: ReadonlyMap<string, number>;
   seekers: ReadonlyArray<SeekerPost>;
+  /** Seekers by year since 2014, counted once per load. */
+  years: ReadonlyArray<SeekerYear>;
   names: ReadonlyMap<string, string>;
   /** Skills with enough posts for a page, most asked for first. */
   tracked: ReadonlyArray<string>;
@@ -89,6 +92,7 @@ export class HiringTrendsService extends Context.Service<
           ),
           names,
           seekers,
+          years: seekerYears(seekers),
           resumes: yield* resumeSkills,
           tracked: [...skillCounts(posts)]
             .filter(([, n]) => n >= MIN_POSTS)
@@ -108,7 +112,8 @@ export class HiringTrendsService extends Context.Service<
               key,
               s.asOfDay,
               s.resumes.get(key) ?? 0,
-              s.seekers
+              s.seekers,
+              s.years
             );
             return trend
               ? Effect.succeed(namedSkill(trend, s.names))

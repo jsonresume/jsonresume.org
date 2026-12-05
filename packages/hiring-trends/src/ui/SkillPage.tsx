@@ -20,6 +20,7 @@ import {
   stated,
   usd,
 } from './format';
+import { SeekerYears } from './SeekerYears';
 import { perJobText } from './Supply';
 import * as s from './trends.css';
 
@@ -137,6 +138,7 @@ export function SkillPage({
               formatDate={monthOfDate}
             />
           </section>
+          <SeekerYears trend={trend} />
           <div className={s.pair}>
             <BarList
               title={`Asked for with ${trend.name}`}
@@ -185,7 +187,8 @@ export function SkillPage({
           </div>
           <p className={s.note}>
             From every “Ask HN: Who is hiring?” post since{' '}
-            {monthLabel(trend.months[0]?.month ?? '')}, read by AI.{' '}
+            {monthLabel(trend.months[0]?.month ?? '')}, read by AI, and every
+            “Who wants to be hired?” post since 2014, read from its template.{' '}
             <a href={links.trends}>How this is made</a>.
           </p>
         </div>

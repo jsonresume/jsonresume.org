@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { hiringTrends } from '../overview';
 import type { TrendPost } from '../post';
 import { skillTrend } from '../skillTrend';
+import { SeekerYears } from './SeekerYears';
 import { SkillPage } from './SkillPage';
 import { History } from './MonthCharts';
 import { TrendsPage } from './TrendsPage';
@@ -85,6 +86,34 @@ describe('SkillPage', () => {
       screen.getByRole('link', { name: 'See the open jobs' })
     ).toHaveAttribute('href', '/jobs?q=Rust');
     expect(screen.getByText('12')).toBeInTheDocument();
+  });
+
+  it('shows the skill among people seeking work, year by year', () => {
+    // 2016 has too few seekers to chart; the rest list Rust more each year.
+    const seekers = [2014, 2015, 2016, 2017, 2018].flatMap((year) =>
+      Array.from({ length: year === 2016 ? 50 : 400 }, (_, i) => ({
+        month: `${year}-06`,
+        skills: i < (year - 2013) * 20 ? ['rust'] : ['go'],
+        remote: 'yes',
+        relocate: 'no',
+        country: null,
+      }))
+    );
+    const rust = skillTrend(posts, 'rust', 5, 12, seekers);
+    if (!rust) throw new Error('rust should have a page');
+    expect(rust.seekerYears.map((y) => [y.year, y.share])).toEqual([
+      ['2014', 0.05],
+      ['2015', 0.1],
+      ['2017', 0.2],
+      ['2018', 0.25],
+    ]);
+    render(<SeekerYears trend={rust} />);
+    expect(
+      screen.getByRole('heading', { name: 'People seeking work since 2014' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/In 2014, 5% of the people posting/)
+    ).toHaveTextContent('listed Rust; in 2018, 25%.');
   });
 });
 

@@ -1,3 +1,4 @@
+import { type SeekerYear, seekerYears, skillSeekerYears } from './seekerYears';
 import type { SkillTrend } from '@repo/api';
 import { Seniority } from '@repo/api';
 import { skillName } from '@repo/jobs';
@@ -25,7 +26,8 @@ export function skillTrend(
   key: string,
   asOfDay: number,
   resumes: number,
-  seekers: ReadonlyArray<SeekerPost> = []
+  seekers: ReadonlyArray<SeekerPost> = [],
+  years: ReadonlyArray<SeekerYear> = seekerYears(seekers)
 ): SkillTrend | undefined {
   const asking = posts.filter((p) => p.skills.includes(key));
   if (asking.length < MIN_POSTS) return undefined;
@@ -111,5 +113,6 @@ export function skillTrend(
       .sort((a, b) => b.posts - a.posts || a.name.localeCompare(b.name))
       .slice(0, 20),
     resumes,
+    seekerYears: skillSeekerYears(years, key),
   };
 }
