@@ -1,3 +1,4 @@
+import { Sector } from '@repo/api';
 import { skillKey } from '@repo/jobs';
 import { Effect, Schema } from 'effect';
 import { SqlClient } from 'effect/sql';
@@ -24,7 +25,9 @@ const Row = Schema.Struct({
   month: Schema.String,
   day: Schema.Number,
   parsed: Schema.Unknown,
+  sectors: Schema.NullOr(Schema.Array(Schema.String)),
 });
+const isSector = Schema.is(Sector);
 const decodeRows = Schema.decodeUnknownEffect(Schema.Array(Row));
 
 /**
@@ -65,6 +68,7 @@ const toPost = (
     visa: p.visa ?? 'unspecified',
     countryCode: p.countryCode ?? null,
     skills: [...skills],
+    ...(row.sectors ? { sectors: row.sectors.filter(isSector) } : {}),
   };
 };
 
@@ -82,8 +86,9 @@ export const loadPosts = Effect.gen(function* () {
     SELECT j.id::int AS id,
            to_char(t.opened AT TIME ZONE 'UTC', 'YYYY-MM') AS month,
            floor(extract(epoch FROM j.posted_at - t.opened) / 86400)::int AS day,
-           j.parsed
+           j.parsed, f.facts->'sectors' AS sectors
     FROM app.jobs j JOIN t USING (thread_id)
+    LEFT JOIN app.job_facts f ON f.job_id = j.id
     WHERE j.parsed IS NOT NULL AND j.parsed_at >= ${CURRENT_PARSER}`;
   const [newest] = yield* sql<{ age: number }>`
     SELECT floor(extract(epoch FROM now() - max(opened)) / 86400)::int AS age

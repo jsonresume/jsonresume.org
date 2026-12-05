@@ -1,4 +1,5 @@
 import { Schema } from 'effect';
+import { Industries } from './Industries';
 import { SeekersSince } from './SeekersSince';
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api';
 import { Seniority } from './jobFacets';
@@ -119,6 +120,7 @@ export const HiringTrends = Schema.Struct({
   supply: Schema.Array(SkillSupply),
   /** People seeking work since 2014, when their threads are imported. */
   seekersSince: Schema.NullOr(SeekersSince),
+  industries: Schema.NullOr(Industries),
   /** Countries named by posts, as shares of posts that name one. */
   places: Schema.Array(
     Schema.Struct({
