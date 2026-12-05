@@ -5,7 +5,28 @@ export interface SeekerYear {
   year: string;
   seekers: number;
   skills: ReadonlyMap<string, number>;
+  /** Posts answering each template line, and how. */
+  remoteStated: number;
+  onsiteOnly: number;
+  relocateStated: number;
+  relocate: number;
+  placed: number;
+  inUs: number;
 }
+
+type Counts = Omit<SeekerYear, 'year' | 'skills'> & {
+  skills: Map<string, number>;
+};
+const empty = (): Counts => ({
+  seekers: 0,
+  skills: new Map(),
+  remoteStated: 0,
+  onsiteOnly: 0,
+  relocateStated: 0,
+  relocate: 0,
+  placed: 0,
+  inUs: 0,
+});
 
 /**
  * Years with fewer posts than this are left off the long view: a share of
@@ -17,15 +38,18 @@ export const MIN_YEAR_SEEKERS = 300;
 export function seekerYears(
   seekers: ReadonlyArray<SeekerPost>
 ): ReadonlyArray<SeekerYear> {
-  const years = new Map<
-    string,
-    { seekers: number; skills: Map<string, number> }
-  >();
+  const years = new Map<string, Counts>();
   for (const s of seekers) {
     const year = s.month.slice(0, 4);
-    const y = years.get(year) ?? { seekers: 0, skills: new Map() };
+    const y = years.get(year) ?? empty();
     y.seekers += 1;
     for (const key of s.skills) y.skills.set(key, (y.skills.get(key) ?? 0) + 1);
+    if (s.remote !== 'unspecified') y.remoteStated += 1;
+    if (s.remote === 'no') y.onsiteOnly += 1;
+    if (s.relocate !== 'unspecified') y.relocateStated += 1;
+    if (s.relocate === 'yes') y.relocate += 1;
+    if (s.country !== null) y.placed += 1;
+    if (s.country === 'US') y.inUs += 1;
     years.set(year, y);
   }
   return [...years]

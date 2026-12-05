@@ -3,7 +3,15 @@ import { Seniority } from '@repo/api';
 import { Schema } from 'effect';
 import { monthTrends, recentMonths } from './months';
 import { payOf, payStats, type TrendPost } from './post';
-import { movers, skillShares, yearBefore } from './skills';
+import { seekersSince } from './seekersSince';
+import { seekerYears } from './seekerYears';
+import {
+  MIN_POSTS,
+  movers,
+  skillCounts,
+  skillShares,
+  yearBefore,
+} from './skills';
 import { seekerMonths, skillSupply, type SeekerPost } from './supply';
 
 const isSeniority = Schema.is(Seniority);
@@ -83,5 +91,13 @@ export function hiringTrends(
       seekers.filter((s) => window.includes(s.month))
     ),
     places: places(current),
+    seekersSince: seekersSince(
+      seekerYears(seekers),
+      new Set(
+        [...skillCounts(posts)]
+          .filter(([, n]) => n >= MIN_POSTS)
+          .map(([key]) => key)
+      )
+    ),
   };
 }

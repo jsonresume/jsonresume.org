@@ -5,7 +5,7 @@ import { skillName } from '@repo/jobs';
 import { byMonth, monthTrends, recentMonths } from './months';
 import { WINDOW_MONTHS } from './overview';
 import { companyKey, payOf, payStats, remoteMix, type TrendPost } from './post';
-import { skillShares, yearBefore } from './skills';
+import { MIN_POSTS, skillShares, yearBefore } from './skills';
 import {
   seekerMonths,
   seekerSkillCounts,
@@ -13,8 +13,7 @@ import {
   type SeekerPost,
 } from './supply';
 
-/** Fewer posts than this in every thread together: no page for the skill. */
-export const MIN_POSTS = 15;
+export { MIN_POSTS } from './skills';
 const PAY_MONTHS = 12;
 
 const pays = (posts: ReadonlyArray<TrendPost>) =>
