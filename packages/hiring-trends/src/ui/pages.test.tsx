@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { hiringTrends } from '../overview';
 import type { TrendPost } from '../post';
 import { skillTrend } from '../skillTrend';
+import { SeekersSince } from './SeekersSince';
 import { SeekerYears } from './SeekerYears';
 import { SkillPage } from './SkillPage';
 import { History } from './MonthCharts';
@@ -131,5 +132,48 @@ describe('History', () => {
     expect(
       screen.getByText(/goes back to Jan 2012, with 300 posts/)
     ).toBeInTheDocument();
+  });
+});
+
+describe('SeekersSince', () => {
+  it('shows where seekers will work and the skills they list more and less', () => {
+    // 2014: half won't work remotely and list jQuery; 2026: none, and React.
+    const year = (y: number, onsite: boolean, skill: string) =>
+      Array.from({ length: 400 }, (_, i) => ({
+        month: `${y}-06`,
+        skills: [skill],
+        remote: onsite && i % 2 === 0 ? 'no' : 'yes',
+        relocate: i % 4 === 0 ? 'yes' : 'no',
+        country: i % 2 === 0 ? 'US' : 'DE',
+      }));
+    const seekers = [
+      ...year(2014, true, 'jquery'),
+      ...year(2020, false, 'react'),
+      ...year(2026, false, 'react'),
+    ];
+    const since = hiringTrends(posts, 5, new Date(0), seekers).seekersSince;
+    if (!since) throw new Error('seekers since 2014 should be shown');
+    expect(since.years.map((y) => [y.year, y.onsiteOnly, y.relocate])).toEqual([
+      ['2014', 0.5, 0.25],
+      ['2020', 0, 0.25],
+      ['2026', 0, 0.25],
+    ]);
+    expect(since.rising.map((s) => [s.key, s.from, s.to])).toEqual([
+      ['react', 0, 1],
+    ]);
+    expect(since.falling.map((s) => s.key)).toEqual(['jquery']);
+    render(
+      <SeekersSince
+        trends={{ ...trends, seekersSince: since }}
+        skillHref={(key) => `/jobs/trends/${key}`}
+      />
+    );
+    expect(
+      screen.getByRole('heading', { name: 'People seeking work since 2014' })
+    ).toBeInTheDocument();
+    expect(screen.getByText(/would not work remotely/)).toHaveTextContent(
+      'In 2014, 50% of the people posting'
+    );
+    expect(screen.getByText('+100 pts')).toBeInTheDocument();
   });
 });

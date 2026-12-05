@@ -1,4 +1,5 @@
 import { Schema } from 'effect';
+import { SeekersSince } from './SeekersSince';
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api';
 import { Seniority } from './jobFacets';
 
@@ -106,10 +107,7 @@ export const HiringTrends = Schema.Struct({
   rising: Schema.Array(SkillShare),
   falling: Schema.Array(SkillShare),
   pay: Schema.Array(PayBand),
-  /**
-   * Every thread since April 2011 ("Who wants to be hired?" since 2014):
-   * its top-level posts as counted today, no post read.
-   */
+  /** Every thread's top-level posts since April 2011, counted, not read. */
   history: Schema.Array(
     Schema.Struct({
       month: Schema.String,
@@ -119,6 +117,8 @@ export const HiringTrends = Schema.Struct({
   ),
   /** Skills by seekers per job post, most contested first. */
   supply: Schema.Array(SkillSupply),
+  /** People seeking work since 2014, when their threads are imported. */
+  seekersSince: Schema.NullOr(SeekersSince),
   /** Countries named by posts, as shares of posts that name one. */
   places: Schema.Array(
     Schema.Struct({

@@ -15,6 +15,7 @@ import { monthLabel, monthOfDate, percent, stated, usd } from './format';
 import { History, PostsChart, WhereChart } from './MonthCharts';
 import { perJobText, Supply } from './Supply';
 import { Method, Places, PayByLevel, Skills } from './TrendSections';
+import { SeekersSince } from './SeekersSince';
 import * as s from './trends.css';
 
 export interface TrendLinks {
@@ -143,6 +144,7 @@ export function TrendsPage({
             <Places trends={trends} />
           </div>
           <History trends={trends} />
+          <SeekersSince trends={trends} skillHref={links.skill} />
           <Method />
         </div>
       </Container>

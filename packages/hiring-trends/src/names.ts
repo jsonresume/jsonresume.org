@@ -1,5 +1,6 @@
 import type {
   HiringTrends,
+  SeekerShift,
   SkillShare,
   SkillSupply,
   SkillTrend,
@@ -55,6 +56,11 @@ export const namedTrends = (
     rising: trends.rising.map(r<SkillShare>),
     falling: trends.falling.map(r<SkillShare>),
     supply: trends.supply.map(r<SkillSupply>),
+    seekersSince: trends.seekersSince && {
+      ...trends.seekersSince,
+      rising: trends.seekersSince.rising.map(r<SeekerShift>),
+      falling: trends.seekersSince.falling.map(r<SeekerShift>),
+    },
   };
 };
 

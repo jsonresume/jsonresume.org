@@ -3,6 +3,9 @@ import { skillName } from '@repo/jobs';
 import { addMonths, type TrendPost } from './post';
 
 /** Posts per skill key. */
+/** Fewer posts than this in every thread together: no page for the skill. */
+export const MIN_POSTS = 15;
+
 export const skillCounts = (posts: ReadonlyArray<TrendPost>) => {
   const counts = new Map<string, number>();
   for (const post of posts)

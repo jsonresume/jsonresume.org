@@ -161,6 +161,7 @@ export {
 import { TrendsApi } from './TrendsApi';
 import { MyTrendsApi } from './MyTrendsApi';
 export { MyTrendsApi, SkillMarket, SkillsMarket } from './MyTrendsApi';
+export { SeekerShift, SeekersSince } from './SeekersSince';
 export {
   HiringTrends,
   MonthTrend,
