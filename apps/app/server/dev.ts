@@ -24,7 +24,12 @@ import {
 import { createResumeHandler, variantPath } from './resumes';
 import { createSitemaps, liveSitemapPath, sitemapPath } from './sitemaps';
 import { cardPath, createCardHandler } from './cards';
-import { createTrendsCard, skillCardPath, trendsCardPath } from './trendsCard';
+import {
+  createTrendsCard,
+  industryCardPath,
+  skillCardPath,
+  trendsCardPath,
+} from './trendsCard';
 import { createTimelinePage, timelinePath } from './timelinePage';
 import { appServices } from './services';
 import { DevSeed } from './devSeed';
@@ -91,6 +96,7 @@ app.get(
 );
 app.get(trendsCardPath, () => trendsCard.overview());
 app.get(skillCardPath, (c) => trendsCard.skill(c.req.raw));
+app.get(industryCardPath, (c) => trendsCard.industry(c.req.raw));
 app.get(cardPath, (c) => cards.fetch(c.req.raw));
 app.get(
   timelinePath,

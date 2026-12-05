@@ -6,3 +6,4 @@ export { industryKeyOf, industryTrend } from './industryTrend';
 export type { TrendPost } from './post';
 export { resumeSkillNames, skillsMarket } from './market';
 export { skillCardHtml, TRENDS_CARD, trendsCardHtml } from './card';
+export { industryCardHtml } from './industryCard';
