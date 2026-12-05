@@ -13,6 +13,7 @@ import {
   monthLabel,
   monthOfDate,
   percent,
+  percentValue,
   points,
   remoteLabels,
   seniorityLabels,
@@ -129,7 +130,7 @@ export function SkillPage({
                   mark: 'line',
                 },
               ]}
-              formatValue={(v) => `${v}%`}
+              formatValue={percentValue}
               formatDate={monthOfDate}
             />
           </section>
@@ -141,7 +142,7 @@ export function SkillPage({
                 value: Math.round(t.share * 100),
                 href: links.skill(t.key),
               }))}
-              formatValue={(v) => `${v}%`}
+              formatValue={percentValue}
               valueLabel={`Of ${trend.name} posts`}
               itemLabel="Skill"
               limit={12}

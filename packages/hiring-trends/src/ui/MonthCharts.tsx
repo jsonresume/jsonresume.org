@@ -1,6 +1,6 @@
 import { Heading, LineChart, TimeSeriesChart } from '@jsonresume/ui';
 import type { HiringTrends, MonthTrend } from '@repo/api';
-import { monthLabel, monthOfDate, stated } from './format';
+import { monthLabel, monthOfDate, monthShort, stated } from './format';
 import * as s from './trends.css';
 
 /** Every thread since 2011: the long view, counted without reading a post. */
@@ -25,7 +25,15 @@ export function History({ trends }: { trends: HiringTrends }) {
         }))}
         series={[
           { key: 'jobs', label: 'Job posts' },
-          { key: 'seekers', label: 'People seeking work', mark: 'line' },
+          ...(months.some((m) => m.seekers !== null)
+            ? [
+                {
+                  key: 'seekers',
+                  label: 'People seeking work',
+                  mark: 'line' as const,
+                },
+              ]
+            : []),
         ]}
         formatDate={monthOfDate}
       />
@@ -63,7 +71,15 @@ export function PostsChart({
         }))}
         series={[
           { key: 'posts', label: 'Job posts' },
-          { key: 'seekers', label: 'People seeking work', mark: 'line' },
+          ...(complete.every((m) => m.seekers !== null)
+            ? [
+                {
+                  key: 'seekers',
+                  label: 'People seeking work',
+                  mark: 'line' as const,
+                },
+              ]
+            : []),
         ]}
         formatDate={monthOfDate}
       />
@@ -97,7 +113,12 @@ export function WhereChart({
       <LineChart
         title="Share of posts by where the work is"
         summary="Of posts that say where the work is, the share on-site, hybrid, remote within a region and remote from anywhere, each month."
-        labels={complete.map((m) => monthLabel(m.month))}
+        labels={complete.map((m, i) =>
+          // Every other month when there are many, so labels don't collide.
+          complete.length > 8 && (complete.length - 1 - i) % 2
+            ? ''
+            : monthShort(m.month)
+        )}
         series={(Object.keys(WHERE) as Array<keyof typeof WHERE>).map((k) => ({
           name: WHERE[k],
           values: complete.map((m) =>

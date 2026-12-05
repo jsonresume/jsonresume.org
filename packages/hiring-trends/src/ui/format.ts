@@ -30,6 +30,15 @@ export const percent = (share: number) => {
   return `${p > 0 && p < 1 ? p.toFixed(1) : Math.round(p)}%`;
 };
 
+/** A percentage already scaled (24.2), as "24.2%", free of float noise. */
+export const percentValue = (v: number) => `${Math.round(v * 10) / 10}%`;
+
+/** "2026-11" → "Nov ’26", for axes with many months. */
+export const monthShort = (month: string) => {
+  const [y, m] = month.split('-');
+  return `${MONTHS[Number(m) - 1] ?? ''} ’${(y ?? '').slice(2)}`;
+};
+
 /** A change in share as percentage points: "+4 pts". */
 export const points = (now: number, before: number) => {
   const d = Math.round((now - before) * 100);

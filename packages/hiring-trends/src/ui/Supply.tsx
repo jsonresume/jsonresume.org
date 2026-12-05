@@ -9,11 +9,12 @@ export const perJobText = (perJob: number) =>
 
 const items = (
   supply: ReadonlyArray<SkillSupply>,
-  href: (key: string) => string
+  href: (key: string) => string,
+  value: (skill: SkillSupply) => number
 ) =>
   supply.map((skill) => ({
     label: skill.name,
-    value: Math.round(skill.perJob * 10) / 10,
+    value: Math.round(value(skill) * 10) / 10,
     href: href(skill.key),
     detail: `${skill.seekers} seekers, ${skill.jobs} job posts`,
   }));
@@ -50,17 +51,19 @@ export function Supply({
       <div className={s.pair}>
         <BarList
           title="Most people per job post"
-          items={items(crowded, skillHref)}
+          items={items(crowded, skillHref, (k) => k.perJob)}
           formatValue={format}
           valueLabel="Seekers per post"
           itemLabel="Skill"
           limit={10}
         />
         <BarList
-          title="Fewest people per job post"
-          items={items(scarce, skillHref)}
+          title="Most job posts per person"
+          items={items(scarce, skillHref, (k) =>
+            k.seekers > 0 ? k.jobs / k.seekers : 0
+          )}
           formatValue={format}
-          valueLabel="Seekers per post"
+          valueLabel="Posts per seeker"
           itemLabel="Skill"
           limit={10}
         />
