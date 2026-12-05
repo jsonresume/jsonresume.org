@@ -14,6 +14,7 @@ const Parsed = Schema.Struct({
   salaryMax: Schema.optional(Schema.NullOr(Schema.Number)),
   visa: Schema.optional(Schema.NullOr(Schema.String)),
   countryCode: Schema.optional(Schema.NullOr(Schema.String)),
+  remoteRegions: Schema.optional(Schema.NullOr(Schema.Array(Schema.String))),
   skills: Schema.optional(
     Schema.Array(Schema.Struct({ name: Schema.optional(Schema.String) }))
   ),
@@ -69,6 +70,7 @@ const toPost = (
     salaryMax: plausible(p.salaryMax),
     visa: p.visa ?? 'unspecified',
     countryCode: p.countryCode ?? null,
+    ...(p.remoteRegions?.length ? { remoteRegions: p.remoteRegions } : {}),
     skills: [...skills],
     ...(row.sectors ? { sectors: row.sectors.filter(isSector) } : {}),
     ...(isStage(row.stage) ? { stage: row.stage } : {}),
