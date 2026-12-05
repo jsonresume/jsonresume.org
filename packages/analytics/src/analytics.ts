@@ -28,7 +28,7 @@ export const clientFrom = (
 export interface ViewInput {
   id: string;
   username: string;
-  kind: 'page' | 'json' | 'yaml' | 'txt' | 'docx' | 'pdf';
+  kind: 'page' | 'json' | 'yaml' | 'txt' | 'md' | 'docx' | 'pdf';
   theme: string | null;
   referrer: string | null;
   width?: number;

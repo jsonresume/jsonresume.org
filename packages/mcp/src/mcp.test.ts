@@ -295,6 +295,10 @@ describe('the MCP server', () => {
       url: 'https://jsonresume.org/@ada.txt',
       content: expect.stringMatching(/^Ada\nEngineer/),
     });
+    expect((await call('export_resume', { format: 'md' })).value).toEqual({
+      url: 'https://jsonresume.org/@ada.md',
+      content: expect.stringMatching(/^# Ada\n\n\*\*Engineer\*\*/),
+    });
     expect(
       (await call('export_resume', { format: 'pdf', theme: 'even' })).value
     ).toEqual({

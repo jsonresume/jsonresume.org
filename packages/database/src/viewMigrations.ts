@@ -49,4 +49,15 @@ export const viewMigrations: Record<
       WHERE kind = 'report:2026-12' AND user_id IN ${sql.in(refused)}
     `;
   }),
+
+  // Markdown reads (/@username.md) are counted with the other downloads.
+  '31_markdown_reads': Effect.gen(function* () {
+    const sql = yield* SqlClient.SqlClient;
+    yield* sql`ALTER TABLE app.resume_views DROP CONSTRAINT resume_views_kind_check`;
+    yield* sql`
+      ALTER TABLE app.resume_views
+        ADD CONSTRAINT resume_views_kind_check
+          CHECK (kind IN ('page', 'json', 'yaml', 'txt', 'md', 'docx', 'pdf'))
+    `;
+  }),
 };

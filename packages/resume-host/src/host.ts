@@ -41,7 +41,7 @@ const metaTheme = (doc: ResumeDocument) => {
 /**
  * Serve `/@name` (a themed page), `/@name.pdf` (that page printed), `/@name.qr`
  * (a QR code to it), `/@name.docx` (a Word document) or
- * `/@name.json|yaml|txt|rendercv`. Undefined when the path is not a
+ * `/@name.json|yaml|txt|md|rendercv`. Undefined when the path is not a
  * handle, so the caller serves it as any other page.
  * Theme: ?theme=, then the resume's meta.theme, then elegant; ?theme=random
  * redirects to a random one. Paper (PDF and Word): ?paper=a4|letter, else

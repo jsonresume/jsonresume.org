@@ -106,6 +106,11 @@ export const rawFormats: {
     path: (u) => `${site}/@${u}.txt`,
   },
   {
+    label: 'Markdown',
+    description: 'Headings and lists, to paste into a README or give to an AI.',
+    path: (u) => `${site}/@${u}.md`,
+  },
+  {
     label: 'RenderCV',
     description:
       'A RenderCV input file: run rendercv render on it for a typeset PDF.',

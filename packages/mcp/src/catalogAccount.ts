@@ -13,7 +13,7 @@ export const accountTools: ReadonlyArray<McpToolInfo> = [
     name: 'get_account',
     group: 'account',
     description:
-      'Your username, email, linked GitHub, where your resume comes from (gist or saved here), and your page’s links (page, PDF, Word, timeline, JSON, YAML, text, RenderCV, QR code).',
+      'Your username, email, linked GitHub, where your resume comes from (gist or saved here), and your page’s links (page, PDF, Word, timeline, JSON, YAML, text, Markdown, RenderCV, QR code).',
     writes: false,
   },
   {

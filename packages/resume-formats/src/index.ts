@@ -5,6 +5,7 @@ export {
   type Formatted,
 } from './formats';
 export { toText } from './text';
+export { toMarkdown } from './markdown';
 export { qrPng } from './qr';
 export { toRenderCv } from './rendercv';
 export { docxContentType, toDocx } from './docx';

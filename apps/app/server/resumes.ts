@@ -24,7 +24,7 @@ export type Render = (
 ) => Promise<Response>;
 
 /**
- * Count a .json, .yaml, .txt, .docx or .pdf read, not by its signed-in
+ * Count a .json, .yaml, .txt, .md, .docx or .pdf read, not by its signed-in
  * owner (as page views aren't); themed pages count themselves.
  */
 const recordRead = (

@@ -59,6 +59,7 @@ const pageFormats = [
   { label: 'Word (.docx)', ext: 'docx' },
   { label: 'RenderCV (YAML)', ext: 'rendercv' },
   { label: 'Plain text', ext: 'txt' },
+  { label: 'Markdown', ext: 'md' },
   { label: 'QR code to your page', ext: 'qr' },
 ];
 

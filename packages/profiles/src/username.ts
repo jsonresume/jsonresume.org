@@ -28,6 +28,7 @@ export const resumeFormats = [
   'json',
   'yaml',
   'txt',
+  'md',
   'pdf',
   'docx',
   'qr',

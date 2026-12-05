@@ -1,9 +1,12 @@
 # @repo/resume-formats
 
-A resume as JSON, YAML or plain text: `formatResume('txt', resume)` gives the
+A resume as JSON, YAML, plain text or Markdown: `formatResume('txt', resume)` gives the
 body and its content type. HTML comes from a theme (`@repo/resume-themes`).
 The plain text is written for reading: header, then every standard section,
-with structured locations and dates as text.
+with structured locations and dates as text. Markdown (`'md'`, `toMarkdown`)
+has the same sections and order, as a `#` title, `##` sections, `###`
+entries and bullet lists, with the resume's own text escaped so it never
+reads as markup.
 
 `toDocx(resume, paper)` gives a Word document (built with the `docx`
 package): the name as Word's Title, each section a Heading 1, each entry a
