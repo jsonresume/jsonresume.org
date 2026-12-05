@@ -23,8 +23,10 @@ const Comments = Schema.Struct({
   hits: Schema.Array(
     Schema.Struct({
       objectID: Schema.String,
-      author: Schema.NullOr(Schema.String),
-      comment_text: Schema.NullOr(Schema.String),
+      // Absent on a deleted comment: the whole thread failed to import
+      // (December 2025's, in the 2026-12-05 backfill). Skipped below.
+      author: Schema.optionalKey(Schema.NullOr(Schema.String)),
+      comment_text: Schema.optionalKey(Schema.NullOr(Schema.String)),
       created_at_i: Schema.Number,
     })
   ),
