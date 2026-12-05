@@ -56,6 +56,11 @@ export const skillTrendRoute = createRoute({
         trend.name
       }${paid}. Its trend month by month, the skills asked for with it and who is hiring.`,
       path: paths.jobSkillTrend(params.skill),
+      image: {
+        path: `/_card/hiring/skills/${params.skill}.png`,
+        width: 1200,
+        height: 630,
+      },
       parents: [
         { name: 'Jobs', path: paths.jobs },
         { name: 'Trends', path: paths.jobTrends },

@@ -1,5 +1,6 @@
 import {
   HiringTrendsService,
+  skillCardHtml,
   TRENDS_CARD,
   trendsCardHtml,
 } from '@repo/hiring-trends';
@@ -10,15 +11,23 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 /**
- * /jobs/trends's link-preview card. Not under /_card/<name>.png, which is
- * a username's card: "hiring" can't be a username with a slash after it.
+ * /jobs/trends's link-preview card, and each skill page's. Not under
+ * /_card/<name>.png, which is a username's card: "hiring" can't be a
+ * username with a slash after it.
  */
 export const trendsCardPath = '/_card/hiring/trends.png';
+export const skillCardPath = '/_card/hiring/skills/:file{[^/]+\\.png}';
+
+const PNG = {
+  'content-type': 'image/png',
+  'cache-control': 'public, max-age=3600, stale-while-revalidate=86400',
+  'x-content-type-options': 'nosniff',
+};
 
 /**
- * Draws the trends card with Chromium (as resume cards, ./cards.ts), once
- * per distinct card: the numbers change monthly, the thread in progress
- * isn't on it, so nearly every fetch is a file read.
+ * Draws trends cards with Chromium (as resume cards, ./cards.ts), once per
+ * distinct card, kept by a hash of its HTML: the numbers change monthly,
+ * so nearly every fetch is a file read.
  */
 export function createTrendsCard<E>(
   services: Layer.Layer<HiringTrendsService | ResumePdf, E>,
@@ -27,44 +36,72 @@ export function createTrendsCard<E>(
   const runtime = ManagedRuntime.make(services, options);
   const ready = mkdir(options.cacheDir, { recursive: true });
 
-  const png = Effect.gen(function* () {
-    const trends = yield* (yield* HiringTrendsService).overview;
-    const html = trendsCardHtml(trends);
-    if (!html) return undefined;
-    const key = createHash('sha256').update(html).digest('hex');
-    const file = join(options.cacheDir, `trends-${key}.png`);
-    const cached = yield* Effect.promise(() =>
-      readFile(file).catch(() => undefined)
-    );
-    if (cached) return new Uint8Array(cached);
-    const drawn = yield* (yield* ResumePdf).snapshot(html, TRENDS_CARD);
-    yield* Effect.promise(async () => {
-      await ready;
-      const temp = `${file}.${process.pid}.tmp`;
-      await writeFile(temp, drawn);
-      await rename(temp, file);
-    }).pipe(Effect.ignore);
-    return drawn;
-  }).pipe(Effect.orElseSucceed(() => undefined));
-
-  const fetch = async (): Promise<Response> => {
-    const image = await runtime.runPromise(png);
-    if (!image)
-      return new Response(null, {
-        status: 302,
-        headers: {
-          location: '/og.png',
-          'cache-control': 'public, max-age=600',
-        },
-      });
-    return new Response(new Uint8Array(image), {
-      headers: {
-        'content-type': 'image/png',
-        'cache-control': 'public, max-age=3600, stale-while-revalidate=86400',
-        'x-content-type-options': 'nosniff',
-      },
+  const draw = (html: string) =>
+    Effect.gen(function* () {
+      const key = createHash('sha256').update(html).digest('hex');
+      const file = join(options.cacheDir, `trends-${key}.png`);
+      const cached = yield* Effect.promise(() =>
+        readFile(file).catch(() => undefined)
+      );
+      if (cached) return new Uint8Array(cached);
+      const drawn = yield* (yield* ResumePdf).snapshot(html, TRENDS_CARD);
+      yield* Effect.promise(async () => {
+        await ready;
+        const temp = `${file}.${process.pid}.tmp`;
+        await writeFile(temp, drawn);
+        await rename(temp, file);
+      }).pipe(Effect.ignore);
+      return drawn;
     });
+
+  const respond = async (
+    card: Effect.Effect<
+      Uint8Array | undefined,
+      unknown,
+      HiringTrendsService | ResumePdf
+    >
+  ) => {
+    const image = await runtime.runPromise(
+      card.pipe(Effect.orElseSucceed(() => undefined))
+    );
+    return image
+      ? new Response(new Uint8Array(image), { headers: PNG })
+      : new Response(null, {
+          status: 302,
+          headers: {
+            location: '/og.png',
+            'cache-control': 'public, max-age=600',
+          },
+        });
   };
 
-  return { fetch, dispose: () => runtime.dispose() };
+  const overview = () =>
+    respond(
+      Effect.gen(function* () {
+        const html = trendsCardHtml(
+          yield* (yield* HiringTrendsService).overview
+        );
+        return html ? yield* draw(html) : undefined;
+      })
+    );
+
+  const skill = (request: Request) => {
+    const file = new URL(request.url).pathname.split('/').pop() ?? '';
+    const slug = file.replace(/\.png$/, '');
+    return respond(
+      Effect.gen(function* () {
+        const service = yield* HiringTrendsService;
+        const trend = yield* service.skill(slug);
+        const complete = (yield* service.overview).months.filter(
+          (m) => m.complete
+        );
+        const through = complete[complete.length - 1]?.month;
+        return yield* draw(
+          skillCardHtml(trend, `/jobs/trends/${slug}`, through)
+        );
+      })
+    );
+  };
+
+  return { overview, skill, dispose: () => runtime.dispose() };
 }

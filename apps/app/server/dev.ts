@@ -19,7 +19,7 @@ import { createTrendPages, skillTrendPath, trendsPath } from './trendPages';
 import { createResumeHandler, variantPath } from './resumes';
 import { createSitemaps, liveSitemapPath, sitemapPath } from './sitemaps';
 import { cardPath, createCardHandler } from './cards';
-import { createTrendsCard, trendsCardPath } from './trendsCard';
+import { createTrendsCard, skillCardPath, trendsCardPath } from './trendsCard';
 import { createTimelinePage, timelinePath } from './timelinePage';
 import { appServices } from './services';
 import { DevSeed } from './devSeed';
@@ -84,7 +84,8 @@ app.get(
   variantPath,
   async (c, next) => (await resumes.fetch(c.req.raw)) ?? next()
 );
-app.get(trendsCardPath, () => trendsCard.fetch());
+app.get(trendsCardPath, () => trendsCard.overview());
+app.get(skillCardPath, (c) => trendsCard.skill(c.req.raw));
 app.get(cardPath, (c) => cards.fetch(c.req.raw));
 app.get(
   timelinePath,
