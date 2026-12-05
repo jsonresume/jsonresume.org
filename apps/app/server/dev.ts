@@ -19,6 +19,7 @@ import { createTrendPages, skillTrendPath, trendsPath } from './trendPages';
 import { createResumeHandler, variantPath } from './resumes';
 import { createSitemaps, liveSitemapPath, sitemapPath } from './sitemaps';
 import { cardPath, createCardHandler } from './cards';
+import { createTrendsCard, trendsCardPath } from './trendsCard';
 import { createTimelinePage, timelinePath } from './timelinePage';
 import { appServices } from './services';
 import { DevSeed } from './devSeed';
@@ -44,6 +45,10 @@ const trends = createTrendPages(render, services, { memoMap });
 const explore = createExplorePage(render, services, { memoMap });
 const timeline = createTimelinePage(render, services, { memoMap });
 const cards = createCardHandler(services, {
+  cacheDir: join(tmpdir(), 'jsonresume-dev-cards'),
+  memoMap,
+});
+const trendsCard = createTrendsCard(services, {
   cacheDir: join(tmpdir(), 'jsonresume-dev-cards'),
   memoMap,
 });
@@ -79,6 +84,7 @@ app.get(
   variantPath,
   async (c, next) => (await resumes.fetch(c.req.raw)) ?? next()
 );
+app.get(trendsCardPath, () => trendsCard.fetch());
 app.get(cardPath, (c) => cards.fetch(c.req.raw));
 app.get(
   timelinePath,

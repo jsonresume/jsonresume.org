@@ -5,6 +5,7 @@ import { addMonths, companyKey, payOf, quantile, type TrendPost } from './post';
 import { skillTrend } from './skillTrend';
 import { resumeSkillNames, skillsMarket } from './market';
 import { namedTrends, spellingCounter } from './names';
+import { trendsCardHtml } from './card';
 import { skillSlug, slugName } from './slug';
 import { trendsSummary } from './summary';
 
@@ -265,5 +266,23 @@ describe('trendsSummary', () => {
       'Senior roles that state pay offer $160k a year at the median.'
     );
     expect(trendsSummary(hiringTrends([], 0, new Date()))).toEqual([]);
+  });
+});
+
+describe('trendsCardHtml', () => {
+  it('draws the last complete month, or nothing without one', () => {
+    const months = ['2025-03', '2026-02', '2026-03'];
+    const posts = months.flatMap((m) =>
+      many(m === '2026-03' ? 10 : 20, m, { remote: 'remote_region' })
+    );
+    const html = trendsCardHtml(
+      hiringTrends(posts, 40, new Date('2026-04-10'))
+    );
+    expect(html).toContain('Hiring on Hacker News, March 2026');
+    expect(html).toContain(
+      '<b>10</b><span>job posts</span><i>−50% on a year before</i>'
+    );
+    expect(html).toContain('<b>100%</b><span>remote</span>');
+    expect(trendsCardHtml(hiringTrends([], 0, new Date()))).toBeUndefined();
   });
 });
