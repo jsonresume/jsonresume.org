@@ -25,6 +25,7 @@ import {
   sessionless,
 } from './agents';
 import { cardPath, createCardHandler } from './cards';
+import { createTrendsCard, trendsCardPath } from './trendsCard';
 import { pruneCaches } from './prune';
 import { createExplorePage, explorePath } from './explorePage';
 import {
@@ -119,6 +120,9 @@ const main = Effect.gen(function* () {
     ),
     (handler) => Effect.promise(() => handler.dispose())
   );
+  const trendsCard = yield* scoped(() =>
+    createTrendsCard(services, { cacheDir: join(cacheDir, 'cards'), memoMap })
+  );
   const render = yield* loadRenderer;
   const renderer: Render = (request, context) => render(request, context);
   const resumes = yield* scoped(() =>
@@ -158,6 +162,7 @@ const main = Effect.gen(function* () {
       { path: themeFontPath, fetch: themeFont },
       { path: imageProxyPath, fetch: images },
       { path: cardPath, fetch: cards.fetch },
+      { path: trendsCardPath, fetch: trendsCard.fetch },
       { path: timelinePath, fetch: timeline.fetch },
       { path: jobsPath, fetch: jobs.board },
       { path: jobPath, fetch: jobs.job },

@@ -28,6 +28,8 @@ export const trendsRoute = createRoute({
         'Job posts, companies, remote work, pay and the skills asked for, month by month, from every Hacker News “Who is hiring?” post, read by AI. Updated hourly.',
       path: paths.jobTrends,
       parents: [{ name: 'Jobs', path: paths.jobs }],
+      // The month's numbers and chart (server/trendsCard.ts).
+      image: { path: '/_card/hiring/trends.png', width: 1200, height: 630 },
     }),
 }).lazy(() => import('./trends.lazy').then((m) => m.TrendsRoute));
 
