@@ -1,5 +1,5 @@
 import { media, vars } from '@jsonresume/ui/tokens';
-import { style } from '@vanilla-extract/css';
+import { globalStyle, style } from '@vanilla-extract/css';
 
 const { color, font, space } = vars;
 
@@ -30,6 +30,25 @@ export const badges = style({
   display: 'flex',
   flexWrap: 'wrap',
   gap: space[2],
+});
+
+/** A skill badge that opens its trend page. */
+export const skillLink = style({
+  display: 'inline-flex',
+  textDecoration: 'none',
+  color: 'inherit',
+  borderRadius: 999,
+  selectors: {
+    '&:focus-visible': {
+      outline: `2px solid ${color.focus}`,
+      outlineOffset: 2,
+    },
+  },
+});
+
+globalStyle(`${skillLink}:hover > span`, {
+  borderColor: color.text.link,
+  color: color.text.link,
 });
 
 export const actions = style({

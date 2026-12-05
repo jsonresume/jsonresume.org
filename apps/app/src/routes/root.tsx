@@ -52,6 +52,8 @@ export interface RouterContext {
   jobBoard?: JobBoard;
   /** /jobs/:id, or null when there is no such job. */
   job?: Job | null;
+  /** The job's skills that have a trend page, to their slugs. */
+  jobSkillTrends?: Readonly<Record<string, string>>;
   /** /jobs/companies/:slug, or null when no such company is hiring. */
   company?: CompanyProfile | null;
   /** /jobs/trends, read for this request (see ./trends.tsx). */

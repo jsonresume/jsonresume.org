@@ -1,6 +1,24 @@
-import { JobBoard } from '@repo/jobs';
+import { HiringTrendsService } from '@repo/hiring-trends';
+import { skillSlug } from '@repo/hiring-trends/slug';
+import { JobBoard, skillKey } from '@repo/jobs';
 import { Effect, type Layer, ManagedRuntime } from 'effect';
 import type { Render } from './resumes';
+
+/**
+ * Which of a job's skills have a trend page (/jobs/trends/:skill), to its
+ * slug. The trends reload hourly (about half a second, on whichever page
+ * asks first); if they can't load, the page shows plain badges.
+ */
+const trendSlugs = (skills: ReadonlyArray<string>) =>
+  Effect.gen(function* () {
+    const tracked = new Set(yield* (yield* HiringTrendsService).skillKeys);
+    return Object.fromEntries(
+      skills.flatMap((skill) => {
+        const key = skillKey(skill);
+        return tracked.has(key) ? [[skill, skillSlug(key)]] : [];
+      })
+    );
+  }).pipe(Effect.orElseSucceed((): Record<string, string> => ({})));
 
 /** Hono path patterns for the board and a job. */
 export const jobsPath = '/jobs';
@@ -14,12 +32,14 @@ export const companyPath = '/jobs/companies/:slug{[a-z0-9-]+}';
  */
 export function createJobPages<E>(
   render: Render,
-  services: Layer.Layer<JobBoard, E>,
+  services: Layer.Layer<JobBoard | HiringTrendsService, E>,
   options: { memoMap?: Layer.MemoMap } = {}
 ) {
   const runtime = ManagedRuntime.make(services, options);
   const read = <A, E2>(
-    f: (board: JobBoard['Service']) => Effect.Effect<A, E2>
+    f: (
+      board: JobBoard['Service']
+    ) => Effect.Effect<A, E2, JobBoard | HiringTrendsService>
   ) =>
     runtime.runPromise(
       Effect.gen(function* () {
@@ -37,7 +57,10 @@ export function createJobPages<E>(
     const found = await read((b) =>
       b.job(id).pipe(Effect.orElseSucceed(() => null))
     );
-    const page = await render(request, { job: found });
+    const page = await render(request, {
+      job: found,
+      jobSkillTrends: found ? await read(() => trendSlugs(found.skills)) : {},
+    });
     return found
       ? page
       : new Response(page.body, { status: 404, headers: page.headers });

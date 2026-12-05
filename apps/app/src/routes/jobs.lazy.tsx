@@ -3,6 +3,13 @@ import { paths } from '@repo/site';
 import { createLazyRoute, getRouteApi } from '@tanstack/react-router';
 
 const board = getRouteApi('/_site/jobs');
+
+const skillHref =
+  (slugs: Readonly<Record<string, string>> = {}) =>
+  (skill: string) => {
+    const slug = slugs[skill];
+    return slug ? paths.jobSkillTrend(slug) : undefined;
+  };
 const job = getRouteApi('/_site/jobs/$id');
 const company = getRouteApi('/_site/jobs/companies/$slug');
 
@@ -25,6 +32,7 @@ export const JobRoute = createLazyRoute('/_site/jobs/$id')({
       job={job.useLoaderData()}
       boardHref={paths.jobs}
       ask={paths.pathways}
+      skillHref={skillHref(job.useRouteContext().jobSkillTrends)}
     />
   ),
 });
