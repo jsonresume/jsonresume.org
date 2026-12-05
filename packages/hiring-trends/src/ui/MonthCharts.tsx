@@ -5,9 +5,15 @@ import * as s from './trends.css';
 
 /** Every thread since 2011: the long view, counted without reading a post. */
 export function History({ trends }: { trends: HiringTrends }) {
-  const months = trends.history.filter((m) => m.jobs !== null);
-  if (months.length < 24) return null;
+  const all = trends.history.filter((m) => m.jobs !== null);
+  // From the first seekers thread (July 2014): before it, the chart would
+  // draw nobody looking for work rather than no thread.
+  const start = all.findIndex((m) => m.seekers !== null);
+  const months = start > 0 ? all.slice(start) : all;
+  const first = all[0];
+  if (months.length < 24 || !first) return null;
   const peak = months.reduce((a, b) => ((b.jobs ?? 0) > (a.jobs ?? 0) ? b : a));
+  const both = months.every((m) => m.seekers !== null);
   return (
     <section className={s.section} aria-labelledby="history">
       <Heading level={2} size="section" id="history">
@@ -15,7 +21,7 @@ export function History({ trends }: { trends: HiringTrends }) {
       </Heading>
       <TimeSeriesChart
         title="Posts in every thread"
-        summary="Top-level posts in every monthly “Who is hiring?” thread since April 2011, and in “Who wants to be hired?” since 2014."
+        summary="Top-level posts in every monthly “Who is hiring?” and “Who wants to be hired?” thread since July 2014."
         data={months.map((m) => ({
           date: `${m.month}-01`,
           values: {
@@ -25,7 +31,7 @@ export function History({ trends }: { trends: HiringTrends }) {
         }))}
         series={[
           { key: 'jobs', label: 'Job posts' },
-          ...(months.some((m) => m.seekers !== null)
+          ...(both
             ? [
                 {
                   key: 'seekers',
@@ -40,7 +46,8 @@ export function History({ trends }: { trends: HiringTrends }) {
       <p className={s.note}>
         Every post in each thread as Hacker News counts it today (posts deleted
         since aren’t counted). The busiest month was {monthLabel(peak.month)},
-        with {peak.jobs} job posts.
+        with {peak.jobs} job posts. “Who is hiring?” goes back to{' '}
+        {monthLabel(first.month)}, with {first.jobs} posts in its first thread.
       </p>
     </section>
   );

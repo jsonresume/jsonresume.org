@@ -6,6 +6,7 @@ import { hiringTrends } from '../overview';
 import type { TrendPost } from '../post';
 import { skillTrend } from '../skillTrend';
 import { SkillPage } from './SkillPage';
+import { History } from './MonthCharts';
 import { TrendsPage } from './TrendsPage';
 
 afterEach(cleanup);
@@ -84,5 +85,22 @@ describe('SkillPage', () => {
       screen.getByRole('link', { name: 'See the open jobs' })
     ).toHaveAttribute('href', '/jobs?q=Rust');
     expect(screen.getByText('12')).toBeInTheDocument();
+  });
+});
+
+describe('History', () => {
+  it('starts when both series exist, and names the first thread', () => {
+    const history = Array.from({ length: 48 }, (_, i) => {
+      const year = 2012 + Math.floor(i / 12);
+      const month = `${year}-${String((i % 12) + 1).padStart(2, '0')}`;
+      return { month, jobs: 300 + i, seekers: year >= 2014 ? 50 : null };
+    });
+    render(<History trends={{ ...trends, history }} />);
+    expect(
+      screen.getByRole('heading', { name: 'Since Jan 2014' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/goes back to Jan 2012, with 300 posts/)
+    ).toBeInTheDocument();
   });
 });
