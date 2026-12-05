@@ -133,6 +133,17 @@ describe('hiringTrends', () => {
     expect(rust?.months.find((m) => m.month === '2025-01')?.posts).toBe(0);
     expect(skillTrend(posts, 'cobol', 40, 0)).toBeUndefined();
   });
+
+  it('lists alongside a skill only skills with a page of their own', () => {
+    const paired = ['2026-01', '2026-02', '2026-03'].flatMap((m) => [
+      ...many(10, m, { skills: ['rust', 'go'] }),
+      ...many(2, m, { skills: ['rust', 'nim'] }),
+    ]);
+    const all = skillTrend(paired, 'rust', 40, 0);
+    expect(all?.together.map((s) => s.key)).toEqual(['go', 'nim']);
+    const linked = skillTrend(paired, 'rust', 40, 0, [], [], (k) => k === 'go');
+    expect(linked?.together.map((s) => s.key)).toEqual(['go']);
+  });
 });
 
 describe('skill names', () => {

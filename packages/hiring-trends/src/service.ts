@@ -35,6 +35,7 @@ interface Snapshot {
   names: ReadonlyMap<string, string>;
   /** Skills with enough posts for a page, most asked for first. */
   tracked: ReadonlyArray<string>;
+  trackedSet: ReadonlySet<string>;
 }
 
 /** Hiring trends from every imported "Who is hiring?" thread. */
@@ -82,6 +83,10 @@ export class HiringTrendsService extends Context.Service<
         const history = yield* loadHistory.pipe(
           Effect.provideService(SqlClient.SqlClient, sql)
         );
+        const tracked = [...skillCounts(posts)]
+          .filter(([, n]) => n >= MIN_POSTS)
+          .sort((a, b) => b[1] - a[1])
+          .map(([key]) => key);
         snapshot = {
           at: now,
           posts,
@@ -94,10 +99,8 @@ export class HiringTrendsService extends Context.Service<
           seekers,
           years: seekerYears(seekers),
           resumes: yield* resumeSkills,
-          tracked: [...skillCounts(posts)]
-            .filter(([, n]) => n >= MIN_POSTS)
-            .sort((a, b) => b[1] - a[1])
-            .map(([key]) => key),
+          tracked,
+          trackedSet: new Set(tracked),
         };
         return snapshot;
       }).pipe(Effect.withSpan('HiringTrends.read'));
@@ -113,7 +116,8 @@ export class HiringTrendsService extends Context.Service<
               s.asOfDay,
               s.resumes.get(key) ?? 0,
               s.seekers,
-              s.years
+              s.years,
+              (k) => s.trackedSet.has(k)
             );
             return trend
               ? Effect.succeed(namedSkill(trend, s.names))
