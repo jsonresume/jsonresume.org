@@ -45,6 +45,7 @@ Browser events (`track` from `@repo/posthog/browser`):
 | `start_file_refused`, `start_file_cancelled` | `/start` | `reason` (`type` or `size`), `ext` (the extension, never the name) |
 | `sign_in_failed`        | `/signin`                                   | `reason` (no-account, github, password, or the error) |
 | `sign_up_from_sign_in`  | `/signin`                                   | none: Create an account with the email that had none |
+| `skills_market_shown`, `skills_market_clicked` | `/dashboard/jobs` | `skills` (rows shown), `asked` (skills posts ask for); `position` (row followed to its trend page) |
 | `sign_up_failed`        | `/signup`                                   | `reason`                |
 | `explore_searched`      | `/explore`                                  | `terms`, `total`, `page`, `skills` (the words, only when all are popular skills) |
 | `explore_result_opened` | a result on `/explore`                      | `rank`, `page`, `terms`, `skills` |
