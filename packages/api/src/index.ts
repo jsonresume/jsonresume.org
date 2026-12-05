@@ -159,6 +159,8 @@ export {
 } from './JobsApi';
 
 import { TrendsApi } from './TrendsApi';
+import { MyTrendsApi } from './MyTrendsApi';
+export { MyTrendsApi, SkillMarket, SkillsMarket } from './MyTrendsApi';
 export {
   HiringTrends,
   MonthTrend,
@@ -199,6 +201,7 @@ export class JsonResumeApi extends HttpApi.make('jsonresume')
   .add(ExploreApi)
   .add(MyListingApi)
   .add(TrendsApi)
+  .add(MyTrendsApi)
   .add(V1Api)
   .add(V1PublicApi)
   .add(OAuthApi)

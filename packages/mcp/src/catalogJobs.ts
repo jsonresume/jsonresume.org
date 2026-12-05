@@ -72,4 +72,11 @@ export const jobTools: ReadonlyArray<McpToolInfo> = [
       'One skill across the “Who is hiring?” threads, as on jsonresume.org/jobs/trends/<skill>: its share of posts each month and against a year before, stated pay for it against all posts (last 12 months), remote mix, levels, the skills asked for with it, the companies asking for it now, how many people seeking work list it (and per job post asking), and how many public resumes on jsonresume.org list it.',
     writes: false,
   },
+  {
+    name: 'get_my_skills_market',
+    group: 'jobs',
+    description:
+      'Your resume’s skills (each skill’s name and keywords) in the Hacker News hiring market, as the Jobs page shows: for each, its share of “Who is hiring?” posts in the last three complete months against a year before, people seeking work listing it per job post asking, median stated pay (last 12 months) and whether jsonresume.org/jobs/trends has a page for it. Most asked for first; skills no post asked for come last.',
+    writes: false,
+  },
 ];

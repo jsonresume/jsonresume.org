@@ -53,6 +53,7 @@ const services = (people: ReadonlyArray<ResumeListing>) =>
         ),
         skill: () => unused,
         skillKeys: Effect.succeed(['rust', 'machine learning']),
+        market: () => unused,
       })
     ),
     Layer.succeed(

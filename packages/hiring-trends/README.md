@@ -23,6 +23,10 @@ the MCP tools `get_hiring_trends` and `get_skill_trend` return.
   newest two threads each run (`SEEKER_THREADS` reaches back; July 2014 on).
   Supply compares the same months on both sides.
 
+`market(names)` puts a resume's skills (names and keywords) in the market for
+`GET /api/me/trends`, the Jobs page's "Your skills in the market" and MCP
+`get_my_skills_market`.
+
 `HiringTrendsService` reads every post once an hour and computes everything in
 memory (`overview.ts`, `skillTrend.ts`, pure functions with tests). The pages
 are in `./ui`; `./slug` turns a skill key into its path segment

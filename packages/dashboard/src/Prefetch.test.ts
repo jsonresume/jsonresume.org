@@ -2,6 +2,7 @@ import {
   currentResumeAtom,
   jobDecisionsAtom,
   jobDecisionsNowAtom,
+  mySkillsMarketAtom,
 } from '@repo/api-client';
 import { describe, expect, it } from 'vitest';
 import { pageData } from './Prefetch';
@@ -13,6 +14,7 @@ describe('pageData', () => {
     expect(pageData('/dashboard/jobs', '')).toEqual([
       jobDecisionsNowAtom,
       jobDecisionsAtom,
+      mySkillsMarketAtom,
     ]);
     expect(pageData('/dashboard/unknown', '')).toEqual([]);
   });

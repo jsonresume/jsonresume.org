@@ -3,6 +3,7 @@ import { monthTrends } from './months';
 import { hiringTrends } from './overview';
 import { addMonths, companyKey, payOf, quantile, type TrendPost } from './post';
 import { skillTrend } from './skillTrend';
+import { resumeSkillNames, skillsMarket } from './market';
 import { namedTrends, spellingCounter } from './names';
 import { skillSlug, slugName } from './slug';
 
@@ -147,5 +148,74 @@ describe('skill names', () => {
       new Date('2026-03-10')
     );
     expect(namedTrends(trends, names).skills[0]?.name).toBe('AI tools');
+  });
+});
+
+describe('skillsMarket', () => {
+  it('reads a resume’s skill names and keywords', () => {
+    expect(
+      resumeSkillNames({
+        skills: [
+          { name: 'Web', keywords: ['React', 'TypeScript'] },
+          { name: 'Rust' },
+          'junk',
+        ],
+      })
+    ).toEqual(['Web', 'React', 'TypeScript', 'Rust']);
+    expect(resumeSkillNames(null)).toEqual([]);
+  });
+
+  it('puts each skill in the market, most asked for first', () => {
+    const months = [
+      '2025-01',
+      '2025-02',
+      '2025-03',
+      '2026-01',
+      '2026-02',
+      '2026-03',
+    ];
+    const posts = months.flatMap((m) =>
+      many(10, m, {
+        skills: m.startsWith('2026') ? ['rust', 'go'] : ['go'],
+        salaryMin: 150_000,
+        salaryMax: 170_000,
+      })
+    );
+    const seekers = ['2026-01', '2026-02', '2026-03'].flatMap((month) =>
+      Array.from({ length: 20 }, () => ({
+        month,
+        skills: ['go'],
+        remote: 'yes',
+        relocate: 'no',
+        country: null,
+      }))
+    );
+    const market = skillsMarket(
+      posts,
+      seekers,
+      40,
+      ['Golang', 'Rust', 'COBOL'],
+      new Set(['rust'])
+    );
+    expect(market.window).toEqual({
+      from: '2026-01',
+      to: '2026-03',
+      posts: 30,
+    });
+    expect(
+      market.skills.map((s) => [
+        s.key,
+        s.posts,
+        s.share,
+        s.before,
+        s.perJob,
+        s.payMedian,
+        s.tracked,
+      ])
+    ).toEqual([
+      ['go', 30, 1, 1, 2, 160_000, false],
+      ['rust', 30, 1, 0, null, 160_000, true],
+      ['cobol', 0, 0, 0, null, null, false],
+    ]);
   });
 });

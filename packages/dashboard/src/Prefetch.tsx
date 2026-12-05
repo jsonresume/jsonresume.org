@@ -9,6 +9,7 @@ import {
   exploreListingAtom,
   jobDecisionsAtom,
   jobDecisionsNowAtom,
+  mySkillsMarketAtom,
   overviewAtom,
 } from '@repo/api-client';
 import { Schema } from 'effect';
@@ -42,8 +43,9 @@ export const pageData = (
         oauthAppsAtom,
       ];
     case '/dashboard/jobs':
-      // What JobsPage reads: decided so far, and decided by the models.
-      return [jobDecisionsNowAtom, jobDecisionsAtom];
+      // What JobsPage reads: decided so far, decided by the models, and
+      // the resume's skills in the market.
+      return [jobDecisionsNowAtom, jobDecisionsAtom, mySkillsMarketAtom];
     default:
       return [];
   }

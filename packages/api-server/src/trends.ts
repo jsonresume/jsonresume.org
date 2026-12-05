@@ -1,5 +1,6 @@
-import { JsonResumeApi } from '@repo/api';
-import { HiringTrendsService } from '@repo/hiring-trends';
+import { Accounts } from '@repo/accounts';
+import { CurrentUser, JsonResumeApi, NoResume } from '@repo/api';
+import { HiringTrendsService, resumeSkillNames } from '@repo/hiring-trends';
 import { Effect } from 'effect';
 import { HttpApiBuilder } from 'effect/http-api';
 
@@ -13,5 +14,25 @@ export const TrendsHandlers = HttpApiBuilder.group(
       return handlers
         .handle('overview', () => trends.overview)
         .handle('skill', ({ params }) => trends.skill(params.key));
+    })
+);
+
+/** The signed-in user's resume skills in the market. */
+export const MyTrendsHandlers = HttpApiBuilder.group(
+  JsonResumeApi,
+  'myTrends',
+  (handlers) =>
+    Effect.gen(function* () {
+      const trends = yield* HiringTrendsService;
+      const accounts = yield* Accounts;
+      return handlers.handle('skills', () =>
+        Effect.gen(function* () {
+          const user = yield* CurrentUser;
+          const { resume } = yield* accounts.currentResume(user.id);
+          const names = resumeSkillNames(resume);
+          if (names.length === 0) return yield* new NoResume();
+          return yield* trends.market(names);
+        })
+      );
     })
 );

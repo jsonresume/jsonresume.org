@@ -1,5 +1,10 @@
-import { HiringTrends, SkillTrend } from '@repo/api';
-import { HiringTrendsService, skillSlug } from '@repo/hiring-trends';
+import { HiringTrends, SkillsMarket, SkillTrend } from '@repo/api';
+import { Accounts } from '@repo/accounts';
+import {
+  HiringTrendsService,
+  resumeSkillNames,
+  skillSlug,
+} from '@repo/hiring-trends';
 import { Effect, Schema } from 'effect';
 import { Tool, Toolkit } from 'effect/ai';
 import { caller, describe, failing, failWith, hints } from './context';
@@ -23,13 +28,20 @@ export const TrendToolkit = Toolkit.make(
     }),
     success: Schema.Struct({ ...SkillTrend.fields, url: Schema.String }),
     ...failing,
-  }).annotateMerge(hints('get_skill_trend'))
+  }).annotateMerge(hints('get_skill_trend')),
+  Tool.make('get_my_skills_market', {
+    description: describe('get_my_skills_market'),
+    parameters: Tool.EmptyParams,
+    success: SkillsMarket,
+    ...failing,
+  }).annotateMerge(hints('get_my_skills_market'))
 );
 
-/** Needs HiringTrendsService. */
+/** Needs HiringTrendsService and Accounts. */
 export const TrendHandlers = TrendToolkit.toLayer(
   Effect.gen(function* () {
     const trends = yield* HiringTrendsService;
+    const accounts = yield* Accounts;
     return {
       get_hiring_trends: () =>
         Effect.gen(function* () {
@@ -53,6 +65,18 @@ export const TrendHandlers = TrendToolkit.toLayer(
             ...trend,
             url: `${SITE}/jobs/trends/${skillSlug(trend.key)}`,
           };
+        }),
+      get_my_skills_market: () =>
+        Effect.gen(function* () {
+          const user = yield* caller;
+          const { resume } = yield* accounts.currentResume(user.id);
+          const names = resumeSkillNames(resume);
+          if (names.length === 0)
+            return yield* failWith(
+              'Your resume lists no skills yet: add a skills section (update_resume_section) first.',
+              'no_skills'
+            );
+          return yield* trends.market(names);
         }),
     };
   })

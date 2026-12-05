@@ -57,4 +57,33 @@ describe('hiring trends', () => {
     });
     expect((await server.fetch('/api/trends/skills/cobol')).status).toBe(404);
   });
+
+  it('puts the signed-in user’s skills in the market', async () => {
+    server = testServer();
+    for (const month of ['2026-01', '2026-02', '2026-03'])
+      await seed(month, 20, ['Rust', 'PostgreSQL']);
+    expect((await server.fetch('/api/me/trends')).status).toBe(401);
+    await server.post('/api/auth/signup', {
+      email: 'ada@example.com',
+      password: 'correct horse battery',
+      username: 'ada',
+    });
+    await server.fetch('/api/account/resume', {
+      method: 'PUT',
+      body: JSON.stringify({
+        resume: {
+          basics: { name: 'Ada' },
+          skills: [{ name: 'Systems', keywords: ['Rust', 'COBOL'] }],
+        },
+      }),
+    });
+    const market = await (await server.fetch('/api/me/trends')).json();
+    expect(
+      market.skills.map((s: { key: string; posts: number }) => [s.key, s.posts])
+    ).toEqual([
+      ['rust', 60],
+      ['cobol', 0],
+      ['systems', 0],
+    ]);
+  });
 });
