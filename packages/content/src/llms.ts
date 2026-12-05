@@ -73,7 +73,7 @@ export function llmsTxt(
     '',
     `- Public resumes: \`${url(
       '/@{username}'
-    )}\` (HTML), and the same resume as \`.json\`, \`.yaml\`, \`.txt\`, \`.pdf\`, \`.docx\` and \`.rendercv\``,
+    )}\` (HTML), and the same resume as \`.json\`, \`.yaml\`, \`.txt\`, \`.md\` (Markdown), \`.pdf\`, \`.docx\` and \`.rendercv\``,
     `- [Themes](${url(
       '/themes'
     )}): add \`?theme={slug}\` to a resume URL to see it in another theme`,
