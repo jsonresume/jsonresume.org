@@ -88,6 +88,16 @@ describe('skillSupply', () => {
     country: null,
   });
 
+  it('leaves out kinds of work, which the two sides word differently', () => {
+    const posts = Array.from({ length: 20 }, () =>
+      job('2026-11', ['ai', 'rust'])
+    );
+    const seekers = Array.from({ length: 20 }, () =>
+      seeker('2026-11', ['ai', 'rust'])
+    );
+    expect(skillSupply(posts, seekers).map((s) => s.key)).toEqual(['rust']);
+  });
+
   it('puts seekers per job post side by side, over the same months', () => {
     const posts = [
       ...Array.from({ length: 10 }, () => job('2026-11', ['rust', 'react'])),
