@@ -90,8 +90,11 @@ export function Industries({
       </div>
       <p className={s.note}>
         A company can be in up to three industries, so the shares add up to more
-        than 100%. Industries named by fewer than 5 posts are left out; pay is
-        shown where 10 or more posts state it.
+        than 100%. The AI that reads them is generous with second industries,
+        business software most: in a check of 120 posts read again, it named
+        business software for 47 and a stricter reading for 20. Industries named
+        by fewer than 5 posts are left out; pay is shown where 10 or more posts
+        state it.
       </p>
     </section>
   );
