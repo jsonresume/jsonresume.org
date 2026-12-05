@@ -3,6 +3,7 @@ import { Explore } from '@repo/explore';
 import { skillKey } from '@repo/jobs';
 import { Clock, Context, Duration, Effect, Layer, Option } from 'effect';
 import { SqlClient } from 'effect/sql';
+import { loadHistory } from './history';
 import { loadPosts, loadSeekers } from './load';
 import { hiringTrends } from './overview';
 import type { TrendPost } from './post';
@@ -65,11 +66,20 @@ export class HiringTrendsService extends Context.Service<
         const seekers = yield* loadSeekers.pipe(
           Effect.provideService(SqlClient.SqlClient, sql)
         );
+        const history = yield* loadHistory.pipe(
+          Effect.provideService(SqlClient.SqlClient, sql)
+        );
         snapshot = {
           at: now,
           posts,
           asOfDay,
-          overview: hiringTrends(posts, asOfDay, new Date(now), seekers),
+          overview: hiringTrends(
+            posts,
+            asOfDay,
+            new Date(now),
+            seekers,
+            history
+          ),
           seekers,
           resumes: yield* resumeSkills,
           tracked: [...skillCounts(posts)]

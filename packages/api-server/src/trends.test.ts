@@ -20,10 +20,10 @@ const seed = async (month: string, n: number, skills: string[]) => {
       skills: skills.map((name) => ({ name, keywords: [] })),
     });
     await server.sql`
-      INSERT INTO app.jobs (id, thread_id, author, html, posted_at, parsed)
+      INSERT INTO app.jobs (id, thread_id, author, html, posted_at, parsed, parsed_at)
       VALUES (${thread * 1000 + i}, ${thread}, ${'hn'}, ${'<p>post</p>'},
               ${`${month}-01T16:00:00Z`}::timestamptz + ${`${i} minutes`}::interval,
-              ${parsed}::jsonb)`;
+              ${parsed}::jsonb, now())`;
   }
 };
 

@@ -28,6 +28,13 @@ memory (`overview.ts`, `skillTrend.ts`, pure functions with tests). The pages
 are in `./ui`; `./slug` turns a skill key into its path segment
 (`machine learning` → `machine-learning`).
 
+Only parses made since the current prompt (`CURRENT_PARSER`, 2026-10-25)
+are read: earlier ones came from the old registry's several prompt versions.
+Posts can also be parsed without OpenAI, by hand or by agents following the
+parser's instructions, and saved with `apps/app/scripts/apply-parses.ts`.
+`history.ts` counts every thread's posts since April 2011 (one request per
+thread, `HN_THREAD_COUNTS`), for the long chart.
+
 Trends need every month parsed by the same prompt: after a parser change,
 reparse old posts with the jobs runner (`JOBS_REPARSE_BEFORE`, `JOBS_DAYS`,
 `JOBS_THREADS`, `JOBS_PARSE_LIMIT`; see `apps/app/server/jobs.ts`).

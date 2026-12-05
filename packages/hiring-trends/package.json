@@ -8,7 +8,8 @@
     ".": "./src/index.ts",
     "./slug": "./src/slug.ts",
     "./ui": "./src/ui/index.ts",
-    "./seekers": "./src/seekers/import.ts"
+    "./seekers": "./src/seekers/import.ts",
+    "./history": "./src/history.ts"
   },
   "scripts": {
     "test": "vitest run",

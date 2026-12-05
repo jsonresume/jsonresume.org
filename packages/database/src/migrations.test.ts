@@ -19,6 +19,7 @@ it('applies every migration to an empty database', async () => {
     'change_proposals',
     'email_tokens',
     'embeddings',
+    'hn_threads',
     'imports',
     'job_decisions',
     'job_digests',

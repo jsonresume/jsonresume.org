@@ -53,7 +53,8 @@ export function hiringTrends(
   posts: ReadonlyArray<TrendPost>,
   asOfDay: number,
   now: Date,
-  seekers: ReadonlyArray<SeekerPost> = []
+  seekers: ReadonlyArray<SeekerPost> = [],
+  history: HiringTrends['history'] = []
 ): HiringTrends {
   const { months, gaps } = monthTrends(posts, asOfDay, seekerMonths(seekers));
   const window = recentMonths(months, WINDOW_MONTHS);
@@ -76,6 +77,7 @@ export function hiringTrends(
     rising: movers(shares, 1),
     falling: movers(shares, -1),
     pay: payBands(inMonths(posts, recentMonths(months, PAY_MONTHS))),
+    history,
     supply: skillSupply(
       current,
       seekers.filter((s) => window.includes(s.month))
