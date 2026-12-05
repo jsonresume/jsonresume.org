@@ -12,6 +12,7 @@ import { CareerHandlers } from './career';
 import { AuthenticationLive } from './authentication';
 import { EditorHandlers } from './editor';
 import { ExploreHandlers, MyListingHandlers } from './explore';
+import { TrendsHandlers } from './trends';
 import { ImportHandlers } from './import';
 import { GithubRoutes } from './github';
 import { JobDecisionsHandlers } from './jobDecisions';
@@ -68,6 +69,7 @@ export const apiRoutes = (version: string) =>
         CareerHandlers,
         ExploreHandlers,
         MyListingHandlers,
+        TrendsHandlers,
         KeysHandlers,
         V1Handlers,
         V1PublicHandlers,

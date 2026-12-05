@@ -158,6 +158,19 @@ export {
   Seniority,
 } from './JobsApi';
 
+import { TrendsApi } from './TrendsApi';
+export {
+  HiringTrends,
+  MonthTrend,
+  PayBand,
+  PayStats,
+  RemoteMix,
+  SkillNotTracked,
+  SkillShare,
+  SkillTrend,
+  TrendsApi,
+} from './TrendsApi';
+
 /**
  * The jsonresume.org API. Every endpoint lives under /api. Groups are added
  * here as features move into the new app; the server implements them and
@@ -184,6 +197,7 @@ export class JsonResumeApi extends HttpApi.make('jsonresume')
   .add(CareerApi)
   .add(ExploreApi)
   .add(MyListingApi)
+  .add(TrendsApi)
   .add(V1Api)
   .add(V1PublicApi)
   .add(OAuthApi)

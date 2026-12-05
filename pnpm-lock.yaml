@@ -241,6 +241,9 @@ importers:
       '@repo/explore':
         specifier: workspace:^
         version: link:../../packages/explore
+      '@repo/hiring-trends':
+        specifier: workspace:*
+        version: link:../../packages/hiring-trends
       '@repo/images':
         specifier: workspace:*
         version: link:../../packages/images
@@ -1643,6 +1646,9 @@ importers:
       '@repo/explore':
         specifier: workspace:*
         version: link:../explore
+      '@repo/hiring-trends':
+        specifier: workspace:*
+        version: link:../hiring-trends
       '@repo/job-digest':
         specifier: workspace:*
         version: link:../job-digest
@@ -2372,6 +2378,76 @@ importers:
         specifier: ^4.1.12
         version: 4.1.12(@types/node@20.19.24)(@vitest/coverage-v8@4.1.12)(@vitest/ui@4.1.12)(jsdom@27.0.1)(vite@6.4.5)
 
+  packages/hiring-trends:
+    dependencies:
+      '@jsonresume/ui':
+        specifier: workspace:*
+        version: link:../ui
+      '@repo/api':
+        specifier: workspace:*
+        version: link:../api
+      '@repo/explore':
+        specifier: workspace:*
+        version: link:../explore
+      '@repo/jobs':
+        specifier: workspace:*
+        version: link:../jobs
+      effect:
+        specifier: 4.0.6
+        version: 4.0.6
+    devDependencies:
+      '@effect/sql-pglite':
+        specifier: 4.0.6
+        version: 4.0.6(effect@4.0.6)
+      '@repo/database':
+        specifier: workspace:*
+        version: link:../database
+      '@repo/eslint-config-custom':
+        specifier: workspace:*
+        version: link:../eslint-config-custom
+      '@testing-library/jest-dom':
+        specifier: ^6.9.1
+        version: 6.9.1
+      '@testing-library/react':
+        specifier: ^16.3.0
+        version: 16.3.0(@testing-library/dom@10.4.1)(@types/react-dom@19.2.2)(@types/react@19.2.18)(react-dom@19.2.7)(react@19.2.7)
+      '@types/node':
+        specifier: ^20.19.24
+        version: 20.19.24
+      '@types/react':
+        specifier: ^19.2.2
+        version: 19.2.18
+      '@types/react-dom':
+        specifier: ^19.2.2
+        version: 19.2.2(@types/react@19.2.18)
+      '@vanilla-extract/css':
+        specifier: ^1.21.3
+        version: 1.21.3
+      '@vanilla-extract/vite-plugin':
+        specifier: ^5.2.6
+        version: 5.2.6(@types/node@20.19.24)(vite@6.4.5)
+      jsdom:
+        specifier: ^27.0.0
+        version: 27.0.1(postcss@8.5.23)
+      react:
+        specifier: 19.2.7
+        version: 19.2.7
+      react-dom:
+        specifier: 19.2.7
+        version: 19.2.7(react@19.2.7)
+      tsconfig:
+        specifier: workspace:*
+        version: link:../tsconfig
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+      vite:
+        specifier: ^6.4.5
+        version: 6.4.5(@types/node@20.19.24)(yaml@2.9.0)
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@types/node@20.19.24)(@vitest/coverage-v8@4.1.12)(@vitest/ui@4.1.12)(jsdom@27.0.1)(vite@6.4.5)
+
   packages/images:
     dependencies:
       '@repo/resume-pdf':
@@ -2601,6 +2677,9 @@ importers:
       '@repo/explore':
         specifier: workspace:*
         version: link:../explore
+      '@repo/hiring-trends':
+        specifier: workspace:*
+        version: link:../hiring-trends
       '@repo/job-board':
         specifier: workspace:*
         version: link:../job-board
@@ -2699,6 +2778,9 @@ importers:
       '@repo/explore':
         specifier: workspace:*
         version: link:../explore
+      '@repo/hiring-trends':
+        specifier: workspace:*
+        version: link:../hiring-trends
       '@repo/jobs':
         specifier: workspace:*
         version: link:../jobs

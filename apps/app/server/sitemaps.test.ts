@@ -1,6 +1,7 @@
 // @vitest-environment node
 import type { JobSummary, ResumeListing } from '@repo/api';
 import { Explore } from '@repo/explore';
+import { HiringTrendsService, hiringTrends } from '@repo/hiring-trends';
 import { JobBoard } from '@repo/jobs';
 import { createSiteApp } from '@repo/server';
 import { chunk } from '@repo/server/sitemap';
@@ -44,6 +45,16 @@ const job = (id: number): JobSummary => ({
 const unused = Effect.die('not used by the sitemap');
 const services = (people: ReadonlyArray<ResumeListing>) =>
   Layer.mergeAll(
+    Layer.succeed(
+      HiringTrendsService,
+      HiringTrendsService.of({
+        overview: Effect.succeed(
+          hiringTrends([], 0, new Date('2026-12-01T10:00:00Z'))
+        ),
+        skill: () => unused,
+        skillKeys: Effect.succeed(['rust', 'machine learning']),
+      })
+    ),
     Layer.succeed(
       Explore,
       Explore.of({
@@ -134,12 +145,15 @@ describe('/sitemap.xml', () => {
     expect(new Set(urls).size).toBe(urls.length);
   });
 
-  it('lists open jobs and their companies, with dates', async () => {
+  it('lists open jobs, their companies and the hiring trends, with dates', async () => {
     const { text } = await get('/sitemap-jobs.xml');
     expect(locs(text)).toEqual([
       'https://jsonresume.org/jobs/41',
       'https://jsonresume.org/jobs/42',
       'https://jsonresume.org/jobs/companies/acme',
+      'https://jsonresume.org/jobs/trends',
+      'https://jsonresume.org/jobs/trends/rust',
+      'https://jsonresume.org/jobs/trends/machine-learning',
     ]);
     expect(text).toContain('<lastmod>2026-11-02</lastmod>');
   });

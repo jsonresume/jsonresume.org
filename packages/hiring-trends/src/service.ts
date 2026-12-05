@@ -1,0 +1,96 @@
+import { SkillNotTracked, type HiringTrends, type SkillTrend } from '@repo/api';
+import { Explore } from '@repo/explore';
+import { skillKey } from '@repo/jobs';
+import { Clock, Context, Duration, Effect, Layer, Option } from 'effect';
+import { SqlClient } from 'effect/sql';
+import { loadPosts } from './load';
+import { hiringTrends } from './overview';
+import type { TrendPost } from './post';
+import { skillCounts } from './skills';
+import { MIN_POSTS, skillTrend } from './skillTrend';
+import { slugName } from './slug';
+
+/** Threads change a few times a day at most: read them hourly. */
+const FRESH = Duration.toMillis(Duration.hours(1));
+
+interface Snapshot {
+  at: number;
+  posts: ReadonlyArray<TrendPost>;
+  asOfDay: number;
+  overview: HiringTrends;
+  resumes: ReadonlyMap<string, number>;
+  /** Skills with enough posts for a page, most asked for first. */
+  tracked: ReadonlyArray<string>;
+}
+
+/** Hiring trends from every imported "Who is hiring?" thread. */
+export class HiringTrendsService extends Context.Service<
+  HiringTrendsService,
+  {
+    readonly overview: Effect.Effect<HiringTrends>;
+    /** One skill, by its slug (skillSlug) or name. */
+    skill(slug: string): Effect.Effect<SkillTrend, SkillNotTracked>;
+    /** Skills with a page, for the sitemap and links. */
+    readonly skillKeys: Effect.Effect<ReadonlyArray<string>>;
+  }
+>()('@repo/hiring-trends/HiringTrends') {
+  static readonly layer = Layer.effect(
+    HiringTrendsService,
+    Effect.gen(function* () {
+      const sql = yield* SqlClient.SqlClient;
+      const explore = yield* Effect.serviceOption(Explore);
+      let snapshot: Snapshot | undefined;
+
+      /** Public resumes listing each skill (Explore's index), when there is one. */
+      const resumeSkills = Option.match(explore, {
+        onNone: () => Effect.succeed(new Map<string, number>()),
+        onSome: (e) =>
+          Effect.map(e.listings, (people) => {
+            const counts = new Map<string, number>();
+            for (const person of people)
+              for (const key of new Set(person.skills.map(skillKey)))
+                counts.set(key, (counts.get(key) ?? 0) + 1);
+            return counts;
+          }),
+      });
+
+      const read = Effect.gen(function* () {
+        const now = yield* Clock.currentTimeMillis;
+        if (snapshot && now - snapshot.at < FRESH) return snapshot;
+        const { posts, asOfDay } = yield* loadPosts.pipe(
+          Effect.provideService(SqlClient.SqlClient, sql)
+        );
+        snapshot = {
+          at: now,
+          posts,
+          asOfDay,
+          overview: hiringTrends(posts, asOfDay, new Date(now)),
+          resumes: yield* resumeSkills,
+          tracked: [...skillCounts(posts)]
+            .filter(([, n]) => n >= MIN_POSTS)
+            .sort((a, b) => b[1] - a[1])
+            .map(([key]) => key),
+        };
+        return snapshot;
+      }).pipe(Effect.withSpan('HiringTrends.read'));
+
+      return HiringTrendsService.of({
+        overview: Effect.map(read, (s) => s.overview),
+        skill: (slug) =>
+          Effect.flatMap(read, (s) => {
+            const key = skillKey(slugName(slug));
+            const trend = skillTrend(
+              s.posts,
+              key,
+              s.asOfDay,
+              s.resumes.get(key) ?? 0
+            );
+            return trend
+              ? Effect.succeed(trend)
+              : Effect.fail(new SkillNotTracked({ key }));
+          }),
+        skillKeys: Effect.map(read, (s) => s.tracked),
+      });
+    })
+  );
+}

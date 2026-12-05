@@ -1,4 +1,5 @@
 import { Explore } from '@repo/explore';
+import { HiringTrendsService, skillSlug } from '@repo/hiring-trends';
 import { companySlug, JobBoard } from '@repo/jobs';
 import { chunk, sitemapIndex, urlSet } from '@repo/server/sitemap';
 import { Effect, type Layer, ManagedRuntime } from 'effect';
@@ -24,12 +25,13 @@ const xml = (body: string) =>
 
 /**
  * /sitemap.xml, an index of: the prerendered pages, every open job
- * (/jobs/:id) and hiring company (/jobs/companies/:slug), and every resume Explore lists (/@username), in files of at
+ * (/jobs/:id) and hiring company (/jobs/companies/:slug), the hiring trends
+ * and each skill's (/jobs/trends/:skill), and every resume Explore lists (/@username), in files of at
  * most 40,000. Resumes that opted out of Explore are left out.
  */
 export function createSitemaps<E>(
   site: string,
-  services: Layer.Layer<Explore | JobBoard, E>,
+  services: Layer.Layer<Explore | JobBoard | HiringTrendsService, E>,
   options: { memoMap?: Layer.MemoMap } = {}
 ) {
   const runtime = ManagedRuntime.make(services, options);
@@ -45,6 +47,9 @@ export function createSitemaps<E>(
   });
   const jobs = Effect.gen(function* () {
     const board = yield* (yield* JobBoard).board;
+    const service = yield* HiringTrendsService;
+    const trends = yield* service.overview;
+    const skills = yield* service.skillKeys;
     // Newest first, so a company's first job gives its lastmod.
     const companies = new Map<string, string>();
     for (const job of board.jobs) {
@@ -59,6 +64,11 @@ export function createSitemaps<E>(
       ...[...companies].map(([slug, lastmod]) => ({
         path: `/jobs/companies/${slug}`,
         lastmod,
+      })),
+      { path: '/jobs/trends', lastmod: trends.updatedAt },
+      ...skills.map((key) => ({
+        path: `/jobs/trends/${skillSlug(key)}`,
+        lastmod: trends.updatedAt,
       })),
     ];
   });

@@ -9,6 +9,7 @@ import { AppHandlers, AppToolkit } from './appTools';
 import { TreeHandlers, TreeToolkit } from './treeTools';
 import { McpActor, McpCaller } from './context';
 import { ExploreHandlers, ExploreToolkit } from './exploreTools';
+import { TrendHandlers, TrendToolkit } from './trendTools';
 import { ExportHandlers, ExportToolkit } from './exportTools';
 import { CommunityHandlers, CommunityToolkit } from './communityTools';
 import { DirectoryHandlers, DirectoryToolkit } from './directoryTools';
@@ -132,7 +133,8 @@ const authentication = (site: string) =>
  * The MCP server at /mcp (Streamable HTTP, every current protocol
  * revision): the tools, the prompts, and the authentication in front.
  * Needs Accounts, ApiKeys, OAuth, AnalyticsStore, Explore, JobBoard,
- * JobMatcher, RateLimiter, Importer, Downloader and ResumeVersions.
+ * JobMatcher, RateLimiter, Importer, Downloader, ResumeVersions and
+ * HiringTrendsService.
  */
 export const mcpRoutes = (site: string = SITE) =>
   Layer.mergeAll(
@@ -144,6 +146,7 @@ export const mcpRoutes = (site: string = SITE) =>
     McpServer.toolkit(EmailToolkit).pipe(Layer.provide(EmailHandlers)),
     McpServer.toolkit(ExploreToolkit).pipe(Layer.provide(ExploreHandlers)),
     McpServer.toolkit(JobToolkit).pipe(Layer.provide(JobHandlers)),
+    McpServer.toolkit(TrendToolkit).pipe(Layer.provide(TrendHandlers)),
     McpServer.toolkit(CompanyToolkit).pipe(Layer.provide(CompanyHandlers)),
     McpServer.toolkit(AppToolkit).pipe(Layer.provide(AppHandlers)),
     McpServer.toolkit(DirectoryToolkit).pipe(Layer.provide(DirectoryHandlers)),

@@ -1,0 +1,27 @@
+# @repo/hiring-trends
+
+The Hacker News hiring market, month by month, from every imported "Ask HN:
+Who is hiring?" post in `app.jobs` (read by `@repo/jobs`' parser): what
+`/jobs/trends` and `/jobs/trends/:skill` show, `GET /api/trends` serves, and
+the MCP tools `get_hiring_trends` and `get_skill_trend` return.
+
+- **Months are threads.** A thread's month and start are those of its first
+  post. `early` counts each month's posts by the day the newest thread has
+  reached, so a month still in progress is compared like for like.
+- **Skills** are folded with `skillKey` (`@repo/jobs`): Node.js, NodeJS and
+  Node JS are one. Shares are of posts, for the last three complete months,
+  against the same months a year before when all of them were imported.
+- **Pay** is only what posts state (annual USD, the middle of a range); a band
+  needs ten posts. Outside $10k–$2M is left out as a typo or not annual.
+- **Remote** keeps the parser's distinction: within named regions, or from
+  anywhere.
+- **Resumes** listing a skill come from Explore's index (public, listed).
+
+`HiringTrendsService` reads every post once an hour and computes everything in
+memory (`overview.ts`, `skillTrend.ts`, pure functions with tests). The pages
+are in `./ui`; `./slug` turns a skill key into its path segment
+(`machine learning` → `machine-learning`).
+
+Trends need every month parsed by the same prompt: after a parser change,
+reparse old posts with the jobs runner (`JOBS_REPARSE_BEFORE`, `JOBS_DAYS`,
+`JOBS_THREADS`, `JOBS_PARSE_LIMIT`; see `apps/app/server/jobs.ts`).

@@ -2,6 +2,7 @@ import { Accounts } from '@repo/accounts';
 import { accountsStack } from '@repo/accounts/stack';
 import { PgAnalyticsStore } from '@repo/analytics/sql';
 import { Explore } from '@repo/explore';
+import { HiringTrendsService } from '@repo/hiring-trends';
 import { embedderFrom, JobBoard, JobMatcher } from '@repo/jobs';
 import { Effect, Layer, Stream } from 'effect';
 import { LanguageModel } from 'effect/ai';
@@ -50,9 +51,10 @@ it('streams a reply that uses the tools as the user, then answers', async () => 
       Layer.provide(embedderFrom(() => new Float32Array(3072)))
     )
   ).pipe(Layer.provideMerge(stack.layer));
-  const withCareers = Layer.merge(
+  const withCareers = Layer.mergeAll(
     services,
-    plainCareers.pipe(Layer.provide(services))
+    plainCareers.pipe(Layer.provide(services)),
+    HiringTrendsService.layer.pipe(Layer.provide(services))
   );
   const events = await Effect.runPromise(
     Effect.gen(function* () {

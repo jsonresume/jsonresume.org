@@ -1,0 +1,60 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { testServer } from './test/server';
+
+let server: ReturnType<typeof testServer>;
+afterEach(() => server?.dispose());
+
+/** n parsed posts in a thread opened on the 1st of `month`. */
+const seed = async (month: string, n: number, skills: string[]) => {
+  const thread = Number(month.replace('-', ''));
+  for (let i = 0; i < n; i++) {
+    const parsed = JSON.stringify({
+      title: 'Engineer',
+      company: `Company ${i}`,
+      remote: i % 2 ? 'remote_global' : 'onsite',
+      seniority: 'senior',
+      salaryMin: 120000,
+      salaryMax: 160000,
+      visa: 'unspecified',
+      countryCode: 'US',
+      skills: skills.map((name) => ({ name, keywords: [] })),
+    });
+    await server.sql`
+      INSERT INTO app.jobs (id, thread_id, author, html, posted_at, parsed)
+      VALUES (${thread * 1000 + i}, ${thread}, ${'hn'}, ${'<p>post</p>'},
+              ${`${month}-01T16:00:00Z`}::timestamptz + ${`${i} minutes`}::interval,
+              ${parsed}::jsonb)`;
+  }
+};
+
+describe('hiring trends', () => {
+  it('serves the market month by month, and a page per skill', async () => {
+    server = testServer();
+    for (const month of ['2026-01', '2026-02', '2026-03'])
+      await seed(month, 20, ['Rust', 'PostgreSQL']);
+
+    const trends = await (await server.fetch('/api/trends')).json();
+    expect(trends.months.map((m: { month: string }) => m.month)).toEqual([
+      '2026-01',
+      '2026-02',
+      '2026-03',
+    ]);
+    expect(trends.months[0]).toMatchObject({
+      posts: 20,
+      companies: 20,
+      remote: { onsite: 10, anywhere: 10 },
+      payStated: 20,
+      payMedian: 140000,
+    });
+    expect(trends.skills.map((s: { key: string }) => s.key)).toContain('rust');
+
+    const rust = await server.fetch('/api/trends/skills/rust');
+    expect(rust.status).toBe(200);
+    expect(await rust.json()).toMatchObject({
+      key: 'rust',
+      name: 'Rust',
+      together: [{ key: 'postgresql', share: 1 }],
+    });
+    expect((await server.fetch('/api/trends/skills/cobol')).status).toBe(404);
+  });
+});
