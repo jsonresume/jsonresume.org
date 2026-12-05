@@ -22,7 +22,7 @@ export const lede = style({
 export const stats = style({
   display: 'grid',
   gap: space[4],
-  gridTemplateColumns: 'repeat(auto-fit, minmax(11rem, 1fr))',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(9.5rem, 1fr))',
 });
 
 export const section = style({ display: 'grid', gap: space[4], minWidth: 0 });

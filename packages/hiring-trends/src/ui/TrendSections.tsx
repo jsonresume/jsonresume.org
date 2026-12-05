@@ -1,6 +1,13 @@
 import { BarList, Heading, Text } from '@jsonresume/ui';
 import type { HiringTrends, SkillShare } from '@repo/api';
-import { monthLabel, percent, points, seniorityLabels, usd } from './format';
+import {
+  monthLabel,
+  percent,
+  percentValue,
+  points,
+  seniorityLabels,
+  usd,
+} from './format';
 import * as s from './trends.css';
 
 const countries = new Intl.DisplayNames(['en'], { type: 'region' });
@@ -46,7 +53,6 @@ export function Skills({
   trends: HiringTrends;
   skillHref: (key: string) => string;
 }) {
-  const asPercent = (v: number) => `${v}%`;
   return (
     <section className={s.section} aria-labelledby="skills">
       <Heading level={2} size="section" id="skills">
@@ -59,8 +65,12 @@ export function Skills({
       </p>
       <BarList
         title="Skills asked for most"
-        items={shareItems(trends.skills, skillHref, () => undefined)}
-        formatValue={asPercent}
+        items={shareItems(
+          trends.skills.slice(0, 20),
+          skillHref,
+          () => undefined
+        )}
+        formatValue={percentValue}
         valueLabel="Of posts"
         itemLabel="Skill"
         limit={20}
@@ -70,7 +80,7 @@ export function Skills({
           <BarList
             title="Rising against a year before"
             items={shareItems(trends.rising, skillHref, change)}
-            formatValue={asPercent}
+            formatValue={percentValue}
             valueLabel="Of posts"
             itemLabel="Skill"
             limit={10}
@@ -78,7 +88,7 @@ export function Skills({
           <BarList
             title="Falling against a year before"
             items={shareItems(trends.falling, skillHref, change)}
-            formatValue={asPercent}
+            formatValue={percentValue}
             valueLabel="Of posts"
             itemLabel="Skill"
             limit={10}
@@ -130,7 +140,7 @@ export function Places({ trends }: { trends: HiringTrends }) {
           label: countryName(p.code),
           value: Math.round(p.share * 1000) / 10,
         }))}
-        formatValue={(v) => `${v}%`}
+        formatValue={percentValue}
         valueLabel="Of posts naming one"
         itemLabel="Country"
       />
