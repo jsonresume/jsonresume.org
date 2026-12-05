@@ -11,11 +11,26 @@ vi.mock('@repo/posthog/browser', () => ({
 // The API client keeps the first fetch it is given: one stub, its answer
 // set per test.
 let hint = 'no-account';
+const sent: unknown[] = [];
 vi.stubGlobal(
   'fetch',
-  vi.fn(async () =>
-    Response.json({ _tag: 'InvalidCredentials', hint }, { status: 401 })
-  )
+  vi.fn(async (...[input, init]: Parameters<typeof fetch>) => {
+    if (
+      String(input instanceof Request ? input.url : input).includes(
+        '/password/forgot'
+      )
+    ) {
+      sent.push(
+        JSON.parse(
+          String(
+            init?.body ?? (input instanceof Request ? await input.text() : '{}')
+          )
+        )
+      );
+      return new Response(null, { status: 204 });
+    }
+    return Response.json({ _tag: 'InvalidCredentials', hint }, { status: 401 });
+  })
 );
 const refuse = (next: string) => {
   hint = next;
@@ -66,5 +81,31 @@ describe('an email with no account', () => {
     expect(
       screen.queryByRole('link', { name: /Create an account with/ })
     ).toBeNull();
+  });
+});
+
+describe('a wrong password', () => {
+  it('sends the reset link for the email typed, in one click', async () => {
+    refuse('password');
+    await signIn('known@x.io');
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Email me a link to set a new password',
+      })
+    );
+    expect(
+      await screen.findByText(
+        /If an account uses known@x\.io, a link is on its way/
+      )
+    ).toBeInTheDocument();
+    expect(sent).toEqual([{ email: 'known@x.io' }]);
+    expect(track).toHaveBeenCalledWith('sign_in_reset_sent', { ok: true });
+  });
+
+  it('says the email is confirmed when the confirm link brought them', () => {
+    render(<SignInPage signUpLink={null} next="/dashboard?verified=1" />);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Your email is confirmed. Sign in to continue.'
+    );
   });
 });

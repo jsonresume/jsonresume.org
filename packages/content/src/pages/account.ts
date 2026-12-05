@@ -14,6 +14,10 @@ export const signIn = {
   footer: { text: 'New to JSON Resume?', link: 'Create an account' },
   /** After "No account uses that email": the way on, with that email. */
   createWith: (email: string) => `Create an account with ${email}`,
+  /** After a wrong password: the reset link for the email typed. */
+  resetWith: 'Email me a link to set a new password',
+  /** Arriving from the email's confirm link, signed out on this device. */
+  confirmed: 'Your email is confirmed. Sign in to continue.',
 };
 
 export const signUp = {
