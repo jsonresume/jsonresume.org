@@ -63,15 +63,16 @@ function Choose({
       new FormData(event.currentTarget).get('username') ?? ''
     );
     setBusy(true);
+    const username = typed.trim().toLowerCase() || name;
     const exit = await complete({
-      payload: { username: typed.trim().toLowerCase() || name },
+      payload: { username },
       reactivityKeys: keys.session,
     });
     const tag = errorTag(exit);
     if (tag === undefined)
       return window.location.assign(safeNext(next, NEW_ACCOUNT_HOME));
     setBusy(false);
-    setMessage(refusalMessage(usernameReason(exit), tag));
+    setMessage(refusalMessage(usernameReason(exit), tag, username));
   };
 
   return (

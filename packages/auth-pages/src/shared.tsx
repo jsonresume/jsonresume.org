@@ -16,6 +16,28 @@ import type { FormHTMLAttributes, ReactNode } from 'react';
 const USERNAME = /^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/;
 export const isUsername = (name: string) => USERNAME.test(name);
 
+/**
+ * A valid name close to what was typed ("jane.doe" → "jane-doe"), or
+ * undefined. Refused names were resubmitted up to 13 times in a session
+ * with only the rule to go on.
+ */
+export const suggestUsername = (typed: string) => {
+  const name = typed
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .slice(0, 39)
+    .replace(/^-+|-+$/g, '');
+  return isUsername(name) ? name : undefined;
+};
+
+/** The rule, with a name that would work when there is one. */
+const invalidMessage = (typed: string | undefined) => {
+  const suggestion = typed === undefined ? undefined : suggestUsername(typed);
+  return suggestion
+    ? account.username.invalidTry(suggestion)
+    : account.username.invalid;
+};
+
 /** Only paths on this site: ?next= must not send people elsewhere. */
 export const safeNext = (next: string | undefined, fallback: string) =>
   next &&
@@ -123,8 +145,12 @@ const refusals: Record<string, string> = {
 /** The message for a refused username, or for any other error tag. */
 export const refusalMessage = (
   reason: string | undefined,
-  tag: string | undefined
-) => (reason && refusals[reason]) || errorMessage(tag);
+  tag: string | undefined,
+  typed?: string
+) =>
+  reason === 'invalid'
+    ? invalidMessage(typed)
+    : (reason && refusals[reason]) || errorMessage(tag);
 
 const Status = ({
   tone,
@@ -161,7 +187,7 @@ export function UsernameStatus({ name }: { name: string }) {
   const isClient = useIsClient();
   if (name === '') return null;
   if (!isUsername(name))
-    return <Status tone="danger">{account.username.invalid}</Status>;
+    return <Status tone="danger">{invalidMessage(name)}</Status>;
   if (!isClient || settled !== name)
     return <Status tone="muted">{account.username.checking}</Status>;
   return <Check name={settled} />;
