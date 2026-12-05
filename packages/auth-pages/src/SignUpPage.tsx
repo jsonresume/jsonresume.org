@@ -49,12 +49,13 @@ function SignUpForm({ next, signInLink }: SignUpPageProps) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setBusy(true);
+    const username =
+      String(form.get('username') ?? '')
+        .trim()
+        .toLowerCase() || name;
     const exit = await signUp({
       payload: {
-        username:
-          String(form.get('username') ?? '')
-            .trim()
-            .toLowerCase() || name,
+        username,
         email: String(form.get('email')),
         password: String(form.get('password')),
       },
@@ -72,7 +73,7 @@ function SignUpForm({ next, signInLink }: SignUpPageProps) {
     setBusy(false);
     const reason = usernameReason(exit);
     track('sign_up_failed', { reason: reason ?? tag ?? 'default' });
-    setMessage(refusalMessage(reason, tag));
+    setMessage(refusalMessage(reason, tag, username));
   };
 
   return (

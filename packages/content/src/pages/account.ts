@@ -92,6 +92,8 @@ export const username = {
   checking: 'Checking…',
   available: (name: string) => `@${name} is free.`,
   invalid: 'Use letters, numbers and single hyphens, up to 39 characters.',
+  invalidTry: (name: string) =>
+    `Use letters, numbers and single hyphens, up to 39 characters: “${name}” would work.`,
   reserved: 'That name is reserved.',
   taken: 'Taken. Try another.',
   github:
