@@ -3,6 +3,7 @@ import { accountsStack } from '@repo/accounts/stack';
 import { PgAnalyticsStore } from '@repo/analytics/sql';
 import { plainCareers } from '@repo/careers/testing';
 import { Explore } from '@repo/explore';
+import { HiringTrendsService } from '@repo/hiring-trends';
 import { embedderFrom, JobBoard, JobMatcher } from '@repo/jobs';
 import { ProductEvents } from '@repo/posthog';
 import { textPdf } from '@repo/resume-import/fixtures';
@@ -79,6 +80,7 @@ export const setup = async () => {
     services,
     webhooks,
     plainCareers.pipe(Layer.provide(services)),
+    HiringTrendsService.layer.pipe(Layer.provide(services)),
     testImporter(reader.layer).pipe(Layer.provide(services))
   );
   // Another route on the same router, as the API is in the app.

@@ -1,5 +1,12 @@
 import { base, RouteProgress } from '@jsonresume/ui';
-import type { CompanyProfile, ExploreResults, Job, JobBoard } from '@repo/api';
+import type {
+  CompanyProfile,
+  ExploreResults,
+  HiringTrends,
+  Job,
+  JobBoard,
+  SkillTrend,
+} from '@repo/api';
 import type { ResumeProblem } from '@repo/domain';
 import {
   authHintScript,
@@ -47,6 +54,10 @@ export interface RouterContext {
   job?: Job | null;
   /** /jobs/companies/:slug, or null when no such company is hiring. */
   company?: CompanyProfile | null;
+  /** /jobs/trends, read for this request (see ./trends.tsx). */
+  hiringTrends?: HiringTrends;
+  /** /jobs/trends/:skill, or null when the skill has too few posts. */
+  skillTrend?: SkillTrend | null;
   /** /explore, searched for this request (see ./explore.tsx). */
   explore?: ExploreResults;
   /** /@username/timeline, with the server's today (see ./timeline.tsx). */

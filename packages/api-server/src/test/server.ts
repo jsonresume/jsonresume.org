@@ -14,6 +14,7 @@ import { Analytics } from '@repo/analytics';
 import { PgAnalyticsStore } from '@repo/analytics/sql';
 import { TestDatabase } from '@repo/database/testing';
 import { Explore } from '@repo/explore';
+import { HiringTrendsService } from '@repo/hiring-trends';
 import { embedderFrom, JobBoard, JobMatcher } from '@repo/jobs';
 import { Copilot } from '@repo/pathways';
 import { Profiles, Usernames } from '@repo/profiles';
@@ -83,6 +84,7 @@ export function testServer() {
     )
   ).pipe(Layer.provideMerge(TestDatabase));
   const careers = plainCareers.pipe(Layer.provide(stores));
+  const trends = HiringTrendsService.layer.pipe(Layer.provide(stores));
   const productEvents = Layer.succeed(
     ProductEvents,
     ProductEvents.of({
@@ -160,6 +162,7 @@ export function testServer() {
   );
   const app = apiRoutes('test').pipe(
     Layer.provide(careers),
+    Layer.provide(trends),
     Layer.provide(webhooks),
     Layer.provide(importer),
     Layer.provide(services),

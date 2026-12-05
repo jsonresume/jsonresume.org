@@ -6,6 +6,7 @@ import { DecisionHandlers, DecisionToolkit } from './decisionTools';
 import { ExploreHandlers, ExploreToolkit } from './exploreTools';
 import { ExportHandlers, ExportToolkit } from './exportTools';
 import { JobHandlers, JobToolkit } from './jobTools';
+import { TrendHandlers, TrendToolkit } from './trendTools';
 import { ResumeHandlers, ResumeToolkit } from './resumeTools';
 import { VersionHandlers, VersionToolkit } from './versionTools';
 
@@ -19,6 +20,7 @@ export const AgentToolkit = Toolkit.merge(
   AccountToolkit,
   ExploreToolkit,
   JobToolkit,
+  TrendToolkit,
   CompanyToolkit,
   DecisionToolkit,
   VersionToolkit
@@ -31,6 +33,7 @@ export const AgentHandlers = Layer.mergeAll(
   AccountHandlers,
   ExploreHandlers,
   JobHandlers,
+  TrendHandlers,
   CompanyHandlers,
   DecisionHandlers,
   VersionHandlers

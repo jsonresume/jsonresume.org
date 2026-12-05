@@ -34,7 +34,13 @@ import {
   jobPath,
   jobsPath,
 } from './jobPages';
-import { createResumeHandler, resumePath, variantPath } from './resumes';
+import {
+  createResumeHandler,
+  resumePath,
+  variantPath,
+  type Render,
+} from './resumes';
+import { createTrendPages, skillTrendPath, trendsPath } from './trendPages';
 import { createSitemaps, liveSitemapPath, sitemapPath } from './sitemaps';
 import { createTimelinePage, timelinePath } from './timelinePage';
 import { appServices } from './services';
@@ -58,6 +64,12 @@ const loadRenderer = Effect.promise(async () => {
     )
   );
 });
+
+/** A handler with resources, disposed when the server stops. */
+const scoped = <H extends { dispose: () => Promise<unknown> }>(make: () => H) =>
+  Effect.acquireRelease(Effect.sync(make), (handler) =>
+    Effect.promise(() => handler.dispose())
+  );
 
 const main = Effect.gen(function* () {
   const { port, hostname, version, site, openAiChallenge, assetArchive } =
@@ -108,46 +120,24 @@ const main = Effect.gen(function* () {
     (handler) => Effect.promise(() => handler.dispose())
   );
   const render = yield* loadRenderer;
-  const resumes = yield* Effect.acquireRelease(
-    Effect.sync(() =>
-      createResumeHandler(
-        (request, context) => render(request, context),
-        services,
-        { memoMap }
-      )
-    ),
-    (handler) => Effect.promise(() => handler.dispose())
+  const renderer: Render = (request, context) => render(request, context);
+  const resumes = yield* scoped(() =>
+    createResumeHandler(renderer, services, { memoMap })
   );
-  const jobs = yield* Effect.acquireRelease(
-    Effect.sync(() =>
-      createJobPages((request, context) => render(request, context), services, {
-        memoMap,
-      })
-    ),
-    (handler) => Effect.promise(() => handler.dispose())
+  const jobs = yield* scoped(() =>
+    createJobPages(renderer, services, { memoMap })
   );
-  const explore = yield* Effect.acquireRelease(
-    Effect.sync(() =>
-      createExplorePage(
-        (request, context) => render(request, context),
-        services,
-        { memoMap }
-      )
-    ),
-    (handler) => Effect.promise(() => handler.dispose())
+  const trends = yield* scoped(() =>
+    createTrendPages(renderer, services, { memoMap })
+  );
+  const explore = yield* scoped(() =>
+    createExplorePage(renderer, services, { memoMap })
   );
   yield* Effect.forkScoped(
     pruneCaches([join(cacheDir, 'images'), join(cacheDir, 'cards')])
   );
-  const timeline = yield* Effect.acquireRelease(
-    Effect.sync(() =>
-      createTimelinePage(
-        (request, context) => render(request, context),
-        services,
-        { memoMap }
-      )
-    ),
-    (handler) => Effect.promise(() => handler.dispose())
+  const timeline = yield* scoped(() =>
+    createTimelinePage(renderer, services, { memoMap })
   );
   const sitemaps = yield* Effect.acquireRelease(
     Effect.sync(() => createSitemaps(site, services, { memoMap })),
@@ -172,6 +162,8 @@ const main = Effect.gen(function* () {
       { path: jobsPath, fetch: jobs.board },
       { path: jobPath, fetch: jobs.job },
       { path: companyPath, fetch: jobs.company },
+      { path: trendsPath, fetch: trends.overview },
+      { path: skillTrendPath, fetch: trends.skill },
       { path: explorePath, fetch: explore.fetch },
       { path: sitemapPath, fetch: sitemaps.index },
       { path: liveSitemapPath, fetch: sitemaps.file },

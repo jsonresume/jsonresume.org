@@ -13,6 +13,8 @@ export interface JobLinks {
   job: (id: number) => string;
   /** Jobs ranked against your resume (signs in first if needed). */
   matches: string;
+  /** Hiring trends across every thread. */
+  trends?: string;
 }
 
 /**
@@ -67,6 +69,12 @@ export function JobBoardPage({
             )}{' '}
             and the month before, read and tidied each day. A role reposted
             month after month shows once.
+            {links.trends && (
+              <>
+                {' '}
+                <a href={links.trends}>See how hiring is trending</a>.
+              </>
+            )}
           </>
         }
         actions={

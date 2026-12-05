@@ -13,6 +13,7 @@ import { Analytics } from '@repo/analytics';
 import { PgAnalyticsStore } from '@repo/analytics/sql';
 import { CareerGraphs, CareersLive } from '@repo/careers';
 import { Explore } from '@repo/explore';
+import { HiringTrendsService } from '@repo/hiring-trends';
 import { JobBoard, JobMatcher, OpenAiJobs } from '@repo/jobs';
 import { Copilot } from '@repo/pathways';
 import { GithubGists, Profiles, Usernames } from '@repo/profiles';
@@ -94,6 +95,10 @@ export const appServices = <E>(
     ),
     Downloader.layer
   );
+  // Hiring trends from the imported threads, with Explore's resumes.
+  const trends = HiringTrendsService.layer.pipe(
+    Layer.provide(Layer.merge(stores, database))
+  );
   // Pathways' copilot uses every MCP tool, so everything above.
   return Layer.mergeAll(
     Copilot.layer,
@@ -101,5 +106,5 @@ export const appServices = <E>(
     ProductEvents.layer,
     imports,
     webhooks
-  ).pipe(Layer.provideMerge(Layer.merge(accounts, careers)));
+  ).pipe(Layer.provideMerge(Layer.mergeAll(accounts, careers, trends)));
 };

@@ -1,0 +1,78 @@
+import { skillKey } from '@repo/jobs';
+import { Effect, Schema } from 'effect';
+import { SqlClient } from 'effect/sql';
+import type { TrendPost } from './post';
+
+/** The parsed fields trends read; anything else in `parsed` is ignored. */
+const Parsed = Schema.Struct({
+  company: Schema.optional(Schema.NullOr(Schema.String)),
+  remote: Schema.optional(Schema.NullOr(Schema.String)),
+  seniority: Schema.optional(Schema.NullOr(Schema.String)),
+  salaryMin: Schema.optional(Schema.NullOr(Schema.Number)),
+  salaryMax: Schema.optional(Schema.NullOr(Schema.Number)),
+  visa: Schema.optional(Schema.NullOr(Schema.String)),
+  countryCode: Schema.optional(Schema.NullOr(Schema.String)),
+  skills: Schema.optional(
+    Schema.Array(Schema.Struct({ name: Schema.optional(Schema.String) }))
+  ),
+});
+const decodeParsed = Schema.decodeUnknownOption(Parsed);
+
+const Row = Schema.Struct({
+  id: Schema.Number,
+  month: Schema.String,
+  day: Schema.Number,
+  parsed: Schema.Unknown,
+});
+const decodeRows = Schema.decodeUnknownEffect(Schema.Array(Row));
+
+/** Stated pay outside this is a typo or not annual USD: left out. */
+const plausible = (n: number | null | undefined) =>
+  n !== null && n !== undefined && n >= 10_000 && n <= 2_000_000 ? n : null;
+
+const toPost = (row: typeof Row.Type): TrendPost | undefined => {
+  const parsed = decodeParsed(row.parsed);
+  if (parsed._tag === 'None') return undefined;
+  const p = parsed.value;
+  const skills = new Set(
+    (p.skills ?? []).flatMap((s) => (s.name ? [skillKey(s.name)] : []))
+  );
+  skills.delete('');
+  return {
+    id: row.id,
+    month: row.month,
+    day: row.day,
+    company: p.company?.trim() ?? '',
+    remote: p.remote ?? 'unspecified',
+    seniority: p.seniority ?? 'unspecified',
+    salaryMin: plausible(p.salaryMin),
+    salaryMax: plausible(p.salaryMax),
+    visa: p.visa ?? 'unspecified',
+    countryCode: p.countryCode ?? null,
+    skills: [...skills],
+  };
+};
+
+/**
+ * Every parsed job post with its thread's month and day, and how long the
+ * newest thread has been open. A thread's month and start are those of its
+ * first post (whoishiring opens it on the 1st).
+ */
+export const loadPosts = Effect.gen(function* () {
+  const sql = yield* SqlClient.SqlClient;
+  const rows = yield* sql`
+    WITH t AS (
+      SELECT thread_id, min(posted_at) AS opened FROM app.jobs GROUP BY thread_id
+    )
+    SELECT j.id::int AS id,
+           to_char(t.opened AT TIME ZONE 'UTC', 'YYYY-MM') AS month,
+           floor(extract(epoch FROM j.posted_at - t.opened) / 86400)::int AS day,
+           j.parsed
+    FROM app.jobs j JOIN t USING (thread_id)
+    WHERE j.parsed IS NOT NULL`;
+  const [newest] = yield* sql<{ age: number }>`
+    SELECT floor(extract(epoch FROM now() - max(opened)) / 86400)::int AS age
+    FROM (SELECT min(posted_at) AS opened FROM app.jobs GROUP BY thread_id) t`;
+  const posts = (yield* decodeRows(rows)).flatMap((r) => toPost(r) ?? []);
+  return { posts, asOfDay: Number(newest?.age ?? 0) };
+}).pipe(Effect.orDie);

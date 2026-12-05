@@ -10,7 +10,11 @@ export const JobsRoute = createLazyRoute('/_site/jobs')({
   component: () => (
     <JobBoardPage
       board={board.useLoaderData()}
-      links={{ job: paths.job, matches: paths.dashboardJobs }}
+      links={{
+        job: paths.job,
+        matches: paths.dashboardJobs,
+        trends: paths.jobTrends,
+      }}
     />
   ),
 });

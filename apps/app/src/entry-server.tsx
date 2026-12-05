@@ -53,7 +53,7 @@ export const appManifest = (
 export const render = createAppRenderer(devRouterManifest(clientEntry));
 
 /** Rendered per request by the server, never prerendered. */
-export const livePaths = ['/jobs', '/explore'];
+export const livePaths = ['/jobs', '/jobs/trends', '/explore'];
 
 /** Every page to prerender: each static route, blog post and theme. */
 export const paths = [

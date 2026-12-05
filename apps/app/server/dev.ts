@@ -15,6 +15,7 @@ import { render } from '../src/entry-server';
 import { discoveryRoutes, isMcpRequest, sessionless } from './agents';
 import { createExplorePage, explorePath } from './explorePage';
 import { companyPath, createJobPages, jobPath, jobsPath } from './jobPages';
+import { createTrendPages, skillTrendPath, trendsPath } from './trendPages';
 import { createResumeHandler, variantPath } from './resumes';
 import { createSitemaps, liveSitemapPath, sitemapPath } from './sitemaps';
 import { cardPath, createCardHandler } from './cards';
@@ -39,6 +40,7 @@ const mcp = effectWebHandler(
   }
 );
 const jobs = createJobPages(render, services, { memoMap });
+const trends = createTrendPages(render, services, { memoMap });
 const explore = createExplorePage(render, services, { memoMap });
 const timeline = createTimelinePage(render, services, { memoMap });
 const cards = createCardHandler(services, {
@@ -85,6 +87,8 @@ app.get(
 app.get(jobsPath, (c) => jobs.board(c.req.raw));
 app.get(jobPath, (c) => jobs.job(c.req.raw));
 app.get(companyPath, (c) => jobs.company(c.req.raw));
+app.get(trendsPath, (c) => trends.overview(c.req.raw));
+app.get(skillTrendPath, (c) => trends.skill(c.req.raw));
 app.get(explorePath, (c) => explore.fetch(c.req.raw));
 app.get(sitemapPath, () => sitemaps.index());
 app.get(

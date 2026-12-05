@@ -1,0 +1,132 @@
+import { describe, expect, it } from 'vitest';
+import { monthTrends } from './months';
+import { hiringTrends } from './overview';
+import { addMonths, companyKey, payOf, quantile, type TrendPost } from './post';
+import { skillTrend } from './skillTrend';
+import { skillSlug, slugName } from './slug';
+
+let id = 0;
+const post = (month: string, over: Partial<TrendPost> = {}): TrendPost => ({
+  id: ++id,
+  month,
+  day: 0,
+  company: `Co ${id}`,
+  remote: 'onsite',
+  seniority: 'senior',
+  salaryMin: null,
+  salaryMax: null,
+  visa: 'unspecified',
+  countryCode: 'US',
+  skills: [],
+  ...over,
+});
+const many = (n: number, month: string, over: Partial<TrendPost> = {}) =>
+  Array.from({ length: n }, () => post(month, over));
+
+describe('helpers', () => {
+  it('reads pay as the middle of a range, or the one number', () => {
+    expect(
+      payOf(post('2026-01', { salaryMin: 100_000, salaryMax: 140_000 }))
+    ).toBe(120_000);
+    expect(payOf(post('2026-01', { salaryMax: 90_000 }))).toBe(90_000);
+    expect(payOf(post('2026-01'))).toBeNull();
+  });
+
+  it('moves months across years, and compares companies loosely', () => {
+    expect(addMonths('2026-01', -12)).toBe('2025-01');
+    expect(addMonths('2025-12', 1)).toBe('2026-01');
+    expect(companyKey('Acme, Inc.')).toBe(companyKey('ACME'));
+    expect(quantile([10, 20, 30, 40], 0.5)).toBe(25);
+  });
+
+  it('turns skills into paths and back', () => {
+    expect(skillSlug('machine learning')).toBe('machine-learning');
+    expect(slugName(skillSlug('c++'))).toBe('c++');
+  });
+});
+
+describe('monthTrends', () => {
+  it('counts each thread, its early posts, gaps and new companies', () => {
+    const posts = [
+      ...[
+        '2025-01',
+        '2025-02',
+        '2025-03',
+        '2025-04',
+        '2025-05',
+        '2025-06',
+      ].flatMap((m) => [post(m, { company: 'Old' })]),
+      post('2025-08', { company: 'Old', day: 1 }),
+      post('2025-08', { company: 'New', day: 9, remote: 'remote_global' }),
+    ];
+    const { months, gaps } = monthTrends(posts, 5);
+    expect(gaps).toEqual(['2025-07']);
+    const august = months.find((m) => m.month === '2025-08');
+    expect(august).toMatchObject({
+      posts: 2,
+      early: 1,
+      companies: 2,
+      newCompanies: 1,
+      remote: { onsite: 1, anywhere: 1 },
+    });
+    // Early months can't tell new companies from old.
+    expect(months[0]?.newCompanies).toBeNull();
+    // The newest thread, open five days, is still in progress.
+    expect(august?.complete).toBe(false);
+  });
+});
+
+describe('hiringTrends', () => {
+  const months = [
+    '2025-01',
+    '2025-02',
+    '2025-03',
+    '2026-01',
+    '2026-02',
+    '2026-03',
+  ];
+  const posts = months.flatMap((m) => {
+    const recent = m.startsWith('2026');
+    return [
+      ...many(10, m, { skills: recent ? ['rust'] : ['perl'] }),
+      ...many(10, m, {
+        skills: ['python'],
+        salaryMin: recent ? 150_000 : 100_000,
+        salaryMax: recent ? 170_000 : 120_000,
+      }),
+    ];
+  });
+  const trends = hiringTrends(posts, 40, new Date('2026-04-10'));
+
+  it('describes the last three complete months against a year before', () => {
+    expect(trends.window).toEqual({
+      from: '2026-01',
+      to: '2026-03',
+      posts: 60,
+    });
+    expect(trends.rising.map((s) => s.key)).toEqual(['rust']);
+    expect(trends.falling.map((s) => s.key)).toEqual(['perl']);
+    const python = trends.skills.find((s) => s.key === 'python');
+    expect(python).toMatchObject({ share: 0.5, before: 0.5, posts: 30 });
+  });
+
+  it('gives pay by level from the last six complete months', () => {
+    expect(trends.pay).toEqual([
+      {
+        seniority: 'senior',
+        median: 135_000,
+        p25: 110_000,
+        p75: 160_000,
+        n: 60,
+      },
+    ]);
+  });
+
+  it('has a page for a skill with enough posts, and none for one without', () => {
+    const rust = skillTrend(posts, 'rust', 40, 7);
+    expect(rust?.current).toMatchObject({ posts: 30, share: 0.5, before: 0 });
+    expect(rust?.resumes).toBe(7);
+    expect(rust?.months.find((m) => m.month === '2025-01')?.posts).toBe(0);
+    expect(skillTrend(posts, 'cobol', 40, 0)).toBeUndefined();
+  });
+});

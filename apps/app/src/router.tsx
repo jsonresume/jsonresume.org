@@ -44,6 +44,7 @@ import { emailSettingsRoute } from './routes/emails';
 import { jobEmailStopRoute } from './routes/jobEmail';
 import { exploreRoute } from './routes/explore';
 import { companyRoute, jobRoute, jobsRoute } from './routes/jobs';
+import { skillTrendRoute, trendsRoute } from './routes/trends';
 import {
   exampleRoute,
   examplesRoute,
@@ -83,6 +84,8 @@ export const routeTree = rootRoute.addChildren([
     jobsRoute,
     jobRoute,
     companyRoute,
+    trendsRoute,
+    skillTrendRoute,
     exploreRoute,
     privacyRoute,
     resumeSpecRoute,

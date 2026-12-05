@@ -79,6 +79,7 @@ package over growing an app.
 | `@repo/timeline`          | A resume as a timeline for `/@username/timeline` (`/ui`: the page).                                                                           |
 | `@repo/images`            | Other sites' images (avatars, photos) resized and cached by our server at `/_img/<width>/<source>.webp`; `proxiedImage()` builds the path.    |
 | `@repo/posthog`           | Product analytics in PostHog, cookie-free: the browser client, server-side events under the account id, the `/ingest` proxy.                  |
+| `@repo/hiring-trends`     | Hiring trends from "Who is hiring?": posts, remote work, skills and pay by month, a page per skill (`/ui`: /jobs/trends).                     |
 | `@repo/job-digest`        | The weekly jobs email (opt-in): new apply and stretch jobs from the dashboard's decisions, the one-click stop, the Monday timer's run.        |
 | `@repo/resume-report`     | The monthly resume report email: who read your resume in the last 30 days and from where, sent early each month when someone did.             |
 | `@repo/contributors`      | Everyone who has contributed to JSON Resume, with every credit linked: the /contributors page, `list_contributors`, the weekly collector.     |
