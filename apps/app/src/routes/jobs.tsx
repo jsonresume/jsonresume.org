@@ -1,4 +1,4 @@
-import { pageHead, paths } from '@repo/site';
+import { jobPosting, pageHead, paths } from '@repo/site';
 import { createRoute, notFound, redirect } from '@tanstack/react-router';
 import { siteRoute } from './root';
 
@@ -38,11 +38,14 @@ export const jobRoute = createRoute({
   head: ({ loaderData: job }) => {
     if (!job) return {};
     const title = job.company ? `${job.title} at ${job.company}` : job.title;
+    // For Google's job search, when the posting can be complete.
+    const posting = jobPosting(job);
     return pageHead({
       title,
       description: job.summary || `${title}.`,
       path: paths.job(job.id),
       parents: [{ name: 'Jobs', path: paths.jobs }],
+      jsonLd: posting ? [posting] : [],
     });
   },
 }).lazy(() => import('./jobs.lazy').then((m) => m.JobRoute));
