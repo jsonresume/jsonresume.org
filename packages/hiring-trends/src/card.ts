@@ -112,9 +112,9 @@ export function skillCardHtml(
       label: 'median stated pay',
       note: `${pay.n} posts, last 12 months`,
     });
-  const months = through
-    ? trend.months.filter((m) => m.month <= through)
-    : trend.months;
+  const months = trend.months.filter((m) =>
+    through ? m.month <= through : m.complete
+  );
   const withSeekers = months.every((m) => m.seekers !== null);
   return cardHtml({
     title: `${trend.name} jobs on Hacker News`,

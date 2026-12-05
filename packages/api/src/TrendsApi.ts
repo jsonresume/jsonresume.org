@@ -141,6 +141,8 @@ export const SkillTrend = Schema.Struct({
       share: Schema.Number,
       /** Share of the month's seekers listing it, when imported. */
       seekers: Schema.NullOr(Schema.Number),
+      /** False for the newest thread, still taking posts. */
+      complete: Schema.Boolean,
     })
   ),
   window: TrendWindow,

@@ -304,5 +304,16 @@ describe('skillCardHtml', () => {
     expect(html).toContain('<b>$160k</b><span>median stated pay</span>');
     expect(html).toContain('March 2025 to March 2026');
     expect(html).toContain('jsonresume.org/jobs/trends/rust');
+    // The thread in progress (April, 3 days in) is marked, and left off
+    // the card's chart without being told the month.
+    expect(rust.months.map((m) => m.complete)).toEqual([
+      true,
+      true,
+      true,
+      false,
+    ]);
+    expect(skillCardHtml(rust, '/jobs/trends/rust')).toContain(
+      'March 2025 to March 2026'
+    );
   });
 });
