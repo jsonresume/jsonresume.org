@@ -33,6 +33,8 @@ export const SKILL_ALIASES: Readonly<Record<string, ReadonlyArray<string>>> = {
   'Next.js': ['nextjs', 'next.js', 'next'],
   Vue: ['vue', 'vue.js', 'vuejs'],
   Angular: ['angular'],
+  // Angular's first version (2010–2021): another framework, its own skill.
+  AngularJS: ['angular.js', 'angularjs', 'angular 1'],
   Express: ['express', 'express.js', 'expressjs'],
   'D3.js': ['d3', 'd3.js'],
   'Ruby on Rails': ['ruby on rails', 'rails', 'ror'],

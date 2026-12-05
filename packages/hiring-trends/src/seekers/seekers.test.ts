@@ -42,6 +42,21 @@ describe('seekerFacts', () => {
       skillsOf('Go, Rust; Kubernetes | worked on payments at a large fintech')
     ).toEqual(['go', 'rust', 'kubernetes']);
   });
+
+  it('splits known skills named together, and drops a closing "etc."', () => {
+    expect(
+      skillsOf('HTML/CSS, C/C++, CI/CD, TCP/IP, JavaScript / TypeScript, etc.')
+    ).toEqual([
+      'html',
+      'css',
+      'c',
+      'cpp',
+      'ci-cd',
+      'tcp/ip',
+      'javascript',
+      'typescript',
+    ]);
+  });
 });
 
 describe('countryOf', () => {

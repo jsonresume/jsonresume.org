@@ -1,4 +1,4 @@
-import { skillKey } from '@repo/jobs';
+import { isKnownSkill, skillKey } from '@repo/jobs';
 import { countryOf } from './countries';
 
 /**
@@ -59,6 +59,32 @@ const yesNo = (value: string | undefined): SeekerFacts['remote'] => {
   return 'unspecified';
 };
 
+/** Words closing a list rather than naming a skill ("Go, Rust, etc."). */
+const FILLER = new Set([
+  'etc',
+  'etc.',
+  'and more',
+  'more',
+  'others',
+  'and others',
+  'many more',
+  'misc',
+  'various',
+  '...',
+]);
+
+/**
+ * A name's keys: "HTML/CSS" is HTML and CSS when both are known skills,
+ * while "CI/CD" (a known skill) and "TCP/IP" (parts not known) stay whole.
+ */
+const keysOf = (name: string): string[] => {
+  const key = skillKey(name);
+  if (!key || FILLER.has(key)) return [];
+  if (isKnownSkill(key) || !name.includes('/')) return [key];
+  const parts = name.split('/').map((part) => skillKey(part.trim()));
+  return parts.length > 1 && parts.every(isKnownSkill) ? parts : [key];
+};
+
 /** "TypeScript, React (5y); Go / gRPC" → keys, at most 60. */
 export const skillsOf = (value: string) => {
   const keys = new Set<string>();
@@ -66,8 +92,7 @@ export const skillsOf = (value: string) => {
     const name = raw.replace(/\(.*?\)/g, '').trim();
     // A sentence rather than a skill ("worked on payments at a fintech").
     if (!name || name.length > 40 || name.split(/\s+/).length > 4) continue;
-    const key = skillKey(name);
-    if (key) keys.add(key);
+    for (const key of keysOf(name)) keys.add(key);
     if (keys.size >= 60) break;
   }
   return [...keys];
