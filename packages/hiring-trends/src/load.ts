@@ -1,6 +1,7 @@
 import { skillKey } from '@repo/jobs';
 import { Effect, Schema } from 'effect';
 import { SqlClient } from 'effect/sql';
+import { spellingCounter } from './names';
 import type { TrendPost } from './post';
 
 /** The parsed fields trends read; anything else in `parsed` is ignored. */
@@ -37,13 +38,20 @@ export const CURRENT_PARSER = new Date('2026-10-25T00:00:00Z');
 const plausible = (n: number | null | undefined) =>
   n !== null && n !== undefined && n >= 10_000 && n <= 2_000_000 ? n : null;
 
-const toPost = (row: typeof Row.Type): TrendPost | undefined => {
+const toPost = (
+  row: typeof Row.Type,
+  spellings: ReturnType<typeof spellingCounter>
+): TrendPost | undefined => {
   const parsed = decodeParsed(row.parsed);
   if (parsed._tag === 'None') return undefined;
   const p = parsed.value;
-  const skills = new Set(
-    (p.skills ?? []).flatMap((s) => (s.name ? [skillKey(s.name)] : []))
-  );
+  const skills = new Set<string>();
+  for (const { name } of p.skills ?? []) {
+    if (!name) continue;
+    const key = skillKey(name);
+    skills.add(key);
+    spellings.add(key, name);
+  }
   skills.delete('');
   return {
     id: row.id,
@@ -80,8 +88,15 @@ export const loadPosts = Effect.gen(function* () {
   const [newest] = yield* sql<{ age: number }>`
     SELECT floor(extract(epoch FROM now() - max(opened)) / 86400)::int AS age
     FROM (SELECT min(posted_at) AS opened FROM app.jobs GROUP BY thread_id) t`;
-  const posts = (yield* decodeRows(rows)).flatMap((r) => toPost(r) ?? []);
-  return { posts, asOfDay: Number(newest?.age ?? 0) };
+  const spellings = spellingCounter();
+  const posts = (yield* decodeRows(rows)).flatMap(
+    (r) => toPost(r, spellings) ?? []
+  );
+  return {
+    posts,
+    asOfDay: Number(newest?.age ?? 0),
+    names: spellings.names(),
+  };
 }).pipe(Effect.orDie);
 
 const SeekerRow = Schema.Struct({

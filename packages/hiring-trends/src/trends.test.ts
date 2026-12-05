@@ -3,6 +3,7 @@ import { monthTrends } from './months';
 import { hiringTrends } from './overview';
 import { addMonths, companyKey, payOf, quantile, type TrendPost } from './post';
 import { skillTrend } from './skillTrend';
+import { namedTrends, spellingCounter } from './names';
 import { skillSlug, slugName } from './slug';
 
 let id = 0;
@@ -128,5 +129,23 @@ describe('hiringTrends', () => {
     expect(rust?.resumes).toBe(7);
     expect(rust?.months.find((m) => m.month === '2025-01')?.posts).toBe(0);
     expect(skillTrend(posts, 'cobol', 40, 0)).toBeUndefined();
+  });
+});
+
+describe('skill names', () => {
+  it('shows a skill the alias list lacks as posts usually spell it', () => {
+    const spellings = spellingCounter();
+    for (const written of ['AI tools', 'AI tools', 'ai tools', 'TypeScript'])
+      spellings.add(written.toLowerCase(), written);
+    const names = spellings.names();
+    expect(names.get('ai tools')).toBe('AI tools');
+    // Known skills keep the alias list's own name.
+    expect(names.has('typescript')).toBe(false);
+    const trends = hiringTrends(
+      many(10, '2026-01', { skills: ['ai tools'] }),
+      40,
+      new Date('2026-03-10')
+    );
+    expect(namedTrends(trends, names).skills[0]?.name).toBe('AI tools');
   });
 });
