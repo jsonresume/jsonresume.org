@@ -10,6 +10,7 @@ import {
 } from '@jsonresume/ui';
 import type { HiringTrends, MonthTrend } from '@repo/api';
 import { addMonths } from '../post';
+import { trendsSummary } from '../summary';
 import { monthLabel, monthOfDate, percent, stated, usd } from './format';
 import { History, PostsChart, WhereChart } from './MonthCharts';
 import { perJobText, Supply } from './Supply';
@@ -58,6 +59,7 @@ export function TrendsPage({
   const yearAgo =
     latest && complete.find((m) => m.month === addMonths(latest.month, -12));
   const total = trends.months.reduce((sum, m) => sum + m.posts, 0);
+  const summary = trendsSummary(trends);
   return (
     <Section spacing="lg">
       <Container size="wide">
@@ -75,6 +77,9 @@ export function TrendsPage({
               hiring?” since {monthLabel(trends.firstMonth)}, each read by AI
               for its role, pay, place and skills. Updated hourly.
             </p>
+            {summary.length > 0 && (
+              <p className={s.summary}>{summary.join(' ')}</p>
+            )}
           </header>
           {latest && (
             <section className={s.section} aria-labelledby="latest">

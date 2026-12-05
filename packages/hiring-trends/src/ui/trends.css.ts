@@ -19,6 +19,13 @@ export const lede = style({
   fontSize: font.size.md,
 });
 
+export const summary = style({
+  margin: 0,
+  color: color.text.strong,
+  fontSize: font.size.md,
+  lineHeight: 1.6,
+});
+
 export const stats = style({
   display: 'grid',
   gap: space[4],

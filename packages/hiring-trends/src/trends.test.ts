@@ -6,6 +6,7 @@ import { skillTrend } from './skillTrend';
 import { resumeSkillNames, skillsMarket } from './market';
 import { namedTrends, spellingCounter } from './names';
 import { skillSlug, slugName } from './slug';
+import { trendsSummary } from './summary';
 
 let id = 0;
 const post = (month: string, over: Partial<TrendPost> = {}): TrendPost => ({
@@ -217,5 +218,52 @@ describe('skillsMarket', () => {
       ['rust', 30, 1, 0, null, 160_000, true],
       ['cobol', 0, 0, 0, null, null, false],
     ]);
+  });
+});
+
+describe('trendsSummary', () => {
+  it('says the last complete month in numbers, against a year before', () => {
+    const months = [
+      '2025-01',
+      '2025-02',
+      '2025-03',
+      '2026-01',
+      '2026-02',
+      '2026-03',
+    ];
+    const posts = months.flatMap((m) =>
+      many(m.startsWith('2026') ? 20 : 40, m, {
+        remote: 'remote_global',
+        skills: m.startsWith('2026') ? ['rust'] : ['perl'],
+        salaryMin: 150_000,
+        salaryMax: 170_000,
+      })
+    );
+    const seekers = Array.from({ length: 50 }, () => ({
+      month: '2026-03',
+      skills: [],
+      remote: 'yes',
+      relocate: 'no',
+      country: null,
+    }));
+    const text = trendsSummary(
+      hiringTrends(posts, 40, new Date('2026-04-10'), seekers)
+    );
+    expect(text[0]).toBe(
+      'March 2026: 20 job posts from 20 companies, down 50% on March 2025.'
+    );
+    expect(text[1]).toBe(
+      '50 people posted that they were looking for work: 2.5 for every job post.'
+    );
+    expect(text[2]).toBe(
+      '100% of the jobs that say where they are can be done remotely, 100% from anywhere.'
+    );
+    expect(text[3]).toBe(
+      'Rust is asked for most (100% of posts), up from 0% a year before.'
+    );
+    expect(text[4]).toBe(
+      'Senior roles that state pay offer $160k a year at the median.'
+    );
+    expect(trendsSummary(hiringTrends([], 0, new Date()))).toEqual([]);
   });
 });
