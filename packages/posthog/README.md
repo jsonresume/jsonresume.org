@@ -44,6 +44,7 @@ Browser events (`track` from `@repo/posthog/browser`):
 | `start_step`, `start_import_result`, `start_save_clicked` | `/start` | `step`, `kind` (`file`, `text`, or `json`: a resume.json read in the browser, no import), `ok`, `reason`, `shrunk` (a large photo scaled down first), `theme` |
 | `start_file_refused`, `start_file_cancelled` | `/start` | `reason` (`type` or `size`), `ext` (the extension, never the name) |
 | `sign_in_failed`        | `/signin`                                   | `reason` (no-account, github, password, or the error) |
+| `sign_up_from_sign_in`  | `/signin`                                   | none: Create an account with the email that had none |
 | `sign_up_failed`        | `/signup`                                   | `reason`                |
 | `explore_searched`      | `/explore`                                  | `terms`, `total`, `page`, `skills` (the words, only when all are popular skills) |
 | `explore_result_opened` | a result on `/explore`                      | `rank`, `page`, `terms`, `skills` |
