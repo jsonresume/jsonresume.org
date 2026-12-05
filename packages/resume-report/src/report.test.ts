@@ -203,6 +203,10 @@ describe('runReports', () => {
       'You sign in with GitHub (as cat) or this email address.'
     );
     expect(email).toContain('You sign in with this email address.');
+    // Only GitHub-only accounts' links tell the sign-in page.
+    expect(github).toContain('https://jsonresume.org/dashboard?via=github');
+    expect(both).not.toContain('via=github');
+    expect(email).not.toContain('via=github');
   });
 
   it('keeps to the daily cap, and sends nothing when not due', async () => {

@@ -130,7 +130,13 @@ export function reportEmail(
       ...(who.signIn ? [signInLine(who.signIn)] : []),
     ],
     stats: figures,
-    action: { label: 'See all your numbers', url: `${site}/dashboard` },
+    action: {
+      label: 'See all your numbers',
+      // GitHub-only accounts: the sign-in page, if it's shown, says so.
+      url: `${site}/dashboard${
+        who.signIn?.github && !who.signIn.password ? '?via=github' : ''
+      }`,
+    },
     ...(gone
       ? {
           items: [

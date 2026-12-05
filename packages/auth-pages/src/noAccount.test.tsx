@@ -102,6 +102,13 @@ describe('a wrong password', () => {
     expect(track).toHaveBeenCalledWith('sign_in_reset_sent', { ok: true });
   });
 
+  it('names GitHub when an email for a GitHub-only account brought them', () => {
+    render(<SignInPage signUpLink={null} next="/dashboard?via=github" />);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Your account signs in with GitHub: use Continue with GitHub.'
+    );
+  });
+
   it('says the email is confirmed when the confirm link brought them', () => {
     render(<SignInPage signUpLink={null} next="/dashboard?verified=1" />);
     expect(screen.getByRole('status')).toHaveTextContent(

@@ -54,6 +54,8 @@ function SignInForm({
   // The confirm link opened where they aren't signed in (another device):
   // the dashboard sends them here with it as next.
   const confirmed = /[?&]verified=1\b/.test(next ?? '');
+  // An email's link for an account that only signs in with GitHub.
+  const viaGithub = /[?&]via=github\b/.test(next ?? '');
   // The page is prerendered without ?error=: show it once hydrated, so the
   // first render matches that HTML.
   const githubError =
@@ -95,9 +97,9 @@ function SignInForm({
         </>
       }
     >
-      {confirmed && !message ? (
+      {(confirmed || viaGithub) && !message ? (
         <Text size="sm" role="status">
-          {copy.confirmed}
+          {confirmed ? copy.confirmed : copy.viaGithub}
         </Text>
       ) : null}
       <ErrorNote message={message ?? githubError} />
