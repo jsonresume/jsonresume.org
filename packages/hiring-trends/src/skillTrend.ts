@@ -70,7 +70,7 @@ export function skillTrend(
   return {
     key,
     name: skillName(key),
-    months: months.map(({ month }) => {
+    months: months.map(({ month, complete }) => {
       const n = mine.get(month)?.length ?? 0;
       const total = all.get(month)?.length ?? 0;
       const offered = perMonth.get(month);
@@ -82,6 +82,7 @@ export function skillTrend(
           offered === undefined
             ? null
             : (seekersListing.get(month) ?? 0) / Math.max(offered, 1),
+        complete,
       };
     }),
     window: {

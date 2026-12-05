@@ -113,15 +113,18 @@ export function SkillPage({
             <TimeSeriesChart
               title={`Posts asking for ${trend.name}`}
               summary={`The share of each month's job posts that ask for ${trend.name}, and of people seeking work who list it.`}
-              data={trend.months.map((m) => ({
-                date: `${m.month}-01`,
-                values: {
-                  share: Math.round(m.share * 1000) / 10,
-                  ...(m.seekers !== null
-                    ? { seekers: Math.round(m.seekers * 1000) / 10 }
-                    : {}),
-                },
-              }))}
+              // The thread in progress is left off: its share is noise.
+              data={trend.months
+                .filter((m) => m.complete)
+                .map((m) => ({
+                  date: `${m.month}-01`,
+                  values: {
+                    share: Math.round(m.share * 1000) / 10,
+                    ...(m.seekers !== null
+                      ? { seekers: Math.round(m.seekers * 1000) / 10 }
+                      : {}),
+                  },
+                }))}
               series={[
                 { key: 'share', label: 'Of job posts' },
                 {
