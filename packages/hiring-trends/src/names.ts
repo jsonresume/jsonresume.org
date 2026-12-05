@@ -61,6 +61,13 @@ export const namedTrends = (
       rising: trends.seekersSince.rising.map(r<SeekerShift>),
       falling: trends.seekersSince.falling.map(r<SeekerShift>),
     },
+    industries: trends.industries && {
+      ...trends.industries,
+      industries: trends.industries.industries.map((industry) => ({
+        ...industry,
+        skills: industry.skills.map(r),
+      })),
+    },
   };
 };
 

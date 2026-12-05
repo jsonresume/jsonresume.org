@@ -1,4 +1,4 @@
-import type { RemoteMix } from '@repo/api';
+import type { RemoteMix, Sector } from '@repo/api';
 
 /** One job post as the trends read it: parsed facts, no text. */
 export interface TrendPost {
@@ -18,6 +18,8 @@ export interface TrendPost {
   countryCode: string | null;
   /** Skill keys (skillKey), each once. */
   skills: ReadonlyArray<string>;
+  /** What the company works on; absent until the post's facts are read. */
+  sectors?: ReadonlyArray<Sector>;
 }
 
 /** The middle of the stated range, or the one number stated. */

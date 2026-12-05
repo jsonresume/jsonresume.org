@@ -1,0 +1,115 @@
+// @vitest-environment jsdom
+import '@testing-library/jest-dom/vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { industries } from './industries';
+import { hiringTrends } from './overview';
+import type { TrendPost } from './post';
+import { Industries } from './ui/Industries';
+
+afterEach(cleanup);
+
+let id = 0;
+const post = (month: string, over: Partial<TrendPost> = {}): TrendPost => ({
+  id: ++id,
+  month,
+  day: 0,
+  company: `Co ${id}`,
+  remote: 'onsite',
+  seniority: 'senior',
+  salaryMin: null,
+  salaryMax: null,
+  visa: 'unspecified',
+  countryCode: 'US',
+  skills: [],
+  ...over,
+});
+const many = (n: number, month: string, over: Partial<TrendPost> = {}) =>
+  Array.from({ length: n }, () => post(month, over));
+
+const ai = { sectors: ['ai_ml' as const], skills: ['python', 'pytorch'] };
+const both = { sectors: ['ai_ml' as const, 'healthcare' as const] };
+
+describe('industries', () => {
+  const posts = [
+    // September: no facts read yet, so it isn't counted.
+    ...many(40, '2026-09', { sectors: undefined }),
+    ...many(20, '2026-10', {
+      ...ai,
+      remote: 'remote_global',
+      salaryMin: 150_000,
+      salaryMax: 170_000,
+    }),
+    ...many(10, '2026-10', { ...both, remote: 'onsite' }),
+    ...many(5, '2026-11', { sectors: ['fintech'], remote: 'hybrid' }),
+    ...many(3, '2026-11', { sectors: ['gaming'] }),
+    // Says nothing about the company: not in the base.
+    ...many(2, '2026-11', { sectors: [] }),
+  ];
+  const read = industries(posts, ['2026-09', '2026-10', '2026-11'], (k) =>
+    ['python'].includes(k)
+  );
+
+  it('counts only months read for it, of posts that say', () => {
+    expect(read?.from).toBe('2026-10');
+    expect(read?.to).toBe('2026-11');
+    expect(read?.posts).toBe(38);
+  });
+
+  it('gives each industry its share, remote share, pay and skills', () => {
+    const [first, second, third] = read?.industries ?? [];
+    expect(first).toMatchObject({
+      key: 'ai_ml',
+      name: 'AI and machine learning',
+      posts: 30,
+      share: 30 / 38,
+      remote: 20 / 30,
+      payMedian: 160_000,
+    });
+    expect(first?.skills.slice(0, 2)).toEqual([
+      { key: 'python', name: 'Python', tracked: true },
+      { key: 'pytorch', name: 'PyTorch', tracked: false },
+    ]);
+    expect(second).toMatchObject({ key: 'healthcare', posts: 10, remote: 0 });
+    expect(second?.payMedian).toBeNull();
+    expect(third).toMatchObject({ key: 'fintech', posts: 5 });
+    // Under five posts: left out.
+    expect(read?.industries.map((i) => i.key)).not.toContain('gaming');
+  });
+
+  it('is null until a month has been read', () => {
+    expect(
+      industries(
+        many(10, '2026-09', { sectors: undefined }),
+        ['2026-09'],
+        () => false
+      )
+    ).toBeNull();
+  });
+});
+
+describe('Industries section', () => {
+  it('names the biggest industries and the most and least remote', () => {
+    const months = ['2026-10', '2026-11', '2026-12'];
+    const posts = months.flatMap((m) => [
+      ...many(20, m, { sectors: ['developer_tools'], remote: 'remote_global' }),
+      ...many(20, m, { sectors: ['hardware_robotics'], remote: 'onsite' }),
+    ]);
+    render(<Industries trends={hiringTrends(posts, 5, new Date())} />);
+    expect(
+      screen.getByRole('heading', { name: 'Who’s hiring, by industry' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /Of the 80 posts from Oct 2026 to Nov 2026 .* Developer tools, 50%; Hardware and robotics, 50%\. Most remote: Developer tools, 100% .* Least: Hardware and robotics, 0%\./
+      )
+    ).toBeInTheDocument();
+  });
+
+  it('shows nothing before any month is read', () => {
+    const { container } = render(
+      <Industries trends={hiringTrends(many(30, '2026-10'), 5, new Date())} />
+    );
+    expect(container).toBeEmptyDOMElement();
+  });
+});
