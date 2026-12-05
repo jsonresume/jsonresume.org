@@ -62,14 +62,14 @@ export const jobTools: ReadonlyArray<McpToolInfo> = [
     name: 'get_hiring_trends',
     group: 'jobs',
     description:
-      'The Hacker News hiring market from every imported “Who is hiring?” thread (December 2023 on), as on jsonresume.org/jobs/trends: posts and companies per month (with `early`, the posts by the day the newest thread has reached, to compare a month in progress), new companies, where the work is (on-site, hybrid, remote within a region, remote anywhere), stated pay and visa sponsorship per month; for the last three complete months, the skills asked for most and those rising and falling against a year before; stated pay by level; and the countries posts name. Shares are 0 to 1; pay is annual USD, the middle of each stated range.',
+      'The Hacker News hiring market from every imported “Who is hiring?” thread (December 2023 on), as on jsonresume.org/jobs/trends: posts and companies per month (with `early`, the posts by the day the newest thread has reached, to compare a month in progress), new companies, where the work is (on-site, hybrid, remote within a region, remote anywhere), stated pay and visa sponsorship per month; for the last three complete months, the skills asked for most and those rising and falling against a year before; stated pay by level; the countries posts name; and supply against demand: for each skill, people listing it in “Who wants to be hired?” per job post asking for it (`supply`, most contested first; `seekers` per month). Shares are 0 to 1; pay is annual USD, the middle of each stated range.',
     writes: false,
   },
   {
     name: 'get_skill_trend',
     group: 'jobs',
     description:
-      'One skill across the “Who is hiring?” threads, as on jsonresume.org/jobs/trends/<skill>: its share of posts each month and against a year before, stated pay for it against all posts (last 12 months), remote mix, levels, the skills asked for with it, the companies asking for it now, and how many public resumes on jsonresume.org list it.',
+      'One skill across the “Who is hiring?” threads, as on jsonresume.org/jobs/trends/<skill>: its share of posts each month and against a year before, stated pay for it against all posts (last 12 months), remote mix, levels, the skills asked for with it, the companies asking for it now, how many people seeking work list it (and per job post asking), and how many public resumes on jsonresume.org list it.',
     writes: false,
   },
 ];

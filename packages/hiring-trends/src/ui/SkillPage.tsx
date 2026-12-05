@@ -19,6 +19,7 @@ import {
   stated,
   usd,
 } from './format';
+import { perJobText } from './Supply';
 import * as s from './trends.css';
 
 export interface SkillLinks {
@@ -91,6 +92,13 @@ export function SkillPage({
                 trend.remote.anywhere / remoteBase
               )} from anywhere`}
             />
+            {trend.supply && (
+              <StatTile
+                label="People seeking work"
+                value={trend.supply.seekers}
+                note={perJobText(trend.supply.perJob)}
+              />
+            )}
             <StatTile
               label="Resumes on JSON Resume"
               value={trend.resumes.toLocaleString('en')}
@@ -103,12 +111,24 @@ export function SkillPage({
             </Heading>
             <TimeSeriesChart
               title={`Posts asking for ${trend.name}`}
-              summary={`The share of each month's job posts that ask for ${trend.name}.`}
+              summary={`The share of each month's job posts that ask for ${trend.name}, and of people seeking work who list it.`}
               data={trend.months.map((m) => ({
                 date: `${m.month}-01`,
-                values: { share: Math.round(m.share * 1000) / 10 },
+                values: {
+                  share: Math.round(m.share * 1000) / 10,
+                  ...(m.seekers !== null
+                    ? { seekers: Math.round(m.seekers * 1000) / 10 }
+                    : {}),
+                },
               }))}
-              series={[{ key: 'share', label: 'Of posts' }]}
+              series={[
+                { key: 'share', label: 'Of job posts' },
+                {
+                  key: 'seekers',
+                  label: 'Of people seeking work',
+                  mark: 'line',
+                },
+              ]}
               formatValue={(v) => `${v}%`}
               formatDate={monthOfDate}
             />

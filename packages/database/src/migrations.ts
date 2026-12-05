@@ -5,6 +5,7 @@ import { emailMigrations } from './emailMigrations';
 import { importMigrations } from './importMigrations';
 import { pageMigrations } from './pageMigrations';
 import { laterMigrations } from './laterMigrations';
+import { trendMigrations } from './trendMigrations';
 import { viewMigrations } from './viewMigrations';
 
 /**
@@ -438,4 +439,5 @@ export const migrations: Record<
   ...emailMigrations,
   ...pageMigrations,
   ...viewMigrations,
+  ...trendMigrations,
 };

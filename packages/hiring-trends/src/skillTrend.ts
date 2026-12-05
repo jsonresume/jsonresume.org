@@ -5,6 +5,12 @@ import { byMonth, monthTrends, recentMonths } from './months';
 import { WINDOW_MONTHS } from './overview';
 import { companyKey, payOf, payStats, remoteMix, type TrendPost } from './post';
 import { skillShares, yearBefore } from './skills';
+import {
+  seekerMonths,
+  seekerSkillCounts,
+  supplyOf,
+  type SeekerPost,
+} from './supply';
 
 /** Fewer posts than this in every thread together: no page for the skill. */
 export const MIN_POSTS = 15;
@@ -18,11 +24,13 @@ export function skillTrend(
   posts: ReadonlyArray<TrendPost>,
   key: string,
   asOfDay: number,
-  resumes: number
+  resumes: number,
+  seekers: ReadonlyArray<SeekerPost> = []
 ): SkillTrend | undefined {
   const asking = posts.filter((p) => p.skills.includes(key));
   if (asking.length < MIN_POSTS) return undefined;
-  const { months } = monthTrends(posts, asOfDay);
+  const perMonth = seekerMonths(seekers);
+  const { months } = monthTrends(posts, asOfDay, perMonth);
   const all = byMonth(posts);
   const mine = byMonth(asking);
   const window = recentMonths(months, WINDOW_MONTHS);
@@ -43,6 +51,11 @@ export function skillTrend(
     share: 0,
     before: null,
   };
+  const seekersListing = new Map<string, number>();
+  for (const s of seekers)
+    if (s.skills.includes(key))
+      seekersListing.set(s.month, (seekersListing.get(s.month) ?? 0) + 1);
+  const seekersInWindow = seekers.filter((s) => inWindow.has(s.month));
   const payWindow = new Set(recentMonths(months, PAY_MONTHS));
   const companies = new Map<string, { name: string; posts: number }>();
   for (const p of mineNow) {
@@ -60,7 +73,16 @@ export function skillTrend(
     months: months.map(({ month }) => {
       const n = mine.get(month)?.length ?? 0;
       const total = all.get(month)?.length ?? 0;
-      return { month, posts: n, share: total > 0 ? n / total : 0 };
+      const offered = perMonth.get(month);
+      return {
+        month,
+        posts: n,
+        share: total > 0 ? n / total : 0,
+        seekers:
+          offered === undefined
+            ? null
+            : (seekersListing.get(month) ?? 0) / Math.max(offered, 1),
+      };
     }),
     window: {
       from: window[0] ?? '',
@@ -68,6 +90,10 @@ export function skillTrend(
       posts: now.length,
     },
     current,
+    supply:
+      seekersInWindow.length > 0
+        ? supplyOf(key, mineNow.length, seekerSkillCounts(seekersInWindow))
+        : null,
     pay: payStats(pays(asking.filter((p) => payWindow.has(p.month)))),
     allPay: payStats(pays(posts.filter((p) => payWindow.has(p.month)))),
     remote: remoteMix(asking),

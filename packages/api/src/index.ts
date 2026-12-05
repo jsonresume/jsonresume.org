@@ -167,6 +167,7 @@ export {
   RemoteMix,
   SkillNotTracked,
   SkillShare,
+  SkillSupply,
   SkillTrend,
   TrendsApi,
 } from './TrendsApi';

@@ -4,6 +4,7 @@ import { Schema } from 'effect';
 import { monthTrends, recentMonths } from './months';
 import { payOf, payStats, type TrendPost } from './post';
 import { movers, skillShares, yearBefore } from './skills';
+import { seekerMonths, skillSupply, type SeekerPost } from './supply';
 
 const isSeniority = Schema.is(Seniority);
 /** The figures below describe this many recent complete months. */
@@ -51,9 +52,10 @@ const places = (posts: ReadonlyArray<TrendPost>) => {
 export function hiringTrends(
   posts: ReadonlyArray<TrendPost>,
   asOfDay: number,
-  now: Date
+  now: Date,
+  seekers: ReadonlyArray<SeekerPost> = []
 ): HiringTrends {
-  const { months, gaps } = monthTrends(posts, asOfDay);
+  const { months, gaps } = monthTrends(posts, asOfDay, seekerMonths(seekers));
   const window = recentMonths(months, WINDOW_MONTHS);
   const present = new Set(months.map((m) => m.month));
   const before = yearBefore(window, present);
@@ -74,6 +76,10 @@ export function hiringTrends(
     rising: movers(shares, 1),
     falling: movers(shares, -1),
     pay: payBands(inMonths(posts, recentMonths(months, PAY_MONTHS))),
+    supply: skillSupply(
+      current,
+      seekers.filter((s) => window.includes(s.month))
+    ),
     places: places(current),
   };
 }

@@ -11,6 +11,7 @@ import {
 import type { HiringTrends, MonthTrend } from '@repo/api';
 import { addMonths } from '../post';
 import { monthLabel, monthOfDate, percent, stated, usd } from './format';
+import { perJobText, Supply } from './Supply';
 import { Method, Places, PayByLevel, Skills } from './TrendSections';
 import * as s from './trends.css';
 
@@ -94,6 +95,15 @@ export function TrendsPage({
                   trend={complete.slice(-12).map((m) => m.posts)}
                 />
                 <StatTile label="Companies hiring" value={latest.companies} />
+                {latest.seekers !== null && (
+                  <StatTile
+                    label="People seeking work"
+                    value={latest.seekers}
+                    note={perJobText(
+                      latest.seekers / Math.max(latest.posts, 1)
+                    )}
+                  />
+                )}
                 <StatTile
                   label="Remote"
                   value={percent(remoteShare(latest))}
@@ -123,15 +133,18 @@ export function TrendsPage({
               Posts each month
             </Heading>
             <TimeSeriesChart
-              title="Job posts per thread"
-              summary="Job posts in each month’s “Who is hiring?” thread."
+              title="Job posts and people seeking work"
+              summary="Job posts in each month’s “Who is hiring?” thread, and posts in its “Who wants to be hired?” thread."
               data={complete.map((m) => ({
                 date: `${m.month}-01`,
-                values: { posts: m.posts, companies: m.companies },
+                values: {
+                  posts: m.posts,
+                  ...(m.seekers !== null ? { seekers: m.seekers } : {}),
+                },
               }))}
               series={[
                 { key: 'posts', label: 'Job posts' },
-                { key: 'companies', label: 'Companies', mark: 'line' },
+                { key: 'seekers', label: 'People seeking work', mark: 'line' },
               ]}
               formatDate={monthOfDate}
             />
@@ -172,6 +185,7 @@ export function TrendsPage({
             </p>
           </section>
           <Skills trends={trends} skillHref={links.skill} />
+          <Supply trends={trends} skillHref={links.skill} />
           <div className={s.pair}>
             <PayByLevel trends={trends} />
             <Places trends={trends} />

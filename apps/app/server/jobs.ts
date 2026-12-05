@@ -18,6 +18,7 @@ import {
   RoleReaderFromEnv,
 } from '@repo/careers/roles';
 import { PgLive } from '@repo/database';
+import { importSeekers } from '@repo/hiring-trends/seekers';
 import {
   HackerNews,
   JobStore,
@@ -50,6 +51,22 @@ const careers = Effect.gen(function* () {
   )
 );
 
+/**
+ * "Who wants to be hired?" posts, for the trends' supply side: the newest
+ * two threads (SEEKER_THREADS to reach back; the series starts July 2014).
+ * Read from their template lines, so no model and no cost.
+ */
+const seekers = Effect.gen(function* () {
+  const count = yield* Config.Int('SEEKER_THREADS').pipe(Config.withDefault(2));
+  const done = yield* importSeekers(count);
+  yield* Effect.logInfo('Seekers imported', done);
+}).pipe(
+  Effect.provide(FetchHttpClient.layer),
+  Effect.catchCause((cause) =>
+    Effect.logWarning('Seekers not imported', { cause: Cause.pretty(cause) })
+  )
+);
+
 const main = Effect.gen(function* () {
   const days = yield* Config.Int('JOBS_DAYS').pipe(
     Config.withDefault(pipelineDefaults.days)
@@ -71,6 +88,7 @@ const main = Effect.gen(function* () {
     ...(Option.isSome(reparse) && { reparseBefore: new Date(reparse.value) }),
   });
   yield* careers;
+  yield* seekers;
 });
 
 const services = Layer.mergeAll(

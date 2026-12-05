@@ -37,6 +37,8 @@ export const MonthTrend = Schema.Struct({
   visa: Schema.Number,
   /** False for the newest thread, still taking posts. */
   complete: Schema.Boolean,
+  /** Posts in the month's "Who wants to be hired?" thread, when imported. */
+  seekers: Schema.NullOr(Schema.Number),
 });
 export type MonthTrend = typeof MonthTrend.Type;
 
@@ -76,6 +78,19 @@ export const TrendWindow = Schema.Struct({
   posts: Schema.Number,
 });
 
+/** A skill's supply and demand: people offering it per job post asking. */
+export const SkillSupply = Schema.Struct({
+  key: Schema.String,
+  name: Schema.String,
+  /** Job posts asking for it in the window. */
+  jobs: Schema.Number,
+  /** "Who wants to be hired?" posts listing it in the same months. */
+  seekers: Schema.Number,
+  /** Seekers per job post: above 1, more people offer it than posts ask. */
+  perJob: Schema.Number,
+});
+export type SkillSupply = typeof SkillSupply.Type;
+
 /** The Hacker News hiring market, month by month. */
 export const HiringTrends = Schema.Struct({
   updatedAt: Schema.String,
@@ -91,6 +106,8 @@ export const HiringTrends = Schema.Struct({
   rising: Schema.Array(SkillShare),
   falling: Schema.Array(SkillShare),
   pay: Schema.Array(PayBand),
+  /** Skills by seekers per job post, most contested first. */
+  supply: Schema.Array(SkillSupply),
   /** Countries named by posts, as shares of posts that name one. */
   places: Schema.Array(
     Schema.Struct({
@@ -111,9 +128,13 @@ export const SkillTrend = Schema.Struct({
       month: Schema.String,
       posts: Schema.Number,
       share: Schema.Number,
+      /** Share of the month's seekers listing it, when imported. */
+      seekers: Schema.NullOr(Schema.Number),
     })
   ),
   window: TrendWindow,
+  /** Seekers listing it in the window, and per job post asking. */
+  supply: Schema.NullOr(SkillSupply),
   /** Posts asking for the skill in the window, and their share. */
   current: SkillShare,
   /** Stated pay for the skill in the last 12 months, and for every post. */
