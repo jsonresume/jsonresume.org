@@ -45,6 +45,30 @@ export const supplyOf = (
 };
 
 /**
+ * Kinds of work rather than skills. Job posts name them ("AI", "APIs",
+ * "Backend") where seekers list the tools ("PyTorch", "FastAPI"), so they
+ * showed as scarce (0.3 seekers per "AI" post) when the words just
+ * differ. Left out of supply; rising and falling still show them.
+ */
+const CATEGORIES = new Set([
+  'ai',
+  'ai tools',
+  'api',
+  'apis',
+  'backend',
+  'frontend',
+  'full stack',
+  'cloud',
+  'devops',
+  'distributed systems',
+  'infrastructure',
+  'mobile',
+  'networking',
+  'security',
+  'web',
+]);
+
+/**
  * Skills both sides name often enough to compare (ten posts each), by
  * seekers per job post, most contested first. Over the same months, so a
  * month imported on one side only doesn't tilt it.
@@ -58,7 +82,10 @@ export function skillSupply(
   const jobs = skillCounts(posts.filter((p) => months.has(p.month)));
   const offered = seekerSkillCounts(seekers);
   return [...jobs]
-    .filter(([key, n]) => n >= min && (offered.get(key) ?? 0) >= min)
+    .filter(
+      ([key, n]) =>
+        n >= min && (offered.get(key) ?? 0) >= min && !CATEGORIES.has(key)
+    )
     .map(([key, n]) => supplyOf(key, n, offered))
     .sort((a, b) => b.perJob - a.perJob || a.key.localeCompare(b.key));
 }
