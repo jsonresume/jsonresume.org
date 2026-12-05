@@ -83,10 +83,13 @@ export function JobPage({
   job,
   boardHref,
   ask,
+  skillHref = () => undefined,
 }: {
   job: Job;
   boardHref: string;
   ask?: (question: string) => string;
+  /** A skill's trend page, when it has one. */
+  skillHref?: (skill: string) => string | undefined;
 }) {
   const apply = applyHref(job.apply);
   const repost = monthsText(job.months);
@@ -106,11 +109,24 @@ export function JobPage({
               <p className={s.company}>{companyText(job.company)}</p>
               <div className={s.badges}>
                 {repost && <Badge tone="brand">{repost}</Badge>}
-                {job.skills.map((skill) => (
-                  <Badge key={skill} tone="outline">
-                    {skill}
-                  </Badge>
-                ))}
+                {job.skills.map((skill) => {
+                  const href = skillHref(skill);
+                  return href ? (
+                    <a
+                      key={skill}
+                      href={href}
+                      className={s.skillLink}
+                      data-action="skill-trend"
+                      title={`${skill} on Hacker News: demand, pay and people seeking work`}
+                    >
+                      <Badge tone="outline">{skill}</Badge>
+                    </a>
+                  ) : (
+                    <Badge key={skill} tone="outline">
+                      {skill}
+                    </Badge>
+                  );
+                })}
               </div>
               {job.closed && (
                 <Callout tone="warning" title="No longer on the board">

@@ -221,8 +221,15 @@ describe('JobPage', () => {
         job={full}
         boardHref="/jobs"
         ask={(q) => `/ask?q=${encodeURIComponent(q)}`}
+        skillHref={(skill) => (skill === 'Go' ? '/jobs/trends/go' : undefined)}
       />
     );
+    // A skill with a trend page links to it; one without stays a badge.
+    expect(screen.getByRole('link', { name: 'Go' })).toHaveAttribute(
+      'href',
+      '/jobs/trends/go'
+    );
+    expect(screen.queryByRole('link', { name: 'React' })).toBeNull();
     expect(
       screen.getByRole('link', { name: 'Write a cover letter' })
     ).toHaveAttribute(
@@ -252,7 +259,12 @@ describe('JobPage', () => {
     expect(await violations(container)).toEqual([]);
 
     // What visitors do there: the action and whether the post is closed.
-    for (const name of ['Apply', 'Write a cover letter', 'This job (job.json)'])
+    for (const name of [
+      'Apply',
+      'Write a cover letter',
+      'This job (job.json)',
+      'Go',
+    ])
       fireEvent.click(screen.getByRole('link', { name }));
     expect(
       track.mock.calls.filter(([event]) => event === 'job_page_action')
@@ -260,6 +272,7 @@ describe('JobPage', () => {
       ['job_page_action', { action: 'apply', closed: true }],
       ['job_page_action', { action: 'cover-letter', closed: true }],
       ['job_page_action', { action: 'job-json', closed: true }],
+      ['job_page_action', { action: 'skill-trend', closed: true }],
     ]);
   });
 });

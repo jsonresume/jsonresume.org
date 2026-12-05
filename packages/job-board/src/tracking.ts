@@ -14,6 +14,7 @@ export const JOB_ACTIONS = [
   'make-version',
   'open-version',
   'tailor-version',
+  'skill-trend',
 ] as const;
 export type JobAction = (typeof JOB_ACTIONS)[number];
 
