@@ -50,9 +50,15 @@ function Actions({ problem }: { problem: ResumeProblem }) {
     case 'no-user':
     case 'no-gist':
       return (
-        <Button asChild variant="primary">
-          <a href="https://gist.github.com">Create a gist</a>
-        </Button>
+        <>
+          <Button asChild variant="primary">
+            <a href="https://gist.github.com">Create a gist</a>
+          </Button>
+          {/* /start reads a PDF, Word file or pasted text: no GitHub needed. */}
+          <Button asChild variant="secondary">
+            <SiteLink href={paths.start}>Or start from your resume</SiteLink>
+          </Button>
+        </>
       );
     case 'unpublished':
     case 'private':
