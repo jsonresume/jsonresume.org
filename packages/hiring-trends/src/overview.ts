@@ -2,6 +2,7 @@ import type { HiringTrends, PayBand } from '@repo/api';
 import { Seniority } from '@repo/api';
 import { Schema } from 'effect';
 import { industries } from './industries';
+import { countryPages } from './countries';
 import { countryReach } from './reach';
 import { monthTrends, recentMonths } from './months';
 import { payOf, payStats, type TrendPost } from './post';
@@ -71,6 +72,7 @@ export function hiringTrends(
   const present = new Set(months.map((m) => m.month));
   const before = yearBefore(window, present);
   const current = inMonths(posts, window);
+  const windowSeekers = seekers.filter((s) => window.includes(s.month));
   const shares = skillShares(current, before && inMonths(posts, before));
   const tracked = new Set(
     [...skillCounts(posts)]
@@ -93,15 +95,10 @@ export function hiringTrends(
     falling: movers(shares, -1),
     pay: payBands(inMonths(posts, recentMonths(months, PAY_MONTHS))),
     history,
-    supply: skillSupply(
-      current,
-      seekers.filter((s) => window.includes(s.month))
-    ),
+    supply: skillSupply(current, windowSeekers),
     places: places(current),
-    reach: countryReach(
-      current,
-      seekers.filter((s) => window.includes(s.month))
-    ),
+    reach: countryReach(current, windowSeekers),
+    countries: countryPages(current, windowSeekers),
     seekersSince: seekersSince(seekerYears(seekers), tracked),
     industries: industries(posts, window, (key) => tracked.has(key)),
   };

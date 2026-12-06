@@ -10,10 +10,13 @@ import * as s from './trends.css';
 export function Reach({
   trends,
   boardHref,
+  countryHref,
 }: {
   trends: HiringTrends;
   /** The job board showing only the jobs open to people in a country. */
   boardHref: (code: string) => string;
+  /** The country's own page, when it has one. */
+  countryHref: (code: string) => string | undefined;
 }) {
   const reach = trends.reach;
   const us = reach.find((r) => r.code === 'US');
@@ -54,10 +57,14 @@ export function Reach({
         />
         <BarList
           title="People seeking work in each country"
-          items={reach.map((r) => ({
-            label: countryName(r.code),
-            value: r.seekers,
-          }))}
+          items={reach.map((r) => {
+            const href = countryHref(r.code);
+            return {
+              label: countryName(r.code),
+              value: r.seekers,
+              ...(href ? { href } : {}),
+            };
+          })}
           valueLabel="People"
           itemLabel="Country"
           limit={reach.length}

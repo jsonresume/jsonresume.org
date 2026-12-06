@@ -8,32 +8,16 @@ import {
 } from '@repo/api';
 import { Schema } from 'effect';
 import { readMonths } from './industries';
-import { companyKey, payOf, payStats, remoteMix, type TrendPost } from './post';
+import { companiesOf } from './companies';
+import { payOf, payStats, remoteMix, type TrendPost } from './post';
 import { skillShares } from './skills';
 
 const SKILLS = 15;
-const COMPANIES = 20;
 
 const pays = (posts: ReadonlyArray<TrendPost>) =>
   posts.map(payOf).filter((v): v is number => v !== null);
 
 const said = (p: TrendPost) => (p.sectors?.length ?? 0) > 0;
-
-const companiesOf = (posts: ReadonlyArray<TrendPost>) => {
-  const companies = new Map<string, { name: string; posts: number }>();
-  for (const p of posts) {
-    const k = companyKey(p.company);
-    if (!k) continue;
-    const seen = companies.get(k);
-    companies.set(k, {
-      name: seen?.name ?? p.company,
-      posts: (seen?.posts ?? 0) + 1,
-    });
-  }
-  return [...companies.values()]
-    .sort((a, b) => b.posts - a.posts || a.name.localeCompare(b.name))
-    .slice(0, COMPANIES);
-};
 
 /**
  * One industry: its share of posts in each month read for it, and over

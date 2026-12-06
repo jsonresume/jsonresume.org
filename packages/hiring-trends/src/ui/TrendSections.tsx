@@ -120,7 +120,14 @@ export function PayByLevel({ trends }: { trends: HiringTrends }) {
 }
 
 /** Countries named by the window's posts. */
-export function Places({ trends }: { trends: HiringTrends }) {
+export function Places({
+  trends,
+  countryHref,
+}: {
+  trends: HiringTrends;
+  /** The country's own page, when it has one. */
+  countryHref: (code: string) => string | undefined;
+}) {
   return (
     <section className={s.section} aria-labelledby="places">
       <Heading level={2} size="section" id="places">
@@ -128,10 +135,14 @@ export function Places({ trends }: { trends: HiringTrends }) {
       </Heading>
       <BarList
         title={`Countries named, ${windowText(trends)}`}
-        items={trends.places.map((p) => ({
-          label: countryName(p.code),
-          value: Math.round(p.share * 1000) / 10,
-        }))}
+        items={trends.places.map((p) => {
+          const href = countryHref(p.code);
+          return {
+            label: countryName(p.code),
+            value: Math.round(p.share * 1000) / 10,
+            ...(href ? { href } : {}),
+          };
+        })}
         formatValue={percentValue}
         valueLabel="Of posts naming one"
         itemLabel="Country"

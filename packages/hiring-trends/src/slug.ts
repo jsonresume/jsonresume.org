@@ -20,3 +20,22 @@ export const MIN_INDUSTRY_PAGE = 15;
 
 /** An industry (sector key) in a path: "developer_tools" → "developer-tools". */
 export const industrySlug = (key: string) => key.replace(/_/g, '-');
+
+const names = new Intl.DisplayNames(['en'], { type: 'region' });
+/** "IN" → "India". */
+export const countryName = (code: string) => {
+  try {
+    return names.of(code) ?? code;
+  } catch {
+    return code;
+  }
+};
+
+/** A country in a path: "United Kingdom" → "united-kingdom", "Türkiye" → "turkiye". */
+export const countrySlug = (code: string) =>
+  countryName(code)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');

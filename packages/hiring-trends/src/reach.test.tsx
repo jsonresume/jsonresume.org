@@ -99,6 +99,9 @@ describe('countryReach', () => {
       <Reach
         trends={hiringTrends(all, 5, new Date(), asking)}
         boardHref={(code) => `/jobs?in=${code}`}
+        countryHref={(code) =>
+          code === 'IN' ? '/jobs/trends/countries/india' : undefined
+        }
       />
     );
     expect(
@@ -106,10 +109,15 @@ describe('countryReach', () => {
         /someone seeking work in the US could apply to 54 of the 72 job posts, 39 of them based there\. In India, where 90 people .* 33 were open to them, and 6 based there; 15 of those were open anywhere\./
       )
     ).toBeInTheDocument();
-    // Each country links to the board's jobs open to people there.
-    expect(screen.getByRole('link', { name: 'India' })).toHaveAttribute(
-      'href',
-      '/jobs?in=IN'
+    // Posts link to the board's jobs open to people there; people, to
+    // the country's page when it has one.
+    expect(
+      screen
+        .getAllByRole('link', { name: 'India' })
+        .map((a) => a.getAttribute('href'))
+    ).toEqual(['/jobs?in=IN', '/jobs/trends/countries/india']);
+    expect(screen.getAllByRole('link', { name: 'United States' })).toHaveLength(
+      1
     );
   });
 });

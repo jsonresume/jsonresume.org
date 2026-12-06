@@ -60,6 +60,14 @@ describe('hiring trends', () => {
     expect((await server.fetch('/api/trends/industries/fintech')).status).toBe(
       404
     );
+    // Every post is based in the US: 60 in the window, enough for a page.
+    expect(trends.countries).toEqual(['US']);
+    const us = await server.fetch('/api/trends/countries/united-states');
+    expect(us.status).toBe(200);
+    expect(await us.json()).toMatchObject({ code: 'US', local: 60 });
+    expect((await server.fetch('/api/trends/countries/atlantis')).status).toBe(
+      404
+    );
   });
 
   it('puts the signed-in user’s skills in the market', async () => {
