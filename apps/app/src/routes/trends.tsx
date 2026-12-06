@@ -1,10 +1,11 @@
 import { trendsSummary } from '@repo/hiring-trends/summary';
-import { pageHead, paths } from '@repo/site';
+import { dataset, pageHead, paths } from '@repo/site';
 import { createRoute, notFound, redirect } from '@tanstack/react-router';
 import { siteRoute } from './root';
 
 const reload = (href: string) => redirect({ href, reloadDocument: true });
 const percent = (share: number) => `${Math.round(share * 100)}%`;
+const SOURCE = ['Hacker News', 'Who is hiring', 'jobs', 'hiring trends'];
 
 /**
  * /jobs/trends. The server reads the trends and renders this route with
@@ -30,6 +31,21 @@ export const trendsRoute = createRoute({
       parents: [{ name: 'Jobs', path: paths.jobs }],
       // The month's numbers and chart (server/trendsCard.ts).
       image: { path: '/_card/hiring/trends.png', width: 1200, height: 630 },
+      jsonLd: trends
+        ? [
+            dataset({
+              name: 'Hacker News hiring trends',
+              description:
+                'Every Hacker News “Ask HN: Who is hiring?” thread since April 2011 counted, and every post since September 2025 read for its role, place, remote terms, pay, visa, skills and company; with “Who wants to be hired?” posts since 2014. Month by month, updated hourly.',
+              path: paths.jobTrends,
+              apiPath: '/api/trends',
+              from: trends.history[0]?.month ?? trends.firstMonth,
+              to: trends.window.to,
+              updatedAt: trends.updatedAt,
+              keywords: [...SOURCE, 'remote work', 'salaries', 'skills'],
+            }),
+          ]
+        : [],
     }),
 }).lazy(() => import('./trends.lazy').then((m) => m.TrendsRoute));
 
@@ -56,6 +72,17 @@ export const skillTrendRoute = createRoute({
         trend.name
       }${paid}. Its trend month by month, the skills asked for with it and who is hiring.`,
       path: paths.jobSkillTrend(params.skill),
+      jsonLd: [
+        dataset({
+          name: `${trend.name} in Hacker News job posts`,
+          description: `The share of Hacker News “Who is hiring?” job posts asking for ${trend.name} each month, with stated pay, remote work, levels, the skills asked for with it and the companies hiring, and its share of “Who wants to be hired?” posts each year since 2014.`,
+          path: paths.jobSkillTrend(params.skill),
+          apiPath: `/api/trends/skills/${params.skill}`,
+          from: trend.months[0]?.month ?? trend.window.from,
+          to: trend.window.to,
+          keywords: [...SOURCE, trend.name],
+        }),
+      ],
       image: {
         path: `/_card/hiring/skills/${params.skill}.png`,
         width: 1200,
@@ -89,6 +116,17 @@ export const industryTrendRoute = createRoute({
         trend.share
       )} of Hacker News “Who is hiring?” posts are from ${trend.name.toLowerCase()} companies${paid}. How remote they are, the skills they ask for and who is hiring.`,
       path: paths.jobIndustryTrend(params.industry),
+      jsonLd: [
+        dataset({
+          name: `${trend.name} companies in Hacker News job posts`,
+          description: `The share of Hacker News “Who is hiring?” job posts from ${trend.name.toLowerCase()} companies each month, with their remote work, stated pay, levels, company stages, the skills they ask for and who is hiring.`,
+          path: paths.jobIndustryTrend(params.industry),
+          apiPath: `/api/trends/industries/${params.industry}`,
+          from: trend.months[0]?.month ?? trend.from,
+          to: trend.to,
+          keywords: [...SOURCE, trend.name],
+        }),
+      ],
       image: {
         path: `/_card/hiring/industries/${params.industry}.png`,
         width: 1200,
