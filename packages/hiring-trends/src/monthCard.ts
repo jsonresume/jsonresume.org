@@ -49,7 +49,8 @@ export function monthCardHtml(m: HiringMonth, path: string): string {
   }
   const skills = m.skills.slice(0, 6).map((k) => k.name);
   return cardHtml({
-    title: `Hacker News “Who is hiring?”, ${monthName(m.month)}`,
+    // Short enough that the month and year are never cut off.
+    title: `HN “Who is hiring?”, ${monthName(m.month)}`,
     stats,
     series: [],
     span: monthName(m.month),
