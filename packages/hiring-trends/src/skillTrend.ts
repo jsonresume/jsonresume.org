@@ -1,3 +1,4 @@
+import { type MentionYear, skillMentionYears } from './mentionYears';
 import { type SeekerYear, seekerYears, skillSeekerYears } from './seekerYears';
 import type { SkillTrend } from '@repo/api';
 import { Seniority } from '@repo/api';
@@ -28,7 +29,9 @@ export function skillTrend(
   seekers: ReadonlyArray<SeekerPost> = [],
   years: ReadonlyArray<SeekerYear> = seekerYears(seekers),
   /** Whether a skill has a page: only those are listed alongside, as links. */
-  tracked: (key: string) => boolean = () => true
+  tracked: (key: string) => boolean = () => true,
+  /** Posts naming each skill by year, back to 2011 (mentions.ts). */
+  mentions: ReadonlyArray<MentionYear> = []
 ): SkillTrend | undefined {
   const asking = posts.filter((p) => p.skills.includes(key));
   if (asking.length < MIN_POSTS) return undefined;
@@ -115,5 +118,6 @@ export function skillTrend(
       .slice(0, 20),
     resumes,
     seekerYears: skillSeekerYears(years, key),
+    mentionYears: skillMentionYears(mentions, key),
   };
 }

@@ -20,6 +20,7 @@ import {
   stated,
   usd,
 } from './format';
+import { MentionYears } from './MentionYears';
 import { SeekerYears } from './SeekerYears';
 import { perJobText } from './Supply';
 import * as s from './trends.css';
@@ -138,6 +139,7 @@ export function SkillPage({
               formatDate={monthOfDate}
             />
           </section>
+          <MentionYears trend={trend} />
           <SeekerYears trend={trend} />
           <div className={s.pair}>
             <BarList

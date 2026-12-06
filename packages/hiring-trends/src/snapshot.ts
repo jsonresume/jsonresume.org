@@ -2,6 +2,8 @@ import type { HiringTrends, Sector } from '@repo/api';
 import { Effect } from 'effect';
 import { loadHistory } from './history';
 import { loadPosts, loadSeekers } from './load';
+import { loadMentionYears } from './mentions';
+import type { MentionYear } from './mentionYears';
 import { namedTrends } from './names';
 import { hiringTrends } from './overview';
 import { monthRange, type TrendPost } from './post';
@@ -21,6 +23,8 @@ export interface Snapshot {
   seekers: ReadonlyArray<SeekerPost>;
   /** Seekers by year since 2014, counted once per load. */
   years: ReadonlyArray<SeekerYear>;
+  /** Job posts naming each skill by year, since 2011. */
+  mentions: ReadonlyArray<MentionYear>;
   names: ReadonlyMap<string, string>;
   /** Skills with enough posts for a page, most asked for first. */
   tracked: ReadonlyArray<string>;
@@ -45,6 +49,7 @@ export const loadSnapshot = (
     const { posts, asOfDay, names } = yield* loadPosts;
     const seekers = yield* loadSeekers;
     const history = yield* loadHistory;
+    const mentions = yield* loadMentionYears;
     const tracked = [...skillCounts(posts)]
       .filter(([, n]) => n >= MIN_POSTS)
       .sort((a, b) => b[1] - a[1])
@@ -62,6 +67,7 @@ export const loadSnapshot = (
       names,
       seekers,
       years: seekerYears(seekers),
+      mentions,
       resumes,
       tracked,
       trackedSet: new Set(tracked),
