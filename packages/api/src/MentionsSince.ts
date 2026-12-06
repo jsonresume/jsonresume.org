@@ -28,7 +28,7 @@ export const MentionsSince = Schema.Struct({
   rising: Schema.Array(MentionShift),
   /** Furthest below their peak now. */
   faded: Schema.Array(MentionShift),
-  /** The biggest risers and faders, year by year: shares in `years` order. */
+  /** The biggest riser and fader, year by year: shares in `years` order. */
   lines: Schema.Array(
     Schema.Struct({
       key: Schema.String,
