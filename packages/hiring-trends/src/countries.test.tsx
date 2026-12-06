@@ -4,6 +4,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { countryCodeFor, countryPages, countrySlug } from './countries';
 import { countryTrend } from './countryTrend';
+import { countryCardHtml } from './countryCard';
 import { hiringTrends } from './overview';
 import { monthRange, type TrendPost } from './post';
 import type { SeekerPost } from './supply';
@@ -176,5 +177,29 @@ describe('countryTrend', () => {
     expect(
       screen.getByRole('heading', { name: 'Each month' })
     ).toBeInTheDocument();
+  });
+});
+
+describe('countryCardHtml', () => {
+  it('draws posts open to them against people seeking work', () => {
+    const trend = countryTrend(
+      posts,
+      asking,
+      'IN',
+      'India',
+      trends.months,
+      window,
+      () => true
+    );
+    if (!trend) throw new Error('India should have a trend');
+    const html = countryCardHtml(trend, '/jobs/trends/countries/india');
+    expect(html).toContain('Hacker News jobs open to people in India');
+    expect(html).toContain('<b>30</b><span>job posts open to them</span>');
+    expect(html).toContain('28% of 108, 6 based there');
+    expect(html).toContain('100% would relocate');
+    expect(html).toContain('<b>$150k</b><span>median stated pay</span>');
+    // Four complete months: both lines charted.
+    expect(html.match(/<polyline/g)).toHaveLength(2);
+    expect(html).toContain('jsonresume.org/jobs/trends/countries/india');
   });
 });

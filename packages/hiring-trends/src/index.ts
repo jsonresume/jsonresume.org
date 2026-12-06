@@ -16,4 +16,5 @@ export type { TrendPost } from './post';
 export { CURRENT_PARSER } from './load';
 export { resumeSkillNames, skillsMarket } from './market';
 export { skillCardHtml, TRENDS_CARD, trendsCardHtml } from './card';
+export { countryCardHtml } from './countryCard';
 export { industryCardHtml } from './industryCard';
