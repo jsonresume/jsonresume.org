@@ -69,12 +69,4 @@ export const seniorityLabels: Record<string, string> = {
 export const stated = (mix: RemoteMix) =>
   mix.onsite + mix.hybrid + mix.region + mix.anywhere;
 
-const countries = new Intl.DisplayNames(['en'], { type: 'region' });
-/** "IN" → "India". */
-export const countryName = (code: string) => {
-  try {
-    return countries.of(code) ?? code;
-  } catch {
-    return code;
-  }
-};
+export { countryName } from '../slug';

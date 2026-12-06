@@ -25,6 +25,8 @@ export interface TrendLinks {
   skill: (key: string) => string;
   /** An industry's page, by its sector key. */
   industry: (key: string) => string;
+  /** A country's page, by its ISO code. */
+  country: (code: string) => string;
 }
 
 const remoteShare = (m: MonthTrend) =>
@@ -65,6 +67,9 @@ export function TrendsPage({
     latest && complete.find((m) => m.month === addMonths(latest.month, -12));
   const total = trends.months.reduce((sum, m) => sum + m.posts, 0);
   const summary = trendsSummary(trends);
+  const paged = new Set(trends.countries ?? []);
+  const countryHref = (code: string) =>
+    paged.has(code) ? links.country(code) : undefined;
   return (
     <Section spacing="lg">
       <Container size="wide">
@@ -147,10 +152,11 @@ export function TrendsPage({
           <Reach
             trends={trends}
             boardHref={(code) => `${links.board}?in=${code}`}
+            countryHref={countryHref}
           />
           <div className={s.pair}>
             <PayByLevel trends={trends} />
-            <Places trends={trends} />
+            <Places trends={trends} countryHref={countryHref} />
           </div>
           <History trends={trends} />
           <SeekersSince trends={trends} skillHref={links.skill} />

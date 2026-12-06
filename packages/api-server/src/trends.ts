@@ -14,7 +14,8 @@ export const TrendsHandlers = HttpApiBuilder.group(
       return handlers
         .handle('overview', () => trends.overview)
         .handle('skill', ({ params }) => trends.skill(params.key))
-        .handle('industry', ({ params }) => trends.industry(params.key));
+        .handle('industry', ({ params }) => trends.industry(params.key))
+        .handle('country', ({ params }) => trends.country(params.country));
     })
 );
 

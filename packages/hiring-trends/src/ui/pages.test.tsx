@@ -43,6 +43,7 @@ const links = {
   board: '/jobs',
   skill: (k: string) => `/jobs/trends/${k}`,
   industry: (k: string) => `/jobs/trends/industries/${k}`,
+  country: (c: string) => `/jobs/trends/countries/${c}`,
 };
 
 describe('TrendsPage', () => {

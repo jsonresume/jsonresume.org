@@ -45,6 +45,8 @@ export const paths = {
   jobSkillTrend: (slug: string) => `/jobs/trends/${slug}`,
   /** An industry's trend page, by its slug (industrySlug). */
   jobIndustryTrend: (slug: string) => `/jobs/trends/industries/${slug}`,
+  /** A country's trend page, by its slug (countrySlug). */
+  jobCountryTrend: (slug: string) => `/jobs/trends/countries/${slug}`,
   dashboard: '/dashboard',
   dashboardJobs: '/dashboard/jobs',
   jobEmailStop: '/jobs/email/stop',

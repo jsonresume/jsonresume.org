@@ -1,4 +1,5 @@
 import type {
+  CountryTrend,
   HiringTrends,
   IndustryTrend,
   SeekerShift,
@@ -93,4 +94,14 @@ export const namedIndustry = (
 ): IndustryTrend => ({
   ...trend,
   skills: trend.skills.map(rename(names)),
+});
+
+/** One country's trend, its skills named the same way. */
+export const namedCountry = (
+  trend: CountryTrend,
+  names: ReadonlyMap<string, string>
+): CountryTrend => ({
+  ...trend,
+  asked: trend.asked.map(rename(names)),
+  offered: trend.offered.map(rename(names)),
 });

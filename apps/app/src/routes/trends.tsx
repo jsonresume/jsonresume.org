@@ -141,3 +141,38 @@ export const industryTrendRoute = createRoute({
     });
   },
 }).lazy(() => import('./trends.lazy').then((m) => m.IndustryTrendRoute));
+
+export const countryTrendRoute = createRoute({
+  getParentRoute: () => siteRoute,
+  path: '/jobs/trends/countries/$country',
+  loader: ({ context, location }) => {
+    if (context.countryTrend === null) throw notFound();
+    if (context.countryTrend) return context.countryTrend;
+    throw reload(location.href);
+  },
+  head: ({ loaderData: trend, params }) => {
+    if (!trend) return {};
+    const path = paths.jobCountryTrend(params.country);
+    return pageHead({
+      title: `Hacker News jobs open to people in ${trend.name}`,
+      crumb: trend.name,
+      description: `${trend.open} of ${trend.posts} Hacker News “Who is hiring?” posts were open to someone in ${trend.name} (${trend.local} based there), against ${trend.seekers} people there seeking work. The skills each side names.`,
+      path,
+      jsonLd: [
+        dataset({
+          name: `Hacker News job posts open to people in ${trend.name}`,
+          description: `Each month's Hacker News “Who is hiring?” posts open to someone in ${trend.name} (based there, remote for its region or anywhere), against “Who wants to be hired?” posts from people there, with the skills each side names and stated pay.`,
+          path,
+          apiPath: `/api/trends/countries/${params.country}`,
+          from: trend.months[0]?.month ?? trend.from,
+          to: trend.to,
+          keywords: [...SOURCE, trend.name, 'remote jobs'],
+        }),
+      ],
+      parents: [
+        { name: 'Jobs', path: paths.jobs },
+        { name: 'Trends', path: paths.jobTrends },
+      ],
+    });
+  },
+}).lazy(() => import('./trends.lazy').then((m) => m.CountryTrendRoute));

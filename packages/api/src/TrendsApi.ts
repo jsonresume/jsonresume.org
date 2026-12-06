@@ -1,5 +1,6 @@
 import { Schema } from 'effect';
 import { CountryReach } from './CountryReach';
+import { CountryNotTracked, CountryTrend } from './CountryTrend';
 import { Industries } from './Industries';
 import { SeekersSince } from './SeekersSince';
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api';
@@ -106,6 +107,8 @@ export const HiringTrends = Schema.Struct({
   industries: Schema.NullOr(Industries),
   /** People seeking work in each country against the posts open to them. */
   reach: Schema.Array(CountryReach),
+  /** Countries (ISO codes) with a page at /jobs/trends/countries/:country. */
+  countries: Schema.optional(Schema.Array(Schema.String)),
   /** Countries named by posts, as shares of posts that name one. */
   places: Schema.Array(
     Schema.Struct({
@@ -185,6 +188,11 @@ export class TrendsApi extends HttpApiGroup.make('trends')
       params: { key: Schema.String },
       success: IndustryTrend,
       error: IndustryNotTracked,
+    }),
+    HttpApiEndpoint.get('country', '/countries/:country', {
+      params: { country: Schema.String },
+      success: CountryTrend,
+      error: CountryNotTracked,
     })
   )
   .prefix('/trends') {}

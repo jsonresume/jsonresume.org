@@ -1,4 +1,6 @@
 import {
+  CountryNotTracked,
+  type CountryTrend,
   IndustryNotTracked,
   SkillNotTracked,
   type HiringTrends,
@@ -11,43 +13,17 @@ import { Explore } from '@repo/explore';
 import { skillKey } from '@repo/jobs';
 import { Clock, Context, Duration, Effect, Layer, Option } from 'effect';
 import { SqlClient } from 'effect/sql';
-import { loadHistory } from './history';
-import { loadPosts, loadSeekers } from './load';
+import { countryCodeFor, countryName } from './countries';
+import { countryTrend } from './countryTrend';
 import { skillsMarket } from './market';
 import { industryKeyOf, industryTrend } from './industryTrend';
-import { namedIndustry, namedSkill, namedTrends } from './names';
-import { hiringTrends } from './overview';
-import type { TrendPost } from './post';
-import { skillCounts } from './skills';
-import { MIN_POSTS, skillTrend } from './skillTrend';
-import { MIN_INDUSTRY_PAGE, slugName } from './slug';
-import { monthRange } from './post';
-import { type SeekerYear, seekerYears } from './seekerYears';
-import type { SeekerPost } from './supply';
+import { namedCountry, namedIndustry, namedSkill } from './names';
+import { industryPages, loadSnapshot, type Snapshot } from './snapshot';
+import { skillTrend } from './skillTrend';
+import { slugName } from './slug';
 
 /** Threads change a few times a day at most: read them hourly. */
 const FRESH = Duration.toMillis(Duration.hours(1));
-
-interface Snapshot {
-  at: number;
-  posts: ReadonlyArray<TrendPost>;
-  asOfDay: number;
-  overview: HiringTrends;
-  resumes: ReadonlyMap<string, number>;
-  seekers: ReadonlyArray<SeekerPost>;
-  /** Seekers by year since 2014, counted once per load. */
-  years: ReadonlyArray<SeekerYear>;
-  names: ReadonlyMap<string, string>;
-  /** Skills with enough posts for a page, most asked for first. */
-  tracked: ReadonlyArray<string>;
-  trackedSet: ReadonlySet<string>;
-}
-
-/** Industries with enough posts in the window for a page. */
-const industryPages = (s: Snapshot): ReadonlyArray<Sector> =>
-  (s.overview.industries?.industries ?? [])
-    .filter((i) => i.posts >= MIN_INDUSTRY_PAGE)
-    .map((i) => i.key);
 
 /** Hiring trends from every imported "Who is hiring?" thread. */
 export class HiringTrendsService extends Context.Service<
@@ -62,6 +38,10 @@ export class HiringTrendsService extends Context.Service<
     industry(slug: string): Effect.Effect<IndustryTrend, IndustryNotTracked>;
     /** Industries with a page, biggest first. */
     readonly industryKeys: Effect.Effect<ReadonlyArray<Sector>>;
+    /** One country, by its slug, code or name ("india", "GB", "USA"). */
+    country(slug: string): Effect.Effect<CountryTrend, CountryNotTracked>;
+    /** Countries with a page (ISO codes), most people seeking work first. */
+    readonly countryCodes: Effect.Effect<ReadonlyArray<string>>;
     /** A resume's skills (names and keywords) in the market. */
     market(names: ReadonlyArray<string>): Effect.Effect<SkillsMarket>;
   }
@@ -89,34 +69,9 @@ export class HiringTrendsService extends Context.Service<
       const read = Effect.gen(function* () {
         const now = yield* Clock.currentTimeMillis;
         if (snapshot && now - snapshot.at < FRESH) return snapshot;
-        const { posts, asOfDay, names } = yield* loadPosts.pipe(
+        snapshot = yield* loadSnapshot(now, yield* resumeSkills).pipe(
           Effect.provideService(SqlClient.SqlClient, sql)
         );
-        const seekers = yield* loadSeekers.pipe(
-          Effect.provideService(SqlClient.SqlClient, sql)
-        );
-        const history = yield* loadHistory.pipe(
-          Effect.provideService(SqlClient.SqlClient, sql)
-        );
-        const tracked = [...skillCounts(posts)]
-          .filter(([, n]) => n >= MIN_POSTS)
-          .sort((a, b) => b[1] - a[1])
-          .map(([key]) => key);
-        snapshot = {
-          at: now,
-          posts,
-          asOfDay,
-          overview: namedTrends(
-            hiringTrends(posts, asOfDay, new Date(now), seekers, history),
-            names
-          ),
-          names,
-          seekers,
-          years: seekerYears(seekers),
-          resumes: yield* resumeSkills,
-          tracked,
-          trackedSet: new Set(tracked),
-        };
         return snapshot;
       }).pipe(Effect.withSpan('HiringTrends.read'));
 
@@ -149,13 +104,32 @@ export class HiringTrendsService extends Context.Service<
                     s.posts,
                     key,
                     s.overview.months,
-                    monthRange(s.overview.window.from, s.overview.window.to),
+                    s.window,
                     (k) => s.trackedSet.has(k)
                   )
                 : undefined;
             return trend
               ? Effect.succeed(namedIndustry(trend, s.names))
               : Effect.fail(new IndustryNotTracked({ key: key ?? slug }));
+          }),
+        countryCodes: Effect.map(read, (s) => s.countries),
+        country: (slug) =>
+          Effect.flatMap(read, (s) => {
+            const code = countryCodeFor(slug, s.countries);
+            const trend =
+              code &&
+              countryTrend(
+                s.posts,
+                s.seekers,
+                code,
+                countryName(code),
+                s.overview.months,
+                s.window,
+                (k) => s.trackedSet.has(k)
+              );
+            return trend
+              ? Effect.succeed(namedCountry(trend, s.names))
+              : Effect.fail(new CountryNotTracked({ country: slug }));
           }),
         market: (names) =>
           Effect.map(read, (s) =>

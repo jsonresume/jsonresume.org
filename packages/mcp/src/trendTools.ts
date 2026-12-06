@@ -1,4 +1,5 @@
 import {
+  CountryTrend,
   HiringTrends,
   IndustryTrend,
   SkillsMarket,
@@ -6,6 +7,7 @@ import {
 } from '@repo/api';
 import { Accounts } from '@repo/accounts';
 import {
+  countrySlug,
   HiringTrendsService,
   industrySlug,
   resumeSkillNames,
@@ -46,6 +48,17 @@ export const TrendToolkit = Toolkit.make(
     success: Schema.Struct({ ...IndustryTrend.fields, url: Schema.String }),
     ...failing,
   }).annotateMerge(hints('get_industry_trend')),
+  Tool.make('get_country_trend', {
+    description: describe('get_country_trend'),
+    parameters: Schema.Struct({
+      country: Schema.String.annotate({
+        description:
+          'A country by name, ISO code or alias: "India", "DE", "UK", "USA"',
+      }),
+    }),
+    success: Schema.Struct({ ...CountryTrend.fields, url: Schema.String }),
+    ...failing,
+  }).annotateMerge(hints('get_country_trend')),
   Tool.make('get_my_skills_market', {
     description: describe('get_my_skills_market'),
     parameters: Tool.EmptyParams,
@@ -99,6 +112,24 @@ export const TrendHandlers = TrendToolkit.toLayer(
           return {
             ...trend,
             url: `${SITE}/jobs/trends/industries/${industrySlug(trend.key)}`,
+          };
+        }),
+      get_country_trend: ({ country }) =>
+        Effect.gen(function* () {
+          yield* caller;
+          const trend = yield* trends
+            .country(country)
+            .pipe(
+              Effect.catchTag('CountryNotTracked', () =>
+                failWith(
+                  `Too few people in "${country}" seek work, and too few job posts are based there, to show a trend, or it isn't a country we know. get_hiring_trends lists the countries with a page (\`countries\`) and the posts open to each (\`reach\`).`,
+                  'not_tracked'
+                )
+              )
+            );
+          return {
+            ...trend,
+            url: `${SITE}/jobs/trends/countries/${countrySlug(trend.code)}`,
           };
         }),
       get_my_skills_market: () =>

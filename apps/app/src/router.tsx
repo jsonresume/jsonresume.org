@@ -46,6 +46,7 @@ import { exploreRoute } from './routes/explore';
 import { companyRoute, jobRoute, jobsRoute } from './routes/jobs';
 import {
   industryTrendRoute,
+  countryTrendRoute,
   skillTrendRoute,
   trendsRoute,
 } from './routes/trends';
@@ -91,6 +92,7 @@ export const routeTree = rootRoute.addChildren([
     trendsRoute,
     skillTrendRoute,
     industryTrendRoute,
+    countryTrendRoute,
     exploreRoute,
     privacyRoute,
     resumeSpecRoute,

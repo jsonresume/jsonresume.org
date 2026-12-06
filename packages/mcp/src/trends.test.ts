@@ -33,5 +33,9 @@ describe('hiring trends tools', () => {
     expect(
       await call('get_industry_trend', { industry: 'fintech' })
     ).toMatchObject({ isError: true, value: { kind: 'not_tracked' } });
+    // No one has posted from anywhere yet.
+    expect(await call('get_country_trend', { country: 'India' })).toMatchObject(
+      { isError: true, value: { kind: 'not_tracked' } }
+    );
   });
 });

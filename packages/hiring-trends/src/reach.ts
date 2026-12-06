@@ -1,6 +1,6 @@
 import type { CountryReach } from '@repo/api';
+import { reachOf } from './countryTrend';
 import type { TrendPost } from './post';
-import { openIn } from './regions';
 import type { SeekerPost } from './supply';
 
 /** Countries with fewer people seeking work in the window are left out. */
@@ -24,25 +24,16 @@ export function countryReach(
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .slice(0, COUNTRIES)
     .map(([code, n]) => {
-      let local = 0;
-      let remote = 0;
-      let anywhere = 0;
+      const reach = { local: 0, remote: 0, anywhere: 0 };
       for (const post of posts) {
-        if (post.countryCode === code) local += 1;
-        else if (post.remote === 'remote_global') anywhere += 1;
-        else if (
-          post.remote === 'remote_region' &&
-          openIn(post.remoteRegions ?? [], code)
-        )
-          remote += 1;
+        const r = reachOf(post, code);
+        if (r) reach[r] += 1;
       }
       return {
         code,
         seekers: n,
-        local,
-        remote,
-        anywhere,
-        open: local + remote + anywhere,
+        ...reach,
+        open: reach.local + reach.remote + reach.anywhere,
       };
     });
 }
