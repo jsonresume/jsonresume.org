@@ -4,8 +4,8 @@ import { KEYWORDS } from './keywords';
 import { MIN_YEAR_POSTS, type MentionYear } from './mentionYears';
 
 const SHIFTS = 10;
-/** Charted: the two biggest risers and the two that faded most. */
-const LINES = 2;
+/** Charted (the chart takes two series): the biggest riser and fader. */
+const LINES = 1;
 /** A rise must reach this share now; a fade must have peaked at this. */
 const MIN_SHARE = 0.02;
 const MIN_PEAK = 0.04;

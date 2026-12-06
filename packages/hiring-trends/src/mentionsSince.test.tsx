@@ -45,7 +45,6 @@ describe('mentionsSince', () => {
     expect(since?.rising[0]?.tracked).toBe(true);
     expect(since?.lines.map((l) => [l.key, l.shares])).toEqual([
       ['typescript', [0, 0, 0.15, 0.23]],
-      ['python', [0.2, 0.2, 0.21, 0.25]],
       ['jquery', [0.08, 0.1, 0.01, 0]],
     ]);
   });
