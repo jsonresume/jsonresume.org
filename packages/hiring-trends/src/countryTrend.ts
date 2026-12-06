@@ -4,10 +4,14 @@ import { companiesOf } from './companies';
 import { payOf, payStats, remoteMix, type TrendPost } from './post';
 import { openIn } from './regions';
 import { skillCounts } from './skills';
-import { seekerSkillCounts, type SeekerPost } from './supply';
+import { CATEGORIES, seekerSkillCounts, type SeekerPost } from './supply';
 
 const SKILLS = 15;
-/** Skills asked by fewer posts (or listed by fewer people) are left out. */
+/**
+ * Skills asked by fewer posts (or listed by fewer people) are left out, as
+ * are kinds of work ("AI", "APIs"): posts name them where people list the
+ * tools, so the two sides can't be compared (see supply's CATEGORIES).
+ */
 const MIN_SKILL = 3;
 
 export type Reach = 'local' | 'remote' | 'anywhere' | null;
@@ -75,7 +79,7 @@ export function countryTrend(
   });
   const top = (counts: ReadonlyMap<string, number>) =>
     [...counts]
-      .filter(([, n]) => n >= MIN_SKILL)
+      .filter(([key, n]) => n >= MIN_SKILL && !CATEGORIES.has(key))
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
       .slice(0, SKILLS)
       .map(([key]) => skill(key));
