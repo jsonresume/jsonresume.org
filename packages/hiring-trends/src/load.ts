@@ -1,8 +1,8 @@
 import { CompanyStage, Sector } from '@repo/api';
-import { skillKey } from '@repo/jobs';
 import { Effect, Schema } from 'effect';
 import { SqlClient } from 'effect/sql';
 import { spellingCounter } from './names';
+import { skillParts } from './skillParts';
 import type { TrendPost } from './post';
 
 /** The parsed fields trends read; anything else in `parsed` is ignored. */
@@ -54,9 +54,10 @@ const toPost = (
   const skills = new Set<string>();
   for (const { name } of p.skills ?? []) {
     if (!name) continue;
-    const key = skillKey(name);
-    skills.add(key);
-    spellings.add(key, name);
+    for (const part of skillParts(name)) {
+      skills.add(part.key);
+      spellings.add(part.key, part.name);
+    }
   }
   skills.delete('');
   return {
