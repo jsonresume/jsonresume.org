@@ -222,7 +222,12 @@ describe('industryTrend', () => {
     render(
       <IndustryPage
         trend={trend}
-        links={{ board: '/jobs', trends: '/t', skill: (k) => `/t/${k}` }}
+        links={{
+          board: '/jobs',
+          trends: '/t',
+          skill: (k) => `/t/${k}`,
+          jobs: (k) => `/jobs?industry=${k}`,
+        }}
       />
     );
     expect(
@@ -236,6 +241,9 @@ describe('industryTrend', () => {
       '/t/go'
     );
     expect(screen.getByText('Series A–B')).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'See their open jobs' })
+    ).toHaveAttribute('href', '/jobs?industry=fintech');
   });
 });
 

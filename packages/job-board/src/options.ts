@@ -1,3 +1,5 @@
+import { sectorLabels } from '@repo/api';
+
 /**
  * Countries the board's "Open to people in" filter offers: where people
  * posting in "Who wants to be hired?" live most, and where jobs are based.
@@ -14,3 +16,8 @@ export const countryOptions = CODES.map((code) => ({
   value: code,
   label: names.of(code) ?? code,
 })).sort((a, b) => a.label.localeCompare(b.label));
+
+/** The industries the "Industry" filter offers, by name. */
+export const industryOptions = Object.entries(sectorLabels)
+  .map(([value, label]) => ({ value, label }))
+  .sort((a, b) => a.label.localeCompare(b.label));

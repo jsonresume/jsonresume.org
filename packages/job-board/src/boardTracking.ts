@@ -15,11 +15,18 @@ const JOB_PATH = /^\/jobs\/\d+$/;
  * never the words), and each job opened, by its place in the list.
  */
 export function useBoardTracking(results: number) {
-  const { query, where, seniority, minSalary, openTo } =
+  const { query, where, seniority, minSalary, openTo, industry } =
     useAtomValue(jobFiltersAtom);
   const searched = query.trim().length > 0;
   useEffect(() => {
-    if (!searched && !where && !seniority && minSalary === null && !openTo)
+    if (
+      !searched &&
+      !where &&
+      !seniority &&
+      minSalary === null &&
+      !openTo &&
+      !industry
+    )
       return;
     const timer = setTimeout(
       () =>
@@ -30,12 +37,14 @@ export function useBoardTracking(results: number) {
           minSalary,
           // The country picked in "Open to people in" (an ISO code).
           openTo,
+          // The industry picked (a sector key).
+          industry,
           results,
         }),
       SETTLE_MS
     );
     return () => clearTimeout(timer);
-  }, [query, searched, where, seniority, minSalary, openTo, results]);
+  }, [query, searched, where, seniority, minSalary, openTo, industry, results]);
 
   return (event: MouseEvent<HTMLElement>) => {
     if (!(event.target instanceof Element)) return;
@@ -49,7 +58,12 @@ export function useBoardTracking(results: number) {
       action: 'open-job',
       position: jobs.indexOf(link) + 1,
       filtered:
-        searched || !!where || !!seniority || minSalary !== null || !!openTo,
+        searched ||
+        !!where ||
+        !!seniority ||
+        minSalary !== null ||
+        !!openTo ||
+        !!industry,
     });
   };
 }

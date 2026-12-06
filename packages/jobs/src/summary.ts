@@ -1,4 +1,4 @@
-import type { Job, JobSummary } from '@repo/api';
+import type { Job, JobSummary, Sector } from '@repo/api';
 import type { Posting } from './posting';
 import { placeText } from './place';
 import { postParagraphs } from './postText';
@@ -16,6 +16,8 @@ export interface JobRow {
   posting: Posting;
   postedAt: Date;
   months: number;
+  /** The company's sectors, when its facts have been read. */
+  sectors?: ReadonlyArray<Sector>;
 }
 
 /** Models write "unspecified" or "null" for what the post doesn't name. */
@@ -45,6 +47,7 @@ export const toSummary = ({
   posting: p,
   postedAt,
   months,
+  sectors,
 }: JobRow): JobSummary => ({
   id,
   title: titleOf(p) || 'Open roles',
@@ -61,6 +64,7 @@ export const toSummary = ({
   skills: p.skills.slice(0, 8).map((s) => s.name),
   postedAt: postedAt.toISOString(),
   months,
+  ...(sectors ? { sectors } : {}),
 });
 
 export const toJob = (

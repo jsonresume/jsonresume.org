@@ -5,6 +5,7 @@ import { useAtomsInUrl } from '@repo/url-state';
 import { useMemo } from 'react';
 import {
   jobFiltersAtom,
+  jobIndustryAtom,
   jobOpenToAtom,
   jobPayAtom,
   jobQueryAtom,
@@ -13,7 +14,7 @@ import {
   jobWhereAtom,
 } from './atoms';
 import * as s from './board.css';
-import { countryOptions } from './countries';
+import { countryOptions, industryOptions } from './options';
 import { filterJobs } from './filters';
 import { seniorityLabels } from './format';
 
@@ -49,6 +50,7 @@ export function JobFilterBar({ resultCount }: { resultCount: number }) {
   const [level, setLevel] = useAtom(jobSeniorityAtom);
   const [pay, setPay] = useAtom(jobPayAtom);
   const [openTo, setOpenTo] = useAtom(jobOpenToAtom);
+  const [industry, setIndustry] = useAtom(jobIndustryAtom);
   const levels = levelOptions.map(([value, label]) => ({ value, label }));
   const chip = (
     key: string,
@@ -76,6 +78,9 @@ export function JobFilterBar({ resultCount }: { resultCount: number }) {
           `Open to ${labelOf(countryOptions, openTo)}`,
           () => setOpenTo(null)
         ),
+        ...chip('industry', industry, labelOf(industryOptions, industry), () =>
+          setIndustry(null)
+        ),
       ]}
       onClearAll={() => {
         setQuery('');
@@ -83,6 +88,7 @@ export function JobFilterBar({ resultCount }: { resultCount: number }) {
         setLevel(null);
         setPay(null);
         setOpenTo(null);
+        setIndustry(null);
       }}
     >
       <Field label="Search" className={s.search}>
@@ -104,6 +110,7 @@ export function JobFilterBar({ resultCount }: { resultCount: number }) {
             countryOptions,
             'Any country',
           ],
+          ['Industry', industry, setIndustry, industryOptions, 'Any industry'],
         ] as const
       ).map(([label, value, set, options, any]) => (
         <Field key={label} label={label}>

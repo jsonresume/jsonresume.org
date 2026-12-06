@@ -6,7 +6,17 @@ import {
 } from '@repo/api';
 import { Context, Effect, Layer, Option, Schema } from 'effect';
 import { SqlClient } from 'effect/sql';
-import { decodePosting } from './posting';
+import {
+  Counts,
+  Full,
+  monthTitle,
+  rows,
+  Row,
+  Run,
+  Thread,
+  toRow,
+  WithHtml,
+} from './boardRows';
 import {
   companyOf,
   companySlug,
@@ -20,50 +30,6 @@ import { companyKey } from './families';
 
 /** Jobs stay on the board this long: two monthly threads. */
 export const OPEN_DAYS = 62;
-
-const Row = Schema.Struct({
-  id: Schema.Number,
-  parsed: Schema.Unknown,
-  posted_at: Schema.Date,
-  family_months: Schema.Number,
-});
-const Full = Schema.Struct({
-  ...Row.fields,
-  html: Schema.String,
-  author: Schema.String,
-  closed: Schema.Boolean,
-});
-const WithHtml = Schema.Struct({ ...Row.fields, html: Schema.String });
-const Thread = Schema.Struct({ id: Schema.Number, first: Schema.Date });
-const Run = Schema.Struct({
-  started_at: Schema.Date,
-  finished_at: Schema.NullOr(Schema.Date),
-  ok: Schema.NullOr(Schema.Boolean),
-  stats: Schema.Record(Schema.String, Schema.Number),
-  error: Schema.NullOr(Schema.String),
-});
-const Counts = Schema.Struct({
-  open: Schema.Number,
-  pending: Schema.Number,
-  last_success: Schema.NullOr(Schema.Date),
-});
-const rows = <S extends Schema.Constraint>(schema: S) =>
-  Schema.decodeUnknownEffect(Schema.Array(schema));
-
-const toRow = (r: typeof Row.Type): JobRow[] =>
-  Option.match(decodePosting(r.parsed), {
-    onNone: () => [],
-    onSome: (posting) => [
-      { id: r.id, posting, postedAt: r.posted_at, months: r.family_months },
-    ],
-  });
-
-const monthTitle = (d: Date) =>
-  `Ask HN: Who is hiring? (${d.toLocaleString('en-US', {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })})`;
 
 /** Open on the board: parsed, still listed, recent, and the newest of its family. */
 export const openJobs = `
@@ -91,8 +57,10 @@ const make = Effect.gen(function* () {
 
   const board: Effect.Effect<Board> = Effect.gen(function* () {
     const jobs = yield* sql`
-      SELECT j.id::float8 AS id, j.parsed, j.posted_at, j.family_months::float8 AS family_months
-      FROM app.jobs j WHERE ${open} ORDER BY j.posted_at DESC
+      SELECT j.id::float8 AS id, j.parsed, j.posted_at, j.family_months::float8 AS family_months,
+             f.facts->'sectors' AS sectors
+      FROM app.jobs j LEFT JOIN app.job_facts f ON f.job_id = j.id
+      WHERE ${open} ORDER BY j.posted_at DESC
     `.pipe(Effect.flatMap(rows(Row)));
     const [thread] = yield* sql`
       SELECT thread_id::float8 AS id, min(posted_at) AS first FROM app.jobs
