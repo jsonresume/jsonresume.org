@@ -154,7 +154,6 @@ describe('/sitemap.xml', () => {
       'https://jsonresume.org/jobs/41',
       'https://jsonresume.org/jobs/42',
       'https://jsonresume.org/jobs/companies/acme',
-      'https://jsonresume.org/jobs/trends',
       'https://jsonresume.org/jobs/trends/rust',
       'https://jsonresume.org/jobs/trends/machine-learning',
       'https://jsonresume.org/jobs/trends/industries/developer-tools',

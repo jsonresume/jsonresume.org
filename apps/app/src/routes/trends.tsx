@@ -59,6 +59,8 @@ export const skillTrendRoute = createRoute({
   },
   head: ({ loaderData: trend, params }) => {
     if (!trend) return {};
+    // The router decodes the param ("c/c++"): encode it again for URLs.
+    const slug = encodeURIComponent(params.skill);
     const { current, pay } = trend;
     const paid = pay
       ? `, at a median stated $${Math.round(pay.median / 1000)}k a year`
@@ -71,20 +73,20 @@ export const skillTrendRoute = createRoute({
       )} of Hacker News “Who is hiring?” posts ask for ${
         trend.name
       }${paid}. Its trend month by month, the skills asked for with it and who is hiring.`,
-      path: paths.jobSkillTrend(params.skill),
+      path: paths.jobSkillTrend(slug),
       jsonLd: [
         dataset({
           name: `${trend.name} in Hacker News job posts`,
           description: `The share of Hacker News “Who is hiring?” job posts asking for ${trend.name} each month, with stated pay, remote work, levels, the skills asked for with it and the companies hiring, and its share of “Who wants to be hired?” posts each year since 2014.`,
-          path: paths.jobSkillTrend(params.skill),
-          apiPath: `/api/trends/skills/${params.skill}`,
+          path: paths.jobSkillTrend(slug),
+          apiPath: `/api/trends/skills/${slug}`,
           from: trend.months[0]?.month ?? trend.window.from,
           to: trend.window.to,
           keywords: [...SOURCE, trend.name],
         }),
       ],
       image: {
-        path: `/_card/hiring/skills/${params.skill}.png`,
+        path: `/_card/hiring/skills/${slug}.png`,
         width: 1200,
         height: 630,
       },

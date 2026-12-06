@@ -28,11 +28,12 @@ const xml = (body: string) =>
   });
 
 /**
- * /sitemap.xml, an index of: the prerendered pages, every open job
- * (/jobs/:id) and hiring company (/jobs/companies/:slug), the hiring trends
- * and each skill's (/jobs/trends/:skill) and industry's
- * (/jobs/trends/industries/:industry), and every resume Explore lists (/@username), in files of at
- * most 40,000. Resumes that opted out of Explore are left out.
+ * /sitemap.xml, an index of: the prerendered and live pages (/jobs/trends
+ * among them), every open job (/jobs/:id) and hiring company
+ * (/jobs/companies/:slug), each skill's trends (/jobs/trends/:skill) and
+ * industry's (/jobs/trends/industries/:industry), and every resume Explore
+ * lists (/@username), in files of at most 40,000. Resumes that opted out of
+ * Explore are left out.
  */
 export function createSitemaps<E>(
   site: string,
@@ -71,7 +72,6 @@ export function createSitemaps<E>(
         path: `/jobs/companies/${slug}`,
         lastmod,
       })),
-      { path: '/jobs/trends', lastmod: trends.updatedAt },
       ...skills.map((key) => ({
         path: `/jobs/trends/${skillSlug(key)}`,
         lastmod: trends.updatedAt,
