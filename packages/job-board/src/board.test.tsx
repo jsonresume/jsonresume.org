@@ -36,7 +36,7 @@ const job = (overrides: Partial<JobSummary> = {}): JobSummary => ({
 });
 
 const jobs = [
-  job(),
+  job({ sectors: ['fintech'] }),
   job({
     id: 2,
     title: 'Rust Engineer',
@@ -82,6 +82,9 @@ describe('filterJobs', () => {
     expect(ids({ openTo: 'DE' })).toEqual([1, 2]);
     expect(ids({ openTo: 'US' })).toEqual([2, 3]);
     expect(ids({ openTo: 'IN' })).toEqual([2]);
+    // By what the company works on; jobs whose facts aren't read are left out.
+    expect(ids({ industry: 'fintech' })).toEqual([1]);
+    expect(ids({ industry: 'gaming' })).toEqual([]);
     expect(ids({ query: 'us' })).toEqual([3]);
   });
 
@@ -189,6 +192,7 @@ describe('JobBoardPage', () => {
           seniority: null,
           minSalary: null,
           openTo: null,
+          industry: null,
           results: 1,
         },
       ],

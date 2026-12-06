@@ -38,7 +38,12 @@ export const IndustryTrendRoute = createLazyRoute(
   component: () => (
     <IndustryPage
       trend={industry.useLoaderData()}
-      links={{ board: paths.jobs, trends: paths.jobTrends, skill: skillHref }}
+      links={{
+        board: paths.jobs,
+        trends: paths.jobTrends,
+        skill: skillHref,
+        jobs: (key) => `${paths.jobs}?industry=${key}`,
+      }}
     />
   ),
 });

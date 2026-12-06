@@ -2,7 +2,7 @@ import { useAtom } from '@effect/atom-react';
 import { Button } from '@jsonresume/ui';
 import { track } from '@repo/posthog/browser';
 import { jobOpenToAtom } from './atoms';
-import { countryOptions } from './countries';
+import { countryOptions } from './options';
 import * as s from './board.css';
 
 /**

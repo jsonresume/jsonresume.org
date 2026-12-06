@@ -23,6 +23,8 @@ import * as s from './trends.css';
 
 export interface IndustryLinks {
   board: string;
+  /** The board's open jobs from companies in an industry. */
+  jobs: (key: string) => string;
   trends: string;
   skill: (key: string) => string;
 }
@@ -70,7 +72,8 @@ export function IndustryPage({
             </Heading>
             <p className={s.lede}>
               {trend.name} companies hiring in “Who is hiring?”: how many, how
-              remote, what they pay, the skills they ask for and who they are.
+              remote, what they pay, the skills they ask for and who they are.{' '}
+              <a href={links.jobs(trend.key)}>See their open jobs</a>.
             </p>
           </header>
           <div className={s.stats}>

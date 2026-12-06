@@ -1,4 +1,4 @@
-import { Seniority } from '@repo/api';
+import { Sector, Seniority } from '@repo/api';
 import { noFilters, type JobFilters } from '@repo/job-board/filters';
 import { Schema } from 'effect';
 import { Count, optional } from './params';
@@ -22,6 +22,10 @@ export const Filters = {
     Schema.String,
     'An ISO country code ("IN", "DE"): only jobs someone living there can take (based there, or remote and open to it)'
   ),
+  industry: optional(
+    Sector,
+    'What the company works on (ai_ml, fintech, healthcare, developer_tools…): only jobs whose company is in it'
+  ),
   limit: optional(Count, 'How many to return (default 20, at most 100)'),
 };
 
@@ -31,6 +35,7 @@ type FilterInput = {
   seniority?: JobFilters['seniority'] | undefined;
   min_salary?: number | undefined;
   open_to?: string | undefined;
+  industry?: JobFilters['industry'] | undefined;
   limit?: number | undefined;
 };
 
@@ -43,6 +48,7 @@ export const filtersOf = (i: FilterInput): JobFilters => ({
   openTo: /^[a-z]{2}$/i.test(i.open_to?.trim() ?? '')
     ? (i.open_to ?? '').trim().toUpperCase()
     : null,
+  industry: i.industry ?? null,
 });
 export const limitOf = (i: FilterInput) =>
   Math.min(Math.max(i.limit ?? 20, 1), 100);

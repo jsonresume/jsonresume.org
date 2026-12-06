@@ -5,6 +5,7 @@ import { JobNotFound, NoResume } from './errors';
 import { MarkSource, PassReason } from './jobMarks';
 import { JobDocument } from './jobDocument';
 import { EmploymentType, RemoteScope, Seniority } from './jobFacets';
+import { Sector } from './jobVocabulary';
 
 export { EmploymentType, RemoteScope, Seniority } from './jobFacets';
 
@@ -41,6 +42,8 @@ export const JobSummary = Schema.Struct({
   postedAt: Schema.String,
   /** How many monthly threads this company has posted the role in. */
   months: Schema.Number,
+  /** What the company works on, when its post has been read for it. */
+  sectors: Schema.optional(Schema.Array(Sector)),
 });
 export type JobSummary = typeof JobSummary.Type;
 
