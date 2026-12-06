@@ -6,7 +6,7 @@ export const jobTools: ReadonlyArray<McpToolInfo> = [
     name: 'search_jobs',
     group: 'jobs',
     description:
-      'Search the open jobs from Hacker News “Who is hiring?” (the last two monthly threads) by words, where (remote, anywhere, onsite), level and least yearly pay in USD.',
+      'Search the open jobs from Hacker News “Who is hiring?” (the last two monthly threads) by words, where (remote, anywhere, onsite), level, least yearly pay in USD, and the country someone lives in (open_to: only jobs they can take from there).',
     writes: false,
   },
   {

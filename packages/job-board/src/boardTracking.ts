@@ -15,10 +15,12 @@ const JOB_PATH = /^\/jobs\/\d+$/;
  * never the words), and each job opened, by its place in the list.
  */
 export function useBoardTracking(results: number) {
-  const { query, where, seniority, minSalary } = useAtomValue(jobFiltersAtom);
+  const { query, where, seniority, minSalary, openTo } =
+    useAtomValue(jobFiltersAtom);
   const searched = query.trim().length > 0;
   useEffect(() => {
-    if (!searched && !where && !seniority && minSalary === null) return;
+    if (!searched && !where && !seniority && minSalary === null && !openTo)
+      return;
     const timer = setTimeout(
       () =>
         track('jobs_filtered', {
@@ -26,12 +28,14 @@ export function useBoardTracking(results: number) {
           where,
           seniority,
           minSalary,
+          // The country picked in "Open to people in" (an ISO code).
+          openTo,
           results,
         }),
       SETTLE_MS
     );
     return () => clearTimeout(timer);
-  }, [query, searched, where, seniority, minSalary, results]);
+  }, [query, searched, where, seniority, minSalary, openTo, results]);
 
   return (event: MouseEvent<HTMLElement>) => {
     if (!(event.target instanceof Element)) return;
@@ -44,7 +48,8 @@ export function useBoardTracking(results: number) {
     track('jobs_board_action', {
       action: 'open-job',
       position: jobs.indexOf(link) + 1,
-      filtered: searched || !!where || !!seniority || minSalary !== null,
+      filtered:
+        searched || !!where || !!seniority || minSalary !== null || !!openTo,
     });
   };
 }

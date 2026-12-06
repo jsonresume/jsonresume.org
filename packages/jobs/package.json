@@ -8,7 +8,8 @@
     ".": "./src/index.ts",
     "./skills": "./src/skillNames.ts",
     "./place": "./src/place.ts",
-    "./regions": "./src/regions.ts"
+    "./regions": "./src/regions.ts",
+    "./eligibility": "./src/eligibility.ts"
   },
   "scripts": {
     "test": "vitest run",

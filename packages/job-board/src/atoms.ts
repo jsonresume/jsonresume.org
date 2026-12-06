@@ -4,17 +4,22 @@ import { Atom } from 'effect/reactivity';
 import type { JobFilters, WhereFilter } from './filters';
 import { seniorityLabels } from './format';
 
-/** The filters as strings, each kept in the URL (?q=, ?where=, ?level=, ?pay=). */
+/**
+ * The filters as strings, each kept in the URL (?q=, ?where=, ?level=,
+ * ?pay=, ?in= for the country someone lives in).
+ */
 export const jobQueryAtom = Atom.make('');
 export const jobWhereAtom = Atom.make<string | null>(null);
 export const jobSeniorityAtom = Atom.make<string | null>(null);
 export const jobPayAtom = Atom.make<string | null>(null);
+export const jobOpenToAtom = Atom.make<string | null>(null);
 
 export const jobUrlBindings = [
   textParam('q', jobQueryAtom),
   optionParam('where', jobWhereAtom),
   optionParam('level', jobSeniorityAtom),
   optionParam('pay', jobPayAtom),
+  optionParam('in', jobOpenToAtom),
 ];
 
 const wheres: ReadonlyArray<string> = ['remote', 'anywhere', 'onsite'];
@@ -28,10 +33,12 @@ export const jobFiltersAtom = Atom.make((get): JobFilters => {
   const where = get(jobWhereAtom);
   const seniority = get(jobSeniorityAtom);
   const pay = Number(get(jobPayAtom));
+  const openTo = get(jobOpenToAtom)?.toUpperCase() ?? null;
   return {
     query: get(jobQueryAtom),
     where: isWhere(where) ? where : null,
     seniority: isSeniority(seniority) ? seniority : null,
     minSalary: Number.isFinite(pay) && pay > 0 ? pay : null,
+    openTo: openTo && /^[A-Z]{2}$/.test(openTo) ? openTo : null,
   };
 });

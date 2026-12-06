@@ -52,6 +52,7 @@ export const toSummary = ({
   location: placeOf(p),
   remote: p.remote,
   remoteRegions: p.remoteRegions,
+  countryCode: countryCodeOf(p.countryCode ?? '') ?? null,
   seniority: p.seniority,
   employmentType: p.employmentType,
   salary: p.salary,

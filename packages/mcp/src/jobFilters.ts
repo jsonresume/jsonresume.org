@@ -18,6 +18,10 @@ export const Filters = {
     Count,
     'Least yearly pay in USD; jobs that state no pay are left out'
   ),
+  open_to: optional(
+    Schema.String,
+    'An ISO country code ("IN", "DE"): only jobs someone living there can take (based there, or remote and open to it)'
+  ),
   limit: optional(Count, 'How many to return (default 20, at most 100)'),
 };
 
@@ -26,6 +30,7 @@ type FilterInput = {
   where?: JobFilters['where'] | undefined;
   seniority?: JobFilters['seniority'] | undefined;
   min_salary?: number | undefined;
+  open_to?: string | undefined;
   limit?: number | undefined;
 };
 
@@ -35,6 +40,9 @@ export const filtersOf = (i: FilterInput): JobFilters => ({
   where: i.where ?? null,
   seniority: i.seniority && i.seniority !== 'unspecified' ? i.seniority : null,
   minSalary: i.min_salary ?? null,
+  openTo: /^[a-z]{2}$/i.test(i.open_to?.trim() ?? '')
+    ? (i.open_to ?? '').trim().toUpperCase()
+    : null,
 });
 export const limitOf = (i: FilterInput) =>
   Math.min(Math.max(i.limit ?? 20, 1), 100);

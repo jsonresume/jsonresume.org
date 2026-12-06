@@ -1,4 +1,5 @@
 import type { JobSummary, Seniority } from '@repo/api';
+import { eligibility } from '@repo/jobs/eligibility';
 
 /** Where the work happens, as the filter offers it. */
 export type WhereFilter = 'remote' | 'anywhere' | 'onsite';
@@ -9,6 +10,11 @@ export interface JobFilters {
   seniority: Seniority | null;
   /** Least annual pay in USD; jobs that state none are left out. */
   minSalary: number | null;
+  /**
+   * An ISO country code: only jobs someone living there can take (based
+   * there, or remote and open to it), as job matching reads them.
+   */
+  openTo: string | null;
 }
 
 export const noFilters: JobFilters = {
@@ -16,6 +22,7 @@ export const noFilters: JobFilters = {
   where: null,
   seniority: null,
   minSalary: null,
+  openTo: null,
 };
 
 const matchesWhere = (job: JobSummary, where: WhereFilter | null) => {
@@ -61,6 +68,7 @@ export const filterJobs = <J extends JobSummary>(
   for (const job of jobs) {
     if (!matchesWhere(job, filters.where)) continue;
     if (filters.seniority && job.seniority !== filters.seniority) continue;
+    if (filters.openTo && eligibility(job, filters.openTo) !== 'yes') continue;
     if (filters.minSalary !== null) {
       const top = job.salaryMax ?? job.salaryMin;
       if (top === null || top < filters.minSalary) continue;

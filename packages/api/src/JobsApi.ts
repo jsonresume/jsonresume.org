@@ -28,6 +28,8 @@ export const JobSummary = Schema.Struct({
   location: Schema.NullOr(Schema.String),
   remote: RemoteScope,
   remoteRegions: Schema.Array(Schema.String),
+  /** ISO code of the country it's based in, when the post names one. */
+  countryCode: Schema.optional(Schema.NullOr(Schema.String)),
   seniority: Seniority,
   employmentType: EmploymentType,
   /** The pay as the post words it. */
