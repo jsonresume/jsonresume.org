@@ -90,7 +90,7 @@ export const jobTools: ReadonlyArray<McpToolInfo> = [
     name: 'get_month_trend',
     group: 'jobs',
     description:
-      'One month’s Hacker News “Who is hiring?” thread, as on jsonresume.org/jobs/trends/months/<YYYY-MM>: its job posts, companies (and how many posted for the first time), where the work is, stated pay, visa sponsorship and “Who wants to be hired?” posts, against the month before; the 20 skills its posts ask for most with their share the month before; every company that posted, with how many posts and its company page when it has one; and the links to both threads. For the newest month, `day` says how many days its thread has been open. Months read in full start in September 2025.',
+      'One month’s Hacker News “Who is hiring?” thread, as on jsonresume.org/jobs/trends/months/<YYYY-MM>: its job posts, companies (and how many posted for the first time), where the work is, stated pay, visa sponsorship and “Who wants to be hired?” posts, against the month before; the 20 skills its posts ask for most with their share the month before; every company that posted, with how many posts and its company page when it has one; and the links to both threads. For the newest month, `day` says how many days its thread has been open and `pace` how many posts the six complete months before had by the same day, on average. Months read in full start in September 2025.',
     writes: false,
   },
   {

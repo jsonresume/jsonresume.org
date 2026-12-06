@@ -26,7 +26,14 @@ export function monthCardHtml(m: HiringMonth, path: string): string {
       value: String(f.posts),
       label: 'job posts',
       ...(live
-        ? { note: `${m.day} ${m.day === 1 ? 'day' : 'days'} in, still open` }
+        ? {
+            note:
+              m.pace === null
+                ? `${m.day} ${m.day === 1 ? 'day' : 'days'} in, still open`
+                : `${m.day} ${m.day === 1 ? 'day' : 'days'} in; ${
+                    m.pace
+                  } usually by now`,
+          }
         : posts
         ? { note: posts }
         : {}),

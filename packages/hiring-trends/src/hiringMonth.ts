@@ -7,6 +7,14 @@ export const MONTH_SKILLS = 20;
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
+/** Posts by the same day, on average over the last six complete months. */
+const paceBefore = (months: HiringTrends['months']): number | null => {
+  const before = months.filter((m) => m.complete).slice(-6);
+  return before.length
+    ? Math.round(before.reduce((sum, m) => sum + m.early, 0) / before.length)
+    : null;
+};
+
 /** Skill keys to the share of `posts` naming each. */
 const shares = (posts: ReadonlyArray<TrendPost>) => {
   const counts = new Map<string, number>();
@@ -80,6 +88,7 @@ export function hiringMonth(
     older: previous?.month ?? null,
     newer: overview.months[at + 1]?.month ?? null,
     day: figures.complete ? null : overview.asOfDay,
+    pace: figures.complete ? null : paceBefore(overview.months.slice(0, at)),
     skills,
     companies: companiesOf(these),
   };
