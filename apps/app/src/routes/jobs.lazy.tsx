@@ -13,29 +13,35 @@ const skillHref =
 const job = getRouteApi('/_site/jobs/$id');
 const company = getRouteApi('/_site/jobs/companies/$slug');
 
-export const JobsRoute = createLazyRoute('/_site/jobs')({
-  component: () => (
+function Board() {
+  const data = board.useLoaderData();
+  return (
     <JobBoardPage
-      board={board.useLoaderData()}
-      country={board.useRouteContext().visitorCountry}
+      board={data.board}
+      country={data.visitorCountry ?? undefined}
       links={{
         job: paths.job,
         matches: paths.dashboardJobs,
         trends: paths.jobTrends,
       }}
     />
-  ),
-});
+  );
+}
+
+export const JobsRoute = createLazyRoute('/_site/jobs')({ component: Board });
 
 export const JobRoute = createLazyRoute('/_site/jobs/$id')({
-  component: () => (
-    <JobPage
-      job={job.useLoaderData()}
-      boardHref={paths.jobs}
-      ask={paths.pathways}
-      skillHref={skillHref(job.useRouteContext().jobSkillTrends)}
-    />
-  ),
+  component: () => {
+    const data = job.useLoaderData();
+    return (
+      <JobPage
+        job={data.job}
+        boardHref={paths.jobs}
+        ask={paths.pathways}
+        skillHref={skillHref(data.skillTrends)}
+      />
+    );
+  },
 });
 
 export const CompanyRoute = createLazyRoute('/_site/jobs/companies/$slug')({
