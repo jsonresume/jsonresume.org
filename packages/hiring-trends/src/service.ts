@@ -1,7 +1,9 @@
 import {
   CountryNotTracked,
   type CountryTrend,
+  type HiringMonth,
   IndustryNotTracked,
+  MonthNotTracked,
   SkillNotTracked,
   type HiringTrends,
   type IndustryTrend,
@@ -15,12 +17,14 @@ import { Clock, Context, Duration, Effect, Layer, Option } from 'effect';
 import { SqlClient } from 'effect/sql';
 import { countryCodeFor, countryName } from './countries';
 import { countryTrend } from './countryTrend';
+import { hiringMonth } from './hiringMonth';
 import { skillsMarket } from './market';
 import { industryKeyOf, industryTrend } from './industryTrend';
 import { namedCountry, namedIndustry, namedSkill } from './names';
 import { industryPages, loadSnapshot, type Snapshot } from './snapshot';
 import { skillTrend } from './skillTrend';
 import { slugName } from './slug';
+import { monthThreads, newestSeekersThread } from './threads';
 
 /** Threads change a few times a day at most: read them hourly. */
 const FRESH = Duration.toMillis(Duration.hours(1));
@@ -44,6 +48,10 @@ export class HiringTrendsService extends Context.Service<
     readonly countryCodes: Effect.Effect<ReadonlyArray<string>>;
     /** A resume's skills (names and keywords) in the market. */
     market(names: ReadonlyArray<string>): Effect.Effect<SkillsMarket>;
+    /** Months read in full, oldest first ("2026-12"): each has a page. */
+    readonly months: Effect.Effect<ReadonlyArray<string>>;
+    /** One month's thread, "2026-12". */
+    month(month: string): Effect.Effect<HiringMonth, MonthNotTracked>;
     /** The newest "Who wants to be hired?" thread imported, if any. */
     readonly seekersThread: Effect.Effect<{
       month: string;
@@ -148,20 +156,26 @@ export class HiringTrendsService extends Context.Service<
               s.names
             )
           ),
-        seekersThread: sql<{ id: string; month: string }>`
-          SELECT id::text AS id, month FROM app.hn_threads
-          WHERE kind = 'seekers' ORDER BY month DESC LIMIT 1
-        `.pipe(
-          Effect.map(([t]) =>
-            t
-              ? {
-                  month: t.month,
-                  url: `https://news.ycombinator.com/item?id=${t.id}`,
-                }
-              : null
-          ),
-          Effect.orDie
+        seekersThread: newestSeekersThread.pipe(
+          Effect.provideService(SqlClient.SqlClient, sql)
         ),
+        months: Effect.map(read, (s) => s.overview.months.map((m) => m.month)),
+        month: (month) =>
+          Effect.gen(function* () {
+            const s = yield* read;
+            const page = hiringMonth(
+              s.posts,
+              s.overview,
+              month,
+              (k) => s.trackedSet.has(k),
+              s.names
+            );
+            if (!page) return yield* new MonthNotTracked({ month });
+            const threads = yield* monthThreads(month).pipe(
+              Effect.provideService(SqlClient.SqlClient, sql)
+            );
+            return { ...page, ...threads };
+          }),
       });
     })
   );

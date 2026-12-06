@@ -10,6 +10,7 @@ export const trendsPath = '/jobs/trends';
 export const skillTrendPath = '/jobs/trends/:skill{[^/]+}';
 export const industryTrendPath = '/jobs/trends/industries/:industry{[^/]+}';
 export const countryTrendPath = '/jobs/trends/countries/:country{[^/]+}';
+export const monthTrendPath = '/jobs/trends/months/:month{[^/]+}';
 
 /**
  * Serves /jobs/trends, /jobs/trends/:skill,
@@ -67,11 +68,18 @@ export function createTrendPages<E>(
     (countryTrend) => ({ countryTrend })
   );
 
+  const month = one(
+    4,
+    (t, slug) => t.month(slug),
+    (hiringMonth) => ({ hiringMonth })
+  );
+
   return {
     overview,
     skill,
     industry,
     country,
+    month,
     dispose: () => runtime.dispose(),
   };
 }
@@ -82,4 +90,5 @@ export const trendRoutes = (pages: ReturnType<typeof createTrendPages>) => [
   { path: skillTrendPath, fetch: pages.skill },
   { path: industryTrendPath, fetch: pages.industry },
   { path: countryTrendPath, fetch: pages.country },
+  { path: monthTrendPath, fetch: pages.month },
 ];

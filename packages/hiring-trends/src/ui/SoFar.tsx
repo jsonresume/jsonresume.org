@@ -29,6 +29,30 @@ export const seekersSoFar = (trends: HiringTrends): string | null => {
   )} in all of ${monthLabel(previous.month)}.`;
 };
 
+/** Each month read in full, newest first, linked to its page. */
+export function MonthLinks({
+  months,
+  href,
+}: {
+  months: HiringTrends['months'];
+  href: (month: string) => string;
+}) {
+  return (
+    <nav aria-label="Each month’s thread">
+      <ul className={s.chips}>
+        {[...months].reverse().map((m) => (
+          <li key={m.month}>
+            <a href={href(m.month)}>
+              {monthLabel(m.month)}
+              {m.complete ? '' : ' so far'}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 /** The newest thread still taking posts, against earlier months by the same day. */
 export function SoFar({ trends }: { trends: HiringTrends }) {
   const last = trends.months[trends.months.length - 1];

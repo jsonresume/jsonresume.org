@@ -68,6 +68,26 @@ describe('hiring trends', () => {
     expect((await server.fetch('/api/trends/countries/atlantis')).status).toBe(
       404
     );
+    // A month's thread on its own.
+    const march = await server.fetch('/api/trends/months/2026-03');
+    expect(march.status).toBe(200);
+    const m = await march.json();
+    expect(m).toMatchObject({
+      month: '2026-03',
+      figures: { posts: 20 },
+      previous: { month: '2026-02', posts: 20 },
+      skills: [{ key: 'postgresql', share: 1, before: 1 }, { key: 'rust' }],
+    });
+    expect(m.companies).toHaveLength(20);
+    expect(m.companies[0]).toEqual({
+      name: 'Company 0',
+      posts: 1,
+      slug: 'company-0',
+    });
+    for (const month of ['2025-03', '2026-13'])
+      expect((await server.fetch(`/api/trends/months/${month}`)).status).toBe(
+        404
+      );
   });
 
   it('puts the signed-in user’s skills in the market', async () => {

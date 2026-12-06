@@ -50,6 +50,7 @@ import {
   skillTrendRoute,
   trendsRoute,
 } from './routes/trends';
+import { monthTrendRoute } from './routes/trendMonth';
 import {
   exampleRoute,
   examplesRoute,
@@ -93,6 +94,7 @@ export const routeTree = rootRoute.addChildren([
     skillTrendRoute,
     industryTrendRoute,
     countryTrendRoute,
+    monthTrendRoute,
     exploreRoute,
     privacyRoute,
     resumeSpecRoute,

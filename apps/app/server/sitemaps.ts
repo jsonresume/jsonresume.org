@@ -32,8 +32,8 @@ const xml = (body: string) =>
  * /sitemap.xml, an index of: the prerendered and live pages (/jobs/trends
  * among them), every open job (/jobs/:id) and hiring company
  * (/jobs/companies/:slug), each skill's trends (/jobs/trends/:skill) and
- * industry's (/jobs/trends/industries/:industry) and country's
- * (/jobs/trends/countries/:country), and every resume Explore
+ * industry's (/jobs/trends/industries/:industry), country's
+ * (/jobs/trends/countries/:country) and month's (/jobs/trends/months/:month), and every resume Explore
  * lists (/@username), in files of at most 40,000. Resumes that opted out of
  * Explore are left out.
  */
@@ -60,6 +60,7 @@ export function createSitemaps<E>(
     const skills = yield* service.skillKeys;
     const industries = yield* service.industryKeys;
     const countries = yield* service.countryCodes;
+    const months = yield* service.months;
     // Newest first, so a company's first job gives its lastmod.
     const companies = new Map<string, string>();
     for (const job of board.jobs) {
@@ -85,6 +86,10 @@ export function createSitemaps<E>(
       })),
       ...countries.map((code) => ({
         path: `/jobs/trends/countries/${countrySlug(code)}`,
+        lastmod: trends.updatedAt,
+      })),
+      ...months.map((month) => ({
+        path: `/jobs/trends/months/${month}`,
         lastmod: trends.updatedAt,
       })),
     ];

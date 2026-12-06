@@ -170,6 +170,7 @@ export { SeekerShift, SeekersSince } from './SeekersSince';
 export { CountryReach } from './CountryReach';
 export { MentionShift, MentionsSince } from './MentionsSince';
 export { CountryNotTracked, CountryTrend } from './CountryTrend';
+export { HiringMonth, MonthNotTracked } from './HiringMonth';
 export { Industries, IndustryShare } from './Industries';
 export { IndustryNotTracked, IndustryTrend } from './IndustryTrend';
 export {

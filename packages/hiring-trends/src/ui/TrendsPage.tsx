@@ -19,7 +19,7 @@ import { History, PostsChart, WhereChart } from './MonthCharts';
 import { perJobText, Supply } from './Supply';
 import { Method, Places, PayByLevel, Skills } from './TrendSections';
 import { SeekersSince } from './SeekersSince';
-import { SoFar } from './SoFar';
+import { MonthLinks, SoFar } from './SoFar';
 import * as s from './trends.css';
 
 export interface TrendLinks {
@@ -29,6 +29,8 @@ export interface TrendLinks {
   industry: (key: string) => string;
   /** A country's page, by its ISO code. */
   country: (code: string) => string;
+  /** A month's thread, "2026-12": each month read in full has a page. */
+  month?: (month: string) => string;
 }
 
 const remoteShare = (m: MonthTrend) =>
@@ -125,6 +127,9 @@ export function TrendsPage({
                 />
               </div>
               <SoFar trends={trends} />
+              {links.month && (
+                <MonthLinks months={trends.months} href={links.month} />
+              )}
             </section>
           )}
           <PostsChart complete={complete} gaps={trends.gaps} />

@@ -24,6 +24,8 @@ export interface TrendPost {
   sectors?: ReadonlyArray<Sector>;
   /** How far along the company is, with the sectors. */
   stage?: CompanyStage;
+  /** Deleted by its author since: still counted, but its page is gone. */
+  removed?: boolean;
 }
 
 /** The middle of the stated range, or the one number stated. */
