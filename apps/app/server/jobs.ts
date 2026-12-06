@@ -19,6 +19,7 @@ import {
 } from '@repo/careers/roles';
 import { PgLive } from '@repo/database';
 import { countThreads } from '@repo/hiring-trends/history';
+import { importMentions } from '@repo/hiring-trends/mentions';
 import { importSeekers } from '@repo/hiring-trends/seekers';
 import {
   HackerNews,
@@ -66,6 +67,15 @@ const seekers = Effect.gen(function* () {
     Config.withDefault(2)
   );
   yield* Effect.logInfo('Threads counted', yield* countThreads(threads));
+  // The skills each "Who is hiring?" post names, by keyword: the newest
+  // two threads, or back to April 2011 with MENTION_THREADS=200. Free.
+  const mentionThreads = yield* Config.Int('MENTION_THREADS').pipe(
+    Config.withDefault(2)
+  );
+  yield* Effect.logInfo(
+    'Mentions imported',
+    yield* importMentions(mentionThreads)
+  );
 }).pipe(
   Effect.provide(FetchHttpClient.layer),
   Effect.catchCause((cause) =>

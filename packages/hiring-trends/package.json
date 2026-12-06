@@ -10,6 +10,7 @@
     "./ui": "./src/ui/index.ts",
     "./seekers": "./src/seekers/import.ts",
     "./history": "./src/history.ts",
+    "./mentions": "./src/mentions.ts",
     "./summary": "./src/summary.ts"
   },
   "scripts": {
