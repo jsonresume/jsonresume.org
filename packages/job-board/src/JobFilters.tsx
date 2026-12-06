@@ -5,6 +5,7 @@ import { useAtomsInUrl } from '@repo/url-state';
 import { useMemo } from 'react';
 import {
   jobFiltersAtom,
+  jobOpenToAtom,
   jobPayAtom,
   jobQueryAtom,
   jobSeniorityAtom,
@@ -12,6 +13,7 @@ import {
   jobWhereAtom,
 } from './atoms';
 import * as s from './board.css';
+import { countryOptions } from './countries';
 import { filterJobs } from './filters';
 import { seniorityLabels } from './format';
 
@@ -46,6 +48,7 @@ export function JobFilterBar({ resultCount }: { resultCount: number }) {
   const [where, setWhere] = useAtom(jobWhereAtom);
   const [level, setLevel] = useAtom(jobSeniorityAtom);
   const [pay, setPay] = useAtom(jobPayAtom);
+  const [openTo, setOpenTo] = useAtom(jobOpenToAtom);
   const levels = levelOptions.map(([value, label]) => ({ value, label }));
   const chip = (
     key: string,
@@ -67,12 +70,19 @@ export function JobFilterBar({ resultCount }: { resultCount: number }) {
         ),
         ...chip('level', level, labelOf(levels, level), () => setLevel(null)),
         ...chip('pay', pay, labelOf(payOptions, pay), () => setPay(null)),
+        ...chip(
+          'in',
+          openTo,
+          `Open to ${labelOf(countryOptions, openTo)}`,
+          () => setOpenTo(null)
+        ),
       ]}
       onClearAll={() => {
         setQuery('');
         setWhere(null);
         setLevel(null);
         setPay(null);
+        setOpenTo(null);
       }}
     >
       <Field label="Search" className={s.search}>
@@ -87,6 +97,13 @@ export function JobFilterBar({ resultCount }: { resultCount: number }) {
           ['Where', where, setWhere, whereOptions, 'Anywhere'],
           ['Level', level, setLevel, levels, 'Any level'],
           ['Pay', pay, setPay, payOptions, 'Any pay'],
+          [
+            'Open to people in',
+            openTo,
+            setOpenTo,
+            countryOptions,
+            'Any country',
+          ],
         ] as const
       ).map(([label, value, set, options, any]) => (
         <Field key={label} label={label}>

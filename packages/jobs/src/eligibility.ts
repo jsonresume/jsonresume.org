@@ -115,9 +115,14 @@ const regionsAllow = (
   return read.every((r) => r !== undefined) ? 'no' : 'unclear';
 };
 
+/** What eligibility reads from a post or a board's job. */
+export type Placed = Pick<Posting, 'remote' | 'remoteRegions'> & {
+  countryCode?: string | null | undefined;
+};
+
 /** Whether someone in `country` (ISO alpha-2) can take the job. */
 export const eligibility = (
-  posting: Posting,
+  posting: Placed,
   country: string | undefined
 ): Eligibility => {
   if (!country) return 'unclear';

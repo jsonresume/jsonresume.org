@@ -23,6 +23,7 @@ const job = (overrides: Partial<JobSummary> = {}): JobSummary => ({
   location: 'Berlin, DE',
   remote: 'hybrid',
   remoteRegions: [],
+  countryCode: 'DE',
   seniority: 'senior',
   employmentType: 'full_time',
   salary: null,
@@ -77,6 +78,10 @@ describe('filterJobs', () => {
     expect(ids({ where: 'onsite' })).toEqual([1]);
     expect(ids({ seniority: 'junior' })).toEqual([3]);
     expect(ids({ minSalary: 180_000 })).toEqual([2]);
+    // Open to people in a country: based there, or remote and open to it.
+    expect(ids({ openTo: 'DE' })).toEqual([1, 2]);
+    expect(ids({ openTo: 'US' })).toEqual([2, 3]);
+    expect(ids({ openTo: 'IN' })).toEqual([2]);
     expect(ids({ query: 'us' })).toEqual([3]);
   });
 
@@ -154,6 +159,7 @@ describe('JobBoardPage', () => {
           where: null,
           seniority: null,
           minSalary: null,
+          openTo: null,
           results: 1,
         },
       ],
