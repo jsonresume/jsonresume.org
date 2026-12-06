@@ -75,8 +75,10 @@ export const companyRoute = createRoute({
       title: `Jobs at ${name}`,
       description:
         past > 0
-          ? `${name} has no open jobs on Hacker News "Who is hiring?" right now: its ${past} most recent past ${
-              past === 1 ? 'role' : 'roles'
+          ? `${name} has no open jobs on Hacker News "Who is hiring?" right now: ${
+              past === 1
+                ? 'its most recent past role'
+                : `its ${past} most recent past roles`
             }, with where they worked and the technologies they asked for.`
           : `${count} open ${
               count === 1 ? 'job' : 'jobs'
