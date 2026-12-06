@@ -83,8 +83,8 @@ describe('every page', () => {
             served.includes(target) ||
             target.startsWith('/api/') ||
             /^\/jobs(\/\d+)?$/.test(target) ||
-            // A skill's, industry's or country's trends, read live from the posts.
-            /^\/jobs\/trends\/((industries|countries)\/)?[a-z0-9%.-]+$/.test(
+            // A skill's, industry's, country's or month's trends, read live from the posts.
+            /^\/jobs\/trends\/((industries|countries|months)\/)?[a-z0-9%.-]+$/.test(
               target
             ) ||
             /^\/@[a-z0-9-]+(\.[a-z]+|\/timeline)?$/.test(target) ||
