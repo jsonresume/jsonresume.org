@@ -127,7 +127,10 @@ describe('the decided jobs page', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Ruled out\s*1/ }));
     expect(titles()).toEqual(['Casino Engineer']);
-    expect(screen.getByText('Gambling')).toBeInTheDocument();
+    // Not the board filter's Industry option of the same name.
+    expect(
+      screen.getByText('Gambling', { ignore: 'option, script, style' })
+    ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /^Saved\s*1$/ }));
     expect(titles()).toEqual(['Old Saved Job']);
