@@ -25,13 +25,14 @@ const september = {
   postedAt: daysAgo(50),
 };
 
-const setup = () => {
+/** `paperDays`: how old Paperco's only post is (over 62, it has closed). */
+const setup = (paperDays = 49) => {
   const hn = {
     threads: [october, september],
     posts: {
       100: [
         post(101, 100, 'Backend Engineer | Acme | Go Postgres', daysAgo(50)),
-        post(102, 100, 'Designer | Paperco | Figma', daysAgo(49)),
+        post(102, 100, 'Designer | Paperco | Figma', daysAgo(paperDays)),
       ],
       200: [
         post(
@@ -183,5 +184,19 @@ describe('the jobs pipeline', () => {
     );
     expect(webby.slug).toBe('webby-yc-w21');
     expect(webby.jobs.map((j) => j.id)).toEqual([202]);
+    expect(webby.past).toBeUndefined();
+  });
+
+  it('keeps a company that stopped hiring, with its past roles', async () => {
+    const { layer } = setup(70);
+    const paperco = await Effect.runPromise(
+      Effect.gen(function* () {
+        yield* run;
+        return yield* (yield* JobBoard).company('paperco');
+      }).pipe(Effect.provide(layer))
+    );
+    expect(paperco.slug).toBe('paperco');
+    expect(paperco.jobs).toEqual([]);
+    expect(paperco.past?.map((j) => j.id)).toEqual([102]);
   });
 });

@@ -1,6 +1,6 @@
 import { RegistryProvider } from '@effect/atom-react';
 import type { Job, JobSummary } from '@repo/api';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import axe from 'axe-core';
 import { describe, expect, it, vi } from 'vitest';
 import { filterJobs, noFilters } from './filters';
@@ -169,6 +169,9 @@ describe('JobBoardPage', () => {
       'href',
       '/jobs/2'
     );
+    // Cleared before the search: axe can take longer than the 1s the
+    // search takes to settle, and the event must not be wiped after it.
+    track.mockClear();
     await act(async () => {
       fireEvent.change(screen.getByRole('searchbox'), {
         target: { value: 'figma' },
@@ -180,7 +183,6 @@ describe('JobBoardPage', () => {
     expect(await violations(container)).toEqual([]);
 
     // The search, once settled (never its words), and the job opened.
-    track.mockClear();
     await act(() => new Promise((done) => setTimeout(done, 1100)));
     fireEvent.click(screen.getByRole('link', { name: 'Designer' }));
     expect(track.mock.calls).toEqual([
@@ -355,6 +357,41 @@ describe('CompanyPage', () => {
     expect(
       screen.getByRole('list', { name: 'Jobs at Acme' })
     ).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it('shows past roles when none are open, and passes axe', async () => {
+    const { container } = render(
+      <CompanyPage
+        profile={{
+          slug: 'acme',
+          company: {
+            $schema: 'https://example.com/company-schema.json',
+            name: 'Acme',
+            meta: {
+              canonical: 'https://jsonresume.org/api/companies/acme/document',
+              lastModified: '2026-11-03T10:00:00.000Z',
+            },
+          },
+          jobs: [],
+          past: [job({ id: 7, postedAt: '2026-08-04T15:00:00Z' })],
+        }}
+        boardHref="/jobs"
+        jobHref={(id) => `/jobs/${id}`}
+      />
+    );
+    expect(
+      screen.getByText(
+        'Not hiring on Hacker News right now. Last posted in August 2026.'
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Past roles' })
+    ).toBeInTheDocument();
+    const list = screen.getByRole('list', { name: 'Past roles at Acme' });
+    expect(
+      within(list).getByRole('link', { name: /Backend Engineer/ })
+    ).toHaveAttribute('href', '/jobs/7');
     expect(await violations(container)).toEqual([]);
   });
 });

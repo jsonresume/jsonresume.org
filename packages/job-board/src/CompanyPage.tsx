@@ -69,9 +69,28 @@ function Facts({ company }: { company: CompanyProfile['company'] }) {
   );
 }
 
+const monthYear = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-US', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+
+/** What the page says under the name: open jobs, or when it last posted. */
+export const companyStatus = ({ jobs, past }: CompanyProfile): string => {
+  const [last] = past ?? [];
+  if (jobs.length === 0 && last)
+    return `Not hiring on Hacker News right now. Last posted in ${monthYear(
+      last.postedAt
+    )}.`;
+  return `${jobs.length} open ${
+    jobs.length === 1 ? 'job' : 'jobs'
+  } from Hacker News “Who is hiring?”`;
+};
+
 /**
- * /jobs/companies/:slug: a company hiring on the board, from its posts,
- * with its open jobs.
+ * /jobs/companies/:slug: a company from its posts, with its open jobs, or
+ * its past roles once none are open.
  */
 export function CompanyPage({
   profile,
@@ -82,8 +101,8 @@ export function CompanyPage({
   boardHref: string;
   jobHref: (id: number) => string;
 }) {
-  const { company, jobs } = profile;
-  const count = `${jobs.length} open ${jobs.length === 1 ? 'job' : 'jobs'}`;
+  const { company, jobs, past } = profile;
+  const hiring = jobs.length > 0 || !past;
   return (
     <Section spacing="lg">
       <Container size="wide">
@@ -97,9 +116,7 @@ export function CompanyPage({
               <Heading level={1} size="title">
                 {company.name}
               </Heading>
-              <p className={s.company}>
-                {count} from Hacker News “Who is hiring?”
-              </p>
+              <p className={s.company}>{companyStatus(profile)}</p>
               {company.technologies && (
                 <div className={s.badges}>
                   {company.technologies.map((tech) => (
@@ -110,9 +127,18 @@ export function CompanyPage({
                 </div>
               )}
             </header>
+            {hiring ? null : (
+              <Heading level={2} size="subsection">
+                Past roles
+              </Heading>
+            )}
             <JobList
-              jobs={jobs}
-              label={`Jobs at ${company.name}`}
+              jobs={hiring ? jobs : past ?? []}
+              label={
+                hiring
+                  ? `Jobs at ${company.name}`
+                  : `Past roles at ${company.name}`
+              }
               renderJob={(job) => <JobCard job={job} href={jobHref(job.id)} />}
             />
             <Text size="sm" tone="muted">
