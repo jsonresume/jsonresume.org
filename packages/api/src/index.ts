@@ -160,7 +160,12 @@ export {
 
 import { TrendsApi } from './TrendsApi';
 import { MyTrendsApi } from './MyTrendsApi';
-export { MyTrendsApi, SkillMarket, SkillsMarket } from './MyTrendsApi';
+export {
+  MyTrendsApi,
+  SeekingPost,
+  SkillMarket,
+  SkillsMarket,
+} from './MyTrendsApi';
 export { SeekerShift, SeekersSince } from './SeekersSince';
 export { CountryReach } from './CountryReach';
 export { MentionShift, MentionsSince } from './MentionsSince';

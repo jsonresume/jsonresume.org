@@ -15,6 +15,7 @@ export { industryKeyOf, industryTrend } from './industryTrend';
 export type { TrendPost } from './post';
 export { CURRENT_PARSER } from './load';
 export { resumeSkillNames, skillsMarket } from './market';
+export { MAX_TECHNOLOGIES, seekingPost, type SeekingGap } from './seekingPost';
 export { skillCardHtml, TRENDS_CARD, trendsCardHtml } from './card';
 export { countryCardHtml } from './countryCard';
 export { industryCardHtml } from './industryCard';

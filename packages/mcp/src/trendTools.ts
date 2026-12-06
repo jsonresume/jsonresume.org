@@ -2,6 +2,7 @@ import {
   CountryTrend,
   HiringTrends,
   IndustryTrend,
+  SeekingPost,
   SkillsMarket,
   SkillTrend,
 } from '@repo/api';
@@ -11,8 +12,10 @@ import {
   HiringTrendsService,
   industrySlug,
   resumeSkillNames,
+  seekingPost,
   skillSlug,
 } from '@repo/hiring-trends';
+import { PreferenceStore } from '@repo/jobs';
 import { Effect, Schema } from 'effect';
 import { Tool, Toolkit } from 'effect/ai';
 import { caller, describe, failing, failWith, hints } from './context';
@@ -64,14 +67,21 @@ export const TrendToolkit = Toolkit.make(
     parameters: Tool.EmptyParams,
     success: SkillsMarket,
     ...failing,
-  }).annotateMerge(hints('get_my_skills_market'))
+  }).annotateMerge(hints('get_my_skills_market')),
+  Tool.make('get_my_seeking_post', {
+    description: describe('get_my_seeking_post'),
+    parameters: Tool.EmptyParams,
+    success: SeekingPost,
+    ...failing,
+  }).annotateMerge(hints('get_my_seeking_post'))
 );
 
-/** Needs HiringTrendsService and Accounts. */
+/** Needs HiringTrendsService, Accounts and PreferenceStore. */
 export const TrendHandlers = TrendToolkit.toLayer(
   Effect.gen(function* () {
     const trends = yield* HiringTrendsService;
     const accounts = yield* Accounts;
+    const preferences = yield* PreferenceStore;
     return {
       get_hiring_trends: () =>
         Effect.gen(function* () {
@@ -143,6 +153,22 @@ export const TrendHandlers = TrendToolkit.toLayer(
               'no_skills'
             );
           return yield* trends.market(names);
+        }),
+      get_my_seeking_post: () =>
+        Effect.gen(function* () {
+          const user = yield* caller;
+          const { resume } = yield* accounts.currentResume(user.id);
+          if (resume === null)
+            return yield* failWith(
+              'You have no resume yet: save one (save_resume) first.',
+              'no_resume'
+            );
+          const post = seekingPost(
+            resume,
+            `${SITE}/@${user.username}`,
+            yield* preferences.get(user.id)
+          );
+          return { ...post, thread: yield* trends.seekersThread };
         }),
     };
   })
