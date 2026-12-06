@@ -3,6 +3,9 @@ import { HttpClient, HttpClientResponse } from 'effect/http';
 import { SqlClient } from 'effect/sql';
 import { threadKind, threadMonth } from './history';
 import { keywordSkills } from './keywords';
+import type { MentionYear } from './mentionYears';
+
+export type { MentionYear } from './mentionYears';
 
 const ALGOLIA = 'https://hn.algolia.com/api/v1';
 
@@ -88,13 +91,6 @@ export const importMentions = Effect.fn('HiringTrends.importMentions')(
     return { threads: threads.length, imported };
   }
 );
-
-/** A year of "Who is hiring?" posts: how many, and how many name each skill. */
-export interface MentionYear {
-  year: string;
-  posts: number;
-  skills: ReadonlyMap<string, number>;
-}
 
 /** Posts and skill mentions by year, oldest first, counted in the database. */
 export const loadMentionYears = Effect.gen(function* () {

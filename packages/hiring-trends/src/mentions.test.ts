@@ -38,6 +38,13 @@ describe('keywordSkills', () => {
     ]);
   });
 
+  it('reads Backbone.js, not a backbone', () => {
+    expect(
+      keywordSkills('The backbone of our platform; a network backbone.')
+    ).toEqual([]);
+    expect(keywordSkills('Backbone, backbone.js')).toEqual(['backbone']);
+  });
+
   it('keeps Next.js and Node.js out of JavaScript, and Java out of it too', () => {
     expect(keywordSkills('Next.js and Node.js')).toEqual(['node.js', 'nextjs']);
     expect(keywordSkills('JavaScript, JS, Java')).toEqual([

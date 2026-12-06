@@ -87,7 +87,8 @@ export class HiringTrendsService extends Context.Service<
               s.resumes.get(key) ?? 0,
               s.seekers,
               s.years,
-              (k) => s.trackedSet.has(k)
+              (k) => s.trackedSet.has(k),
+              s.mentions
             );
             return trend
               ? Effect.succeed(namedSkill(trend, s.names))

@@ -6,6 +6,8 @@ import { hiringTrends } from '../overview';
 import type { TrendPost } from '../post';
 import { skillTrend } from '../skillTrend';
 import { SeekersSince } from './SeekersSince';
+import { skillMentionYears } from '../mentionYears';
+import { MentionYears } from './MentionYears';
 import { SeekerYears } from './SeekerYears';
 import { SkillPage } from './SkillPage';
 import { History } from './MonthCharts';
@@ -120,6 +122,40 @@ describe('SkillPage', () => {
     expect(
       screen.getByText(/In 2014, 5% of the people posting/)
     ).toHaveTextContent('listed Rust; in 2018, 25%.');
+  });
+
+  it('shows the skill named in job posts since 2011, with its peak', () => {
+    const year = (y: string, posts: number, rust: number) => ({
+      year: y,
+      posts,
+      skills: new Map([['rust', rust]]),
+    });
+    const mentions = [
+      year('2011', 1000, 10),
+      year('2012', 200, 50),
+      year('2013', 1000, 80),
+      year('2014', 1000, 30),
+      year('2026', 1000, 60),
+    ];
+    const rust = skillTrend(posts, 'rust', 5, 12, [], [], () => true, mentions);
+    // 2012 has too few posts to chart.
+    expect(rust?.mentionYears?.map((y) => [y.year, y.share])).toEqual([
+      ['2011', 0.01],
+      ['2013', 0.08],
+      ['2014', 0.03],
+      ['2026', 0.06],
+    ]);
+    if (!rust) throw new Error('rust should have a page');
+    render(<MentionYears trend={rust} />);
+    expect(
+      screen.getByRole('heading', { name: 'In job posts since 2011' })
+    ).toBeInTheDocument();
+    expect(screen.getByText(/posts named Rust/)).toHaveTextContent(
+      'In 2011, 1% of “Who is hiring?” posts named Rust; in 2026 so far, 6%. It peaked in 2013, at 8%.'
+    );
+    // A skill the keywords don't cover shows nothing rather than zeroes.
+    expect(skillMentionYears(mentions, 'cobol')).toEqual([]);
+    expect(skillMentionYears(mentions, 'go')).toHaveLength(4);
   });
 });
 

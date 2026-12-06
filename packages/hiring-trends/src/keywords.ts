@@ -40,7 +40,11 @@ export const KEYWORDS: ReadonlyArray<{ key: string; pattern: RegExp }> = [
   { key: 'angular', pattern: /\bangular(\.?js)?\b/i },
   { key: 'vue', pattern: /\bvue(\.?js)?\b/i },
   { key: 'jquery', pattern: /\bjquery\b/i },
-  { key: 'backbone', pattern: /\bbackbone(\.?js)?\b/i },
+  {
+    key: 'backbone',
+    pattern:
+      /\b[Bb]ackbone\.?[Jj][Ss]\b|\bBackbone\b(?!\s+(?:of|for|to|that|behind|in)\b)/,
+  },
   { key: 'node.js', pattern: /\bnode\.?js\b|\bNode\b/ },
   { key: 'nextjs', pattern: /\bnext\.?js\b/i },
   { key: 'ruby on rails', pattern: /\bruby\s+on\s+rails\b|\bRails\b|\bRoR\b/ },

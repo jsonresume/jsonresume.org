@@ -69,7 +69,7 @@ export const jobTools: ReadonlyArray<McpToolInfo> = [
     name: 'get_skill_trend',
     group: 'jobs',
     description:
-      'One skill across the “Who is hiring?” threads, as on jsonresume.org/jobs/trends/<skill>: its share of posts each month and against a year before, stated pay for it against all posts (last 12 months), remote mix, levels, the skills asked for with it, the companies asking for it now, how many people seeking work list it (and per job post asking), its share of each year’s “Who wants to be hired?” posts since 2014, and how many public resumes on jsonresume.org list it.',
+      'One skill across the “Who is hiring?” threads, as on jsonresume.org/jobs/trends/<skill>: its share of posts each month and against a year before, stated pay for it against all posts (last 12 months), remote mix, levels, the skills asked for with it, the companies asking for it now, how many people seeking work list it (and per job post asking), its share of each year’s “Who wants to be hired?” posts since 2014, `mentionYears` (the share of each year’s “Who is hiring?” posts that name it since 2011, found by keyword, so mentions rather than asks; empty for skills not covered), and how many public resumes on jsonresume.org list it.',
     writes: false,
   },
   {
