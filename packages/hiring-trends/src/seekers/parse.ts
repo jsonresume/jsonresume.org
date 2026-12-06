@@ -1,4 +1,5 @@
-import { isKnownSkill, skillKey } from '@repo/jobs';
+import { skillKey } from '@repo/jobs';
+import { skillParts } from '../skillParts';
 import { countryOf } from './countries';
 
 /**
@@ -77,13 +78,8 @@ const FILLER = new Set([
  * A name's keys: "HTML/CSS" is HTML and CSS when both are known skills,
  * while "CI/CD" (a known skill) and "TCP/IP" (parts not known) stay whole.
  */
-const keysOf = (name: string): string[] => {
-  const key = skillKey(name);
-  if (!key || FILLER.has(key)) return [];
-  if (isKnownSkill(key) || !name.includes('/')) return [key];
-  const parts = name.split('/').map((part) => skillKey(part.trim()));
-  return parts.length > 1 && parts.every(isKnownSkill) ? parts : [key];
-};
+const keysOf = (name: string): string[] =>
+  FILLER.has(skillKey(name)) ? [] : skillParts(name).map((p) => p.key);
 
 /** "TypeScript, React (5y); Go / gRPC" → keys, at most 60. */
 export const skillsOf = (value: string) => {
