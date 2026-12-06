@@ -1,10 +1,9 @@
 import {
-  CompanyNotFound,
   JobNotFound,
   type JobBoard as Board,
   type JobsStatus,
 } from '@repo/api';
-import { Context, Effect, Layer, Option, Schema } from 'effect';
+import { Context, Effect, Layer } from 'effect';
 import { SqlClient } from 'effect/sql';
 import {
   Counts,
@@ -15,18 +14,10 @@ import {
   Run,
   Thread,
   toRow,
-  WithHtml,
 } from './boardRows';
-import {
-  companyOf,
-  companySlug,
-  toJob,
-  toSummary,
-  type JobRow,
-} from './summary';
+import { toJob, toSummary } from './summary';
 import { toJobDocument } from './jobDocument';
-import { toCompanyDocument } from './companyDocument';
-import { companyKey } from './families';
+import { companyLookup } from './companyLookup';
 
 /** Jobs stay on the board this long: two monthly threads. */
 export const OPEN_DAYS = 62;
@@ -102,35 +93,7 @@ const make = Effect.gen(function* () {
       )
     );
 
-  /** A company and its open jobs, matched by name however it is written. */
-  const company = (slug: string) =>
-    Effect.gen(function* () {
-      const key = companyKey(slug);
-      const found = key
-        ? yield* sql`
-            SELECT j.id::float8 AS id, j.parsed, j.posted_at, j.family_months::float8 AS family_months, j.html
-            FROM app.jobs j WHERE ${open} ORDER BY j.posted_at DESC
-          `.pipe(Effect.flatMap(rows(WithHtml)), Effect.orDie)
-        : [];
-      const posts = found.flatMap((r) =>
-        toRow(r)
-          .filter(
-            (row) => companyKey(companySlug(companyOf(row.posting))) === key
-          )
-          .map((row) => ({ row, html: r.html }))
-      );
-      const [first] = posts;
-      if (!first) return yield* new CompanyNotFound();
-      const canonicalSlug = companySlug(companyOf(first.row.posting));
-      return {
-        slug: canonicalSlug,
-        company: toCompanyDocument(
-          posts,
-          `https://jsonresume.org/api/companies/${canonicalSlug}/document`
-        ),
-        jobs: posts.map(({ row }) => toSummary(row)),
-      };
-    });
+  const company = companyLookup(sql, open);
 
   const status: Effect.Effect<JobsStatus> = Effect.gen(function* () {
     const [run] = yield* sql`

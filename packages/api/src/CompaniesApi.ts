@@ -4,7 +4,7 @@ import { JobSummary } from './JobsApi';
 
 const Text = Schema.String;
 
-/** No company of that name has jobs on the board. */
+/** No company of that name has posted a job we've read. */
 export class CompanyNotFound extends Schema.TaggedError<CompanyNotFound>()(
   'CompanyNotFound',
   {},
@@ -35,11 +35,15 @@ export const CompanyDocument = Schema.Struct({
 });
 export type CompanyDocument = typeof CompanyDocument.Type;
 
-/** A company and its open jobs on the board. */
+/**
+ * A company and its open jobs on the board. With none open, `jobs` is empty
+ * and `past` holds its newest past roles (closed posts, one per role).
+ */
 export const CompanyProfile = Schema.Struct({
   slug: Text,
   company: CompanyDocument,
   jobs: Schema.Array(JobSummary),
+  past: Schema.optionalKey(Schema.Array(JobSummary)),
 });
 export type CompanyProfile = typeof CompanyProfile.Type;
 

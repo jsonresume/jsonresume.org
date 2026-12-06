@@ -29,7 +29,7 @@ export const CompanyHandlers = CompanyToolkit.toLayer(
           .pipe(
             Effect.mapError(() =>
               failWith(
-                `No open jobs from ${name}. Find companies with search_jobs.`,
+                `No jobs from ${name}, open or past. Find companies with search_jobs.`,
                 'not_found'
               )
             )

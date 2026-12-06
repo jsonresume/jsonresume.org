@@ -1,6 +1,6 @@
 import { RegistryProvider } from '@effect/atom-react';
 import type { Job, JobSummary } from '@repo/api';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import axe from 'axe-core';
 import { describe, expect, it, vi } from 'vitest';
 import { filterJobs, noFilters } from './filters';
@@ -355,6 +355,41 @@ describe('CompanyPage', () => {
     expect(
       screen.getByRole('list', { name: 'Jobs at Acme' })
     ).toBeInTheDocument();
+    expect(await violations(container)).toEqual([]);
+  });
+
+  it('shows past roles when none are open, and passes axe', async () => {
+    const { container } = render(
+      <CompanyPage
+        profile={{
+          slug: 'acme',
+          company: {
+            $schema: 'https://example.com/company-schema.json',
+            name: 'Acme',
+            meta: {
+              canonical: 'https://jsonresume.org/api/companies/acme/document',
+              lastModified: '2026-11-03T10:00:00.000Z',
+            },
+          },
+          jobs: [],
+          past: [job({ id: 7, postedAt: '2026-08-04T15:00:00Z' })],
+        }}
+        boardHref="/jobs"
+        jobHref={(id) => `/jobs/${id}`}
+      />
+    );
+    expect(
+      screen.getByText(
+        'Not hiring on Hacker News right now. Last posted in August 2026.'
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Past roles' })
+    ).toBeInTheDocument();
+    const list = screen.getByRole('list', { name: 'Past roles at Acme' });
+    expect(
+      within(list).getByRole('link', { name: /Backend Engineer/ })
+    ).toHaveAttribute('href', '/jobs/7');
     expect(await violations(container)).toEqual([]);
   });
 });

@@ -70,11 +70,17 @@ export const companyRoute = createRoute({
     if (!profile) return {};
     const { name } = profile.company;
     const count = profile.jobs.length;
+    const past = count === 0 ? profile.past?.length ?? 0 : 0;
     return pageHead({
       title: `Jobs at ${name}`,
-      description: `${count} open ${
-        count === 1 ? 'job' : 'jobs'
-      } at ${name} from Hacker News "Who is hiring?", with where they work and the technologies they ask for.`,
+      description:
+        past > 0
+          ? `${name} has no open jobs on Hacker News "Who is hiring?" right now: its ${past} most recent past ${
+              past === 1 ? 'role' : 'roles'
+            }, with where they worked and the technologies they asked for.`
+          : `${count} open ${
+              count === 1 ? 'job' : 'jobs'
+            } at ${name} from Hacker News "Who is hiring?", with where they work and the technologies they ask for.`,
       path: paths.jobCompany(profile.slug),
       parents: [{ name: 'Jobs', path: paths.jobs }],
     });
