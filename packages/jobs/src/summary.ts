@@ -2,6 +2,14 @@ import type { Job, JobSummary } from '@repo/api';
 import type { Posting } from './posting';
 import { placeText } from './place';
 import { postParagraphs } from './postText';
+import { countryCodeOf, regionCountries } from './regions';
+
+/** A remote post's countries, from its regions; none for anywhere. */
+const remoteCountries = (p: Posting): string[] => {
+  if (p.remote !== 'remote_region') return [];
+  const codes = regionCountries(p.remoteRegions);
+  return codes === 'everywhere' ? [] : [...codes];
+};
 
 export interface JobRow {
   id: number;
@@ -71,4 +79,6 @@ export const toJob = (
   author: extra.author,
   closed: extra.closed,
   companySlug: companySlug(companyOf(row.posting)),
+  countryCode: countryCodeOf(row.posting.countryCode ?? '') ?? null,
+  applicantCountries: remoteCountries(row.posting),
 });

@@ -215,6 +215,8 @@ describe('JobPage', () => {
       author: 'acme',
       closed: true,
       companySlug: 'acme',
+      countryCode: 'US',
+      applicantCountries: [],
     };
     const { container } = render(
       <JobPage
