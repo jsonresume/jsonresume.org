@@ -12,8 +12,14 @@ const reload = (href: string) => redirect({ href, reloadDocument: true });
 export const jobsRoute = createRoute({
   getParentRoute: () => siteRoute,
   path: paths.jobs,
+  // Router context isn't dehydrated: what the page needs after hydration
+  // travels as loader data.
   loader: ({ context, location }) => {
-    if (context.jobBoard) return context.jobBoard;
+    if (context.jobBoard)
+      return {
+        board: context.jobBoard,
+        visitorCountry: context.visitorCountry ?? null,
+      };
     throw reload(location.href);
   },
   head: ({ loaderData }) =>
@@ -21,7 +27,7 @@ export const jobsRoute = createRoute({
       title: 'Jobs from Hacker News',
       crumb: 'Jobs',
       description: `${
-        loaderData?.jobs.length ?? 'Hundreds of'
+        loaderData?.board.jobs.length ?? 'Hundreds of'
       } open roles from Hacker News "Who is hiring?", searchable by skill, place, level and pay, and ranked against your resume.`,
       path: paths.jobs,
     }),
@@ -32,10 +38,12 @@ export const jobRoute = createRoute({
   path: '/jobs/$id',
   loader: ({ context, location }) => {
     if (context.job === null) throw notFound();
-    if (context.job) return context.job;
+    if (context.job)
+      return { job: context.job, skillTrends: context.jobSkillTrends ?? {} };
     throw reload(location.href);
   },
-  head: ({ loaderData: job }) => {
+  head: ({ loaderData }) => {
+    const job = loaderData?.job;
     if (!job) return {};
     const title = job.company ? `${job.title} at ${job.company}` : job.title;
     // For Google's job search, when the posting can be complete.
