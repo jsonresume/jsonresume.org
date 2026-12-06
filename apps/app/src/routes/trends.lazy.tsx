@@ -2,6 +2,7 @@ import { countrySlug, industrySlug, skillSlug } from '@repo/hiring-trends/slug';
 import {
   CountryPage,
   IndustryPage,
+  MonthPage,
   SkillPage,
   TrendsPage,
 } from '@repo/hiring-trends/ui';
@@ -15,6 +16,7 @@ const skillHref = (key: string) => paths.jobSkillTrend(skillSlug(key));
 const country = getRouteApi('/_site/jobs/trends/countries/$country');
 const industryHref = (key: string) => paths.jobIndustryTrend(industrySlug(key));
 const countryHref = (code: string) => paths.jobCountryTrend(countrySlug(code));
+const month = getRouteApi('/_site/jobs/trends/months/$month');
 
 export const TrendsRoute = createLazyRoute('/_site/jobs/trends')({
   component: () => (
@@ -25,6 +27,7 @@ export const TrendsRoute = createLazyRoute('/_site/jobs/trends')({
         skill: skillHref,
         industry: industryHref,
         country: countryHref,
+        month: paths.jobMonthTrend,
       }}
     />
   ),
@@ -71,6 +74,23 @@ export const CountryTrendRoute = createLazyRoute(
         trends: paths.jobTrends,
         jobs: (code) => `${paths.jobs}?in=${code}`,
         skill: skillHref,
+      }}
+    />
+  ),
+});
+
+export const MonthTrendRoute = createLazyRoute(
+  '/_site/jobs/trends/months/$month'
+)({
+  component: () => (
+    <MonthPage
+      month={month.useLoaderData()}
+      links={{
+        board: paths.jobs,
+        trends: paths.jobTrends,
+        skill: skillHref,
+        month: paths.jobMonthTrend,
+        company: paths.jobCompany,
       }}
     />
   ),

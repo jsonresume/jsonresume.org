@@ -28,6 +28,7 @@ const Row = Schema.Struct({
   parsed: Schema.Unknown,
   sectors: Schema.NullOr(Schema.Array(Schema.String)),
   stage: Schema.NullOr(Schema.String),
+  removed: Schema.optional(Schema.Boolean),
 });
 const isSector = Schema.is(Sector);
 const isStage = Schema.is(CompanyStage);
@@ -75,6 +76,7 @@ const toPost = (
     skills: [...skills],
     ...(row.sectors ? { sectors: row.sectors.filter(isSector) } : {}),
     ...(isStage(row.stage) ? { stage: row.stage } : {}),
+    ...(row.removed ? { removed: true } : {}),
   };
 };
 
@@ -93,7 +95,8 @@ export const loadPosts = Effect.gen(function* () {
            to_char(t.opened AT TIME ZONE 'UTC', 'YYYY-MM') AS month,
            floor(extract(epoch FROM j.posted_at - t.opened) / 86400)::int AS day,
            j.parsed, f.facts->'sectors' AS sectors,
-           f.facts->>'stage' AS stage
+           f.facts->>'stage' AS stage,
+           j.removed_at IS NOT NULL AS removed
     FROM app.jobs j JOIN t USING (thread_id)
     LEFT JOIN app.job_facts f ON f.job_id = j.id
     WHERE j.parsed IS NOT NULL AND j.parsed_at >= ${CURRENT_PARSER}`;

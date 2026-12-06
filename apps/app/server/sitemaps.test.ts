@@ -59,6 +59,8 @@ const services = (people: ReadonlyArray<ResumeListing>) =>
         countryCodes: Effect.succeed(['GB']),
         market: () => unused,
         seekersThread: unused,
+        months: Effect.succeed(['2026-11', '2026-12']),
+        month: () => unused,
       })
     ),
     Layer.succeed(
@@ -161,6 +163,8 @@ describe('/sitemap.xml', () => {
       'https://jsonresume.org/jobs/trends/machine-learning',
       'https://jsonresume.org/jobs/trends/industries/developer-tools',
       'https://jsonresume.org/jobs/trends/countries/united-kingdom',
+      'https://jsonresume.org/jobs/trends/months/2026-11',
+      'https://jsonresume.org/jobs/trends/months/2026-12',
     ]);
     expect(text).toContain('<lastmod>2026-11-02</lastmod>');
   });

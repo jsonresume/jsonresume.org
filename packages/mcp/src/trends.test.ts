@@ -36,6 +36,11 @@ describe('hiring trends tools', () => {
     expect(
       await call('get_industry_trend', { industry: 'fintech' })
     ).toMatchObject({ isError: true, value: { kind: 'not_tracked' } });
+    // No thread has been read yet.
+    expect(await call('get_month_trend', { month: '2026-12' })).toMatchObject({
+      isError: true,
+      value: { kind: 'not_tracked' },
+    });
     // No one has posted from anywhere yet.
     expect(await call('get_country_trend', { country: 'India' })).toMatchObject(
       { isError: true, value: { kind: 'not_tracked' } }

@@ -10,6 +10,7 @@ import { TreeHandlers, TreeToolkit } from './treeTools';
 import { McpActor, McpCaller } from './context';
 import { ExploreHandlers, ExploreToolkit } from './exploreTools';
 import { TrendHandlers, TrendToolkit } from './trendTools';
+import { MonthHandlers, MonthToolkit } from './monthTools';
 import { ExportHandlers, ExportToolkit } from './exportTools';
 import { CommunityHandlers, CommunityToolkit } from './communityTools';
 import { DirectoryHandlers, DirectoryToolkit } from './directoryTools';
@@ -147,6 +148,7 @@ export const mcpRoutes = (site: string = SITE) =>
     McpServer.toolkit(ExploreToolkit).pipe(Layer.provide(ExploreHandlers)),
     McpServer.toolkit(JobToolkit).pipe(Layer.provide(JobHandlers)),
     McpServer.toolkit(TrendToolkit).pipe(Layer.provide(TrendHandlers)),
+    McpServer.toolkit(MonthToolkit).pipe(Layer.provide(MonthHandlers)),
     McpServer.toolkit(CompanyToolkit).pipe(Layer.provide(CompanyHandlers)),
     McpServer.toolkit(AppToolkit).pipe(Layer.provide(AppHandlers)),
     McpServer.toolkit(DirectoryToolkit).pipe(Layer.provide(DirectoryHandlers)),

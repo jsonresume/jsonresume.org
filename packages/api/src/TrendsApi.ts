@@ -1,6 +1,7 @@
 import { Schema } from 'effect';
 import { CountryReach } from './CountryReach';
 import { CountryNotTracked, CountryTrend } from './CountryTrend';
+import { HiringMonth, MonthNotTracked } from './HiringMonth';
 import { Industries } from './Industries';
 import { MentionsSince } from './MentionsSince';
 import { SeekersSince } from './SeekersSince';
@@ -9,6 +10,7 @@ import { Seniority } from './jobFacets';
 import { IndustryTrend, IndustryNotTracked } from './IndustryTrend';
 import { SkillNotTracked, SkillTrend } from './SkillTrend';
 import {
+  MonthTrend,
   PayStats,
   RemoteMix,
   SkillShare,
@@ -19,35 +21,7 @@ import {
 export { SkillShare, SkillSupply, TrendWindow } from './trendParts';
 export { SkillNotTracked, SkillTrend } from './SkillTrend';
 
-export { PayStats, RemoteMix } from './trendParts';
-
-/** One month's "Who is hiring?" thread. */
-export const MonthTrend = Schema.Struct({
-  /** The thread's month, "2026-11". */
-  month: Schema.String,
-  /** Job posts in the thread (deleted ones included: they were posted). */
-  posts: Schema.Number,
-  /**
-   * Posts made in the thread's first `asOfDay` days: how a month still in
-   * progress compares with the ones before it at the same point.
-   */
-  early: Schema.Number,
-  companies: Schema.Number,
-  /** Companies posting for the first time since `firstMonth`; null early on. */
-  newCompanies: Schema.NullOr(Schema.Number),
-  remote: RemoteMix,
-  /** Posts that state pay as numbers. */
-  payStated: Schema.Number,
-  /** Median of stated pay (annual USD, the middle of a range). */
-  payMedian: Schema.NullOr(Schema.Number),
-  /** Posts that offer visa sponsorship. */
-  visa: Schema.Number,
-  /** False for the newest thread, still taking posts. */
-  complete: Schema.Boolean,
-  /** Posts in the month's "Who wants to be hired?" thread, when imported. */
-  seekers: Schema.NullOr(Schema.Number),
-});
-export type MonthTrend = typeof MonthTrend.Type;
+export { MonthTrend, PayStats, RemoteMix } from './trendParts';
 
 /** Stated pay at one level. */
 export const PayBand = Schema.Struct({
@@ -119,6 +93,11 @@ export class TrendsApi extends HttpApiGroup.make('trends')
       params: { country: Schema.String },
       success: CountryTrend,
       error: CountryNotTracked,
+    }),
+    HttpApiEndpoint.get('month', '/months/:month', {
+      params: { month: Schema.String },
+      success: HiringMonth,
+      error: MonthNotTracked,
     })
   )
   .prefix('/trends') {}

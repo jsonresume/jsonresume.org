@@ -1,0 +1,118 @@
+// @vitest-environment jsdom
+import '@testing-library/jest-dom/vitest';
+import { cleanup, render, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { hiringMonth } from './hiringMonth';
+import { hiringTrends } from './overview';
+import type { TrendPost } from './post';
+import { MonthPage } from './ui/MonthPage';
+
+afterEach(cleanup);
+
+let id = 0;
+const post = (month: string, over: Partial<TrendPost> = {}): TrendPost => ({
+  id: ++id,
+  month,
+  day: 0,
+  company: `Co ${id}`,
+  remote: 'onsite',
+  seniority: 'senior',
+  salaryMin: null,
+  salaryMax: null,
+  visa: 'unspecified',
+  countryCode: 'US',
+  skills: [],
+  ...over,
+});
+const many = (n: number, month: string, over: Partial<TrendPost> = {}) =>
+  Array.from({ length: n }, () => post(month, over));
+
+const posts = [
+  ...many(8, '2026-10', { skills: ['go'] }),
+  ...many(2, '2026-10', { skills: ['rust'] }),
+  ...many(5, '2026-11', { skills: ['go'] }),
+  ...many(5, '2026-11', { skills: ['rust', 'postgresql'] }),
+  // Acme posted twice; Gone Inc's only post was deleted since.
+  post('2026-11', { company: 'Acme, Inc.', skills: ['rust'] }),
+  post('2026-11', { company: 'ACME', skills: ['go'] }),
+  post('2026-11', { company: 'Gone Inc', removed: true }),
+];
+const overview = hiringTrends(posts, 40, new Date('2026-12-15'));
+const tracked = (k: string) => k !== 'postgresql';
+const names = new Map([['postgresql', 'PostgreSQL']]);
+
+describe('hiringMonth', () => {
+  it('gives the month against the one before, its skills and companies', () => {
+    const m = hiringMonth(posts, overview, '2026-11', tracked, names);
+    expect(m).toMatchObject({
+      month: '2026-11',
+      figures: { posts: 13 },
+      previous: { month: '2026-10', posts: 10 },
+      older: '2026-10',
+      newer: null,
+      day: null,
+    });
+    expect(m?.skills.map((k) => [k.key, k.posts, k.before])).toEqual([
+      ['go', 6, 0.8],
+      ['rust', 6, 0.2],
+      ['postgresql', 5, 0],
+    ]);
+    expect(m?.skills[2]).toMatchObject({ name: 'PostgreSQL', tracked: false });
+    expect(m?.companies[0]).toEqual({
+      name: 'Acme, Inc.',
+      posts: 2,
+      slug: 'acme-inc',
+    });
+    expect(m?.companies.find((c) => c.name === 'Gone Inc')).toEqual({
+      name: 'Gone Inc',
+      posts: 1,
+      slug: null,
+    });
+  });
+
+  it('has none for a month not read, or not a month', () => {
+    for (const month of ['2026-09', '2026-13', 'december'])
+      expect(
+        hiringMonth(posts, overview, month, tracked, names)
+      ).toBeUndefined();
+  });
+});
+
+describe('MonthPage', () => {
+  it('shows the month, links its skills, companies and neighbours', () => {
+    const m = hiringMonth(posts, overview, '2026-11', tracked, names);
+    if (!m) throw new Error('no month');
+    render(
+      <MonthPage
+        month={{
+          ...m,
+          hiringThread: 'https://news.ycombinator.com/item?id=1',
+          seekersThread: null,
+        }}
+        links={{
+          board: '/jobs',
+          trends: '/jobs/trends',
+          skill: (k) => `/jobs/trends/${k}`,
+          month: (mm) => `/jobs/trends/months/${mm}`,
+          company: (slug) => `/jobs/companies/${slug}`,
+        }}
+      />
+    );
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Hacker News “Who is hiring?”, November 2026'
+    );
+    expect(
+      screen.getByRole('link', { name: 'Read the thread on Hacker News' })
+    ).toHaveAttribute('href', 'https://news.ycombinator.com/item?id=1');
+    expect(screen.getByRole('link', { name: 'Acme, Inc.' })).toHaveAttribute(
+      'href',
+      '/jobs/companies/acme-inc'
+    );
+    const companies = screen.getByRole('heading', { name: /companies hiring/ })
+      .parentElement as HTMLElement;
+    expect(within(companies).getByText('Gone Inc')).not.toHaveAttribute('href');
+    expect(
+      screen.getByRole('link', { name: '← October 2026' })
+    ).toHaveAttribute('href', '/jobs/trends/months/2026-10');
+  });
+});

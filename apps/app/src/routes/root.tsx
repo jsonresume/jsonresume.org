@@ -2,6 +2,7 @@ import { base, RouteProgress } from '@jsonresume/ui';
 import type {
   CompanyProfile,
   CountryTrend,
+  HiringMonth,
   ExploreResults,
   HiringTrends,
   IndustryTrend,
@@ -72,6 +73,8 @@ export interface RouterContext {
   industryTrend?: IndustryTrend | null;
   /** /jobs/trends/countries/:country, or null without a page for it. */
   countryTrend?: CountryTrend | null;
+  /** /jobs/trends/months/:month, or null when that month wasn't read. */
+  hiringMonth?: HiringMonth | null;
   /** /explore, searched for this request (see ./explore.tsx). */
   explore?: ExploreResults;
   /** /@username/timeline, with the server's today (see ./timeline.tsx). */

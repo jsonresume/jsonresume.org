@@ -53,3 +53,31 @@ export const SkillSupply = Schema.Struct({
   perJob: Schema.Number,
 });
 export type SkillSupply = typeof SkillSupply.Type;
+
+/** One month's "Who is hiring?" thread. */
+export const MonthTrend = Schema.Struct({
+  /** The thread's month, "2026-11". */
+  month: Schema.String,
+  /** Job posts in the thread (deleted ones included: they were posted). */
+  posts: Schema.Number,
+  /**
+   * Posts made in the thread's first `asOfDay` days: how a month still in
+   * progress compares with the ones before it at the same point.
+   */
+  early: Schema.Number,
+  companies: Schema.Number,
+  /** Companies posting for the first time since `firstMonth`; null early on. */
+  newCompanies: Schema.NullOr(Schema.Number),
+  remote: RemoteMix,
+  /** Posts that state pay as numbers. */
+  payStated: Schema.Number,
+  /** Median of stated pay (annual USD, the middle of a range). */
+  payMedian: Schema.NullOr(Schema.Number),
+  /** Posts that offer visa sponsorship. */
+  visa: Schema.Number,
+  /** False for the newest thread, still taking posts. */
+  complete: Schema.Boolean,
+  /** Posts in the month's "Who wants to be hired?" thread, when imported. */
+  seekers: Schema.NullOr(Schema.Number),
+});
+export type MonthTrend = typeof MonthTrend.Type;
