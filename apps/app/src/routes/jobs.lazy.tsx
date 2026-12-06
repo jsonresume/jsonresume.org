@@ -23,6 +23,7 @@ function Board() {
         job: paths.job,
         matches: paths.dashboardJobs,
         trends: paths.jobTrends,
+        month: paths.jobMonthTrend,
       }}
     />
   );

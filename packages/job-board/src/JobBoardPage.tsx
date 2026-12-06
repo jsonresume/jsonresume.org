@@ -16,7 +16,27 @@ export interface JobLinks {
   matches: string;
   /** Hiring trends across every thread. */
   trends?: string;
+  /** One month's thread in numbers, "2026-12". */
+  month?: (month: string) => string;
 }
+
+const MONTHS =
+  'January February March April May June July August September October November December'.split(
+    ' '
+  );
+
+/** "2026-12" → "December 2026". */
+const monthName = (month: string) =>
+  `${MONTHS[Number(month.slice(5, 7)) - 1] ?? ''} ${month.slice(0, 4)}`;
+
+/** "Ask HN: Who is hiring? (December 2026)" → "2026-12", if it says. */
+export const threadMonth = (title: string): string | null => {
+  const found = /\((\w+) (\d{4})\)\s*$/.exec(title);
+  const index = found ? MONTHS.indexOf(found[1] ?? '') : -1;
+  return found && index >= 0
+    ? `${found[2]}-${String(index + 1).padStart(2, '0')}`
+    : null;
+};
 
 /**
  * Where ranking takes a visitor: their ranked jobs, or for someone not
@@ -63,6 +83,7 @@ export function JobBoardPage({
   country?: string | undefined;
 }) {
   const signedIn = useSignedInHint();
+  const month = board.thread ? threadMonth(board.thread.title) : null;
   return (
     <>
       <Hero
@@ -85,7 +106,16 @@ export function JobBoardPage({
             {links.trends && (
               <>
                 {' '}
-                <a href={links.trends}>See how hiring is trending</a>.
+                <a href={links.trends}>See how hiring is trending</a>
+                {month && links.month ? (
+                  <>
+                    , or{' '}
+                    <a href={links.month(month)}>
+                      {monthName(month)} in numbers
+                    </a>
+                  </>
+                ) : null}
+                .
               </>
             )}
           </>
