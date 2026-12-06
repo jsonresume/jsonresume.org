@@ -87,6 +87,10 @@ export interface PostingInput {
   location: string | null;
   remote: string;
   remoteRegions: ReadonlyArray<string>;
+  /** ISO code of the country it's based in, when known. */
+  countryCode: string | null;
+  /** A remote post's countries; empty for anywhere or unplaced. */
+  applicantCountries: ReadonlyArray<string>;
   employmentType: string;
   salaryMin: number | null;
   salaryMax: number | null;
@@ -106,26 +110,19 @@ const EMPLOYMENT: Readonly<Record<string, string>> = {
 };
 const escapeHtml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-/** A remote region as a place: time zones and "Worldwide" are not one. */
-const NOT_PLACES = /\d|gmt|utc|cet|pst|est|worldwide|anywhere|global/i;
-const area = (name: string) => ({
-  '@type':
-    /^[A-Z]{2}$/.test(name) && name !== 'EU' ? 'Country' : 'AdministrativeArea',
-  name,
-});
-const places = (regions: ReadonlyArray<string>) =>
-  regions.filter((r) => !NOT_PLACES.test(r)).map(area);
 
 /**
  * A job as a schema.org JobPosting, for Google's job search. Undefined when
  * the posting can't be complete and honest: closed, no company named, or
- * neither a place nor remote work.
+ * no country Google can place it in (a jobLocation needs addressCountry; a
+ * remote job without one needs the countries applicants may be in).
  */
 export const jobPosting = (job: PostingInput): JsonLd | undefined => {
   const remote =
     job.remote === 'remote_region' || job.remote === 'remote_global';
-  if (job.closed || !job.company || (!job.location && !remote))
-    return undefined;
+  const applicants = remote ? job.applicantCountries : [];
+  if (job.closed || !job.company) return undefined;
+  if (!job.countryCode && applicants.length === 0) return undefined;
   const posted = new Date(job.postedAt);
   if (Number.isNaN(posted.getTime())) return undefined;
   const pay =
@@ -156,20 +153,26 @@ export const jobPosting = (job: PostingInput): JsonLd | undefined => {
     },
     url: absolute(`/jobs/${job.id}`),
     directApply: false,
-    ...(job.location
+    ...(job.countryCode
       ? {
           jobLocation: {
             '@type': 'Place',
             address: {
               '@type': 'PostalAddress',
-              addressLocality: job.location,
+              ...(job.location ? { addressLocality: job.location } : {}),
+              addressCountry: job.countryCode,
             },
           },
         }
       : {}),
     ...(remote ? { jobLocationType: 'TELECOMMUTE' } : {}),
-    ...(remote && places(job.remoteRegions).length > 0
-      ? { applicantLocationRequirements: places(job.remoteRegions) }
+    ...(applicants.length > 0
+      ? {
+          applicantLocationRequirements: applicants.map((name) => ({
+            '@type': 'Country',
+            name,
+          })),
+        }
       : {}),
     ...(EMPLOYMENT[job.employmentType]
       ? { employmentType: EMPLOYMENT[job.employmentType] }

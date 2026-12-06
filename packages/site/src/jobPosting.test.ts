@@ -7,7 +7,9 @@ const job: PostingInput = {
   company: 'Acme',
   location: 'Berlin, DE',
   remote: 'remote_region',
-  remoteRegions: ['EU', 'DE', 'GMT-8 to GMT+2', 'Canada'],
+  remoteRegions: ['DE', 'Canada', 'GMT-8 to GMT+2'],
+  countryCode: 'DE',
+  applicantCountries: ['DE', 'CA'],
   employmentType: 'full_time',
   salaryMin: 120000,
   salaryMax: 160000,
@@ -28,12 +30,13 @@ describe('jobPosting', () => {
       hiringOrganization: { '@type': 'Organization', name: 'Acme' },
       identifier: { name: 'Hacker News', value: '46000001' },
       url: 'https://jsonresume.org/jobs/46000001',
-      jobLocation: { address: { addressLocality: 'Berlin, DE' } },
+      jobLocation: {
+        address: { addressLocality: 'Berlin, DE', addressCountry: 'DE' },
+      },
       jobLocationType: 'TELECOMMUTE',
       applicantLocationRequirements: [
-        { '@type': 'AdministrativeArea', name: 'EU' },
         { '@type': 'Country', name: 'DE' },
-        { '@type': 'AdministrativeArea', name: 'Canada' },
+        { '@type': 'Country', name: 'CA' },
       ],
       employmentType: 'FULL_TIME',
       baseSalary: {
@@ -61,7 +64,42 @@ describe('jobPosting', () => {
     expect(jobPosting({ ...job, closed: true })).toBeUndefined();
     expect(jobPosting({ ...job, company: '' })).toBeUndefined();
     expect(
-      jobPosting({ ...job, location: null, remote: 'unspecified' })
+      jobPosting({
+        ...job,
+        location: null,
+        countryCode: null,
+        remote: 'unspecified',
+      })
     ).toBeUndefined();
+  });
+
+  it('places every posting in a country, as Google requires', () => {
+    // Remote anywhere, based nowhere stated: Google can't show it.
+    expect(
+      jobPosting({
+        ...job,
+        location: null,
+        countryCode: null,
+        remote: 'remote_global',
+        applicantCountries: [],
+      })
+    ).toBeUndefined();
+    // Remote anywhere from a company in the US: placed by its country.
+    const anywhere = jobPosting({
+      ...job,
+      location: null,
+      countryCode: 'US',
+      remote: 'remote_global',
+      applicantCountries: [],
+    });
+    expect(anywhere).toMatchObject({
+      jobLocation: { address: { addressCountry: 'US' } },
+      jobLocationType: 'TELECOMMUTE',
+    });
+    expect(anywhere).not.toHaveProperty('applicantLocationRequirements');
+    // Remote within regions, company's country unknown: the regions place it.
+    const regional = jobPosting({ ...job, location: null, countryCode: null });
+    expect(regional).not.toHaveProperty('jobLocation');
+    expect(regional).toHaveProperty('applicantLocationRequirements');
   });
 });

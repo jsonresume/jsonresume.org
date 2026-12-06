@@ -65,6 +65,10 @@ export const Job = Schema.Struct({
   closed: Schema.Boolean,
   /** The company in /api/companies/:slug; '' when the post names none. */
   companySlug: Schema.String,
+  /** ISO code of the country the post is based in, when it names one. */
+  countryCode: Schema.NullOr(Schema.String),
+  /** A remote post's countries, from its regions; empty for anywhere. */
+  applicantCountries: Schema.Array(Schema.String),
 });
 export type Job = typeof Job.Type;
 
