@@ -17,6 +17,7 @@ export const JobsRoute = createLazyRoute('/_site/jobs')({
   component: () => (
     <JobBoardPage
       board={board.useLoaderData()}
+      country={board.useRouteContext().visitorCountry}
       links={{
         job: paths.job,
         matches: paths.dashboardJobs,

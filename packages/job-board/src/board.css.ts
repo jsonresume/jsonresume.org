@@ -115,6 +115,9 @@ export const positioned = style({ position: 'relative' });
 
 export const filters = style({ marginBlockEnd: space[4] });
 
+/** The country suggestion under the filters. */
+export const hint = style({ margin: `calc(${space[2]} * -1) 0 ${space[4]}` });
+
 export const search = style({ flex: '1 1 16rem' });
 
 // On phones the search keeps a row to itself, the selects share the next.
