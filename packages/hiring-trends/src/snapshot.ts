@@ -55,7 +55,7 @@ export const loadSnapshot = (
       .sort((a, b) => b[1] - a[1])
       .map(([key]) => key);
     const overview = namedTrends(
-      hiringTrends(posts, asOfDay, new Date(now), seekers, history),
+      hiringTrends(posts, asOfDay, new Date(now), seekers, history, mentions),
       names
     );
     const window = monthRange(overview.window.from, overview.window.to);

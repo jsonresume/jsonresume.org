@@ -2,6 +2,7 @@ import { Schema } from 'effect';
 import { CountryReach } from './CountryReach';
 import { CountryNotTracked, CountryTrend } from './CountryTrend';
 import { Industries } from './Industries';
+import { MentionsSince } from './MentionsSince';
 import { SeekersSince } from './SeekersSince';
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api';
 import { Seniority } from './jobFacets';
@@ -85,6 +86,8 @@ export const HiringTrends = Schema.Struct({
   industries: Schema.NullOr(Industries),
   /** People seeking work in each country against the posts open to them. */
   reach: Schema.Array(CountryReach),
+  /** "Who is hiring?" since 2011 by the skills posts name, once imported. */
+  mentionsSince: Schema.optional(Schema.NullOr(MentionsSince)),
   /** Countries (ISO codes) with a page at /jobs/trends/countries/:country. */
   countries: Schema.optional(Schema.Array(Schema.String)),
   /** Countries named by posts, as shares of posts that name one. */

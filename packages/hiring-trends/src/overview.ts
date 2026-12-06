@@ -3,6 +3,8 @@ import { Seniority } from '@repo/api';
 import { Schema } from 'effect';
 import { industries } from './industries';
 import { countryPages } from './countries';
+import { mentionsSince } from './mentionsSince';
+import type { MentionYear } from './mentionYears';
 import { countryReach } from './reach';
 import { monthTrends, recentMonths } from './months';
 import { payOf, payStats, type TrendPost } from './post';
@@ -65,7 +67,8 @@ export function hiringTrends(
   asOfDay: number,
   now: Date,
   seekers: ReadonlyArray<SeekerPost> = [],
-  history: HiringTrends['history'] = []
+  history: HiringTrends['history'] = [],
+  mentions: ReadonlyArray<MentionYear> = []
 ): HiringTrends {
   const { months, gaps } = monthTrends(posts, asOfDay, seekerMonths(seekers));
   const window = recentMonths(months, WINDOW_MONTHS);
@@ -101,5 +104,6 @@ export function hiringTrends(
     countries: countryPages(current, windowSeekers),
     seekersSince: seekersSince(seekerYears(seekers), tracked),
     industries: industries(posts, window, (key) => tracked.has(key)),
+    mentionsSince: mentionsSince(mentions, tracked),
   };
 }
