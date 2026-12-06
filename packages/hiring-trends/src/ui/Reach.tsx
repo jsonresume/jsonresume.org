@@ -7,7 +7,14 @@ import * as s from './trends.css';
  * Where the people seeking work are, against the job posts open to them:
  * the US has most of both; elsewhere, most of what's open is remote.
  */
-export function Reach({ trends }: { trends: HiringTrends }) {
+export function Reach({
+  trends,
+  boardHref,
+}: {
+  trends: HiringTrends;
+  /** The job board showing only the jobs open to people in a country. */
+  boardHref: (code: string) => string;
+}) {
   const reach = trends.reach;
   const us = reach.find((r) => r.code === 'US');
   const others = reach.filter((r) => r.code !== 'US');
@@ -39,6 +46,7 @@ export function Reach({ trends }: { trends: HiringTrends }) {
             label: countryName(r.code),
             value: r.open,
             detail: `${r.local} based there · ${r.remote} remote for the region`,
+            href: boardHref(r.code),
           }))}
           valueLabel="Posts"
           itemLabel="Country"

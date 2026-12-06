@@ -144,7 +144,10 @@ export function TrendsPage({
           <Skills trends={trends} skillHref={links.skill} />
           <Supply trends={trends} skillHref={links.skill} />
           <Industries trends={trends} industryHref={links.industry} />
-          <Reach trends={trends} />
+          <Reach
+            trends={trends}
+            boardHref={(code) => `${links.board}?in=${code}`}
+          />
           <div className={s.pair}>
             <PayByLevel trends={trends} />
             <Places trends={trends} />

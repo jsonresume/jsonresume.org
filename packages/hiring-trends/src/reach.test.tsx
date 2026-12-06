@@ -95,11 +95,21 @@ describe('countryReach', () => {
     const asking = months.flatMap((m) =>
       seekers.map((s) => ({ ...s, month: m }))
     );
-    render(<Reach trends={hiringTrends(all, 5, new Date(), asking)} />);
+    render(
+      <Reach
+        trends={hiringTrends(all, 5, new Date(), asking)}
+        boardHref={(code) => `/jobs?in=${code}`}
+      />
+    );
     expect(
       screen.getByText(
         /someone seeking work in the US could apply to 54 of the 72 job posts, 39 of them based there\. In India, where 90 people .* 33 were open to them, and 6 based there; 15 of those were open anywhere\./
       )
     ).toBeInTheDocument();
+    // Each country links to the board's jobs open to people there.
+    expect(screen.getByRole('link', { name: 'India' })).toHaveAttribute(
+      'href',
+      '/jobs?in=IN'
+    );
   });
 });
