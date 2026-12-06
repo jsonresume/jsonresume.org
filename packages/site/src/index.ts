@@ -3,6 +3,7 @@
 // route's code loads only on that route.
 export { formatDate } from './format';
 export { pageHead, type PageHeadInput } from './head';
+export { dataset, type DatasetInput } from './dataset';
 export {
   blogPosting,
   breadcrumbList,
