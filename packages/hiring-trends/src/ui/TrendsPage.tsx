@@ -19,6 +19,7 @@ import { History, PostsChart, WhereChart } from './MonthCharts';
 import { perJobText, Supply } from './Supply';
 import { Method, Places, PayByLevel, Skills } from './TrendSections';
 import { SeekersSince } from './SeekersSince';
+import { SoFar } from './SoFar';
 import * as s from './trends.css';
 
 export interface TrendLinks {
@@ -34,25 +35,6 @@ const remoteShare = (m: MonthTrend) =>
   stated(m.remote) > 0
     ? (m.remote.region + m.remote.anywhere) / stated(m.remote)
     : 0;
-
-/** The newest thread still taking posts, against earlier months by the same day. */
-function SoFar({ trends }: { trends: HiringTrends }) {
-  const last = trends.months[trends.months.length - 1];
-  if (!last || last.complete) return null;
-  const before = trends.months.filter((m) => m.complete).slice(-6);
-  if (before.length === 0) return null;
-  const average = Math.round(
-    before.reduce((sum, m) => sum + m.early, 0) / before.length
-  );
-  const days = trends.asOfDay;
-  return (
-    <p className={s.note}>
-      {monthLabel(last.month)} so far: {last.posts} posts in {days}{' '}
-      {days === 1 ? 'day' : 'days'}, against {average} on average by day {days}{' '}
-      in the six months before.
-    </p>
-  );
-}
 
 /** /jobs/trends: the Hacker News hiring market, month by month. */
 export function TrendsPage({
