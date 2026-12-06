@@ -1,5 +1,6 @@
 import { Predicate } from 'effect';
 import type { Posting } from './posting';
+import { countryCodeOf, EVERYWHERE, REGIONS } from './regions';
 
 /**
  * Whether someone living in a country can take a job: "no" only when the
@@ -8,77 +9,28 @@ import type { Posting } from './posting';
  */
 export type Eligibility = 'yes' | 'no' | 'unclear';
 
-const EU = new Set(
-  'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE'.split(
-    ' '
-  )
-);
-const APAC = 'AU NZ SG JP KR IN ID PH MY TH VN HK TW CN';
-const NORTH_AMERICA = 'US CA MX';
-const LATAM = 'MX BR AR CL CO PE UY CR EC BO PY VE GT';
-const EUROPE = 'EU GB CH NO IS';
-const EMEA = `${EUROPE} AE IL SA QA TR ZA NG KE EG MA`;
+const EU = new Set(REGIONS.get('eu') ?? []);
 const ANYWHERE = '*';
 
-/** Region names as posts write them, lower-case, to ISO country codes. */
-const REGIONS: Record<string, string> = {
-  worldwide: ANYWHERE,
-  anywhere: ANYWHERE,
-  global: ANYWHERE,
-  international: ANYWHERE,
-  remote: ANYWHERE,
-  'non-us': ANYWHERE,
-  apac: APAC,
-  apj: APAC,
-  'asia pacific': APAC,
-  'asia-pacific': APAC,
-  asia: APAC,
-  anz: 'AU NZ',
-  oceania: 'AU NZ',
-  australia: 'AU',
-  'new zealand': 'NZ',
-  namer: NORTH_AMERICA,
-  'north america': NORTH_AMERICA,
-  na: NORTH_AMERICA,
-  amer: `${NORTH_AMERICA} ${LATAM}`,
-  americas: `${NORTH_AMERICA} ${LATAM}`,
-  latam: LATAM,
-  'latin america': LATAM,
-  'south america': LATAM,
-  usa: 'US',
-  'united states': 'US',
-  canada: 'CA',
-  uk: 'GB',
-  'united kingdom': 'GB',
-  england: 'GB',
-  europe: EUROPE,
-  'western europe': EUROPE,
-  eu: 'EU',
-  emea: EMEA,
-  'middle east': 'AE IL SA QA TR',
-  africa: 'ZA NG KE EG MA',
-  india: 'IN',
-  japan: 'JP',
-  singapore: 'SG',
-  brazil: 'BR',
-  mexico: 'MX',
-  germany: 'DE',
-  france: 'FR',
-  spain: 'ES',
-  italy: 'IT',
-  poland: 'PL',
-  romania: 'RO',
-  ireland: 'IE',
-  netherlands: 'NL',
-  portugal: 'PT',
-  switzerland: 'CH',
-  sweden: 'SE',
-  'north macedonia': 'MK',
-  'costa rica': 'CR',
+/**
+ * Region names only matching reads, as the regions table names them or as
+ * countries. The table itself (./regions) is shared with the board, the
+ * trends and Google's job postings, so they all read "Europe" alike.
+ */
+const ALIASES: Record<string, string> = {
+  apj: 'apac',
+  'asia-pacific': 'apac',
+  namer: 'north america',
+  na: 'north america',
+  'western europe': 'europe',
 };
+const OWN: Record<string, string> = { anz: 'AU NZ', oceania: 'AU NZ' };
 // European time zones ("CET ±2h", "GMT-2 to GMT+2", "UTC+1 to UTC+2").
 const EUROPE_TIME = /^(cet|cest|eet|eest|wet|west|bst|gmt|utc)\b/i;
-const EUROPE_AND_AFRICA = `${EUROPE} ZA NG KE EG MA GH`;
+const EUROPE_AND_AFRICA = [
+  ...(REGIONS.get('europe') ?? []),
+  ...(REGIONS.get('africa') ?? []),
+];
 // US states, US time zones and cities, as fenced US remote is written.
 const US_LIKE =
   /^(us\b|u\.s\.|sf\b|nyc\b|bay area|silicon valley|pst\b|est\b|cst\b|mst\b|pacific time|eastern time|central time|alabama|alaska|arizona|california|colorado|florida|georgia|illinois|massachusetts|michigan|minnesota|mississippi|missouri|new york|north carolina|ohio|oklahoma|oregon|pennsylvania|tennessee|texas|utah|virginia|washington)/i;
@@ -91,11 +43,18 @@ export const regionCountries = (
     .toLowerCase()
     .replace(/\(.*?\)/g, '')
     .trim();
-  const known = REGIONS[name];
-  if (known) return new Set(known.split(' '));
-  if (/^[a-z]{2}$/.test(name)) return new Set([name.toUpperCase()]);
+  if (EVERYWHERE.has(name) || name === 'remote' || name === 'non-us')
+    return new Set([ANYWHERE]);
+  const region = REGIONS.get(ALIASES[name] ?? name);
+  if (region) return new Set(region);
+  const own = OWN[name];
+  if (own) return new Set(own.split(' '));
+  // US states before countries: "Georgia" in a US post is the state.
   if (US_LIKE.test(name)) return new Set(['US']);
-  if (EUROPE_TIME.test(name)) return new Set(EUROPE_AND_AFRICA.split(' '));
+  const code = countryCodeOf(name);
+  if (code) return new Set([code]);
+  if (/^[a-z]{2}$/.test(name)) return new Set([name.toUpperCase()]);
+  if (EUROPE_TIME.test(name)) return new Set(EUROPE_AND_AFRICA);
   return undefined;
 };
 
