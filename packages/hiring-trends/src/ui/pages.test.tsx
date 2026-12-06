@@ -153,6 +153,17 @@ describe('SkillPage', () => {
     expect(screen.getByText(/posts named Rust/)).toHaveTextContent(
       'In 2011, 1% of “Who is hiring?” posts named Rust; in 2026 so far, 6%. It peaked in 2013, at 8%.'
     );
+    // A skill too new to show at first: when it reached 1% instead.
+    cleanup();
+    const newer = mentions.map((y) =>
+      y.year === '2011' ? { ...y, skills: new Map([['rust', 2]]) } : y
+    );
+    const late = skillTrend(posts, 'rust', 5, 12, [], [], () => true, newer);
+    if (!late) throw new Error('rust should have a page');
+    render(<MentionYears trend={late} />);
+    expect(screen.getByText(/posts named Rust/)).toHaveTextContent(
+      'Fewer than 1% of “Who is hiring?” posts named Rust until 2013; in 2026 so far, 6%.'
+    );
     // A skill the keywords don't cover shows nothing rather than zeroes.
     expect(skillMentionYears(mentions, 'cobol')).toEqual([]);
     expect(skillMentionYears(mentions, 'go')).toHaveLength(4);
