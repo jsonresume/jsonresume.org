@@ -118,6 +118,35 @@ describe('format', () => {
 });
 
 describe('JobBoardPage', () => {
+  it('offers the visitor’s country as a filter, until one is picked', async () => {
+    track.mockClear();
+    render(
+      <RegistryProvider>
+        <JobBoardPage
+          board={{ jobs, thread: null }}
+          links={{ job: (id) => `/jobs/${id}`, matches: '/dashboard/jobs' }}
+          country="DE"
+        />
+      </RegistryProvider>
+    );
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: 'Only jobs open to people in Germany',
+        })
+      );
+    });
+    expect(track).toHaveBeenCalledWith('jobs_board_action', {
+      action: 'country-hint',
+      country: 'DE',
+    });
+    expect(screen.getByText('Open to Germany')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Only jobs open to people in/ })
+    ).toBeNull(); // The filter lives in the URL: leave it as the other tests expect.
+    window.history.replaceState(null, '', '/');
+  });
+
   it('lists jobs, filters them and passes axe', async () => {
     const { container } = render(
       <RegistryProvider>

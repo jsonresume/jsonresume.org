@@ -3,6 +3,7 @@ import { Button, Container, Hero, Section, Text } from '@jsonresume/ui';
 import type { JobBoard } from '@repo/api';
 import { useSignedInHint } from '@repo/api-client';
 import { hnUrl } from './format';
+import { CountryHint } from './CountryHint';
 import { JobCard } from './JobCard';
 import { JobFilterBar, useFilteredJobs } from './JobFilters';
 import { JobList } from './JobList';
@@ -25,12 +26,21 @@ export interface JobLinks {
 export const rankHref = (matches: string, signedIn: boolean) =>
   signedIn ? matches : `/signup?next=${encodeURIComponent(matches)}`;
 
-function Board({ board, links }: { board: JobBoard; links: JobLinks }) {
+function Board({
+  board,
+  links,
+  country,
+}: {
+  board: JobBoard;
+  links: JobLinks;
+  country: string | undefined;
+}) {
   const jobs = useFilteredJobs(board.jobs);
   const opened = useBoardTracking(jobs.length);
   return (
     <>
       <JobFilterBar resultCount={jobs.length} />
+      <CountryHint country={country} />
       <div onClickCapture={opened}>
         <JobList
           jobs={jobs}
@@ -45,9 +55,12 @@ function Board({ board, links }: { board: JobBoard; links: JobLinks }) {
 export function JobBoardPage({
   board,
   links,
+  country,
 }: {
   board: JobBoard;
   links: JobLinks;
+  /** The visitor's country, to suggest the country filter. */
+  country?: string | undefined;
 }) {
   const signedIn = useSignedInHint();
   return (
@@ -92,7 +105,7 @@ export function JobBoardPage({
         <Container size="wide">
           {/* Filter atoms load Effect's runtime on this page only. */}
           <RegistryProvider>
-            <Board board={board} links={links} />
+            <Board board={board} links={links} country={country} />
           </RegistryProvider>
           <Text tone="muted" size="sm">
             Posts belong to their authors on Hacker News; apply the way each

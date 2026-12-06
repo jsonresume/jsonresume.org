@@ -20,6 +20,18 @@ const trendSlugs = (skills: ReadonlyArray<string>) =>
     );
   }).pipe(Effect.orElseSucceed((): Record<string, string> => ({})));
 
+/**
+ * The visitor's country as Cloudflare reads it from their address, for the
+ * board to offer "only jobs open to people in …". Used for that render
+ * only, never stored or sent anywhere; undefined when unknown or Tor (T1).
+ */
+const visitorCountry = (request: Request) => {
+  const code = request.headers.get('cf-ipcountry')?.toUpperCase() ?? '';
+  return /^[A-Z]{2}$/.test(code) && code !== 'XX' && code !== 'T1'
+    ? code
+    : undefined;
+};
+
 /** Hono path patterns for the board and a job. */
 export const jobsPath = '/jobs';
 export const jobPath = '/jobs/:id{[0-9]+}';
@@ -50,6 +62,7 @@ export function createJobPages<E>(
   const board = async (request: Request) =>
     render(request, {
       jobBoard: await read((b) => b.board),
+      visitorCountry: visitorCountry(request),
     });
 
   const job = async (request: Request) => {
