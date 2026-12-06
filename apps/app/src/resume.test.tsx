@@ -57,6 +57,10 @@ describe('/@username page', () => {
     expect(html).toContain('@octocat hasn’t published a resume');
     expect(html).toContain('<title>@octocat · JSON Resume</title>');
     expect(html).toContain('name="robots" content="noindex"');
+    // Besides a gist, /start: from a PDF, Word file or text, no GitHub.
+    expect(html).toMatch(
+      /<a[^>]*href="\/start"[^>]*>Or start from your resume<\/a>/
+    );
   });
 
   it('reloads the whole document when reached without one', async () => {
