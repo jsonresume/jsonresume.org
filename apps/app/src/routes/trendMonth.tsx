@@ -52,6 +52,11 @@ export const monthTrendRoute = createRoute({
           keywords: ['Hacker News', 'Who is hiring', 'jobs', name],
         }),
       ],
+      image: {
+        path: `/_card/hiring/months/${m.month}.png`,
+        width: 1200,
+        height: 630,
+      },
       parents: [
         { name: 'Jobs', path: paths.jobs },
         { name: 'Trends', path: paths.jobTrends },

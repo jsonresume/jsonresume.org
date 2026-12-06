@@ -18,4 +18,5 @@ export { resumeSkillNames, skillsMarket } from './market';
 export { MAX_TECHNOLOGIES, seekingPost, type SeekingGap } from './seekingPost';
 export { skillCardHtml, TRENDS_CARD, trendsCardHtml } from './card';
 export { countryCardHtml } from './countryCard';
+export { monthCardHtml } from './monthCard';
 export { industryCardHtml } from './industryCard';

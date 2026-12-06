@@ -2,6 +2,7 @@ import {
   countryCardHtml,
   HiringTrendsService,
   industryCardHtml,
+  monthCardHtml,
   skillCardHtml,
   TRENDS_CARD,
   trendsCardHtml,
@@ -13,8 +14,8 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 /**
- * /jobs/trends's link-preview card, and each skill, industry and country
- * page's. Not under
+ * /jobs/trends's link-preview card, and each skill, industry, country and
+ * month page's. Not under
  * /_card/<name>.png, which is a username's card: "hiring" can't be a
  * username with a slash after it.
  */
@@ -22,6 +23,7 @@ export const trendsCardPath = '/_card/hiring/trends.png';
 export const skillCardPath = '/_card/hiring/skills/:file{[^/]+\\.png}';
 export const industryCardPath = '/_card/hiring/industries/:file{[^/]+\\.png}';
 export const countryCardPath = '/_card/hiring/countries/:file{[^/]+\\.png}';
+export const monthCardPath = '/_card/hiring/months/:file{[^/]+\\.png}';
 
 const PNG = {
   'content-type': 'image/png',
@@ -134,11 +136,23 @@ export function createTrendsCard<E>(
     );
   };
 
+  const month = (request: Request) => {
+    const file = new URL(request.url).pathname.split('/').pop() ?? '';
+    const slug = file.replace(/\.png$/, '');
+    return respond(
+      Effect.gen(function* () {
+        const page = yield* (yield* HiringTrendsService).month(slug);
+        return yield* draw(monthCardHtml(page, `/jobs/trends/months/${slug}`));
+      })
+    );
+  };
+
   return {
     overview,
     skill,
     industry,
     country,
+    month,
     dispose: () => runtime.dispose(),
   };
 }
@@ -151,4 +165,5 @@ export const trendsCardRoutes = (
   { path: skillCardPath, fetch: cards.skill },
   { path: industryCardPath, fetch: cards.industry },
   { path: countryCardPath, fetch: cards.country },
+  { path: monthCardPath, fetch: cards.month },
 ];

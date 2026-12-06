@@ -3,6 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { hiringMonth } from './hiringMonth';
+import { monthCardHtml } from './monthCard';
 import { hiringTrends } from './overview';
 import type { TrendPost } from './post';
 import { MonthPage } from './ui/MonthPage';
@@ -114,5 +115,31 @@ describe('MonthPage', () => {
     expect(
       screen.getByRole('link', { name: '← October 2026' })
     ).toHaveAttribute('href', '/jobs/trends/months/2026-10');
+  });
+});
+
+describe('monthCardHtml', () => {
+  const page = (month: string) => {
+    const m = hiringMonth(posts, overview, month, tracked, names);
+    if (!m) throw new Error(`no ${month}`);
+    return { ...m, hiringThread: null, seekersThread: null };
+  };
+
+  it('gives a complete month against the one before, and its skills', () => {
+    const html = monthCardHtml(page('2026-11'), '/jobs/trends/months/2026-11');
+    expect(html).toContain('Hacker News “Who is hiring?”, November 2026');
+    expect(html).toContain(
+      '<b>13</b><span>job posts</span><i>+30% on October</i>'
+    );
+    expect(html).toContain('<b>12</b><span>companies hiring</span>');
+    expect(html).toContain('Asked for most: Go, Rust, PostgreSQL');
+    expect(html).toContain('jsonresume.org/jobs/trends/months/2026-11');
+  });
+
+  it('says how far into a month still taking posts it is', () => {
+    const live = { ...page('2026-11'), day: 5 };
+    expect(monthCardHtml(live, '/x')).toContain(
+      '<b>13</b><span>job posts</span><i>5 days in, still open</i>'
+    );
   });
 });
