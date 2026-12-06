@@ -22,7 +22,15 @@ export const themeRoute = createRoute({
     const { theme } = loaderData;
     return pageHead({
       title: `${theme.name} resume theme`,
-      description: theme.description,
+      // A dozen themes describe themselves in under 50 characters ("Light
+      // and elegant design"): say what the page is, too.
+      description:
+        theme.description.length < 100
+          ? `${theme.description.replace(
+              /\.?\s*$/,
+              '.'
+            )} A free, open-source theme for JSON Resume.`
+          : theme.description,
       path: paths.theme(theme.slug),
       parents: [{ name: 'Themes', path: paths.themes }],
       crumb: theme.name,
