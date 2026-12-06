@@ -169,6 +169,11 @@ export const countryTrendRoute = createRoute({
           keywords: [...SOURCE, trend.name, 'remote jobs'],
         }),
       ],
+      image: {
+        path: `/_card/hiring/countries/${params.country}.png`,
+        width: 1200,
+        height: 630,
+      },
       parents: [
         { name: 'Jobs', path: paths.jobs },
         { name: 'Trends', path: paths.jobTrends },
