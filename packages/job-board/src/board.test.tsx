@@ -169,6 +169,9 @@ describe('JobBoardPage', () => {
       'href',
       '/jobs/2'
     );
+    // Cleared before the search: axe can take longer than the 1s the
+    // search takes to settle, and the event must not be wiped after it.
+    track.mockClear();
     await act(async () => {
       fireEvent.change(screen.getByRole('searchbox'), {
         target: { value: 'figma' },
@@ -180,7 +183,6 @@ describe('JobBoardPage', () => {
     expect(await violations(container)).toEqual([]);
 
     // The search, once settled (never its words), and the job opened.
-    track.mockClear();
     await act(() => new Promise((done) => setTimeout(done, 1100)));
     fireEvent.click(screen.getByRole('link', { name: 'Designer' }));
     expect(track.mock.calls).toEqual([
