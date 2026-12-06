@@ -127,7 +127,7 @@ describe('monthCardHtml', () => {
 
   it('gives a complete month against the one before, and its skills', () => {
     const html = monthCardHtml(page('2026-11'), '/jobs/trends/months/2026-11');
-    expect(html).toContain('Hacker News “Who is hiring?”, November 2026');
+    expect(html).toContain('HN “Who is hiring?”, November 2026');
     expect(html).toContain(
       '<b>13</b><span>job posts</span><i>+30% on October</i>'
     );
