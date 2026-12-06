@@ -58,7 +58,7 @@ const posts = months.flatMap((m) => [
   ...many(5, m, {
     countryCode: null,
     remote: 'remote_global',
-    skills: ['python', 'react'],
+    skills: ['python', 'react', 'ai'],
     salaryMin: 150_000,
     salaryMax: null,
   }),
@@ -136,6 +136,8 @@ describe('countryTrend', () => {
       tracked: true,
     });
     expect(india.offered.map((s) => s.key)).toEqual(['python', 'react']);
+    // "AI" is a kind of work, which people seeking work don't list.
+    expect(india.asked.map((s) => s.key)).toEqual(['python', 'react']);
     expect(india.companies).toEqual([{ name: 'Bangalore Labs', posts: 6 }]);
     expect(india.remotePay).toMatchObject({ median: 150_000, n: 24 });
     expect(india.localPay).toBeNull();

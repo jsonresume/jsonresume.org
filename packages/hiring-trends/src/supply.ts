@@ -50,7 +50,7 @@ export const supplyOf = (
  * showed as scarce (0.3 seekers per "AI" post) when the words just
  * differ. Left out of supply; rising and falling still show them.
  */
-const CATEGORIES = new Set([
+export const CATEGORIES: ReadonlySet<string> = new Set([
   'ai',
   'ai tools',
   'api',
