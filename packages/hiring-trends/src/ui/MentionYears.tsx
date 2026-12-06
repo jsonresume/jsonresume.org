@@ -20,14 +20,21 @@ export function MentionYears({ trend }: { trend: SkillTrend }) {
     peak.year !== first.year && peak.year !== last.year
       ? ` It peaked in ${peak.year}, at ${percent(peak.share)}.`
       : '';
+  // A skill too new (or too rare) to show at first: say when it took off.
+  const arrived = years.find((y) => y.share >= 0.01);
+  const start =
+    first.share < 0.01 && arrived && arrived !== last
+      ? `Fewer than 1% of “Who is hiring?” posts named ${trend.name} until ${arrived.year}`
+      : `In ${first.year}, ${percent(
+          first.share
+        )} of “Who is hiring?” posts named ${trend.name}`;
   return (
     <section className={s.section} aria-labelledby="mentions-since">
       <Heading level={2} size="section" id="mentions-since">
         In job posts since {first.year}
       </Heading>
       <p className={s.summary}>
-        In {first.year}, {percent(first.share)} of “Who is hiring?” posts named{' '}
-        {trend.name}; in {label(last.year)}, {percent(last.share)}.{peaked}
+        {start}; in {label(last.year)}, {percent(last.share)}.{peaked}
       </p>
       <TimeSeriesChart
         title={`Job posts naming ${trend.name}`}

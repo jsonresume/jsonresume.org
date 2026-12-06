@@ -138,7 +138,9 @@ describe('the decided jobs page', () => {
       rules: { 'color-contrast': { enabled: false } },
     });
     expect(result.violations.map((v) => v.id)).toEqual([]);
-  });
+    // axe and role queries over the whole board, with its country and
+    // industry filters: over 5s on CI runners.
+  }, 20_000);
 
   it('asks why on pass, and moves the job to Passed at once', async () => {
     show(decided());
