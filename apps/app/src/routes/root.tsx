@@ -45,7 +45,11 @@ function RootDocument() {
   );
 }
 
-/** What the server hands a live render; empty when prerendering. */
+/**
+ * What the server hands a live render; empty when prerendering. Not
+ * dehydrated: loaders read it and return what the page needs, since a
+ * component reading it directly loses it on hydration.
+ */
 export interface RouterContext {
   /** Set when /@username has no resume to show (see ./resume.tsx). */
   resumeProblem?: ResumeProblem;

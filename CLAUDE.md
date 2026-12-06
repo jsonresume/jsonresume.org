@@ -97,6 +97,7 @@ Don't remove or deprecate themes without the maintainer's approval. 27 legacy th
 - Effect style, with Schema to parse anything untrusted. Style with vanilla-extract and `vars` tokens. Every feature gets MCP tools.
 - A `.css.ts` file is evaluated at build time, along with everything it imports. Import only tokens or dependency-free modules there (a subpath such as `@repo/url-state/pending`): pulling a package's main entry, with React and Effect, into one made the first SSR test 10× slower and timed it out in CI (#829).
 - Never remove a feature: open an issue for the maintainer if something is broken beyond repair.
+- Router context (what the server hands a live render, `RouterContext` in `routes/root.tsx`) is not dehydrated. Read it in a route's `loader` and return what the page needs as loader data; a component calling `useRouteContext()` gets it in the server's HTML and loses it on hydration (job pages' skill links did, #1001). Check new client-side data in a browser after load, not only in the HTML.
 
 ## Git, CI and releases
 
