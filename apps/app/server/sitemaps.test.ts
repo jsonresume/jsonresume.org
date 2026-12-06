@@ -58,6 +58,7 @@ const services = (people: ReadonlyArray<ResumeListing>) =>
         country: () => unused,
         countryCodes: Effect.succeed(['GB']),
         market: () => unused,
+        seekersThread: unused,
       })
     ),
     Layer.succeed(

@@ -1,6 +1,11 @@
 import { Accounts } from '@repo/accounts';
 import { CurrentUser, JsonResumeApi, NoResume } from '@repo/api';
-import { HiringTrendsService, resumeSkillNames } from '@repo/hiring-trends';
+import {
+  HiringTrendsService,
+  resumeSkillNames,
+  seekingPost,
+} from '@repo/hiring-trends';
+import { PreferenceStore } from '@repo/jobs';
 import { Effect } from 'effect';
 import { HttpApiBuilder } from 'effect/http-api';
 
@@ -27,14 +32,29 @@ export const MyTrendsHandlers = HttpApiBuilder.group(
     Effect.gen(function* () {
       const trends = yield* HiringTrendsService;
       const accounts = yield* Accounts;
-      return handlers.handle('skills', () =>
-        Effect.gen(function* () {
-          const user = yield* CurrentUser;
-          const { resume } = yield* accounts.currentResume(user.id);
-          const names = resumeSkillNames(resume);
-          if (names.length === 0) return yield* new NoResume();
-          return yield* trends.market(names);
-        })
-      );
+      const preferences = yield* PreferenceStore;
+      return handlers
+        .handle('skills', () =>
+          Effect.gen(function* () {
+            const user = yield* CurrentUser;
+            const { resume } = yield* accounts.currentResume(user.id);
+            const names = resumeSkillNames(resume);
+            if (names.length === 0) return yield* new NoResume();
+            return yield* trends.market(names);
+          })
+        )
+        .handle('seekingPost', () =>
+          Effect.gen(function* () {
+            const user = yield* CurrentUser;
+            const { resume } = yield* accounts.currentResume(user.id);
+            if (resume === null) return yield* new NoResume();
+            const post = seekingPost(
+              resume,
+              `https://jsonresume.org/@${user.username}`,
+              yield* preferences.get(user.id)
+            );
+            return { ...post, thread: yield* trends.seekersThread };
+          })
+        );
     })
 );

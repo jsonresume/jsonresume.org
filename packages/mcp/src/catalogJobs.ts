@@ -93,4 +93,11 @@ export const jobTools: ReadonlyArray<McpToolInfo> = [
       'Your resume’s skills (each skill’s name and keywords) in the Hacker News hiring market, as the Jobs page shows: for each, its share of “Who is hiring?” posts in the last three complete months against a year before, people seeking work listing it per job post asking, median stated pay (last 12 months) and whether jsonresume.org/jobs/trends has a page for it. Most asked for first; skills no post asked for come last.',
     writes: false,
   },
+  {
+    name: 'get_my_seeking_post',
+    group: 'jobs',
+    description:
+      'Your post for Hacker News “Who wants to be hired?”, in the thread’s format (Location, Remote, Willing to relocate, Technologies, Résumé/CV, Email), from your resume and job preferences, with your jsonresume.org page as the résumé, and the newest thread to post it in. Nothing is guessed: `gaps` names the lines left blank for you to fill in (willing to relocate always is). Lines are separated by blank lines, as Hacker News needs. It posts nothing: you post it yourself.',
+    writes: false,
+  },
 ];

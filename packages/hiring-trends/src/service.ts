@@ -44,6 +44,11 @@ export class HiringTrendsService extends Context.Service<
     readonly countryCodes: Effect.Effect<ReadonlyArray<string>>;
     /** A resume's skills (names and keywords) in the market. */
     market(names: ReadonlyArray<string>): Effect.Effect<SkillsMarket>;
+    /** The newest "Who wants to be hired?" thread imported, if any. */
+    readonly seekersThread: Effect.Effect<{
+      month: string;
+      url: string;
+    } | null>;
   }
 >()('@repo/hiring-trends/HiringTrends') {
   static readonly layer = Layer.effect(
@@ -143,6 +148,20 @@ export class HiringTrendsService extends Context.Service<
               s.names
             )
           ),
+        seekersThread: sql<{ id: string; month: string }>`
+          SELECT id::text AS id, month FROM app.hn_threads
+          WHERE kind = 'seekers' ORDER BY month DESC LIMIT 1
+        `.pipe(
+          Effect.map(([t]) =>
+            t
+              ? {
+                  month: t.month,
+                  url: `https://news.ycombinator.com/item?id=${t.id}`,
+                }
+              : null
+          ),
+          Effect.orDie
+        ),
       });
     })
   );

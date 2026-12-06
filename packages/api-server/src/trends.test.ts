@@ -97,5 +97,20 @@ describe('hiring trends', () => {
       ['cobol', 0],
       ['systems', 0],
     ]);
+
+    // Their "Who wants to be hired?" post, and the thread to post it in.
+    await server.sql`
+      INSERT INTO app.hn_threads (id, kind, month, posts)
+      VALUES (50716605, 'seekers', '2026-12', 0), (50338726, 'seekers', '2026-11', 600)`;
+    const post = await (
+      await server.fetch('/api/me/trends/seeking-post')
+    ).json();
+    expect(post.text).toContain('Technologies: Systems, Rust, COBOL');
+    expect(post.text).toContain('Résumé/CV: https://jsonresume.org/@ada');
+    expect(post.gaps).toEqual(['location', 'remote', 'relocate', 'email']);
+    expect(post.thread).toEqual({
+      month: '2026-12',
+      url: 'https://news.ycombinator.com/item?id=50716605',
+    });
   });
 });

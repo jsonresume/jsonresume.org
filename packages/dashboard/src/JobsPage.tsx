@@ -16,6 +16,7 @@ import { Exit } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
 import { useEffect, type ReactNode } from 'react';
 import { Decided } from './jobs/Decided';
+import { SeekingPostCard } from './jobs/SeekingPostCard';
 import { SkillsMarket } from './jobs/SkillsMarket';
 
 /** /dashboard/jobs: every open job decided for the user: apply, stretch, skip or ruled out. */
@@ -56,6 +57,7 @@ export function JobsPage() {
       <Stack gap={6}>
         <Decided result={result.value} />
         <SkillsMarket />
+        <SeekingPostCard />
       </Stack>
     );
   if (AsyncResult.isFailure(result)) {
@@ -72,9 +74,13 @@ export function JobsPage() {
           Jobs are decided against your resume, so there needs to be one.
         </EmptyState>
       ) : (
-        <Callout tone="danger" title="Jobs didn’t load">
-          Something went wrong deciding jobs. Reload the page to try again.
-        </Callout>
+        <Stack gap={6}>
+          <Callout tone="danger" title="Jobs didn’t load">
+            Something went wrong deciding jobs. Reload the page to try again.
+          </Callout>
+          {/* It needs only the resume, not the decisions. */}
+          <SeekingPostCard />
+        </Stack>
       )
     );
   }

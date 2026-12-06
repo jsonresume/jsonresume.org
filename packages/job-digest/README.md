@@ -7,7 +7,7 @@ The weekly jobs email. People turn it on in their job preferences
 
 - For each person with it on and a confirmed email address, the dashboard's
   decisions (`JobDecisions` in `@repo/careers`) for their current resume.
-- `pickJobs`: unmarked apply jobs, then stretch, posted in the last 8 days and
+- `pickJobs`: unmarked apply jobs, then stretch, posted in the last 31 days and
   never sent to them before, at most 5. None: no email.
 - `digestEmail`: text and HTML, each job linked to `/jobs/:id`, with a link
   to stop it. `app.job_digests` records what was sent, so a rerun sends

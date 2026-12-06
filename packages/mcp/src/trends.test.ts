@@ -25,6 +25,9 @@ describe('hiring trends tools', () => {
       isError: false,
       value: { skills: [{ key: 'rust' }, { key: 'tokio' }] },
     });
+    const post = await call('get_my_seeking_post', {});
+    expect(post).toMatchObject({ isError: false, value: { thread: null } });
+    expect(JSON.stringify(post.value)).toContain('Technologies: Rust, Tokio');
     expect(await call('get_skill_trend', { skill: 'COBOL' })).toMatchObject({
       isError: true,
       value: { kind: 'not_tracked' },
