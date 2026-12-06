@@ -24,6 +24,16 @@ describe('who can take a job, by where they live', () => {
     expect(eligibility(remote('Texas', 'Virginia'), 'US')).toBe('yes');
   });
 
+  it('reads Europe as all of Europe, the same table the board and trends use', () => {
+    // "Europe" used to leave out Ukraine, Georgia and Serbia.
+    expect(eligibility(remote('Europe'), 'UA')).toBe('yes');
+    expect(eligibility(remote('Europe'), 'RS')).toBe('yes');
+    expect(eligibility(remote('LATAM'), 'DO')).toBe('yes');
+    // Georgia in a US post is the state.
+    expect(eligibility(remote('Georgia'), 'US')).toBe('yes');
+    expect(eligibility(remote('UK'), 'GB')).toBe('yes');
+  });
+
   it('reads European time zones as Europe (and Africa)', () => {
     expect(eligibility(remote('CET ±3'), 'AU')).toBe('no');
     expect(
