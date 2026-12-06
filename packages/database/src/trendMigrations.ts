@@ -39,4 +39,21 @@ export const trendMigrations: Record<
       )
     `;
   }),
+
+  // "Ask HN: Who is hiring?" posts back to April 2011, as the skills their
+  // text names (keyword-matched, @repo/hiring-trends keywords.ts): no text,
+  // names, emails or links are kept.
+  '34_hiring_mentions': Effect.gen(function* () {
+    const sql = yield* SqlClient.SqlClient;
+    yield* sql`
+      CREATE TABLE app.hiring_mentions (
+        id bigint PRIMARY KEY,
+        thread_id bigint NOT NULL,
+        month text NOT NULL,
+        skills jsonb NOT NULL DEFAULT '[]',
+        imported_at timestamptz NOT NULL DEFAULT now()
+      )
+    `;
+    yield* sql`CREATE INDEX hiring_mentions_month ON app.hiring_mentions (month)`;
+  }),
 };
