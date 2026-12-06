@@ -22,25 +22,26 @@ export function CompanyMonths({
 }) {
   const first = months[months.length - 1];
   if (!first) return null;
+  const link = (m: string) => {
+    const to = href?.(m);
+    return to ? <a href={to}>{label(m)}</a> : label(m);
+  };
   return (
     <section aria-label={`Months ${name} posted in`}>
       <Text size="sm" tone="muted">
-        {months.length === 1
-          ? `Posted in one Hacker News “Who is hiring?” thread, ${label(
-              first
-            )}.`
-          : // Not "since": the posts kept here start in Sep 2023, not
-            // necessarily the company's first.
-            `Posted in ${months.length} Hacker News “Who is hiring?” threads:`}
+        {months.length === 1 ? (
+          <>Posted in one Hacker News “Who is hiring?” thread, {link(first)}.</>
+        ) : (
+          // Not "since": the posts kept here start in Sep 2023, not
+          // necessarily the company's first.
+          `Posted in ${months.length} Hacker News “Who is hiring?” threads:`
+        )}
       </Text>
       {months.length > 1 && (
         <ul className={s.monthList}>
-          {months.map((m) => {
-            const to = href?.(m);
-            return (
-              <li key={m}>{to ? <a href={to}>{label(m)}</a> : label(m)}</li>
-            );
-          })}
+          {months.map((m) => (
+            <li key={m}>{link(m)}</li>
+          ))}
         </ul>
       )}
     </section>

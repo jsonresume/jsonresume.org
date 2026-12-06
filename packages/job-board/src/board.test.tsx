@@ -5,6 +5,7 @@ import axe from 'axe-core';
 import { describe, expect, it, vi } from 'vitest';
 import { filterJobs, noFilters } from './filters';
 import { postedText, remoteText, salaryText } from './format';
+import { CompanyMonths } from './CompanyMonths';
 import { CompanyPage } from './CompanyPage';
 import { JobBoardPage, threadMonth } from './JobBoardPage';
 import { JobPage } from './JobPage';
@@ -425,5 +426,22 @@ describe('CompanyPage', () => {
       within(list).getByRole('link', { name: /Backend Engineer/ })
     ).toHaveAttribute('href', '/jobs/7');
     expect(await violations(container)).toEqual([]);
+  });
+});
+
+describe('CompanyMonths', () => {
+  it('links the one month a company posted in', () => {
+    render(
+      <CompanyMonths
+        name="Acme"
+        months={['2026-10']}
+        href={(m) => `/jobs/trends/months/${m}`}
+      />
+    );
+    expect(screen.getByRole('link', { name: 'Oct 2026' })).toHaveAttribute(
+      'href',
+      '/jobs/trends/months/2026-10'
+    );
+    expect(screen.queryByRole('list')).toBeNull();
   });
 });
