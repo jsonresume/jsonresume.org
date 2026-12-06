@@ -9,6 +9,7 @@ import {
   Text,
 } from '@jsonresume/ui';
 import type { CompanyProfile } from '@repo/api';
+import { CompanyMonths } from './CompanyMonths';
 import { JobCard } from './JobCard';
 import { JobList } from './JobList';
 import * as s from './job.css';
@@ -96,10 +97,13 @@ export function CompanyPage({
   profile,
   boardHref,
   jobHref,
+  monthHref,
 }: {
   profile: CompanyProfile;
   boardHref: string;
   jobHref: (id: number) => string;
+  /** A "Who is hiring?" month's page, when it has one. */
+  monthHref?: (month: string) => string | undefined;
 }) {
   const { company, jobs, past } = profile;
   const hiring = jobs.length > 0 || !past;
@@ -117,6 +121,11 @@ export function CompanyPage({
                 {company.name}
               </Heading>
               <p className={s.company}>{companyStatus(profile)}</p>
+              <CompanyMonths
+                name={company.name}
+                months={profile.months ?? []}
+                href={monthHref}
+              />
               {company.technologies && (
                 <div className={s.badges}>
                   {company.technologies.map((tech) => (

@@ -39,3 +39,14 @@ export const countrySlug = (code: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
+
+/**
+ * The first month read in full, so the first with a page at
+ * /jobs/trends/months/:month (the overview's `firstMonth`). Older months
+ * are only counted.
+ */
+export const FIRST_READ_MONTH = '2025-09';
+
+/** Whether a month ("2026-12") has a page: read in full, not in the future. */
+export const hasMonthPage = (month: string, now: Date = new Date()) =>
+  month >= FIRST_READ_MONTH && month <= now.toISOString().slice(0, 7);

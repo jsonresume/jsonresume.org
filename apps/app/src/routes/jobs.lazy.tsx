@@ -1,4 +1,5 @@
 import { CompanyPage, JobBoardPage, JobPage } from '@repo/job-board';
+import { hasMonthPage } from '@repo/hiring-trends/slug';
 import { paths } from '@repo/site';
 import { createLazyRoute, getRouteApi } from '@tanstack/react-router';
 
@@ -51,6 +52,7 @@ export const CompanyRoute = createLazyRoute('/_site/jobs/companies/$slug')({
       profile={company.useLoaderData()}
       boardHref={paths.jobs}
       jobHref={paths.job}
+      monthHref={(m) => (hasMonthPage(m) ? paths.jobMonthTrend(m) : undefined)}
     />
   ),
 });

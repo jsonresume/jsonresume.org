@@ -32,6 +32,17 @@ export const badges = style({
   gap: space[2],
 });
 
+/** The months a company posted in: a wrapping row, smaller text. */
+export const monthList = style({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: `${space[1]} ${space[3]}`,
+  margin: `${space[2]} 0 0`,
+  padding: 0,
+  listStyle: 'none',
+  fontSize: font.size.sm,
+});
+
 /** A skill badge that opens its trend page. */
 export const skillLink = style({
   display: 'inline-flex',

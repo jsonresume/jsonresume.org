@@ -4,6 +4,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { hiringMonth } from './hiringMonth';
 import { monthCardHtml } from './monthCard';
+import { hasMonthPage } from './slug';
 import { hiringTrends } from './overview';
 import type { TrendPost } from './post';
 import { MonthPage } from './ui/MonthPage';
@@ -141,5 +142,15 @@ describe('monthCardHtml', () => {
     expect(monthCardHtml(live, '/x')).toContain(
       '<b>13</b><span>job posts</span><i>5 days in, still open</i>'
     );
+  });
+});
+
+describe('hasMonthPage', () => {
+  it('is true for months read in full, up to now', () => {
+    const now = new Date('2026-12-06T00:00:00Z');
+    expect(hasMonthPage('2025-09', now)).toBe(true);
+    expect(hasMonthPage('2026-12', now)).toBe(true);
+    expect(hasMonthPage('2025-08', now)).toBe(false);
+    expect(hasMonthPage('2027-01', now)).toBe(false);
   });
 });
