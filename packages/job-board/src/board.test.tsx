@@ -393,9 +393,13 @@ describe('CompanyPage', () => {
           },
           jobs: [],
           past: [job({ id: 7, postedAt: '2026-08-04T15:00:00Z' })],
+          months: ['2026-08', '2024-03'],
         }}
         boardHref="/jobs"
         jobHref={(id) => `/jobs/${id}`}
+        monthHref={(m) =>
+          m >= '2025-09' ? `/jobs/trends/months/${m}` : undefined
+        }
       />
     );
     expect(
@@ -406,6 +410,16 @@ describe('CompanyPage', () => {
     expect(
       screen.getByRole('heading', { level: 2, name: 'Past roles' })
     ).toBeInTheDocument();
+    expect(
+      screen.getByText('Posted in 2 Hacker News “Who is hiring?” threads:')
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Aug 2026' })).toHaveAttribute(
+      'href',
+      '/jobs/trends/months/2026-08'
+    );
+    // No page for a month before the threads were read in full.
+    expect(screen.queryByRole('link', { name: 'Mar 2024' })).toBeNull();
+    expect(screen.getByText('Mar 2024')).toBeInTheDocument();
     const list = screen.getByRole('list', { name: 'Past roles at Acme' });
     expect(
       within(list).getByRole('link', { name: /Backend Engineer/ })

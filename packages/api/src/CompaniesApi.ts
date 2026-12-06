@@ -44,6 +44,8 @@ export const CompanyProfile = Schema.Struct({
   company: CompanyDocument,
   jobs: Schema.Array(JobSummary),
   past: Schema.optionalKey(Schema.Array(JobSummary)),
+  /** The "Who is hiring?" months it posted in (YYYY-MM), newest first. */
+  months: Schema.optionalKey(Schema.Array(Text)),
 });
 export type CompanyProfile = typeof CompanyProfile.Type;
 

@@ -199,4 +199,19 @@ describe('the jobs pipeline', () => {
     expect(paperco.jobs).toEqual([]);
     expect(paperco.past?.map((j) => j.id)).toEqual([102]);
   });
+
+  it('says which months a company posted in', async () => {
+    const { layer } = setup();
+    const acme = await Effect.runPromise(
+      Effect.gen(function* () {
+        yield* run;
+        const sql = yield* SqlClient.SqlClient;
+        yield* sql`
+          INSERT INTO app.hn_threads (id, kind, month, posts)
+          VALUES (100, 'hiring', '2026-09', 2), (200, 'hiring', '2026-10', 4)`;
+        return yield* (yield* JobBoard).company('acme');
+      }).pipe(Effect.provide(layer))
+    );
+    expect(acme.months).toEqual(['2026-10', '2026-09']);
+  });
 });

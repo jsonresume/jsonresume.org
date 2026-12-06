@@ -34,7 +34,7 @@ export const jobTools: ReadonlyArray<McpToolInfo> = [
     name: 'get_company',
     group: 'jobs',
     description:
-      'A company that has posted on the board, as a JSON Resume company-schema document (its name, its site when its posts link it, where its jobs are, its remote policy when every post agrees, the technologies its posts ask for), with its open jobs, or its most recent past roles (`past`) when none are open.',
+      'A company that has posted on the board, as a JSON Resume company-schema document (its name, its site when its posts link it, where its jobs are, its remote policy when every post agrees, the technologies its posts ask for), with its open jobs, or its most recent past roles (`past`) when none are open, and the “Who is hiring?” months it posted in (`months`, YYYY-MM, newest first; posts kept since September 2023).',
     writes: false,
   },
   {

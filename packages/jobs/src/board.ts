@@ -93,7 +93,7 @@ const make = Effect.gen(function* () {
       )
     );
 
-  const company = companyLookup(sql, open);
+  const company = yield* companyLookup(sql, open);
 
   const status: Effect.Effect<JobsStatus> = Effect.gen(function* () {
     const [run] = yield* sql`
