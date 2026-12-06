@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { filterJobs, noFilters } from './filters';
 import { postedText, remoteText, salaryText } from './format';
 import { CompanyPage } from './CompanyPage';
-import { JobBoardPage } from './JobBoardPage';
+import { JobBoardPage, threadMonth } from './JobBoardPage';
 import { JobPage } from './JobPage';
 import { applyHref } from './Linkified';
 import { SIGNED_IN_HINT } from '@repo/api/cookies';
@@ -158,13 +158,21 @@ describe('JobBoardPage', () => {
             jobs,
             thread: { id: 9, title: 'Ask HN: Who is hiring? (October 2026)' },
           }}
-          links={{ job: (id) => `/jobs/${id}`, matches: '/dashboard/jobs' }}
+          links={{
+            job: (id) => `/jobs/${id}`,
+            matches: '/dashboard/jobs',
+            trends: '/jobs/trends',
+            month: (m) => `/jobs/trends/months/${m}`,
+          }}
         />
       </RegistryProvider>
     );
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       '3 open roles'
     );
+    expect(
+      screen.getByRole('link', { name: 'October 2026 in numbers' })
+    ).toHaveAttribute('href', '/jobs/trends/months/2026-10');
     expect(screen.getByRole('link', { name: 'Rust Engineer' })).toHaveAttribute(
       'href',
       '/jobs/2'
@@ -203,6 +211,16 @@ describe('JobBoardPage', () => {
         { action: 'open-job', position: 1, filtered: true },
       ],
     ]);
+  });
+});
+
+describe('threadMonth', () => {
+  it('reads the month from the thread title', () => {
+    expect(threadMonth('Ask HN: Who is hiring? (December 2026)')).toBe(
+      '2026-12'
+    );
+    expect(threadMonth('Ask HN: Who is hiring? (Smarch 2026)')).toBeNull();
+    expect(threadMonth('Ask HN: Who is hiring?')).toBeNull();
   });
 });
 
