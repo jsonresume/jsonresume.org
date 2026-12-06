@@ -30,6 +30,11 @@ export const HiringMonth = Schema.Struct({
   newer: Schema.NullOr(Schema.String),
   /** For a month still taking posts: how many days its thread has been open. */
   day: Schema.NullOr(Schema.Number),
+  /**
+   * For a month still taking posts: the six complete months before it,
+   * posts made by the same day on average (the overview's "so far").
+   */
+  pace: Schema.NullOr(Schema.Number),
   /** The Hacker News threads for the month, when imported. */
   hiringThread: Schema.NullOr(Schema.String),
   seekersThread: Schema.NullOr(Schema.String),

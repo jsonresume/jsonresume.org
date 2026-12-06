@@ -72,6 +72,16 @@ describe('hiringMonth', () => {
     });
   });
 
+  it('gives a month still taking posts the pace of the months before', () => {
+    // Three days into November: October is the one complete month before.
+    const early = hiringTrends(posts, 3, new Date('2026-11-04'));
+    const m = hiringMonth(posts, early, '2026-11', tracked, names);
+    expect(m).toMatchObject({ day: 3, pace: 10 });
+    expect(hiringMonth(posts, overview, '2026-11', tracked, names)?.pace).toBe(
+      null
+    );
+  });
+
   it('has none for a month not read, or not a month', () => {
     for (const month of ['2026-09', '2026-13', 'december'])
       expect(
@@ -135,6 +145,13 @@ describe('monthCardHtml', () => {
     expect(html).toContain('<b>12</b><span>companies hiring</span>');
     expect(html).toContain('Asked for most: Go, Rust, PostgreSQL');
     expect(html).toContain('jsonresume.org/jobs/trends/months/2026-11');
+  });
+
+  it('says how a month still taking posts compares by now', () => {
+    const live = { ...page('2026-11'), day: 5, pace: 221 };
+    expect(monthCardHtml(live, '/x')).toContain(
+      '<i>5 days in; 221 usually by now</i>'
+    );
   });
 
   it('says how far into a month still taking posts it is', () => {

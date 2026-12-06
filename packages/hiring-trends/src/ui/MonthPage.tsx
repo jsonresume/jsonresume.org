@@ -72,7 +72,11 @@ export function MonthPage({
               {live
                 ? `, ${m.day} ${
                     m.day === 1 ? 'day' : 'days'
-                  } into the thread (it is still taking posts)`
+                  } into the thread (it is still taking posts)${
+                    m.pace === null
+                      ? ''
+                      : `; the six months before had ${m.pace} on average by the same day`
+                  }`
                 : ''}
               .{' '}
               {f.seekers !== null &&
