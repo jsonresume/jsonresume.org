@@ -22,3 +22,7 @@ export const directionsAtom = ApiClient.query('myJobs', 'directions', {
 export const mySkillsMarketAtom = ApiClient.query('myTrends', 'skills', {
   reactivityKeys: [...keys.account],
 });
+/** The user's "Who wants to be hired?" post, from their resume and preferences. */
+export const mySeekingPostAtom = ApiClient.query('myTrends', 'seekingPost', {
+  reactivityKeys: [...keys.account, ...keys.jobs],
+});

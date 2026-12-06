@@ -30,11 +30,32 @@ export const SkillsMarket = Schema.Struct({
 });
 export type SkillsMarket = typeof SkillsMarket.Type;
 
-/** Your skills in the hiring market. */
+/**
+ * The user's "Who wants to be hired?" post, in the thread's format, from
+ * their resume and job preferences, ready to paste.
+ */
+export const SeekingPost = Schema.Struct({
+  text: Schema.String,
+  /** Template lines left blank for them to fill in. */
+  gaps: Schema.Array(
+    Schema.Literals(['location', 'remote', 'relocate', 'technologies', 'email'])
+  ),
+  /** The newest "Who wants to be hired?" thread, when one is imported. */
+  thread: Schema.NullOr(
+    Schema.Struct({ month: Schema.String, url: Schema.String })
+  ),
+});
+export type SeekingPost = typeof SeekingPost.Type;
+
+/** Your skills in the hiring market, and your post for people seeking work. */
 export class MyTrendsApi extends HttpApiGroup.make('myTrends')
   .add(
     HttpApiEndpoint.get('skills', '/', {
       success: SkillsMarket,
+      error: NoResume,
+    }),
+    HttpApiEndpoint.get('seekingPost', '/seeking-post', {
+      success: SeekingPost,
       error: NoResume,
     })
   )
