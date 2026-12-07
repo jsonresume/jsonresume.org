@@ -105,6 +105,29 @@ describe('schema shapes', () => {
     expect(withoutInvalidDates(dated)).toBe(dated);
   });
 
+  it('takes the dates elegant could not read out of its HTML', () => {
+    const line = (text: string, extra = '') =>
+      `<p class="text-muted${extra}"><small>${text}</small></p>`;
+    for (const text of [
+      'Published on: Invalid date',
+      'Issued on: Invalid date',
+      'Awarded on: Invalid date',
+      'Invalid date - Invalid date',
+      'Invalid date - Present',
+    ])
+      expect(
+        withoutInvalidDates(`<li>${line(text, ' clear-margin')}</li>`)
+      ).toBe('<li></li>');
+    expect(withoutInvalidDates(line('Dec, 1988 - Invalid date'))).toBe(
+      line('Dec, 1988')
+    );
+    expect(withoutInvalidDates(line('Invalid date - Dec, 2014'))).toBe(
+      line('Dec, 2014')
+    );
+    const read = line('Sep, 2004 - Present');
+    expect(withoutInvalidDates(read)).toBe(read);
+  });
+
   it('takes images with no source out of the HTML', () => {
     expect(
       withoutEmptyImages('<p><img src= alt="avatar" class="a" /></p>')

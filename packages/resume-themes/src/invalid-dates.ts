@@ -7,6 +7,17 @@ const MISSING_DATE_LINE =
   /<p class="text-muted"><small>(?:Published|Issued|Awarded) on: (?:undefined)?\s*<\/small><\/p>/g;
 
 /**
+ * elegant reads dates with moment, which writes "Invalid date" for one it
+ * can't read ("Present", "", "YYYY-MM-DD"): 27 of 3,559 public resumes
+ * showed it on 2026-12-07. A line with no date it could read goes; a range
+ * with one keeps that one.
+ */
+const ELEGANT_UNDATED =
+  /<p class="text-muted(?: clear-margin)?"><small>(?:(?:Published|Issued|Awarded) on: Invalid date|Invalid date - (?:Invalid date|Present))<\/small><\/p>/g;
+const ELEGANT_NO_START = /<small>Invalid date - ([^<]+)<\/small>/g;
+const ELEGANT_NO_END = /<small>([^<]+) - Invalid date<\/small>/g;
+
+/**
  * Dates a theme couldn't read, taken out of its HTML. Some themes (even)
  * print every entry's date range, so an entry without a start date showed
  * "Invalid Date – Present". With no dates at all the range goes; with an
@@ -19,5 +30,8 @@ export const withoutInvalidDates = (html: string) =>
     .replace(/<time datetime="">Invalid Date<\/time>\s*–\s*/g, '')
     .replace(/<time datetime="">Invalid Date<\/time>/g, '')
     .replace(MISSING_DATE_LINE, '')
+    .replace(ELEGANT_UNDATED, '')
+    .replace(ELEGANT_NO_START, '<small>$1</small>')
+    .replace(ELEGANT_NO_END, '<small>$1</small>')
     // elegant again: a volunteer entry without a position.
     .replace(/<strong>undefined, <\/strong>/g, '');
