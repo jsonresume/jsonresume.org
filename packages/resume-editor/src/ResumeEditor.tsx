@@ -80,8 +80,12 @@ export function ResumeEditor({ username }: { username: string }) {
   };
 
   if (!ready) {
+    // Filling the screen like the editor it stands in for: a 24rem block
+    // that then grew to the full height moved the page (CLS 0.15 at
+    // 2560px). Its own key, so the editor replaces it rather than moving
+    // its body down under the taller header (0.18 on phones).
     return (
-      <AppPage title="Editor">
+      <AppPage key="loading" title="Editor" fill>
         <Skeleton height="24rem" />
       </AppPage>
     );
@@ -111,6 +115,7 @@ export function ResumeEditor({ username }: { username: string }) {
 
   return (
     <AppPage
+      key="editor"
       title="Editor"
       fill
       description={
