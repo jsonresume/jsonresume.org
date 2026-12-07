@@ -50,7 +50,10 @@ export function JobCard({
       <div className={s.main}>
         <p className={s.overline}>
           <span className={s.company}>{companyText(job.company)}</span>
-          <span>{postedText(job.postedAt)}</span>
+          {/* Counted from now: a page hydrated a day after it was rendered
+              (a restored tab) says "Yesterday" where the HTML says "Today".
+              Keep the HTML's rather than re-render the page (React #418). */}
+          <span suppressHydrationWarning>{postedText(job.postedAt)}</span>
           {repost && <span>{repost}</span>}
         </p>
         <Heading className={s.title}>
