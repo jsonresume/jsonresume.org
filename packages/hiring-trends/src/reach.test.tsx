@@ -30,6 +30,7 @@ const many = (n: number, month: string, over: Partial<TrendPost> = {}) =>
   Array.from({ length: n }, () => post(month, over));
 const seeker = (month: string, country: string | null): SeekerPost => ({
   month,
+  day: 0,
   skills: [],
   remote: 'yes',
   relocate: 'no',

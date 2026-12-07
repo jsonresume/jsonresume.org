@@ -7,6 +7,8 @@ import { skillCounts } from './skills';
 export interface SeekerPost {
   /** The thread's month, "2026-11". */
   month: string;
+  /** Whole days after its thread opened that it was posted. */
+  day: number;
   skills: ReadonlyArray<string>;
   remote: string;
   relocate: string;

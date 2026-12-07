@@ -22,6 +22,11 @@ const MonthSkill = Schema.Struct({
 export const HiringMonth = Schema.Struct({
   /** "2026-12". */
   month: Schema.String,
+  /**
+   * Its figures; `seekers` here (and in `previous`) is everyone who posted
+   * in "Who wants to be hired?", as the thread counts them, not only the
+   * posts that could be read.
+   */
   figures: MonthTrend,
   /** The month before, when it was read too. */
   previous: Schema.NullOr(MonthTrend),
@@ -35,6 +40,14 @@ export const HiringMonth = Schema.Struct({
    * posts made by the same day on average (the overview's "so far").
    */
   pace: Schema.NullOr(Schema.Number),
+  /**
+   * For a month still taking posts: "Who wants to be hired?" posts read by
+   * the same day, this month (`now`) and on average over the six complete
+   * months before (`usual`).
+   */
+  seekersPace: Schema.NullOr(
+    Schema.Struct({ now: Schema.Number, usual: Schema.Number })
+  ),
   /** The Hacker News threads for the month, when imported. */
   hiringThread: Schema.NullOr(Schema.String),
   seekersThread: Schema.NullOr(Schema.String),

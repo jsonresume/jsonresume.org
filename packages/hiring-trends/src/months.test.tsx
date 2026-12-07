@@ -7,6 +7,7 @@ import { monthCardHtml } from './monthCard';
 import { hasMonthPage } from './slug';
 import { hiringTrends } from './overview';
 import type { TrendPost } from './post';
+import type { SeekerPost } from './supply';
 import { MonthPage } from './ui/MonthPage';
 
 afterEach(cleanup);
@@ -82,6 +83,42 @@ describe('hiringMonth', () => {
     );
   });
 
+  it('counts seekers by thread and against the usual by the same day', () => {
+    const seeker = (month: string, day: number): SeekerPost => ({
+      month,
+      day,
+      skills: [],
+      remote: 'yes',
+      relocate: 'no',
+      country: null,
+    });
+    // October: 4 posts read in its first three days, 8 in all; November:
+    // 6 so far. The threads counted 9 and 7 (some posts can't be read).
+    const seekers = [
+      ...[0, 0, 1, 2, 3, 5, 9, 20].map((d) => seeker('2026-10', d)),
+      ...[0, 0, 1, 1, 2, 2].map((d) => seeker('2026-11', d)),
+    ];
+    const history = [
+      { month: '2026-10', jobs: 10, seekers: 9 },
+      { month: '2026-11', jobs: 13, seekers: 7 },
+    ];
+    const at = (asOfDay: number, now: string) =>
+      hiringMonth(
+        posts,
+        hiringTrends(posts, asOfDay, new Date(now), seekers, history),
+        '2026-11',
+        tracked,
+        names,
+        seekers
+      );
+    expect(at(3, '2026-11-04')).toMatchObject({
+      figures: { seekers: 7 },
+      previous: { seekers: 9 },
+      seekersPace: { now: 6, usual: 4 },
+    });
+    expect(at(40, '2026-12-15')?.seekersPace).toBeNull();
+  });
+
   it('has none for a month not read, or not a month', () => {
     for (const month of ['2026-09', '2026-13', 'december'])
       expect(
@@ -152,6 +189,35 @@ describe('monthCardHtml', () => {
     expect(monthCardHtml(live, '/x')).toContain(
       '<i>5 days in; 221 usually by now</i>'
     );
+  });
+
+  it('says how seekers compare with the usual by now', () => {
+    const live = {
+      ...page('2026-11'),
+      day: 5,
+      figures: { ...page('2026-11').figures, seekers: 667 },
+      seekersPace: { now: 646, usual: 446 },
+    };
+    expect(monthCardHtml(live, '/x')).toContain(
+      '<b>667</b><span>people seeking work</span><i>45% more than usual by now</i>'
+    );
+    render(
+      <MonthPage
+        month={live}
+        links={{
+          board: '/jobs',
+          trends: '/jobs/trends',
+          skill: (k) => k,
+          month: (mm) => mm,
+          company: (c) => c,
+        }}
+      />
+    );
+    expect(
+      screen.getByText(
+        /667 people posted in “Who wants to be hired\?”, 45% more than usual by this day\./
+      )
+    ).toBeInTheDocument();
   });
 
   it('says how far into a month still taking posts it is', () => {

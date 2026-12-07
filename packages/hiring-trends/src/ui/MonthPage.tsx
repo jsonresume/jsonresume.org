@@ -8,7 +8,14 @@ import {
   StatTile,
 } from '@jsonresume/ui';
 import type { HiringMonth, MonthTrend } from '@repo/api';
-import { monthLabel, percent, percentValue, stated, usd } from './format';
+import {
+  againstUsual,
+  monthLabel,
+  percent,
+  percentValue,
+  stated,
+  usd,
+} from './format';
 import * as s from './trends.css';
 
 export interface MonthLinks {
@@ -80,7 +87,9 @@ export function MonthPage({
                 : ''}
               .{' '}
               {f.seekers !== null &&
-                `${f.seekers} people posted in “Who wants to be hired?”. `}
+                `${f.seekers} people posted in “Who wants to be hired?”${
+                  m.seekersPace ? `, ${againstUsual(m.seekersPace)}` : ''
+                }. `}
               {m.hiringThread && (
                 <a href={m.hiringThread} rel="noopener">
                   Read the thread on Hacker News

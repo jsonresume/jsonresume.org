@@ -168,7 +168,8 @@ export class HiringTrendsService extends Context.Service<
               s.overview,
               month,
               (k) => s.trackedSet.has(k),
-              s.names
+              s.names,
+              s.seekers
             );
             if (!page) return yield* new MonthNotTracked({ month });
             const threads = yield* monthThreads(month).pipe(

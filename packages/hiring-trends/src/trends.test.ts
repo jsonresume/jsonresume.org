@@ -197,6 +197,7 @@ describe('skillsMarket', () => {
     const seekers = ['2026-01', '2026-02', '2026-03'].flatMap((month) =>
       Array.from({ length: 20 }, () => ({
         month,
+        day: 0,
         skills: ['go'],
         remote: 'yes',
         relocate: 'no',
@@ -253,6 +254,7 @@ describe('trendsSummary', () => {
     );
     const seekers = Array.from({ length: 50 }, () => ({
       month: '2026-03',
+      day: 0,
       skills: [],
       remote: 'yes',
       relocate: 'no',
