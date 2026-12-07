@@ -30,6 +30,8 @@ const footerLink = (item: NavItem) => (
 /** jsonresume.org chrome: skip link, header navigation, footer. */
 export function SiteLayout({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // The page on screen, which lags `pathname` while the next one loads.
+  const shown = useRouterState({ select: (s) => s.matches.at(-1)?.id });
 
   return (
     <div className={s.page}>
@@ -55,7 +57,13 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       <main id="main" className={s.main}>
         {children}
       </main>
+      {/*
+        A new footer for each page shown: kept, it would move from the old
+        page's end to the new one's, which browsers count as a layout shift
+        when the next page takes over half a second (CLS 0.38, / to /start).
+      */}
       <SiteFooter
+        key={shown}
         brand={
           <Logo asChild mark>
             <SiteLink href={paths.home}>JSON Resume</SiteLink>
