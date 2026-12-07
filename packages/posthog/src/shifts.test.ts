@@ -44,6 +44,7 @@ describe('reportOf', () => {
     startTime,
     hadRecentInput,
     path: '/schema',
+    scrollY: 0,
     sources: [
       {
         node: asElement(table),
@@ -63,11 +64,16 @@ describe('reportOf', () => {
   });
 
   it('names the largest shift and the element that moved', () => {
-    expect(reportOf([shift(0.04, 300), shift(0.081234, 2400)])).toEqual({
+    expect(
+      reportOf([shift(0.04, 300), shift(0.081234, 2400)], 'navigate')
+    ).toEqual({
       cls: 0.1212,
       largest: 0.0812,
       at: 2400,
       path: '/schema',
+      scrollY: 0,
+      navigation: 'navigate',
+      sources: 1,
       place: 'div:0>main:1>div:1',
       className: '_96v9uh0 _96v9uh1',
       topBefore: 400,
@@ -77,7 +83,40 @@ describe('reportOf', () => {
     });
   });
 
-  it('picks the biggest source of the largest shift', () => {
+  it('picks the source that moved most in view over a bigger one', () => {
+    const small = el('SPAN', main);
+    const report = reportOf(
+      [
+        {
+          ...shift(0.2, 100),
+          scrollY: 1200,
+          sources: [
+            {
+              node: asElement(table),
+              previousRect: rect(0, 641),
+              currentRect: rect(0, 641),
+            },
+            {
+              node: asElement(small),
+              previousRect: rect(300, 10, 10),
+              currentRect: rect(340, 10, 10),
+            },
+          ],
+        },
+      ],
+      'reload'
+    );
+    expect(report).toMatchObject({
+      place: 'div:0>main:1>span:2',
+      scrollY: 1200,
+      navigation: 'reload',
+      sources: 2,
+      topBefore: 300,
+      topAfter: 340,
+    });
+  });
+
+  it('picks the biggest source when none moved in view', () => {
     const small = el('SPAN', main);
     const report = reportOf([
       {
@@ -86,12 +125,12 @@ describe('reportOf', () => {
           {
             node: asElement(small),
             previousRect: rect(0, 10, 10),
-            currentRect: rect(5, 10, 10),
+            currentRect: rect(0, 10, 10),
           },
           {
             node: asElement(table),
             previousRect: rect(400, 300),
-            currentRect: rect(460, 300),
+            currentRect: rect(400, 300),
           },
         ],
       },
