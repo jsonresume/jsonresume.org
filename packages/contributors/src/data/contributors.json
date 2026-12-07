@@ -1,5 +1,5 @@
 {
- "collected": "2026-11-30",
+ "collected": "2026-12-07",
  "repositories": 29,
  "people": [
   {
@@ -15,7 +15,7 @@
     {
      "kind": "code",
      "where": "jsonresume.org",
-     "count": 1573
+     "count": 1723
     },
     {
      "kind": "code",
@@ -40,7 +40,7 @@
     {
      "kind": "code",
      "where": "resume-cli",
-     "count": 106
+     "count": 107
     },
     {
      "kind": "code",
@@ -50,7 +50,7 @@
     {
      "kind": "code",
      "where": "mcp",
-     "count": 25
+     "count": 27
     },
     {
      "kind": "code",
@@ -135,12 +135,17 @@
     {
      "kind": "pulls",
      "where": "jsonresume.org",
-     "count": 490
+     "count": 640
     },
     {
      "kind": "pulls",
      "where": "mcp",
-     "count": 4
+     "count": 6
+    },
+    {
+     "kind": "pulls",
+     "where": "resume-cli",
+     "count": 2
     },
     {
      "kind": "pulls",
@@ -158,18 +163,13 @@
      "count": 2
     },
     {
-     "kind": "pulls",
-     "where": "resume-cli",
+     "kind": "themes",
+     "where": "jsonresume-theme-techlead",
      "count": 1
     },
     {
      "kind": "themes",
      "where": "jsonresume-theme-github2",
-     "count": 1
-    },
-    {
-     "kind": "themes",
-     "where": "jsonresume-theme-techlead",
      "count": 1
     },
     {
@@ -195,6 +195,11 @@
     {
      "kind": "themes",
      "where": "jsonresume-theme-robin",
+     "count": 1
+    },
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-valtown",
      "count": 1
     },
     {
@@ -265,7 +270,7 @@
     {
      "kind": "comments",
      "where": "jsonresume.org",
-     "count": 626
+     "count": 633
     },
     {
      "kind": "comments",
@@ -309,17 +314,17 @@
     },
     {
      "kind": "comments",
+     "where": "mcp",
+     "count": 6
+    },
+    {
+     "kind": "comments",
      "where": "jsonresume-theme-modern",
      "count": 4
     },
     {
      "kind": "comments",
      "where": "jsonresume-theme-class",
-     "count": 4
-    },
-    {
-     "kind": "comments",
-     "where": "mcp",
      "count": 4
     },
     {
@@ -837,17 +842,17 @@
     },
     {
      "kind": "themes",
+     "where": "jsonresume-theme-clean",
+     "count": 1
+    },
+    {
+     "kind": "themes",
      "where": "jsonresume-theme-trivento",
      "count": 1
     },
     {
      "kind": "themes",
      "where": "jsonresume-theme-hyperfocus",
-     "count": 1
-    },
-    {
-     "kind": "themes",
-     "where": "jsonresume-theme-clean",
      "count": 1
     },
     {
@@ -1473,6 +1478,8 @@
   },
   {
    "name": "anthonyjdella",
+   "github": "anthonyjdella",
+   "id": 364961273,
    "credits": [
     {
      "kind": "themes",
@@ -1482,6 +1489,11 @@
     {
      "kind": "themes",
      "where": "@anthonyjdella/jsonresume-theme-anthonyjdella-stackoverflow",
+     "count": 1
+    },
+    {
+     "kind": "themes",
+     "where": "@anthonyjdella/jsonresume-theme-anthonyjdella-actual",
      "count": 1
     },
     {
@@ -1496,12 +1508,12 @@
     },
     {
      "kind": "themes",
-     "where": "@anthonyjdella/jsonresume-theme-anthonyjdella-actual",
+     "where": "@anthonyjdella/jsonresume-theme-anthonyjdella-mocha-responsive",
      "count": 1
     },
     {
      "kind": "themes",
-     "where": "@anthonyjdella/jsonresume-theme-anthonyjdella-mocha-responsive",
+     "where": "@anthonyjdella/jsonresume-theme-anthonyjdella-rocketspacer",
      "count": 1
     },
     {
@@ -1516,17 +1528,12 @@
     },
     {
      "kind": "themes",
-     "where": "@anthonyjdella/jsonresume-theme-anthonyjdella-rocketspacer",
+     "where": "@anthonyjdella/jsonresume-theme-anthonyjdella-github",
      "count": 1
     },
     {
      "kind": "themes",
      "where": "@anthonyjdella/jsonresume-theme-anthonyjdella-dave",
-     "count": 1
-    },
-    {
-     "kind": "themes",
-     "where": "@anthonyjdella/jsonresume-theme-anthonyjdella-github",
      "count": 1
     },
     {
@@ -1573,7 +1580,7 @@
     },
     {
      "kind": "themes",
-     "where": "jsonresume-theme-paper-vforesee",
+     "where": "jsonresume-theme-orbit-vforesee",
      "count": 1
     },
     {
@@ -1583,7 +1590,7 @@
     },
     {
      "kind": "themes",
-     "where": "jsonresume-theme-orbit-vforesee",
+     "where": "jsonresume-theme-paper-vforesee",
      "count": 1
     },
     {
@@ -2755,6 +2762,28 @@
    ]
   },
   {
+   "name": "Marco Acea",
+   "github": "aceamarco",
+   "id": 39501599,
+   "credits": [
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-macchiato-macea",
+     "count": 1
+    },
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-macea",
+     "count": 1
+    },
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-macea-ece",
+     "count": 1
+    }
+   ]
+  },
+  {
    "name": "murtaza549",
    "npm": "murtaza549",
    "credits": [
@@ -3198,12 +3227,12 @@
     },
     {
      "kind": "themes",
-     "where": "jsonresume-theme-lowmess",
+     "where": "jsonresume-theme-msresume",
      "count": 1
     },
     {
      "kind": "themes",
-     "where": "jsonresume-theme-msresume",
+     "where": "jsonresume-theme-lowmess",
      "count": 1
     }
    ]
@@ -3861,6 +3890,39 @@
    ]
   },
   {
+   "name": "Eddy Hernandez",
+   "github": "eddywashere",
+   "id": 399776,
+   "credits": [
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-eddywashere",
+     "count": 1
+    },
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-simple-nl",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "ganeshrockybhai",
+   "npm": "ganeshrockybhai",
+   "credits": [
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-daru",
+     "count": 1
+    },
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-daru-new",
+     "count": 1
+    }
+   ]
+  },
+  {
    "name": "Gaurav Bansal",
    "github": "bgaurav7",
    "id": 8465334,
@@ -4030,12 +4092,12 @@
    "credits": [
     {
      "kind": "themes",
-     "where": "jsonresume-theme-papirus",
+     "where": "jsonresume-theme-verbum",
      "count": 1
     },
     {
      "kind": "themes",
-     "where": "jsonresume-theme-verbum",
+     "where": "jsonresume-theme-papirus",
      "count": 1
     }
    ]
@@ -4053,23 +4115,6 @@
     {
      "kind": "themes",
      "where": "jsonresume-theme-basic-fr",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "name": "Marco Acea",
-   "github": "aceamarco",
-   "id": 39501599,
-   "credits": [
-    {
-     "kind": "themes",
-     "where": "jsonresume-theme-macchiato-macea",
-     "count": 1
-    },
-    {
-     "kind": "themes",
-     "where": "jsonresume-theme-macea",
      "count": 1
     }
    ]
@@ -4147,12 +4192,12 @@
    "credits": [
     {
      "kind": "themes",
-     "where": "jsonresume-theme-kendall-german-s3rglx",
+     "where": "@s3rglx/jsonresume-theme-kendall-german",
      "count": 1
     },
     {
      "kind": "themes",
-     "where": "@s3rglx/jsonresume-theme-kendall-german",
+     "where": "jsonresume-theme-kendall-german-s3rglx",
      "count": 1
     }
    ]
@@ -4903,6 +4948,34 @@
     {
      "kind": "comments",
      "where": "jsonresume-theme-boilerplate",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "Erwan Polès",
+   "github": "erwanlbp",
+   "id": 14840425,
+   "credits": [
+    {
+     "kind": "code",
+     "where": "registry-functions",
+     "count": 1,
+     "href": "https://github.com/jsonresume/registry-functions/commit/86f7e0cbccb24a49ea10c547f9d55be7d61fdd69"
+    },
+    {
+     "kind": "pulls",
+     "where": "registry-functions",
+     "count": 1
+    },
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-flat-fr",
+     "count": 1
+    },
+    {
+     "kind": "issues",
+     "where": "registry-functions",
      "count": 1
     }
    ]
@@ -6206,6 +6279,17 @@
    ]
   },
   {
+   "name": "afonsoduarte",
+   "npm": "afonsoduarte",
+   "credits": [
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-austerity",
+     "count": 1
+    }
+   ]
+  },
+  {
    "name": "Aleksandr Yakunichev",
    "github": "yacodes",
    "id": 5288079,
@@ -7045,18 +7129,6 @@
    ]
   },
   {
-   "name": "Eddy Hernandez",
-   "github": "eddywashere",
-   "id": 399776,
-   "credits": [
-    {
-     "kind": "themes",
-     "where": "jsonresume-theme-eddywashere",
-     "count": 1
-    }
-   ]
-  },
-  {
    "name": "Elad Shaham",
    "github": "eshaham",
    "id": 7040645,
@@ -7219,17 +7291,6 @@
     {
      "kind": "themes",
      "where": "jsonresume-theme-fr_flat",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "name": "ganeshrockybhai",
-   "npm": "ganeshrockybhai",
-   "credits": [
-    {
-     "kind": "themes",
-     "where": "jsonresume-theme-daru",
      "count": 1
     }
    ]
@@ -9264,6 +9325,17 @@
    ]
   },
   {
+   "name": "uchechi",
+   "npm": "uchechi",
+   "credits": [
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-uchechi",
+     "count": 1
+    }
+   ]
+  },
+  {
    "name": "Ugur Koysuren",
    "github": "ugurkoysuren",
    "id": 16167352,
@@ -10238,7 +10310,34 @@
    ]
   },
   {
-   "name": "Denis Rozimovschii",
+   "name": "Daniel Viaño Castro",
+   "github": "danividanivi",
+   "id": 17773012,
+   "credits": [
+    {
+     "kind": "code",
+     "where": "jsonresume.org",
+     "count": 2
+    },
+    {
+     "kind": "pulls",
+     "where": "jsonresume.org",
+     "count": 2
+    },
+    {
+     "kind": "issues",
+     "where": "jsonresume.org",
+     "count": 1
+    },
+    {
+     "kind": "comments",
+     "where": "jsonresume.org",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "Denis",
    "github": "beaverden",
    "id": 10908270,
    "credits": [
@@ -11958,29 +12057,6 @@
    ]
   },
   {
-   "name": "Erwan Polès",
-   "github": "erwanlbp",
-   "id": 14840425,
-   "credits": [
-    {
-     "kind": "code",
-     "where": "registry-functions",
-     "count": 1,
-     "href": "https://github.com/jsonresume/registry-functions/commit/86f7e0cbccb24a49ea10c547f9d55be7d61fdd69"
-    },
-    {
-     "kind": "pulls",
-     "where": "registry-functions",
-     "count": 1
-    },
-    {
-     "kind": "issues",
-     "where": "registry-functions",
-     "count": 1
-    }
-   ]
-  },
-  {
    "name": "James",
    "github": "varjmes",
    "id": 542140,
@@ -12856,6 +12932,18 @@
      "kind": "pulls",
      "where": "resume-cli",
      "count": 1
+    }
+   ]
+  },
+  {
+   "name": "Alfa",
+   "github": "alfa110011",
+   "id": 212027753,
+   "credits": [
+    {
+     "kind": "issues",
+     "where": "jsonresume.org",
+     "count": 4
     }
    ]
   },
@@ -19327,18 +19415,6 @@
     {
      "kind": "comments",
      "where": "resume-schema",
-     "count": 1
-    }
-   ]
-  },
-  {
-   "name": "Alfa",
-   "github": "alfa110011",
-   "id": 212027753,
-   "credits": [
-    {
-     "kind": "issues",
-     "where": "jsonresume.org",
      "count": 1
     }
    ]
