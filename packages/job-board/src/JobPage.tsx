@@ -66,7 +66,13 @@ function Facts({ job }: { job: Job }) {
           value ? (
             <div key={label}>
               <dt className={s.factLabel}>{label}</dt>
-              <dd className={s.factValue}>{value}</dd>
+              <dd
+                className={s.factValue}
+                // "Posted" counts from now: see JobCard.
+                suppressHydrationWarning={label === 'Posted'}
+              >
+                {value}
+              </dd>
             </div>
           ) : null
         )}
