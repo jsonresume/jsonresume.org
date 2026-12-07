@@ -13,7 +13,7 @@ In 2018, the busiest year on record, each month's hiring thread drew between 663
 
 The [long chart](/jobs/trends#history) goes back to April 2011 for job posts and to 2014 for people.
 
-**Update, 6 December 2026:** in its first five days, December's “Who wants to be hired?” drew more people than any month before it, over 650, while its hiring thread had 177 job posts, against 221 on average by the same day in the six months before. Each month's thread now has its own page, with every company that posted, such as [November 2026](/jobs/trends/months/2026-11) and [December so far](/jobs/trends/months/2026-12).
+**Update, 6 December 2026:** in its first five days, December's “Who wants to be hired?” drew more people than any month before it, over 650: 45% more than usual (counting the posts we could read, 646 in the first five days, against 444 on average by the same day in the six months before). Its hiring thread went the other way, with 177 job posts against 221 on average by the same day. Each month's thread now has its own page, with every company that posted, such as [November 2026](/jobs/trends/months/2026-11) and [December so far](/jobs/trends/months/2026-12).
 
 ## What the people say, since 2014
 
