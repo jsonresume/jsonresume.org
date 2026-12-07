@@ -101,6 +101,7 @@ describe('SkillPage', () => {
     const seekers = [2014, 2015, 2016, 2017, 2018].flatMap((year) =>
       Array.from({ length: year === 2016 ? 50 : 400 }, (_, i) => ({
         month: `${year}-06`,
+        day: 0,
         skills: i < (year - 2013) * 20 ? ['rust'] : ['go'],
         remote: 'yes',
         relocate: 'no',
@@ -193,6 +194,7 @@ describe('SeekersSince', () => {
     const year = (y: number, onsite: boolean, skill: string) =>
       Array.from({ length: 400 }, (_, i) => ({
         month: `${y}-06`,
+        day: 0,
         skills: [skill],
         remote: onsite && i % 2 === 0 ? 'no' : 'yes',
         relocate: i % 4 === 0 ? 'yes' : 'no',

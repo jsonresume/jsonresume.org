@@ -79,6 +79,7 @@ describe('importSeekers', () => {
     expect(seekers).toEqual([
       {
         month: expect.any(String),
+        day: expect.any(Number),
         skills: ['rust', 'go'],
         remote: 'yes',
         relocate: 'no',
@@ -86,6 +87,7 @@ describe('importSeekers', () => {
       },
       {
         month: expect.any(String),
+        day: expect.any(Number),
         skills: ['python'],
         remote: 'yes',
         relocate: 'unspecified',

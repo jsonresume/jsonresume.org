@@ -70,3 +70,13 @@ export const stated = (mix: RemoteMix) =>
   mix.onsite + mix.hybrid + mix.region + mix.anywhere;
 
 export { countryName } from '../slug';
+
+/**
+ * "45% more than usual by this day": a month in progress's seekers against
+ * the months before by the same day (both counted from the posts read).
+ */
+export const againstUsual = (pace: { now: number; usual: number }) => {
+  const d = Math.round(((pace.now - pace.usual) / pace.usual) * 100);
+  if (Math.abs(d) < 5) return 'about as many as usual by this day';
+  return `${Math.abs(d)}% ${d > 0 ? 'more' : 'fewer'} than usual by this day`;
+};

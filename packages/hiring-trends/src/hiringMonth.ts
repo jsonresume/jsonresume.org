@@ -1,6 +1,7 @@
 import type { HiringMonth, HiringTrends } from '@repo/api';
 import { companySlug, skillName } from '@repo/jobs';
 import { companyKey, type TrendPost } from './post';
+import type { SeekerPost } from './supply';
 
 /** Skills listed for a month: the rest are in the API's overview. */
 export const MONTH_SKILLS = 20;
@@ -14,6 +15,34 @@ const paceBefore = (months: HiringTrends['months']): number | null => {
     ? Math.round(before.reduce((sum, m) => sum + m.early, 0) / before.length)
     : null;
 };
+
+/**
+ * Seekers read by the same day this month and, on average, in the six
+ * complete months before. Null when those months have none read.
+ */
+const seekersBefore = (
+  seekers: ReadonlyArray<SeekerPost>,
+  months: HiringTrends['months'],
+  month: string,
+  day: number
+): HiringMonth['seekersPace'] => {
+  const before = months.filter((m) => m.complete).slice(-6);
+  const by = (m: string) =>
+    seekers.filter((s) => s.month === m && s.day < day).length;
+  const counts = before.map((m) => by(m.month));
+  if (!counts.length || counts.some((n) => n === 0)) return null;
+  const usual = Math.round(counts.reduce((a, b) => a + b, 0) / counts.length);
+  return { now: by(month), usual };
+};
+
+/** Everyone who posted in each "Who wants to be hired?" thread, if counted. */
+const threadSeekers = (
+  m: HiringTrends['months'][number],
+  history: HiringTrends['history']
+) => ({
+  ...m,
+  seekers: history.find((h) => h.month === m.month)?.seekers ?? m.seekers,
+});
 
 /** Skill keys to the share of `posts` naming each. */
 const shares = (posts: ReadonlyArray<TrendPost>) => {
@@ -59,13 +88,17 @@ export function hiringMonth(
   overview: HiringTrends,
   month: string,
   tracked: (key: string) => boolean,
-  names: ReadonlyMap<string, string>
+  names: ReadonlyMap<string, string>,
+  seekers: ReadonlyArray<SeekerPost> = []
 ): Omit<HiringMonth, 'hiringThread' | 'seekersThread'> | undefined {
   if (!MONTH.test(month)) return undefined;
   const at = overview.months.findIndex((m) => m.month === month);
-  const figures = overview.months[at];
-  if (!figures) return undefined;
-  const previous = overview.months[at - 1] ?? null;
+  const read = overview.months[at];
+  if (!read) return undefined;
+  const figures = threadSeekers(read, overview.history);
+  const prior = overview.months[at - 1];
+  const previous = prior ? threadSeekers(prior, overview.history) : null;
+  const earlier = overview.months.slice(0, at);
   const these = posts.filter((p) => p.month === month);
   const now = shares(these);
   const last = previous ? posts.filter((p) => p.month === previous.month) : [];
@@ -88,7 +121,10 @@ export function hiringMonth(
     older: previous?.month ?? null,
     newer: overview.months[at + 1]?.month ?? null,
     day: figures.complete ? null : overview.asOfDay,
-    pace: figures.complete ? null : paceBefore(overview.months.slice(0, at)),
+    pace: figures.complete ? null : paceBefore(earlier),
+    seekersPace: figures.complete
+      ? null
+      : seekersBefore(seekers, earlier, month, overview.asOfDay),
     skills,
     companies: companiesOf(these),
   };

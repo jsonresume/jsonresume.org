@@ -37,6 +37,7 @@ const seekers = (
 ): SeekerPost[] =>
   Array.from({ length: n }, () => ({
     month,
+    day: 0,
     skills: ['python', 'react'],
     remote: 'yes',
     relocate: 'no',

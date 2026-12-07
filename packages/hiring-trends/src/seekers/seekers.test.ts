@@ -97,6 +97,7 @@ describe('skillSupply', () => {
   });
   const seeker = (month: string, skills: string[]): SeekerPost => ({
     month,
+    day: 0,
     skills,
     remote: 'yes',
     relocate: 'no',

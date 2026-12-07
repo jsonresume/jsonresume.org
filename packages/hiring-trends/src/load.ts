@@ -116,6 +116,7 @@ export const loadPosts = Effect.gen(function* () {
 
 const SeekerRow = Schema.Struct({
   month: Schema.String,
+  day: Schema.Number,
   skills: Schema.Array(Schema.String),
   remote: Schema.String,
   relocate: Schema.String,
@@ -132,6 +133,7 @@ export const loadSeekers = Effect.gen(function* () {
       FROM app.seeker_posts GROUP BY thread_id
     )
     SELECT to_char(t.opened AT TIME ZONE 'UTC', 'YYYY-MM') AS month,
+           floor(extract(epoch FROM s.posted_at - t.opened) / 86400)::int AS day,
            s.skills, s.remote, s.relocate, s.country
     FROM app.seeker_posts s JOIN t USING (thread_id)`;
   return yield* decodeSeekers(rows);

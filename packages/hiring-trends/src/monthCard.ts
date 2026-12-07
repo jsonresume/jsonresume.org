@@ -1,5 +1,6 @@
 import type { HiringMonth } from '@repo/api';
 import { cardHtml, monthName, type CardStat } from './cardShell';
+import { againstUsual } from './ui/format';
 
 /** "−12% on November", or nothing without a month before to compare. */
 const change = (now: number, before: number | undefined, month: string) => {
@@ -47,7 +48,9 @@ export function monthCardHtml(m: HiringMonth, path: string): string {
     },
   ];
   if (f.seekers !== null) {
-    const seekers = vs(f.seekers, p?.seekers ?? undefined);
+    const seekers = m.seekersPace
+      ? againstUsual(m.seekersPace).replace(' by this day', ' by now')
+      : vs(f.seekers, p?.seekers ?? undefined);
     stats.push({
       value: String(f.seekers),
       label: 'people seeking work',
