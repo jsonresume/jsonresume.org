@@ -1,5 +1,6 @@
 import type { PostHog, PostHogConfig } from 'posthog-js';
 import { isNoise } from './noise';
+import { watchShifts } from './shifts';
 
 /**
  * PostHog in the browser, loaded after the page is idle so it never delays
@@ -64,6 +65,8 @@ const later = (run: () => void) =>
 /** Starts PostHog once; without a project token it stays off. */
 export function startPostHog(token: string | undefined, uiHost: string) {
   if (!token || client) return;
+  // Names what moved when a page shifts noticeably (CLS gives only a score).
+  watchShifts((report) => track('page_shifted', report));
   client = new Promise((resolve) =>
     later(() => {
       void Promise.all([import('posthog-js'), country()]).then(
