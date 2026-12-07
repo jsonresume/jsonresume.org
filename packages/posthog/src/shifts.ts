@@ -54,7 +54,15 @@ export interface ShiftReport {
   at: number;
   /** The path when it came (a client-side navigation can change it). */
   path: string;
-  /** Its biggest moving element: where it sits and its class names. */
+  /** How far down the page was scrolled then, and how the page was opened
+   * ("navigate", "reload", "back_forward"): a reload restores the scroll. */
+  scrollY: number;
+  navigation: string | null;
+  /** How many elements moved in the largest shift. */
+  sources: number;
+  /** The element that moved most in view (else the biggest): where it
+   * sits and its class names. A box taller than the screen looks the same
+   * before and after, so the largest alone can hide what moved. */
   place: string | null;
   className: string | null;
   /** That element's top and height before and after, in CSS pixels. */
@@ -65,22 +73,30 @@ export interface ShiftReport {
 }
 
 const area = (r: DOMRectReadOnly) => r.width * r.height;
+const moved = (s: ShiftSource) =>
+  Math.abs(s.currentRect.y - s.previousRect.y) +
+  Math.abs(s.currentRect.x - s.previousRect.x) +
+  Math.abs(s.currentRect.height - s.previousRect.height);
+
+/** A shift as kept: Chromium's entry, and where the page was then. */
+export type SeenShift = LayoutShift & { path: string; scrollY: number };
 const round = (n: number, places: number) =>
   Math.round(n * 10 ** places) / 10 ** places;
 
 /** The report for a page load's shifts, or null when they add up to little. */
 export const reportOf = (
-  shifts: ReadonlyArray<LayoutShift & { path: string }>
+  shifts: ReadonlyArray<SeenShift>,
+  navigation: string | null = null
 ): ShiftReport | null => {
   const counted = shifts.filter((s) => !s.hadRecentInput);
   const cls = counted.reduce((sum, s) => sum + s.value, 0);
-  const largest = counted.reduce<(LayoutShift & { path: string }) | null>(
+  const largest = counted.reduce<SeenShift | null>(
     (big, s) => (big && big.value >= s.value ? big : s),
     null
   );
   if (!largest || cls < NOTICEABLE) return null;
   const source = [...largest.sources].sort(
-    (a, b) => area(b.currentRect) - area(a.currentRect)
+    (a, b) => moved(b) - moved(a) || area(b.currentRect) - area(a.currentRect)
   )[0];
   const node = source?.node;
   const element =
@@ -90,6 +106,9 @@ export const reportOf = (
     largest: round(largest.value, 4),
     at: Math.round(largest.startTime),
     path: largest.path,
+    scrollY: Math.round(largest.scrollY),
+    navigation,
+    sources: largest.sources.length,
     place: element ? placeOf(element) : null,
     className: element
       ? String(element.getAttribute('class') ?? '').slice(0, 80) || null
@@ -112,9 +131,9 @@ export function watchShifts(send: (report: ShiftReport) => void) {
     !PerformanceObserver.supportedEntryTypes?.includes('layout-shift')
   )
     return;
-  const shifts: Array<LayoutShift & { path: string }> = [];
-  const observer = new PerformanceObserver((list) => {
-    for (const entry of list.getEntries())
+  const shifts: SeenShift[] = [];
+  const keep = (entries: ReadonlyArray<PerformanceEntry>) => {
+    for (const entry of entries)
       if (isShift(entry))
         shifts.push({
           value: entry.value,
@@ -122,15 +141,21 @@ export function watchShifts(send: (report: ShiftReport) => void) {
           hadRecentInput: entry.hadRecentInput,
           sources: entry.sources,
           path: window.location.pathname,
+          scrollY: window.scrollY,
         });
-  });
+  };
+  const observer = new PerformanceObserver((list) => keep(list.getEntries()));
   observer.observe({ type: 'layout-shift', buffered: true });
   const hidden = () => {
     if (document.visibilityState !== 'hidden') return;
     document.removeEventListener('visibilitychange', hidden);
-    observer.takeRecords();
+    keep(observer.takeRecords());
     observer.disconnect();
-    const report = reportOf(shifts);
+    const [opened] = performance.getEntriesByType('navigation');
+    const report = reportOf(
+      shifts,
+      opened && 'type' in opened ? String(opened.type) : null
+    );
     if (report) send(report);
   };
   document.addEventListener('visibilitychange', hidden);
