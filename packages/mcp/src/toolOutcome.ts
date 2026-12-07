@@ -26,6 +26,32 @@ export interface Outcome {
   error: string | null;
 }
 
+/** Effect's text for a tool that failed with a defect (logged on the server). */
+const INTERNAL = 'Tool execution failed due to an internal server error.';
+
+/**
+ * A failure written as text rather than a tagged JSON failure: from MCP
+ * 2025-11-25 on, arguments that don't fit a tool's parameters come back as
+ * a tool error ("Invalid parameters for tool 'x': Expected never\n at
+ * [\"username\"]") so the agent can correct itself. Named by what was wrong,
+ * and the argument when it is one of ours (never an agent's own key or value).
+ */
+export const textFailure = (text: string): string => {
+  if (text === INTERNAL) return 'internal';
+  const invalid =
+    /^Invalid parameters for tool '[^']*': ([^\n]*)(?:\n\s*at \["([A-Za-z_]+)"\])?/.exec(
+      text
+    );
+  if (!invalid) return 'tool_error';
+  const [, issue = '', key] = invalid;
+  if (issue.startsWith('Expected never'))
+    return 'invalid_params:unknown_argument';
+  const what = issue.startsWith('Missing key') ? 'missing' : 'wrong_type';
+  return (
+    key ? `invalid_params:${what}:${key}` : `invalid_params:${what}`
+  ).slice(0, 64);
+};
+
 /** The JSON-RPC message in a response body: plain JSON, or the last event of a stream. */
 const message = (text: string) =>
   text.trimStart().startsWith('{')
@@ -39,7 +65,7 @@ const message = (text: string) =>
 /**
  * Whether a tools/call worked, from its response: a JSON-RPC error
  * ("rpc_-32602"), a result marked isError (named by the failure's tag and
- * kind, "ToolError:no_variant", else "tool_error"), or a result. Undefined when the body isn't at hand (a
+ * kind, "ToolError:no_variant", else by textFailure), or a result. Undefined when the body isn't at hand (a
  * stream still open).
  */
 export const toolOutcome = (
@@ -60,7 +86,7 @@ export const toolOutcome = (
   return {
     ok: false,
     error: Option.match(failure, {
-      onNone: () => 'tool_error',
+      onNone: () => textFailure(result.content?.[0]?.text ?? ''),
       onSome: (f) => (f.kind ? `${f._tag}:${f.kind}` : f._tag).slice(0, 64),
     }),
   };
