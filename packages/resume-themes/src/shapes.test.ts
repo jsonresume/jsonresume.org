@@ -284,6 +284,33 @@ describe('schema shapes', () => {
     expect(older['work']).toMatchObject([{ website: 'https://engines.test' }]);
   });
 
+  it('puts right a scheme typed wrong', () => {
+    const out = withSchemaShapes({
+      basics: {
+        url: 'hhttps://ada.dev',
+        profiles: [{ url: 'htttps://gitlab.com/ada' }],
+      },
+      projects: [
+        { name: 'A', url: 'https:/ada.dev/a' },
+        { name: 'B', url: 'http//ada.dev' },
+        { name: 'C', url: 'HTTPS://ada.dev' },
+        { name: 'D', url: 'https://ada.dev' },
+        { name: 'E', url: 'Private' },
+      ],
+    });
+    expect(out['basics']).toMatchObject({
+      url: 'https://ada.dev',
+      profiles: [{ url: 'https://gitlab.com/ada' }],
+    });
+    expect(out['projects']).toMatchObject([
+      { url: 'https://ada.dev/a' },
+      { url: 'http://ada.dev' },
+      { url: 'HTTPS://ada.dev' },
+      { url: 'https://ada.dev' },
+      { url: 'Private' },
+    ]);
+  });
+
   it('reads an end written as a word as none, and drops blank dates', () => {
     const dated = withSchemaShapes({
       basics: { name: 'Ada' },
