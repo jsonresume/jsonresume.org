@@ -128,6 +128,29 @@ describe('schema shapes', () => {
     expect(withoutInvalidDates(read)).toBe(read);
   });
 
+  it('takes the dates macchiato could not read out of its HTML', () => {
+    const start = (d: string) => `<span class="startDate">${d}</span>`;
+    const end = (d: string) => `<span class="endDate"> - ${d}</span>`;
+    expect(
+      withoutInvalidDates(
+        `<h5>${start('02/2022')}\n${end('Invalid date')}</h5>`
+      )
+    ).toBe(`<h5>${start('02/2022')}\n</h5>`);
+    expect(
+      withoutInvalidDates(`<h5>${start('Invalid date')} ${end('Present')}</h5>`)
+    ).toBe('<h5></h5>');
+    expect(
+      withoutInvalidDates(
+        `<h5>${start('Invalid date')}${end('Invalid date')}</h5>`
+      )
+    ).toBe('<h5></h5>');
+    expect(
+      withoutInvalidDates(`<h5>${start('Invalid date')} ${end('12/2014')}</h5>`)
+    ).toBe('<h5><span class="endDate">12/2014</span></h5>');
+    const read = `<h5>${start('02/2022')} ${end('Present')}</h5>`;
+    expect(withoutInvalidDates(read)).toBe(read);
+  });
+
   it('takes images with no source out of the HTML', () => {
     expect(
       withoutEmptyImages('<p><img src= alt="avatar" class="a" /></p>')
