@@ -65,4 +65,17 @@ describe('toolOutcome', () => {
       )
     ).toEqual({ ok: false, error: 'ToolError:no_variant' });
   });
+
+  it('keeps the first line of a failure no kind names, for the log', () => {
+    expect(toolOutcome(failed('Session expired\nmore'))).toEqual({
+      ok: false,
+      error: 'tool_error',
+      detail: 'Session expired',
+    });
+    expect(
+      toolOutcome(
+        failed(JSON.stringify({ _tag: 'ToolError', message: 'No gist found' }))
+      )
+    ).toEqual({ ok: false, error: 'ToolError', detail: 'No gist found' });
+  });
 });

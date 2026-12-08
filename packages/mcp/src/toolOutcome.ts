@@ -17,14 +17,27 @@ const Reply = Schema.fromJsonString(
 
 /** A tool's failure as its handler wrote it: { "_tag": "ImportFailed", ... }. */
 const Failure = Schema.fromJsonString(
-  Schema.Struct({ _tag: Schema.String, kind: Schema.optional(Schema.String) })
+  Schema.Struct({
+    _tag: Schema.String,
+    kind: Schema.optional(Schema.String),
+    message: Schema.optional(Schema.String),
+  })
 );
 
 export interface Outcome {
   ok: boolean;
   /** What failed, by kind only (never the message, which can quote a resume). */
   error: string | null;
+  /**
+   * For a failure no kind names ("tool_error", or a tag without a kind):
+   * the first line of its message, cut short, for the server log only, so
+   * the next one can be named. Never sent to analytics.
+   */
+  detail?: string;
 }
+
+/** A message's first line, short enough for a log line. */
+const firstLine = (text: string) => (text.split('\n')[0] ?? '').slice(0, 120);
 
 /** Effect's text for a tool that failed with a defect (logged on the server). */
 const INTERNAL = 'Tool execution failed due to an internal server error.';
@@ -65,8 +78,8 @@ const message = (text: string) =>
 /**
  * Whether a tools/call worked, from its response: a JSON-RPC error
  * ("rpc_-32602"), a result marked isError (named by the failure's tag and
- * kind, "ToolError:no_variant", else by textFailure), or a result. Undefined when the body isn't at hand (a
- * stream still open).
+ * kind, "ToolError:no_variant", else by textFailure), or a result.
+ * Undefined when the body isn't at hand (a stream still open).
  */
 export const toolOutcome = (
   response: HttpServerResponse.HttpServerResponse
@@ -80,14 +93,21 @@ export const toolOutcome = (
   const { error, result } = reply.value;
   if (error) return { ok: false, error: `rpc_${error.code}` };
   if (!result?.isError) return { ok: true, error: null };
-  const failure = Schema.decodeUnknownOption(Failure)(
-    result.content?.[0]?.text ?? ''
-  );
-  return {
-    ok: false,
-    error: Option.match(failure, {
-      onNone: () => textFailure(result.content?.[0]?.text ?? ''),
-      onSome: (f) => (f.kind ? `${f._tag}:${f.kind}` : f._tag).slice(0, 64),
-    }),
-  };
+  const written = result.content?.[0]?.text ?? '';
+  return Option.match(Schema.decodeUnknownOption(Failure)(written), {
+    onNone: () => {
+      const kind = textFailure(written);
+      return kind === 'tool_error'
+        ? { ok: false, error: kind, detail: firstLine(written) }
+        : { ok: false, error: kind };
+    },
+    onSome: (f) =>
+      f.kind
+        ? { ok: false, error: `${f._tag}:${f.kind}`.slice(0, 64) }
+        : {
+            ok: false,
+            error: f._tag.slice(0, 64),
+            detail: firstLine(f.message ?? ''),
+          },
+  });
 };
