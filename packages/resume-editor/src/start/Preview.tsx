@@ -95,7 +95,7 @@ export function Preview() {
             <a
               href={next}
               onClick={() => {
-                startEvent('start_save_clicked', { signedIn, theme });
+                startEvent('start_save_clicked', { signedIn, theme }, true);
                 writeStartDraft(withTheme(clean, theme));
               }}
             >

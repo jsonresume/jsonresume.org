@@ -1,4 +1,4 @@
-import { track } from '@repo/posthog/browser';
+import { track, trackLeaving } from '@repo/posthog/browser';
 
 /**
  * What /start tracks, to see where people leave it: each step reached,
@@ -18,5 +18,7 @@ export const startEvent = (
     | 'start_draft_resumed'
     | 'start_editor_opened'
     | 'start_json_downloaded',
-  properties: Readonly<Record<string, string | number | boolean | null>>
-) => track(event, properties);
+  properties: Readonly<Record<string, string | number | boolean | null>>,
+  /** Sent as the page goes, as a click that leaves it is. */
+  leaving = false
+) => (leaving ? trackLeaving : track)(event, properties);
