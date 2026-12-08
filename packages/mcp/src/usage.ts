@@ -61,7 +61,8 @@ export const reportUsage = (track: Track, userId: string, caller: Caller) =>
 /**
  * Counts a tool call once answered: whether it worked (and if not, what
  * kind of failure; null when the answer is still streaming) and how long
- * it took.
+ * it took. A failure no kind names is also logged with its first line, so
+ * it can be named next time.
  */
 export const reportToolCall = (
   track: Track,
@@ -74,6 +75,12 @@ export const reportToolCall = (
   }
 ) => {
   const outcome = toolOutcome(call.response);
+  const unnamed = outcome?.detail
+    ? Effect.logWarning('MCP tool failed without a kind', {
+        tool: call.tool,
+        detail: outcome.detail,
+      })
+    : Effect.void;
   return track(userId, 'mcp_tool_called', {
     tool: call.tool,
     via: caller.via,
@@ -81,5 +88,5 @@ export const reportToolCall = (
     ok: outcome?.ok ?? null,
     error: outcome?.error ?? null,
     ms: Math.round(call.ms),
-  }).pipe(Effect.ignore);
+  }).pipe(Effect.ignore, Effect.andThen(unnamed));
 };
