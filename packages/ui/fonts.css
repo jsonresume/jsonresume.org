@@ -8,3 +8,40 @@
 @import '@fontsource-variable/open-sans/wght.css';
 @import '@fontsource-variable/open-sans/wght-italic.css';
 @import '@fontsource/ubuntu/700.css';
+
+/*
+ * 'Open Sans Fallback': local Arial sized to Open Sans, so text set while
+ * the web font loads takes the same room and nothing moves when it swaps in
+ * (a job page's skill badges wrapped onto a second line and moved the page
+ * by 0.26 CLS). Sizes are Open Sans's average glyph width against Arial's
+ * (Capsize metrics), measured per weight: Open Sans Light is narrower and
+ * its bold widens less than Arial Bold. Where Arial is missing the face is
+ * skipped and the system font follows, as before.
+ */
+@font-face {
+  font-family: 'Open Sans Fallback';
+  src: local('Arial'), local('ArialMT');
+  font-weight: 100 300;
+  size-adjust: 100.07%;
+  ascent-override: 106.81%;
+  descent-override: 29.27%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Open Sans Fallback';
+  src: local('Arial'), local('ArialMT');
+  font-weight: 400 600;
+  size-adjust: 105.15%;
+  ascent-override: 101.65%;
+  descent-override: 27.86%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Open Sans Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  font-weight: 700 900;
+  size-adjust: 103.6%;
+  ascent-override: 103.17%;
+  descent-override: 28.28%;
+  line-gap-override: 0%;
+}
