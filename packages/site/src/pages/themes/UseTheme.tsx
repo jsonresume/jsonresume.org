@@ -1,12 +1,7 @@
 import { RegistryProvider, useAtomSet } from '@effect/atom-react';
 import { Button, Callout } from '@jsonresume/ui';
 import type { ThemeSummary } from '@repo/domain';
-import {
-  errorTag,
-  keys,
-  setThemeAtom,
-  useSignedInHint,
-} from '@repo/api-client';
+import { errorTag, keys, setThemeAtom } from '@repo/api-client';
 import { Exit } from 'effect';
 import { useState } from 'react';
 import { paths } from '../../links';
@@ -70,8 +65,6 @@ function UseThemeButton({ theme }: { theme: ThemeSummary }) {
 
 /** For people signed in: set this theme on their page in one click. */
 export function UseTheme({ theme }: { theme: ThemeSummary }) {
-  const signedIn = useSignedInHint();
-  if (!signedIn) return null;
   return (
     <RegistryProvider>
       <UseThemeButton theme={theme} />
