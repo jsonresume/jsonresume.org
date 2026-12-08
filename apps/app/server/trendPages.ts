@@ -1,4 +1,4 @@
-import { HiringTrendsService } from '@repo/hiring-trends';
+import { HiringTrendsService, skillSlug, slugName } from '@repo/hiring-trends';
 import { Effect, type Layer, ManagedRuntime } from 'effect';
 import type { RouterContext } from '../src/routes/root';
 import type { Render } from './resumes';
@@ -32,30 +32,48 @@ export function createTrendPages<E>(
       ),
     });
 
-  /** A page for the path segment at `at`, or the 404 page without one. */
+  /**
+   * A page for the path segment at `at`, or the 404 page without one; a
+   * permanent redirect to `canonical` when that names another segment.
+   */
   const one =
     <A, E>(
       at: number,
       find: (t: TrendsOf, slug: string) => Effect.Effect<A, E>,
-      context: (found: A | null) => RouterContext
+      context: (found: A | null) => RouterContext,
+      canonical?: (found: A, slug: string) => string | undefined
     ) =>
     async (request: Request) => {
-      const slug = new URL(request.url).pathname.split('/')[at] ?? '';
+      const url = new URL(request.url);
+      const slug = url.pathname.split('/')[at] ?? '';
       const found = await runtime.runPromise(
         Effect.flatMap(HiringTrendsService, (t) =>
           find(t, slug).pipe(Effect.orElseSucceed(() => null))
         )
       );
+      const moved = found ? canonical?.(found, slug) : undefined;
+      if (moved !== undefined) {
+        const parts = url.pathname.split('/');
+        parts[at] = moved;
+        return Response.redirect(
+          new URL(parts.join('/') + url.search, url),
+          301
+        );
+      }
       const page = await render(request, context(found));
       return found
         ? page
         : new Response(page.body, { status: 404, headers: page.headers });
     };
 
+  // One page a skill: "/jobs/trends/gpus", "/Python" or "/golang" moves
+  // to the skill's own slug, as the sitemap and links give it.
   const skill = one(
     3,
     (t, slug) => t.skill(slug),
-    (skillTrend) => ({ skillTrend })
+    (skillTrend) => ({ skillTrend }),
+    (trend, slug) =>
+      slugName(slug) === trend.key ? undefined : skillSlug(trend.key)
   );
   const industry = one(
     4,
