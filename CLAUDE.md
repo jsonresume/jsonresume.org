@@ -109,6 +109,7 @@ Don't remove or deprecate themes without the maintainer's approval. 27 legacy th
   - `unit-test` (`turbo test --filter=app...`);
   - `test` (Playwright e2e);
   - `dev-script` (still boots the registry).
+- **Theme PDF quality** (`theme-pdf.yml`) is not required, so auto-merge doesn't wait for it, but it must pass: it prints every theme on A4 and Letter (about 1,800 PDFs) whenever themes, `resume-pdf` or `resume-themes` change. Read `gh pr checks N` in full before merging. Run it locally with `node scripts/verify-all-theme-pdfs.ts --exporter [--themes=a,b]`, then `python3 scripts/check-all-theme-pdfs.py --details` (#1053 and #1054 merged red).
 - Branches must be up to date to merge. Queue one PR at a time: `gh pr update-branch N`, then `gh pr merge N --squash --auto`.
   - Never guess a PR number: read it with `gh pr view <branch> --json number`. The bot's "Version Packages" PR takes numbers too, and merging it publishes to npm.
 - **Fork PRs get every secret as an empty string.** Default env with `||=`, not `??=` (which keeps `''`), and skip tests that need credentials when they're absent (see `apps/registry/tests/render.spec.js`). `github.token` can't read gists.
