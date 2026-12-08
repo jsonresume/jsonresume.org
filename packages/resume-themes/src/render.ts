@@ -7,6 +7,7 @@ import { Effect, Schema } from 'effect';
 import { createRequire } from 'node:module';
 import { withRegionCodes } from './regions.ts';
 import { withoutEmptyImages } from './empty-images.ts';
+import { withoutEmptyLinks } from './empty-links.ts';
 import { withoutUnreadableDates } from './dates.ts';
 import { withoutInvalidDates } from './invalid-dates.ts';
 import { withSchemaShapes } from './shapes.ts';
@@ -186,7 +187,9 @@ export const renderTheme = Effect.fn('renderTheme')(function* (
     });
   }
   return withPrintStyles(
-    ensureHtmlCharset(withoutEmptyImages(withoutInvalidDates(html))),
+    ensureHtmlCharset(
+      withoutEmptyLinks(withoutEmptyImages(withoutInvalidDates(html)))
+    ),
     theme
   );
 });
