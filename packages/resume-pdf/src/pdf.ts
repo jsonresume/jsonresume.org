@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import type { Browser } from 'playwright-core';
 import { PdfFailed } from './errors.ts';
 import { fitOnePage } from './fit.ts';
+import { keepHeadingsWithText, paperWidth } from './keep.ts';
 import { mayLoad, type Paper } from './policy.ts';
 import { makeSnapshot } from './snapshot.ts';
 
@@ -90,6 +91,14 @@ export class ResumePdf extends Context.Service<
                 )
               );
               const page = yield* attempt('page', () => context.newPage());
+              // Laid out as it prints, so headings are measured at size.
+              yield* attempt('layout', async () => {
+                await page.setViewportSize({
+                  width: paperWidth(paper),
+                  height: 1123,
+                });
+                await page.emulateMedia({ media: 'print' });
+              });
               // Insert before loading: style onload callbacks do not run with
               // scripts disabled. The requested sheet beats template defaults.
               const sizedHtml = html.replace(
@@ -115,6 +124,9 @@ export class ResumePdf extends Context.Service<
                 }),
                 Effect.ignore
               );
+              yield* attempt('keep', () =>
+                page.evaluate(keepHeadingsWithText)
+              ).pipe(Effect.ignore);
               const at = (scale: number) =>
                 attempt('print', () =>
                   page.pdf({
