@@ -34,7 +34,7 @@ export function YourRegistry() {
     })),
   ];
   return (
-    <aside className={l.panel} aria-labelledby="your-registry">
+    <section className={l.panel} aria-labelledby="your-registry">
       <h3 id="your-registry" className={l.panelTitle}>
         Your resume address
       </h3>
@@ -60,6 +60,6 @@ export function YourRegistry() {
         <a href={g.ownRepoExample}>GitHub Action can publish the Gist</a> on
         every push.
       </p>
-    </aside>
+    </section>
   );
 }

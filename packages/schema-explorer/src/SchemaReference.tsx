@@ -28,8 +28,10 @@ function FieldTable({
   caption: string;
   rows: ReadonlyArray<Row>;
 }) {
+  // Its scroll area (a region on narrow screens) needs a name of its own:
+  // the section around it is already named by the same words.
   return (
-    <Table caption={caption}>
+    <Table caption={caption} scrollLabel={`${caption} table`}>
       <thead>
         <tr>
           <Th>Field</Th>
