@@ -19,6 +19,15 @@ describe('popularSkills', () => {
     ].flatMap((e) => e ?? []);
     expect(popularSkills(all)).toEqual(['Python', 'Go']);
   });
+
+  it('counts one skill however it is spelled, once per person', () => {
+    const all = [
+      person('a', ['Node', 'Node.js', 'Go']),
+      person('b', ['NodeJS', 'Go']),
+      person('c', ['node.js']),
+    ].flatMap((e) => e ?? []);
+    expect(popularSkills(all)).toEqual(['Node.js', 'Go']);
+  });
 });
 
 describe('lastModifiedOf', () => {
