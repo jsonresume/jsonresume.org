@@ -84,8 +84,14 @@ export const settings = {
   },
   keepPrivate:
     'To keep your account but not your page, close this and switch on Keep my page private under Privacy: only you will see it.',
-  leavePrivateGist:
-    'Deleting doesn’t take it down: your page shows your public gist, so it stays up whether or not you have an account. To take it down, make the gist secret or delete it on GitHub; the page goes soon after.',
+  gistStaysUp:
+    'Your page shows your public gist, so it stays up after you delete your account. To take it down, keep it private instead: only you will see it, when signed in. Or make the gist secret, or delete it, on GitHub.',
+  gistGoesPublic:
+    'Your page is private now. It shows your public gist, so deleting your account makes it public again. To take it down for good, make the gist secret or delete it on GitHub.',
+  keepPrivateInstead: 'Keep my page private instead',
+  keptPrivate:
+    'Done: your page is private. Only you see it, when signed in. You can close this.',
+  keepPrivateFailed: 'That didn’t work. Try again, or use Privacy above.',
 };
 
 export const chooseUsername = {

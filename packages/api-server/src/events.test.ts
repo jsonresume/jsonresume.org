@@ -91,7 +91,13 @@ describe('product events', () => {
     expect(server.events.at(-1)).toEqual({
       id: user.id,
       event: 'account_deleted',
-      properties: { reason: 'private' },
+      // An email account with nothing saved yet: no gist behind its page.
+      properties: {
+        reason: 'private',
+        source: 'stored',
+        github: false,
+        had_resume: false,
+      },
     });
   });
 });

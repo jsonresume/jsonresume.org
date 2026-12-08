@@ -22,7 +22,9 @@ import {
 import type { LeaveReason } from '@repo/api';
 import { deleteAccountAtom, errorTag } from '@repo/api-client';
 import { account as copy } from '@repo/content/pages';
+import { track } from '@repo/posthog/browser';
 import { useState } from 'react';
+import { GistPageNote } from './GistPageNote';
 
 const reasons = Object.entries(copy.settings.leaveReasons) as ReadonlyArray<
   [LeaveReason, string]
@@ -34,10 +36,12 @@ const isReason = (value: string): value is LeaveReason =>
 export function DeleteAccount({
   username,
   fromGist,
+  pagePrivate = false,
 }: {
   username: string;
   /** The page shows their gist, which deleting the account leaves up. */
   fromGist: boolean;
+  pagePrivate?: boolean;
 }) {
   const remove = useAtomSet(deleteAccountAtom, { mode: 'promiseExit' });
   const [confirm, setConfirm] = useState('');
@@ -66,7 +70,16 @@ export function DeleteAccount({
       <CardContent>
         <Stack gap={4} align="start">
           <Text size="sm">{copy.settings.deleteText}</Text>
-          <Dialog>
+          <Dialog
+            onOpenChange={(open) => {
+              // How many who open it go on, and from which kind of page.
+              if (open)
+                track('account_delete_opened', {
+                  from_gist: fromGist,
+                  page_private: pagePrivate,
+                });
+            }}
+          >
             <DialogTrigger asChild>
               <Button variant="danger">{copy.settings.deleteButton}</Button>
             </DialogTrigger>
@@ -75,6 +88,7 @@ export function DeleteAccount({
               <DialogDescription>{copy.settings.deleteText}</DialogDescription>
               <Stack gap={4}>
                 {message ? <Callout tone="danger">{message}</Callout> : null}
+                {fromGist ? <GistPageNote pagePrivate={pagePrivate} /> : null}
                 <Field label={copy.settings.leaveReason}>
                   <Select
                     value={reason ?? ''}
@@ -92,11 +106,8 @@ export function DeleteAccount({
                     ))}
                   </Select>
                 </Field>
-                {reason === 'private' ? (
-                  <Callout tone="info">
-                    {copy.settings.keepPrivate}
-                    {fromGist ? ` ${copy.settings.leavePrivateGist}` : ''}
-                  </Callout>
+                {reason === 'private' && !fromGist ? (
+                  <Callout tone="info">{copy.settings.keepPrivate}</Callout>
                 ) : null}
                 <Field label={copy.settings.deleteConfirm(username)}>
                   <Input
