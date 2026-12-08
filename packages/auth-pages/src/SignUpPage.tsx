@@ -1,7 +1,7 @@
 import { RegistryProvider, useAtomSet } from '@effect/atom-react';
 import { AuthCard, Button, Divider, Field, Input, Text } from '@jsonresume/ui';
 import { errorTag, keys, signUpAtom, usernameReason } from '@repo/api-client';
-import { track } from '@repo/posthog/browser';
+import { track, trackLeaving } from '@repo/posthog/browser';
 import { account } from '@repo/content/pages';
 import { takeCarriedEmail } from './carriedEmail';
 import {
@@ -71,7 +71,10 @@ function SignUpForm({ next, signInLink }: SignUpPageProps) {
     // days to 2026-11-23 never made one.
     if (tag === undefined) {
       // The server's user_signed_up can't tell where the sign-up began.
-      track('sign_up_completed', { method: 'password', from_start: fromStart });
+      trackLeaving('sign_up_completed', {
+        method: 'password',
+        from_start: fromStart,
+      });
       return window.location.assign(safeNext(next, NEW_ACCOUNT_HOME));
     }
     setBusy(false);

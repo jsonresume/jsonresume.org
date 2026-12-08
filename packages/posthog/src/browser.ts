@@ -97,8 +97,10 @@ export const track = (
 ) => withClient((posthog) => void posthog.capture(event, properties));
 
 /**
- * The same, as the page closes: sent at once by beacon, which outlives the
- * page, where a queued event would be lost.
+ * The same, as the page closes or right before a click or redirect leaves
+ * it: sent at once by beacon, which outlives the page, where a queued event
+ * is often lost. Of 51 sessions that sent the sign-up form and reached the
+ * dashboard in two weeks, 21 never sent sign_up_completed (2026-12-08).
  */
 export const trackLeaving = (
   event: string,

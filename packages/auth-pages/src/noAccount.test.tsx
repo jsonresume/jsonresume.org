@@ -4,8 +4,10 @@ import { SignInPage } from './SignInPage';
 import { SignUpPage } from './SignUpPage';
 
 const track = vi.fn();
+const trackLeaving = vi.fn();
 vi.mock('@repo/posthog/browser', () => ({
   track: (...args: unknown[]) => track(...args),
+  trackLeaving: (...args: unknown[]) => trackLeaving(...args),
 }));
 
 // The API client keeps the first fetch it is given: one stub, its answer
@@ -113,6 +115,23 @@ describe('a wrong password', () => {
     render(<SignInPage signUpLink={null} next="/dashboard?verified=1" />);
     expect(screen.getByRole('status')).toHaveTextContent(
       'Your email is confirmed. Sign in to continue.'
+    );
+  });
+});
+
+describe('leaving for GitHub', () => {
+  it('sends github_auth_started as the page goes', () => {
+    render(<SignInPage signUpLink={null} signUpHref="/signup" />);
+    const github = screen.getByRole('link', { name: /GitHub/ });
+    github.addEventListener('click', (e) => e.preventDefault());
+    fireEvent.click(github);
+    expect(trackLeaving).toHaveBeenCalledWith(
+      'github_auth_started',
+      expect.objectContaining({ intent: 'signin' })
+    );
+    expect(track).not.toHaveBeenCalledWith(
+      'github_auth_started',
+      expect.anything()
     );
   });
 });
