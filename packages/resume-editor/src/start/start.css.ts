@@ -85,3 +85,5 @@ export const aside = style({
 });
 
 export const intro = style({ display: 'grid', gap: space[2] });
+
+export const reading = style({ display: 'grid', gap: space[3] });

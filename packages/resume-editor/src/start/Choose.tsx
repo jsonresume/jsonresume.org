@@ -15,7 +15,9 @@ import { useEffect, useRef, useState } from 'react';
 import * as s from './start.css';
 import { extensionOf, fitImage } from './fitImage';
 import { readResumeJson } from './jsonFile';
+import { useLeftWhileReading } from './leaving';
 import { PickUp } from './PickUp';
+import { Reading } from './Reading';
 import { startImportAtom, startResumeAtom, startStepAtom } from './state';
 
 const failed = (tag: string | undefined) =>
@@ -45,6 +47,7 @@ export function Choose() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const signedIn = useSignedInHint();
+  const waiting = useLeftWhileReading();
 
   const read = async (
     kind: 'file' | 'text',
@@ -53,7 +56,9 @@ export function Choose() {
   ) => {
     setBusy(true);
     setError(undefined);
+    waiting.begin(kind);
     const exit = await send();
+    waiting.end();
     setBusy(false);
     startEvent('start_import_result', {
       kind,
@@ -110,11 +115,7 @@ export function Choose() {
         </Text>
       ) : null}
       {error && <Callout tone="danger">{error}</Callout>}
-      {busy && (
-        <Callout tone="info" title="Reading your resume">
-          This takes up to half a minute.
-        </Callout>
-      )}
+      {busy && <Reading />}
       <div className={s.ways}>
         <section className={s.way} aria-labelledby="start-upload">
           <Heading level={2} size="group" id="start-upload">

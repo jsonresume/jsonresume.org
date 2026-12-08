@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearStartDraft, readStartDraft, writeStartDraft } from './draft';
 
 const track = vi.hoisted(() => vi.fn());
-vi.mock('@repo/posthog/browser', () => ({ track }));
+vi.mock('@repo/posthog/browser', () => ({ track, trackLeaving: track }));
 import { parseSkills, skillsText, tidy } from './guided';
 import { Choose } from './Choose';
 import { Guided } from './Guided';
