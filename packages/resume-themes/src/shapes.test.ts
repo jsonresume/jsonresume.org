@@ -39,8 +39,28 @@ const rated = {
   languages: [{ language: 'Polish', fluency: 5 }],
 };
 
+/** Nulls where the schema has lists, text and dates (78 resumes, 2026-12-08). */
+const nulled = {
+  basics: { name: 'Ada', label: null, location: null, profiles: null },
+  work: [
+    { name: 'Acme', position: null, endDate: null, highlights: null },
+    null,
+  ],
+  skills: [{ name: 'Go', keywords: ['Rust', null] }],
+  publications: [{ name: 'A Plug-in', releaseDate: null }],
+};
+
 describe('schema shapes', () => {
   const fixed = withSchemaShapes(messy);
+
+  it('leaves out nulls, which themes print or stop on', async () => {
+    const shaped = withSchemaShapes(nulled);
+    expect(shaped['work']).toEqual([{ name: 'Acme' }]);
+    expect(shaped['skills']).toEqual([{ name: 'Go', keywords: ['Rust'] }]);
+    expect(shaped['publications']).toEqual([{ name: 'A Plug-in' }]);
+    const elegant = await Effect.runPromise(renderTheme('elegant', nulled));
+    expect(elegant).not.toMatch(/\bnull\b/);
+  });
 
   it('reads ratings as text, and drops one that isn’t', () => {
     const shaped = withSchemaShapes(rated);
@@ -412,7 +432,7 @@ describe('schema shapes', () => {
     'renders %s with them',
     { timeout: 30_000 },
     async (theme) => {
-      for (const resume of [messy, rated]) {
+      for (const resume of [messy, rated, nulled]) {
         const html = await Effect.runPromise(renderTheme(theme, resume));
         expect(html).toMatch(/<meta[^>]+charset/i);
       }

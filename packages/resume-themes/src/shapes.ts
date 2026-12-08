@@ -145,9 +145,27 @@ const asList = (section: string, value: unknown): unknown[] => {
   return [];
 };
 
+/**
+ * Without nulls, which the schema never has: themes print them ("Published
+ * on: null" in elegant) or read them as lists (even stops on `highlights:
+ * null`). Missing is what every theme expects for "not given".
+ */
+const withoutNull = (value: unknown): unknown =>
+  Array.isArray(value)
+    ? value.filter((item) => item !== null).map(withoutNull)
+    : Predicate.isObject(value)
+    ? withoutNulls(value)
+    : value;
+const withoutNulls = (entry: Entry): Entry =>
+  Object.fromEntries(
+    Object.entries(entry).flatMap(([key, value]) =>
+      value === null ? [] : [[key, withoutNull(value)]]
+    )
+  );
+
 /** Every section a list of entries, their text lists, ratings and dates as themes read them, profiles named, and a name. */
 export const withSchemaShapes = (resume: ResumeDocument): ResumeDocument => {
-  const out: Entry = { ...resume };
+  const out: Entry = withoutNulls(resume);
   for (const section of SECTIONS) {
     if (out[section] === undefined || out[section] === null) continue;
     out[section] = asList(section, out[section]).map(withTextLists);
