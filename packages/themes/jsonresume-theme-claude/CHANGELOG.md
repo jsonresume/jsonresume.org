@@ -1,5 +1,11 @@
 # jsonresume-theme-claude
 
+## 1.0.7
+
+### Patch Changes
+
+- d99dbb1: Printing no longer keeps each whole section on one page: a section longer than the rest of a page moved to the next, leaving the first page mostly empty. Entries are still kept whole.
+
 ## 1.0.6
 
 ### Patch Changes

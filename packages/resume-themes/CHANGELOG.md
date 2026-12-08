@@ -1,5 +1,12 @@
 # @repo/resume-themes
 
+## 0.0.11
+
+### Patch Changes
+
+- Updated dependencies [d99dbb1]
+  - jsonresume-theme-claude@1.0.7
+
 ## 0.0.10
 
 ### Patch Changes
