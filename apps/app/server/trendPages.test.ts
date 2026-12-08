@@ -44,7 +44,7 @@ it('sends another name for a skill to its one page, keeping the query', async ()
   ] as const) {
     const response = await get(from);
     expect(response.status, from).toBe(301);
-    expect(response.headers.get('location')).toBe(`https://x.test${to}`);
+    expect(response.headers.get('location')).toBe(to);
   }
 });
 

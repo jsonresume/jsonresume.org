@@ -55,10 +55,11 @@ export function createTrendPages<E>(
       if (moved !== undefined) {
         const parts = url.pathname.split('/');
         parts[at] = moved;
-        return Response.redirect(
-          new URL(parts.join('/') + url.search, url),
-          301
-        );
+        // A path, not a URL: behind the proxy the request reads http://.
+        return new Response(null, {
+          status: 301,
+          headers: { location: parts.join('/') + url.search },
+        });
       }
       const page = await render(request, context(found));
       return found
