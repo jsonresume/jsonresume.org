@@ -96,6 +96,22 @@ export const track = (
   properties: Readonly<Record<string, string | number | boolean | null>> = {}
 ) => withClient((posthog) => void posthog.capture(event, properties));
 
+/**
+ * The same, as the page closes: sent at once by beacon, which outlives the
+ * page, where a queued event would be lost.
+ */
+export const trackLeaving = (
+  event: string,
+  properties: Readonly<Record<string, string | number | boolean | null>> = {}
+) =>
+  withClient(
+    (posthog) =>
+      void posthog.capture(event, properties, {
+        send_instantly: true,
+        transport: 'sendBeacon',
+      })
+  );
+
 /** An error React caught, so it never reached window.onerror. */
 export const captureError = (error: unknown) =>
   withClient((posthog) => posthog.captureException(error));
