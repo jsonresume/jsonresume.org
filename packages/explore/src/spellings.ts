@@ -26,3 +26,18 @@ export const termOf = (word: string): Term => {
   );
   return { word, key, spellings: [...new Set([word, ...others])] };
 };
+
+/** What may follow a term in another spelling of it: reactjs, react.js, python3. */
+const VARIANT = /^(?:\.?js|lang|\d[\w.]*|[-_.].*)$/;
+
+/**
+ * How a word matches a term: the same word, or another spelling of it
+ * ("react" finds "reactjs", "python" finds "python3"), but never a
+ * different word that happens to start the same ("java" isn't "javascript").
+ */
+export const fit = (word: string, term: string) =>
+  word === term
+    ? 1
+    : word.startsWith(term) && VARIANT.test(word.slice(term.length))
+    ? 0.5
+    : 0;

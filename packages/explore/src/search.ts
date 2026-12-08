@@ -1,10 +1,11 @@
 import type { ExploreResults } from '@repo/api';
 import { wordsOf, type Entry } from './listing';
-import { termOf, type Term } from './spellings';
+import { pageOf, type Ranking } from './page';
+import { fit, termOf, type Term } from './spellings';
 import { suggestionFor, type Vocabulary } from './suggest';
 import { skillKey } from '@repo/jobs/skills';
 
-export const PAGE_SIZE = 24;
+export { PAGE_SIZE } from './page';
 
 /** The words of a query: "React, Berlin" is react and berlin. */
 export const termsOf = (query: string) =>
@@ -14,21 +15,6 @@ export const termsOf = (query: string) =>
     .map((t) => t.replace(/^@/, ''))
     .filter((t) => t.length > 0)
     .slice(0, 8);
-
-/** What may follow a term in another spelling of it: reactjs, react.js, python3. */
-const VARIANT = /^(?:\.?js|lang|\d[\w.]*|[-_.].*)$/;
-
-/**
- * How a word matches a term: the same word, or another spelling of it
- * ("react" finds "reactjs", "python" finds "python3"), but never a
- * different word that happens to start the same ("java" isn't "javascript").
- */
-const fit = (word: string, term: string) =>
-  word === term
-    ? 1
-    : word.startsWith(term) && VARIANT.test(word.slice(term.length))
-    ? 0.5
-    : 0;
 
 const best = (words: Iterable<string>, term: string) => {
   let top = 0;
@@ -108,21 +94,6 @@ const rank = (
     )
     .map((r) => r.entry);
 
-/** The listing with the skills a search matched shown first. */
-const matchedFirst = (entry: Entry, terms: ReadonlyArray<Term>) => {
-  if (terms.length === 0) return entry.listing;
-  const hit = (skill: string) =>
-    terms.some(
-      (t) =>
-        t.key === skillKey(skill) ||
-        wordsOf(skill).some((w) => t.spellings.some((s) => fit(w, s) > 0))
-    );
-  const matched = entry.skills.filter(hit);
-  if (matched.length === 0) return entry.listing;
-  const rest = entry.listing.skills.filter((s) => !matched.includes(s));
-  return { ...entry.listing, skills: [...matched, ...rest].slice(0, 8) };
-};
-
 const newest = (a: Entry, b: Entry) =>
   (b.listing.updatedAt ?? '').localeCompare(a.listing.updatedAt ?? '');
 
@@ -141,7 +112,13 @@ export const search = (
   query: string,
   page: number,
   vocabulary?: Vocabulary
-): ExploreResults => {
+): ExploreResults => pageOf(rankingOf(all, query, vocabulary), popular, page);
+
+export const rankingOf = (
+  all: ReadonlyArray<Entry>,
+  query: string,
+  vocabulary?: Vocabulary
+): Ranking => {
   const terms = termsOf(query).map(termOf);
   const every =
     terms.length === 0
@@ -151,29 +128,20 @@ export const search = (
         )
       : rank(all, terms, false);
   const partial = every.length === 0 && terms.length > 1;
-  const ranked = partial ? rank(all, terms, true) : every;
   // A word few resumes have, and one many have is close: maybe misspelt.
   const common = (t: Term) =>
     t.spellings.some((w) => (vocabulary?.counts.get(w) ?? 0) >= 10);
-  const suggestion = vocabulary
-    ? suggestionFor(
-        vocabulary,
-        terms.map((t) => t.word),
-        (word) => terms.some((t) => t.word === word && common(t))
-      )
-    : undefined;
-  const pageCount = Math.max(1, Math.ceil(ranked.length / PAGE_SIZE));
-  const current = Math.min(Math.max(1, Math.floor(page) || 1), pageCount);
   return {
     query: query.trim(),
-    page: current,
-    pageCount,
-    total: ranked.length,
-    people: ranked
-      .slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
-      .map((e) => matchedFirst(e, terms)),
-    popularSkills: [...popular],
-    ...(partial && ranked.length > 0 ? { partial: true } : {}),
-    ...(suggestion ? { suggestion } : {}),
+    terms,
+    ranked: partial ? rank(all, terms, true) : every,
+    partial,
+    suggestion: vocabulary
+      ? suggestionFor(
+          vocabulary,
+          terms.map((t) => t.word),
+          (word) => terms.some((t) => t.word === word && common(t))
+        )
+      : undefined,
   };
 };
