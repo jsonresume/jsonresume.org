@@ -1,5 +1,14 @@
 # app
 
+## 0.0.13
+
+### Patch Changes
+
+- @repo/resume-themes@0.0.11
+- @repo/api-server@0.0.13
+- @repo/resume-host@0.0.11
+- @repo/resume-pdf@0.0.0
+
 ## 0.0.12
 
 ### Patch Changes

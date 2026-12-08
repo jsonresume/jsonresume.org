@@ -1,5 +1,12 @@
 # @repo/resume-host
 
+## 0.0.11
+
+### Patch Changes
+
+- @repo/resume-themes@0.0.11
+- @repo/resume-pdf@0.0.0
+
 ## 0.0.10
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # registry
 
+## 1.1.28
+
+### Patch Changes
+
+- Updated dependencies [d99dbb1]
+  - jsonresume-theme-claude@1.0.7
+
 ## 1.1.27
 
 ### Patch Changes
