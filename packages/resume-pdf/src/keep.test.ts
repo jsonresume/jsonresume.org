@@ -127,4 +127,12 @@ describe.runIf(run)('which blocks count as headings', () => {
 <p id="date">2020</p></div><p>Text</p>`)
     ).toEqual([]);
   });
+
+  it('leaves floats and blocks of floats alone', async () => {
+    expect(
+      await marked(`<div><div id="tags"><span style="float:left">React</span>
+<span style="float:left">Go</span></div><p>Text</p></div>
+<div style="float:left"><h3 id="inside">Skills</h3><p>Text</p></div>`)
+    ).toEqual([]);
+  });
 });
