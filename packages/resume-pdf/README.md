@@ -16,7 +16,7 @@ backgrounds on.
   page is laid out at the paper's width, and short blocks among the first
   three children of their parent (a job title, a date line, a section name)
   and the first item of a list get `break-after: avoid-page`. Sections, lists,
-  grid and flex rows and a theme's own break rules are left alone: chaining
+  grid and flex rows, floats and a theme's own break rules are left alone: chaining
   them left pages 70–90% empty. Printing a long resume in every theme, pages
   ending on a heading went 154 → 97 for 0.4% more pages.
 

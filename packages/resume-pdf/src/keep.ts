@@ -16,8 +16,8 @@ export const paperWidth = (paper: Paper) => (paper === 'letter' ? 816 : 794);
  *
  * Never marked: a theme's own break rules; sections, articles and lists, or
  * anything holding two headings (a short section chained to the next one
- * moved both to a new page); blocks side by side in a grid or flex row,
- * where Chromium can't break anyway; and runs past the third child (a list
+ * moved both to a new page); blocks side by side in a grid or flex row or
+ * in or around floats, where Chromium can't break anyway; and runs past the third child (a list
  * of skill tags became one unbreakable block). Those left pages 70–90%
  * empty in some themes.
  *
@@ -25,6 +25,15 @@ export const paperWidth = (paper: Paper) => (paper === 'letter' ? 816 : 794);
  * 154 → 97, pages +0.4%, pages over 40% empty 12 → 11.
  */
 export const keepHeadingsWithText = (): number => {
+  // Floats lay out side by side too, and Chromium started an empty last
+  // page keeping a block of floated skill tags with the next (kendall).
+  const floats = (el: Element): boolean => {
+    for (let at: Element | null = el; at; at = at.parentElement)
+      if (getComputedStyle(at).float !== 'none') return true;
+    return Array.from(el.children).some(
+      (child) => getComputedStyle(child).float !== 'none'
+    );
+  };
   const container =
     /^(SECTION|ARTICLE|MAIN|ASIDE|NAV|FOOTER|UL|OL|DL|TABLE|BODY)$/;
   let kept = 0;
@@ -36,6 +45,7 @@ export const keepHeadingsWithText = (): number => {
     if (style.position === 'absolute' || style.position === 'fixed') continue;
     const parent = el.parentElement;
     if (!parent || /grid|flex/.test(getComputedStyle(parent).display)) continue;
+    if (floats(el)) continue;
     const height = el.getBoundingClientRect().height;
     if (height === 0 && el.tagName !== 'HR') continue;
     const place = Array.prototype.indexOf.call(parent.children, el);
