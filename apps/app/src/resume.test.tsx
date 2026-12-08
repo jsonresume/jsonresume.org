@@ -57,9 +57,9 @@ describe('/@username page', () => {
     expect(html).toContain('@octocat hasn’t published a resume');
     expect(html).toContain('<title>@octocat · JSON Resume</title>');
     expect(html).toContain('name="robots" content="noindex"');
-    // Besides a gist, /start: from a PDF, Word file or text, no GitHub.
+    // /start first (a PDF, Word file or text, no GitHub), then a gist.
     expect(html).toMatch(
-      /<a[^>]*href="\/start"[^>]*>Or start from your resume<\/a>/
+      /<a[^>]*href="\/start"[^>]*>Start from your resume<\/a>.*<a[^>]*href="https:\/\/gist.github.com"[^>]*>Or create a gist<\/a>/s
     );
   });
 

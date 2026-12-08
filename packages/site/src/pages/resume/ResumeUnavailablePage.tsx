@@ -51,12 +51,14 @@ function Actions({ problem }: { problem: ResumeProblem }) {
     case 'no-gist':
       return (
         <>
+          {/* /start reads a PDF, Word file or pasted text: no GitHub needed.
+              First, since nobody took "Create a gist" in its first week
+              (0 clicks in 36 visits; 33 left without clicking anything). */}
           <Button asChild variant="primary">
-            <a href="https://gist.github.com">Create a gist</a>
+            <SiteLink href={paths.start}>Start from your resume</SiteLink>
           </Button>
-          {/* /start reads a PDF, Word file or pasted text: no GitHub needed. */}
           <Button asChild variant="secondary">
-            <SiteLink href={paths.start}>Or start from your resume</SiteLink>
+            <a href="https://gist.github.com">Or create a gist</a>
           </Button>
         </>
       );
