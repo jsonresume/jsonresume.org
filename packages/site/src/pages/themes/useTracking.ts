@@ -2,7 +2,14 @@ import { track } from '@repo/posthog/browser';
 import type { MouseEvent } from 'react';
 
 /** The ways to use a theme the preview offers, named on each as data-action. */
-const ACTIONS = ['use', 'editor', 'start', 'copy-meta', 'mcp'] as const;
+const ACTIONS = [
+  'use',
+  'editor',
+  'start',
+  'signin',
+  'copy-meta',
+  'mcp',
+] as const;
 type Action = (typeof ACTIONS)[number];
 const isAction = (value: string | null | undefined): value is Action =>
   (ACTIONS as ReadonlyArray<string>).includes(value ?? '');
