@@ -1,6 +1,6 @@
 import { Effect, Layer, ManagedRuntime } from 'effect';
 import { afterAll, describe, expect, it } from 'vitest';
-import { paperWidth } from './keep';
+import { keepHeadingsWithText, paperWidth } from './keep';
 import { ResumePdf } from './pdf';
 import { chromiumInstalled, readPdf } from './testing';
 
@@ -58,4 +58,73 @@ describe.runIf(run)('headings in Chromium', () => {
       expect(await pageOf(page(300, forced), 'Cover')).toBe(1);
     }
   );
+
+  it(
+    'never moves a short section over to keep it with a grid',
+    {
+      timeout: 60_000,
+    },
+    async () => {
+      const row = (n: number) =>
+        `<dt>Group ${n}</dt><dd>${'Skill · '.repeat(40)}</dd>`;
+      const html = `<!doctype html><html><head><style>@page{margin:0}
+body{margin:0;font:16px/20px sans-serif}
+dl{display:grid;grid-template-columns:1fr 3fr;margin:0}</style></head><body>
+<div style="height:500px"></div>
+<section><h2>Education</h2><div><h3>Queensland</h3><p>2008</p></div></section>
+<section><h2>Skills</h2><dl>${[1, 2, 3, 4, 5, 6, 7, 8].map(row).join('')}</dl>
+</section></body></html>`;
+      expect(await pageOf(html, 'Queensland')).toBe(1);
+    }
+  );
+});
+
+/** Which elements a page's pass marks, by id. */
+const marked = async (body: string) => {
+  const { chromium } = await import('playwright-core');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 794, height: 1123 },
+    });
+    await page.setContent(`<!doctype html><body>${body}</body>`);
+    await page.evaluate(keepHeadingsWithText);
+    return await page.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLElement>('[id]'))
+        .filter((el) => el.style.breakAfter === 'avoid-page')
+        .map((el) => el.id)
+    );
+  } finally {
+    await browser.close();
+  }
+};
+
+describe.runIf(run)('which blocks count as headings', () => {
+  it('marks titles, entry headers and first list items', async () => {
+    expect(
+      await marked(`<section><h2 id="h2">Work</h2><article>
+<header id="header"><h3 id="h3">Acme</h3><p id="date">2020</p></header>
+<ul><li id="li1">One</li><li id="li2">Two</li><li>Three</li></ul>
+</article></section><section></section>`)
+    ).toEqual(['h2', 'header', 'h3', 'li1']);
+  });
+
+  it('leaves sections, lists and blocks past the third alone', async () => {
+    expect(
+      await marked(`<section id="short"><h2>Education</h2><div>
+<h3>Queensland</h3><p>2008</p></div></section><section><h2>Skills</h2></section>
+<div><p>a</p><p>b</p><p>c</p><p id="fourth">d</p><p>e</p></div>`)
+    ).not.toContain('short');
+    expect(
+      await marked(`<div><p>a</p><p>b</p><p>c</p><p id="fourth">d</p>
+<p>e</p></div>`)
+    ).toEqual([]);
+  });
+
+  it('leaves blocks side by side in a grid or flex row alone', async () => {
+    expect(
+      await marked(`<div style="display:flex"><h3 id="title">Acme</h3>
+<p id="date">2020</p></div><p>Text</p>`)
+    ).toEqual([]);
+  });
 });

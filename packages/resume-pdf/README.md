@@ -13,11 +13,12 @@ backgrounds on.
 - The requested paper overrides a theme's fixed page size. Fonts get a bounded
   chance to load before printing with the available fallbacks.
 - Headings stay with what follows them (`keepHeadingsWithText`, `keep.ts`): the
-  page is laid out at the paper's width and every short block (a job title, a
-  date line, a section name) and the first item of a list get
-  `break-after: avoid-page`, unless the theme set its own. Printing a long
-  resume in every theme, pages ending on a heading went 154 → 96 for 1.4% more
-  pages; Chromium ignores the hint inside grid and flex layouts.
+  page is laid out at the paper's width, and short blocks among the first
+  three children of their parent (a job title, a date line, a section name)
+  and the first item of a list get `break-after: avoid-page`. Sections, lists,
+  grid and flex rows and a theme's own break rules are left alone: chaining
+  them left pages 70–90% empty. Printing a long resume in every theme, pages
+  ending on a heading went 154 → 97 for 0.4% more pages.
 
 Chromium must be installed for the user the server runs as: the deploy script
 runs `playwright-core install chromium-headless-shell` (see `deploy/README.md`).
