@@ -131,13 +131,20 @@ export const AccountHandlers = HttpApiBuilder.group(
         delete: ({ payload }) =>
           Effect.gen(function* () {
             const user = yield* CurrentUser;
+            // What was left, for whether deleting did what was wanted: a
+            // gist's page stays up after it (13 of 19 deletions in 30 days
+            // to 2026-12-08 came minutes after a GitHub sign-up).
+            const record = yield* accounts.account(user.id);
             yield* accounts.deleteAccount(user.id, payload.confirm);
             yield* clearSession;
-            yield* track(
-              user.id,
-              'account_deleted',
-              payload.reason ? { reason: payload.reason } : undefined
-            );
+            yield* track(user.id, 'account_deleted', {
+              reason: payload.reason ?? null,
+              source: record?.source ?? null,
+              github: record ? record.user.githubId !== null : null,
+              had_resume: record
+                ? record.hasStoredResume || record.hasMirror
+                : null,
+            });
           }),
         setSource: ({ payload }) =>
           Effect.gen(function* () {

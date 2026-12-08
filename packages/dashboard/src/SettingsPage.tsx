@@ -152,6 +152,7 @@ export function SettingsPage() {
         <DeleteAccount
           username={account.username}
           fromGist={account.source === 'gist'}
+          pagePrivate={account.pagePrivate}
         />
       </Stack>
     </AppPage>
