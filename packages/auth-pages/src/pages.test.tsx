@@ -142,8 +142,9 @@ describe('SignUpPage', () => {
     expect(screen.getByText(/jsonresume.org\/@ada-l/)).toBeInTheDocument();
     fireEvent.change(username, { target: { value: 'ada--l' } });
     expect(screen.getByText(/single hyphens/)).toBeInTheDocument();
-    // A name close to the one typed, so the fix is obvious.
-    fireEvent.change(username, { target: { value: 'jane.doe' } });
+    // A name close to the one typed, so the fix is obvious. (Dots,
+    // underscores and spaces become hyphens as they are typed.)
+    fireEvent.change(username, { target: { value: 'jane!doe' } });
     expect(screen.getByText(/“jane-doe” would work/)).toBeInTheDocument();
     expect(screen.getByLabelText(/Password/)).toHaveAttribute(
       'minlength',

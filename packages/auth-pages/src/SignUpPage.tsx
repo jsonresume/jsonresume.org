@@ -21,6 +21,7 @@ import {
   useNext,
   safeNext,
 } from './shared';
+import { brokenRule, sentUsername, typedUsername } from './typedUsername';
 
 export interface SignUpPageProps {
   next?: string | undefined;
@@ -41,7 +42,7 @@ function SignUpForm({ next, signInLink }: SignUpPageProps) {
   const nameInput = useRef<HTMLInputElement>(null);
   const emailInput = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    const typed = nameInput.current?.value.trim().toLowerCase();
+    const typed = sentUsername(nameInput.current?.value ?? '');
     if (typed) setName(typed);
     // The email a sign-in just found no account for (carriedEmail).
     const carried = takeCarriedEmail();
@@ -55,10 +56,7 @@ function SignUpForm({ next, signInLink }: SignUpPageProps) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setBusy(true);
-    const username =
-      String(form.get('username') ?? '')
-        .trim()
-        .toLowerCase() || name;
+    const username = sentUsername(String(form.get('username') ?? '')) || name;
     const exit = await signUp({
       payload: {
         username,
@@ -78,7 +76,10 @@ function SignUpForm({ next, signInLink }: SignUpPageProps) {
     }
     setBusy(false);
     const reason = usernameReason(exit);
-    track('sign_up_failed', { reason: reason ?? tag ?? 'default' });
+    track('sign_up_failed', {
+      reason: reason ?? tag ?? 'default',
+      rule: reason === 'invalid' ? brokenRule(username) : null,
+    });
     setMessage(refusalMessage(reason, tag, username));
   };
 
@@ -111,9 +112,10 @@ function SignUpForm({ next, signInLink }: SignUpPageProps) {
             spellCheck={false}
             ref={nameInput}
             onChange={(e) => {
-              const next = e.target.value.trim().toLowerCase();
+              const next = typedUsername(e.target.value);
               if (next !== e.target.value) e.target.value = next;
-              setName(next);
+              // "jane-" mid-word is checked, and sent, as "jane".
+              setName(sentUsername(next));
             }}
             maxLength={39}
             required

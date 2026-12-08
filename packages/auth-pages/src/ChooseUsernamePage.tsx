@@ -35,6 +35,7 @@ import {
   safeNext,
 } from './shared';
 import { NEW_ACCOUNT_HOME } from './SignUpPage';
+import { sentUsername, typedUsername } from './typedUsername';
 
 function Choose({
   login,
@@ -51,7 +52,7 @@ function Choose({
   // Uncontrolled, so a name typed before the page hydrates survives it.
   const nameInput = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    const typed = nameInput.current?.value.trim().toLowerCase();
+    const typed = sentUsername(nameInput.current?.value ?? '');
     if (typed) setName(typed);
   }, []);
   const [busy, setBusy] = useState(false);
@@ -63,7 +64,7 @@ function Choose({
       new FormData(event.currentTarget).get('username') ?? ''
     );
     setBusy(true);
-    const username = typed.trim().toLowerCase() || name;
+    const username = sentUsername(typed) || name;
     const exit = await complete({
       payload: { username },
       reactivityKeys: keys.session,
@@ -101,9 +102,10 @@ function Choose({
             spellCheck={false}
             ref={nameInput}
             onChange={(e) => {
-              const next = e.target.value.trim().toLowerCase();
+              const next = typedUsername(e.target.value);
               if (next !== e.target.value) e.target.value = next;
-              setName(next);
+              // "jane-" mid-word is checked, and sent, as "jane".
+              setName(sentUsername(next));
             }}
             maxLength={39}
             required
