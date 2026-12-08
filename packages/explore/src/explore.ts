@@ -4,7 +4,9 @@ import { Context, Effect, Layer, Ref, Schema } from 'effect';
 import { SqlClient } from 'effect/sql';
 import { dropTemplates, toEntry, type Entry, type Row } from './listing';
 import { popularSkills } from './popular';
-import { search } from './search';
+import { pageOf, type Ranking } from './page';
+import { rankingCache } from './rankings';
+import { rankingOf } from './search';
 import { vocabularyOf, type Vocabulary } from './suggest';
 
 /** How long a built index serves searches before it is read again. */
@@ -22,7 +24,8 @@ const Listed = Schema.Array(Schema.Struct({ listed: Schema.Boolean }));
 interface Index {
   index: ReadonlyArray<Entry>;
   popular: ReadonlyArray<string>;
-  vocabulary: Vocabulary;
+  /** A query ranked over this index, kept for its next pages. */
+  rankingFor: (query: string) => Ranking;
 }
 
 /** Only what Explore reads of a resume, so rows stay small. */
@@ -87,10 +90,13 @@ export class Explore extends Context.Service<
         }
         const people = dropTemplates(index);
         yield* Effect.logInfo('explore index built', { people: people.length });
+        const vocabulary: Vocabulary = vocabularyOf(people);
         return {
           index: people,
           popular: popularSkills(people),
-          vocabulary: vocabularyOf(people),
+          rankingFor: rankingCache((query) =>
+            rankingOf(people, query, vocabulary)
+          ),
         };
       }).pipe(Effect.orDie);
 
@@ -121,8 +127,8 @@ export class Explore extends Context.Service<
 
       return Explore.of({
         search: (query, page) =>
-          Effect.map(current, ({ index, popular, vocabulary }) =>
-            search(index, popular, query, page, vocabulary)
+          Effect.map(current, ({ popular, rankingFor }) =>
+            pageOf(rankingFor(query), popular, page)
           ),
         listings: Effect.map(current, ({ index }) =>
           index.map((entry) => entry.listing)
