@@ -149,18 +149,23 @@ describe('hiringTrends', () => {
 describe('skill names', () => {
   it('shows a skill the alias list lacks as posts usually spell it', () => {
     const spellings = spellingCounter();
-    for (const written of ['AI tools', 'AI tools', 'ai tools', 'TypeScript'])
+    for (const written of [
+      'Vector databases',
+      'Vector databases',
+      'vector databases',
+      'TypeScript',
+    ])
       spellings.add(written.toLowerCase(), written);
     const names = spellings.names();
-    expect(names.get('ai tools')).toBe('AI tools');
+    expect(names.get('vector databases')).toBe('Vector databases');
     // Known skills keep the alias list's own name.
     expect(names.has('typescript')).toBe(false);
     const trends = hiringTrends(
-      many(10, '2026-01', { skills: ['ai tools'] }),
+      many(10, '2026-01', { skills: ['vector databases'] }),
       40,
       new Date('2026-03-10')
     );
-    expect(namedTrends(trends, names).skills[0]?.name).toBe('AI tools');
+    expect(namedTrends(trends, names).skills[0]?.name).toBe('Vector databases');
   });
 });
 

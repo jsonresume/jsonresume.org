@@ -114,6 +114,13 @@ export const SKILL_ALIASES: Readonly<Record<string, ReadonlyArray<string>>> = {
   GraphQL: ['graphql'],
   gRPC: ['grpc'],
   'REST APIs': ['rest apis', 'rest api', 'rest', 'restful', 'restful apis'],
+  // Plurals and spellings that made two trend pages of one skill (2026-12-08)
+  APIs: ['apis', 'api'],
+  GPUs: ['gpus', 'gpu'],
+  'Full-stack': ['full stack', 'fullstack'],
+  'Knowledge graphs': ['knowledge graphs', 'knowledge graph'],
+  'AI agents': ['ai agents', 'agents', 'llm agents'],
+  'AI tools': ['ai tools', 'ai tooling'],
   Linux: ['linux'],
   Git: ['git'],
   iOS: ['ios'],
