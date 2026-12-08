@@ -26,6 +26,11 @@ export interface PageHeadInput {
   image?: { path: string; width: number; height: number };
   /** A feed of this page's content, as a path here (the blog's Atom feed). */
   feed?: { title: string; path: string };
+  /**
+   * Keep this variant out of search results but follow its links, while
+   * the canonical still names the clean URL: search result pages.
+   */
+  noindex?: boolean;
 }
 
 /**
@@ -42,6 +47,7 @@ export function pageHead({
   jsonLd = [],
   image = { path: '/og.png', width: 1200, height: 630 },
   feed,
+  noindex = false,
 }: PageHeadInput) {
   const fullTitle = /JSON Resume/.test(title)
     ? title
@@ -63,6 +69,9 @@ export function pageHead({
       ...(url
         ? [{ property: 'og:url', content: url }]
         : [{ name: 'robots', content: 'noindex' }]),
+      ...(url && noindex
+        ? [{ name: 'robots', content: 'noindex, follow' }]
+        : []),
       // The link-preview card: the site's (1200×630) unless the page has one.
       { property: 'og:image', content: `${siteUrl}${image.path}` },
       { property: 'og:image:width', content: String(image.width) },
