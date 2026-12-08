@@ -5,8 +5,10 @@ import {
   NoPendingSignup,
   sessionCookie,
   Unauthorized,
+  UsernameUnavailable,
 } from '@repo/api';
-import { Effect, Option } from 'effect';
+import { Effect, Option, Schema } from 'effect';
+import { Username } from '@repo/profiles';
 import { HttpApiBuilder } from 'effect/http-api';
 import {
   clearCookie,
@@ -19,6 +21,8 @@ import {
 } from './http';
 import { sealedCookies } from './pending';
 import { track } from '@repo/posthog';
+
+const isUsername = Schema.is(Username);
 
 /** Signing up, in and out; finishing a GitHub sign-up; verification mail. */
 export const AuthHandlers = HttpApiBuilder.group(
@@ -48,6 +52,12 @@ export const AuthHandlers = HttpApiBuilder.group(
         session: () => CurrentUser,
         signUp: ({ payload }) =>
           Effect.gen(function* () {
+            // A malformed name is refused before anything is looked up, so
+            // it doesn't spend an attempt: one person spent all ten on names
+            // the form had refused, then was locked out for the hour
+            // (2026-12-03).
+            if (!isUsername(payload.username))
+              return yield* new UsernameUnavailable({ reason: 'invalid' });
             yield* limit('signup', 10, 3600);
             const { user, token } = yield* accounts.signUp(payload);
             yield* setSession(token);
