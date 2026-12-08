@@ -41,6 +41,10 @@ export const ThemeSelect = memo(function ThemeSelect() {
       onChange={(e) => {
         const next = e.target.value === DEFAULT_THEME ? '' : e.target.value;
         setDraft((draft: Json) => setAt(draft, ['meta', 'theme'], next));
+        // Which themes are tried here, and how many in a visit: the picker
+        // drew rage clicks from 7 visitors in 30 days to 2026-12-08, which
+        // may be quick browsing (two clicks a theme) or a picker that fails.
+        track('editor_theme_changed', { theme: e.target.value });
       }}
     >
       {options}

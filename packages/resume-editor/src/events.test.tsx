@@ -1,9 +1,10 @@
 import { RegistryProvider, useAtomSet, useAtomValue } from '@effect/atom-react';
-import { act, render } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { AsyncResult } from 'effect/reactivity';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { startOpening, writeStartDraft } from './start/draft';
 import { draftAtom, editorResumeAtom } from './state';
+import { ThemeSelect } from './Toolbar';
 import { useEditorSession } from './useEditorSession';
 
 const track = vi.fn();
@@ -88,4 +89,18 @@ it('chooses how a /start draft opens', () => {
   expect(startOpening(false, false, draft)?.mode).toBe('found');
   expect(startOpening(false, true, draft)).toBeUndefined();
   expect(startOpening(true, false, undefined)).toBeUndefined();
+});
+
+it('tracks each theme picked in the editor', () => {
+  render(
+    <RegistryProvider>
+      <ThemeSelect />
+    </RegistryProvider>
+  );
+  fireEvent.change(screen.getByRole('combobox', { name: 'Theme' }), {
+    target: { value: 'kendall' },
+  });
+  expect(track).toHaveBeenCalledWith('editor_theme_changed', {
+    theme: 'kendall',
+  });
 });
