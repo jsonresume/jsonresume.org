@@ -413,7 +413,6 @@ export function render(resume) {
         print-color-adjust: exact;
         -webkit-print-color-adjust: exact;
       }
-      .section { break-inside: avoid; }
       .entry { break-inside: avoid; }
     }
 
