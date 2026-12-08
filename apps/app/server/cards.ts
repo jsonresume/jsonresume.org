@@ -79,10 +79,11 @@ export function createCardHandler<E>(
       .replace(/\.png$/, '');
     const result = await runtime.runPromise(card(name));
     if (result && 'moved' in result)
-      return Response.redirect(
-        new URL(`/_card/${result.moved}.png`, request.url),
-        301
-      );
+      // A path, not a URL: behind the proxy the request reads http://.
+      return new Response(null, {
+        status: 301,
+        headers: { location: `/_card/${result.moved}.png` },
+      });
     if (!result?.png) return fallback();
     return new Response(new Uint8Array(result.png), { headers: PNG });
   };
