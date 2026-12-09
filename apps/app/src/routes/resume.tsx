@@ -10,13 +10,17 @@ export const resumeRoute = createRoute({
   getParentRoute: () => siteRoute,
   path: '/@{$handle}',
   loader: ({ context, location }) => {
-    if (context.resumeProblem) return context.resumeProblem;
+    if (context.resumeProblem)
+      return {
+        problem: context.resumeProblem,
+        owner: context.resumeOwner === true,
+      };
     // Followed from inside the app: resumes are documents, so load it whole.
     throw redirect({ href: location.href, reloadDocument: true });
   },
   head: ({ loaderData }) => ({
     meta: loaderData
-      ? [{ title: `@${loaderData.username} · JSON Resume` }]
+      ? [{ title: `@${loaderData.problem.username} · JSON Resume` }]
       : [],
   }),
 }).lazy(() => import('./resume.lazy').then((m) => m.Route));

@@ -55,6 +55,8 @@ function RootDocument() {
 export interface RouterContext {
   /** Set when /@username has no resume to show (see ./resume.tsx). */
   resumeProblem?: ResumeProblem;
+  /** The signed-in owner asked for their own page, which has no resume yet. */
+  resumeOwner?: boolean;
   /** /jobs, read for this request (see ./jobs.tsx). */
   jobBoard?: JobBoard;
   /** /jobs/:id, or null when there is no such job. */

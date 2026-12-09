@@ -127,14 +127,38 @@ function Actions({ problem }: { problem: ResumeProblem }) {
   }
 }
 
-/** /@username when there is no resume to show: what happened, what to do. */
-export function ResumeUnavailablePage({ problem }: { problem: ResumeProblem }) {
-  const copy = resumeHosting.problems[problem.kind](problem);
+/** The signed-in owner's own page, with no resume yet: where to make one. */
+const YourActions = () => (
+  <>
+    <Button asChild variant="primary">
+      <SiteLink href={paths.start}>Make your resume</SiteLink>
+    </Button>
+    <Button asChild variant="secondary">
+      <a href={paths.dashboardEditor}>Open the editor</a>
+    </Button>
+  </>
+);
+
+/**
+ * /@username when there is no resume to show: what happened, what to do.
+ * `owner`: the signed-in owner is looking at their own page.
+ */
+export function ResumeUnavailablePage({
+  problem,
+  owner = false,
+}: {
+  problem: ResumeProblem;
+  owner?: boolean;
+}) {
+  const yours = owner && problem.kind === 'unpublished';
+  const copy = yours
+    ? resumeHosting.yours(problem.username)
+    : resumeHosting.problems[problem.kind](problem);
   // Which problems people meet at /@name (a page view alone can't tell
   // a missing gist from a typo), to see which copy is worth improving.
   useEffect(() => {
-    track('resume_unavailable', { problem: problem.kind });
-  }, [problem.kind]);
+    track('resume_unavailable', { problem: problem.kind, owner: yours });
+  }, [problem.kind, yours]);
   const detail =
     problem.kind === 'not-json' || problem.kind === 'not-object'
       ? problem.message
@@ -146,7 +170,7 @@ export function ResumeUnavailablePage({ problem }: { problem: ResumeProblem }) {
         eyebrow={`@${problem.username}`}
         title={copy.title}
         description={<InlineMarkdown>{copy.body}</InlineMarkdown>}
-        actions={<Actions problem={problem} />}
+        actions={yours ? <YourActions /> : <Actions problem={problem} />}
       />
       {detail ? (
         <Section spacing="md">

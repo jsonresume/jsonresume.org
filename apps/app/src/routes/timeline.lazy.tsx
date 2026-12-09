@@ -9,7 +9,9 @@ export const Route = createLazyRoute('/_site/@{$handle}/timeline')({
   component: function TimelineRoute() {
     const data = route.useLoaderData();
     if (data.kind === 'problem')
-      return <ResumeUnavailablePage problem={data.problem} />;
+      return (
+        <ResumeUnavailablePage problem={data.problem} owner={data.owner} />
+      );
     return (
       <TimelinePage
         username={data.username}

@@ -15,7 +15,9 @@ const PATH = /^\/(@[^/]+)\/timeline\/?$/i;
  * problem. Undefined when the path is not a timeline.
  */
 export const timelineOutcome = Effect.fn('timelineOutcome')(function* (
-  url: URL
+  url: URL,
+  /** The signed-in owner is asking: they see it unpublished or private. */
+  options: { owner?: boolean } = {}
 ) {
   const segment = PATH.exec(url.pathname.replace(/%40/i, '@'))?.[1];
   const handle = segment ? parseHandle(segment) : undefined;
@@ -23,7 +25,13 @@ export const timelineOutcome = Effect.fn('timelineOutcome')(function* (
   const path = `/@${handle.username}/timeline`;
   if (!handle.canonical || url.pathname !== path)
     return redirect(path + url.search, 301);
-  const resolved = yield* lookup(handle.username, undefined, true);
+  const resolved = yield* lookup(
+    handle.username,
+    undefined,
+    true,
+    undefined,
+    options.owner
+  );
   if (resolved._tag === 'Moved')
     return redirect(`/@${resolved.username}/timeline`, 301);
   if (resolved._tag !== 'Resume') return resolved;
