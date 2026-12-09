@@ -407,6 +407,33 @@ describe('schema shapes', () => {
     expect(ranged['awards']).toEqual([{ title: 'A', date: '2021-2022' }]);
   });
 
+  it('reads present in other languages as none, and keeps a date with a note', () => {
+    const dated = withSchemaShapes({
+      work: [
+        { name: 'A', startDate: '2020-01', endDate: 'Presente' },
+        { name: 'B', startDate: '2019', endDate: 'actualmente' },
+      ],
+      education: [
+        { institution: 'U', startDate: '2024', endDate: '2026 - Maestrando' },
+        { institution: 'V', endDate: '2020-05 (expected)' },
+        { institution: 'W', startDate: '2020-05 - 2021-06' },
+      ],
+      awards: [{ title: 'A', date: '2019, 2020' }],
+      certificates: [{ name: 'C', date: 'Recent' }],
+    });
+    expect(dated['work']).toEqual([
+      { name: 'A', startDate: '2020-01' },
+      { name: 'B', startDate: '2019' },
+    ]);
+    expect(dated['education']).toEqual([
+      { institution: 'U', startDate: '2024', endDate: '2026' },
+      { institution: 'V', endDate: '2020-05' },
+      { institution: 'W', startDate: '2020-05', endDate: '2021-06' },
+    ]);
+    expect(dated['awards']).toEqual([{ title: 'A', date: '2019' }]);
+    expect(dated['certificates']).toEqual([{ name: 'C' }]);
+  });
+
   it('reads entries in highlights as text', () => {
     expect(fixed['work']).toMatchObject([
       {
