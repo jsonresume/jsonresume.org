@@ -11,7 +11,7 @@ import { ResumeForm } from './form/ResumeForm';
 import { formSections } from './model';
 import { PreviewPane } from './PreviewPane';
 import { Live } from './Live';
-import { AllowGist, Start } from './Start';
+import { AllowGist, arrival, Start } from './Start';
 import { CheckPane } from './CheckPane';
 
 // CodeMirror (most of the editor's JavaScript) loads only for the JSON view.
@@ -40,10 +40,6 @@ const bindings = [
 ];
 
 /** Edit the resume as a form or as JSON, with the page beside it, live. */
-const welcomed = () =>
-  typeof window !== 'undefined' &&
-  new URLSearchParams(window.location.search).get('welcome') === '1';
-
 export function ResumeEditor({ username }: { username: string }) {
   useAtomsInUrl(bindings);
   const draft = useAtomValue(draftAtom);
@@ -142,7 +138,7 @@ export function ResumeEditor({ username }: { username: string }) {
     >
       <Stack gap={4}>
         {toGist && !target.gistWrite ? <AllowGist /> : null}
-        {draft === null && welcomed() ? (
+        {draft === null && arrival() !== null ? (
           <Start.Welcome username={username} />
         ) : null}
         {notice?.live ? (

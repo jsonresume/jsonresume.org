@@ -155,9 +155,18 @@ export const GithubRoutes = HttpRouter.use((router) =>
         const url = new URL(request.url, 'http://local');
         const token = url.searchParams.get('token');
         const verified = token ? yield* accounts.verifyEmail(token) : undefined;
-        if (verified) yield* track(verified, 'email_verified');
+        if (!verified) return go('/dashboard?verified=expired');
+        // No resume yet: to the editor, where one is made. The overview's
+        // checklist got 5 clicks in 67 showings, and 7 of 30 such accounts
+        // ever made a resume (4 weeks to 2026-12-09).
+        const account = yield* accounts.account(verified);
+        const empty =
+          account !== undefined &&
+          account.source === 'stored' &&
+          !account.hasStoredResume;
+        yield* track(verified, 'email_verified', { to_editor: empty });
         return go(
-          verified ? '/dashboard?verified=1' : '/dashboard?verified=expired'
+          empty ? '/dashboard/editor?verified=1' : '/dashboard?verified=1'
         );
       })
     );
