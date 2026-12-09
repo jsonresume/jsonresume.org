@@ -2,7 +2,7 @@ import { Clock, Context, Effect, Layer, Semaphore } from 'effect';
 import { createHash } from 'node:crypto';
 import type { Browser } from 'playwright-core';
 import { PdfFailed } from './errors.ts';
-import { fitOnePage } from './fit.ts';
+import { fitOnePage, trimLastPage } from './fit.ts';
 import { keepHeadingsWithText, paperWidth } from './keep.ts';
 import { mayLoad, type Paper } from './policy.ts';
 import { makeSnapshot } from './snapshot.ts';
@@ -15,7 +15,10 @@ const CONCURRENT = 2;
 const CACHE_MS = 5 * 60_000;
 const CACHE_SIZE = 40;
 
-/** How to print: `fit` shrinks a page that runs slightly over onto one. */
+/**
+ * How to print: `fit` shrinks a page that runs slightly over onto one;
+ * otherwise a short last page is taken back when 6% smaller does it.
+ */
 export interface PrintOptions {
   readonly fit?: boolean;
 }
@@ -136,7 +139,7 @@ export class ResumePdf extends Context.Service<
                     scale,
                   })
                 ).pipe(Effect.map((pdf) => new Uint8Array(pdf)));
-              return yield* fit ? fitOnePage(at) : at(1);
+              return yield* fit ? fitOnePage(at) : trimLastPage(at);
             }),
           (context) => Effect.promise(() => context.close()).pipe(Effect.ignore)
         ).pipe(

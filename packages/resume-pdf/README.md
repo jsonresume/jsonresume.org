@@ -30,6 +30,15 @@ resume that prints on two pages but fits on one at 85% is printed at the
 largest scale that fits, found by halving (`fitOnePage`); anything else prints
 at full size. Measured locally: fitting adds 0.1–0.8 s.
 
+## A short last page
+
+Without `fit`, a resume that prints on two pages or more is printed again at
+97% and then 94%, and the first that takes a page fewer is served
+(`trimLastPage`); if neither does, the full-size print stands. A few lines
+spilling onto a last page is common: of 118 hosted resumes printing on two
+pages or more, 22 lose a page at 96% and 29 at 94% (2026-12-09). It costs one
+or two extra prints of a page already laid out.
+
 ## Tests
 
 `recommended.test.ts` prints each recommended theme (`RECOMMENDED_THEMES` in
