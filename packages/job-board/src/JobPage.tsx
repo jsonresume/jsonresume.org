@@ -90,12 +90,15 @@ export function JobPage({
   job,
   boardHref,
   ask,
+  startThenAsk,
   skillHref = () => undefined,
 }: {
   job: Job;
   boardHref: string;
   /** A link that asks Pathways one of its known questions. */
   ask?: (ask: PathwaysAsk) => string;
+  /** Signed out: the same asks by way of /start, to bring a resume first. */
+  startThenAsk?: (ask: PathwaysAsk) => string;
   /** A skill's trend page, when it has one. */
   skillHref?: (skill: string) => string | undefined;
 }) {
@@ -177,7 +180,7 @@ export function JobPage({
           </article>
           <div className={s.aside}>
             <Facts job={job} />
-            {ask ? <Prepare job={job} ask={ask} /> : null}
+            {ask ? <Prepare job={job} ask={ask} start={startThenAsk} /> : null}
             <JobLinks job={job} boardHref={boardHref} />
           </div>
         </div>

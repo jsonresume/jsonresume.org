@@ -12,6 +12,7 @@ import { formSections } from './model';
 import { PreviewPane } from './PreviewPane';
 import { Live } from './Live';
 import { AllowGist, arrival, Start } from './Start';
+import { StartAskNext } from './start/AskNext';
 import { CheckPane } from './CheckPane';
 
 // CodeMirror (most of the editor's JavaScript) loads only for the JSON view.
@@ -146,6 +147,7 @@ export function ResumeEditor({ username }: { username: string }) {
         ) : notice ? (
           <Callout tone={notice.tone}>{notice.text}</Callout>
         ) : null}
+        <StartAskNext saved={notice?.tone === 'success'} />
         {mode !== 'json' ? <OldNames /> : null}
         {example ? (
           <Callout tone="info">

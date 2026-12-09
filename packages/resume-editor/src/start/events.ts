@@ -17,7 +17,9 @@ export const startEvent = (
     | 'start_file_cancelled'
     | 'start_draft_resumed'
     | 'start_editor_opened'
-    | 'start_json_downloaded',
+    | 'start_json_downloaded'
+    | 'start_job_ask'
+    | 'start_job_ask_continued',
   properties: Readonly<Record<string, string | number | boolean | null>>,
   /** Sent as the page goes, as a click that leaves it is. */
   leaving = false

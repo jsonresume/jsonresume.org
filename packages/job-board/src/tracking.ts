@@ -29,8 +29,10 @@ const isAction = (value: string | null | undefined): value is JobAction =>
 export const jobPageClicks =
   (closed: boolean) => (event: MouseEvent<HTMLElement>) => {
     if (!(event.target instanceof Element)) return;
-    const action = event.target
-      .closest<HTMLElement>('[data-action]')
-      ?.getAttribute('data-action');
-    if (isAction(action)) track('job_page_action', { action, closed });
+    const link = event.target.closest<HTMLElement>('[data-action]');
+    const action = link?.getAttribute('data-action');
+    // Signed out, Pathways' asks go by /start to bring a resume first.
+    const viaStart = (link?.getAttribute('href') ?? '').startsWith('/start');
+    if (isAction(action))
+      track('job_page_action', { action, closed, via_start: viaStart });
   };
