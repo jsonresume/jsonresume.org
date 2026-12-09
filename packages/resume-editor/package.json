@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./start": "./src/start/index.ts",
+    "./draft": "./src/start/draft.ts",
     "./validate": "./src/validate.ts"
   },
   "sideEffects": [
