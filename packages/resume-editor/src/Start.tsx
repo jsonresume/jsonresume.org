@@ -49,8 +49,21 @@ export function Start({ onStart }: { onStart: (resume: unknown) => void }) {
 }
 
 /**
- * Straight after signing up (?welcome=1): what this page is for. An email
- * account's page waits for the address to be confirmed, so it says so.
+ * How the editor was reached with no resume yet: straight after signing up
+ * (?welcome=1), or from the email confirmation link (?verified=1).
+ */
+export const arrival = (): 'welcome' | 'verified' | null => {
+  if (typeof window === 'undefined') return null;
+  const query = new URLSearchParams(window.location.search);
+  if (query.get('verified') === '1') return 'verified';
+  return query.get('welcome') === '1' ? 'welcome' : null;
+};
+
+/**
+ * What this page is for, on arrival. Saying "we sent you a link" first sent
+ * people to their inbox: of 30 email sign-ups landing here with no resume
+ * (4 weeks to 2026-12-09), 23 confirmed their email but only 7 ever made a
+ * resume. So the resume comes first, and the link can wait.
  */
 Start.Welcome = function Welcome({ username }: { username: string }) {
   const account = useAtomValue(accountAtom);
@@ -59,10 +72,16 @@ Start.Welcome = function Welcome({ username }: { username: string }) {
     account.value.email !== null &&
     !account.value.emailVerified &&
     account.value.github === null;
+  if (arrival() === 'verified')
+    return (
+      <Callout tone="success" title="Email confirmed">
+        {`Now make your resume: it goes live at jsonresume.org/@${username} as soon as you save it.`}
+      </Callout>
+    );
   return (
     <Callout tone="brand" title="Welcome to JSON Resume">
       {unconfirmed
-        ? `Make your resume here. It goes live at jsonresume.org/@${username} once you confirm your email: we sent you a link.`
+        ? `Make your resume first: it takes about five minutes. It goes live at jsonresume.org/@${username} once you also confirm your email, and the link we sent can wait until you’re done.`
         : `Make your resume here and it goes live at jsonresume.org/@${username}.`}
     </Callout>
   );

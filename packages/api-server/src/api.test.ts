@@ -32,7 +32,8 @@ describe('the API, over HTTP', () => {
 
     const token = /token=([\w-]+)/.exec(server.mail[0]?.text ?? '')?.[1];
     const verify = await server.fetch(`/api/auth/verify?token=${token}`);
-    expect(verify.headers.get('location')).toBe('/dashboard?verified=1');
+    // No resume yet: to the editor, where one is made.
+    expect(verify.headers.get('location')).toBe('/dashboard/editor?verified=1');
 
     await server.fetch('/api/account/resume', {
       method: 'PUT',

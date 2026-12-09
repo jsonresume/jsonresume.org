@@ -28,7 +28,11 @@ describe('product events', () => {
         event: 'user_signed_up',
         properties: { method: 'password' },
       },
-      { id: user.id, event: 'email_verified', properties: undefined },
+      {
+        id: user.id,
+        event: 'email_verified',
+        properties: { to_editor: true },
+      },
       {
         id: user.id,
         event: 'resume_saved',
