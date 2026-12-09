@@ -83,10 +83,6 @@ export function Decided({ result }: { result: JobDecisions }) {
         suggestions={result.suggestions}
         preferences={result.preferences}
       />
-      <WeeklyEmailOffer
-        preferences={result.preferences}
-        waiting={result.counts.apply + result.counts.stretch}
-      />
       {deciding(result) ? (
         <Stack gap={3} aria-busy="true" aria-label="Deciding jobs">
           <Callout tone="note" title="Reading the jobs against your resume">
@@ -171,6 +167,14 @@ function Listed({
           />
         )}
       />
+      {/* After the list, once they've seen what it holds: at the top, 30
+          showings in three weeks got no answer either way (2026-12-09). */}
+      {(view === 'apply' || view === 'stretch') && shown.length > 0 ? (
+        <WeeklyEmailOffer
+          preferences={result.preferences}
+          waiting={result.counts.apply + result.counts.stretch}
+        />
+      ) : null}
     </>
   );
 }
