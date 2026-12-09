@@ -77,6 +77,19 @@ describe('a resume written without the schema names', () => {
     expect(read['work']).toEqual(resume.work);
   });
 
+  it('writes dates from other names as the schema does, or leaves them out', () => {
+    const read = withSchemaNames({
+      education_and_training: [
+        { institution: 'Uni', completion_date: '08/2020' },
+        { institution: 'Night school', completion_date: 'someday' },
+      ],
+    });
+    expect(read['education']).toEqual([
+      { institution: 'Uni', completion_date: '08/2020', endDate: '2020-08' },
+      { institution: 'Night school', completion_date: 'someday' },
+    ]);
+  });
+
   it('reads a school year range, and leaves text list items as they are', () => {
     const read = withSchemaNames({
       education: [{ institution: 'Uni', years: '2015-2019' }, 'Night classes'],
