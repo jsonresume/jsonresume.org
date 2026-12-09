@@ -52,6 +52,7 @@ Browser events (`track` from `@repo/posthog/browser`):
 | `explore_searched`      | `/explore`                                  | `terms`, `total`, `page`, `skills` (the words, only when all are popular skills) |
 | `explore_result_opened` | a result on `/explore`                      | `rank`, `page`, `terms`, `skills` |
 | `editor_mode_changed`   | the editor's Form / JSON switch             | `mode`                  |
+| `editor_start_chosen`   | the editor with no resume yet               | `choice` (`import`, `blank`, `example`), `arrival` (`welcome`, `verified`, or null) |
 | `page_not_found`        | the 404 page                                | `path`, `from` (referring host) |
 | `agent_invite_shown`, `agent_invite_clicked` | `/dashboard`, an account with a resume and no connected app or API key | `action` (`connect` or `dismiss`) |
 
