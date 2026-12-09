@@ -7,7 +7,8 @@ import {
   Text,
   Textarea,
 } from '@jsonresume/ui';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { startEvent } from './events';
 import { getAt, setAt, type Json } from '../values';
 import { parseSkills, SECTIONS, skillsText, type Section } from './guided';
 import { Questions } from './Questions';
@@ -99,6 +100,18 @@ export function Guided() {
   const [index, setIndex] = useAtom(startSectionAtom);
   const at = Math.min(Math.max(index, 0), SECTIONS.length - 1);
   const section = SECTIONS[at];
+  // Each section reached (start_section), to see where writing from
+  // scratch stops: of 35 who started that way in 30 days to 2026-12-09,
+  // 17 reached a preview and 4 saved, and nothing said where the rest left.
+  const id = section?.id;
+  useEffect(() => {
+    if (id)
+      startEvent('start_section', {
+        section: id,
+        index: at,
+        of: SECTIONS.length,
+      });
+  }, [id, at]);
   if (!section) return null;
   const last = at === SECTIONS.length - 1;
   return (
