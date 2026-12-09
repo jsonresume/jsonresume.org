@@ -13,6 +13,7 @@ export const startEvent = (
   event:
     | 'start_step'
     | 'start_review_done'
+    | 'start_section'
     | 'start_import_result'
     | 'start_save_clicked'
     | 'start_file_refused'

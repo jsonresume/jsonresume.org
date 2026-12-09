@@ -242,6 +242,7 @@ describe('Choose, signed in', () => {
 
 describe('Guided', () => {
   it('asks a section at a time and adds entries', () => {
+    track.mockClear();
     render(
       <RegistryProvider initialValues={[[startStepAtom, 'guided']]}>
         <Guided />
@@ -264,6 +265,12 @@ describe('Guided', () => {
       basics: { name: 'Ada Lovelace' },
       work: [{ name: 'Engines' }, { name: 'Looms' }],
     });
+    expect(
+      track.mock.calls.filter(([event]) => event === 'start_section')
+    ).toEqual([
+      ['start_section', { section: 'about', index: 0, of: 4 }],
+      ['start_section', { section: 'work', index: 1, of: 4 }],
+    ]);
   });
 
   it('looks at a theme from any section, and comes back to it', () => {
