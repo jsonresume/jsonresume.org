@@ -268,9 +268,23 @@ describe('Guided', () => {
   });
 });
 
+/**
+ * The API, for every preview test: the client keeps the first fetch it
+ * finds, so one stand-in answers all, by the test's handlers.
+ */
+const api: { pdf?: (request: Request) => Promise<Response> } = {};
+const fakeFetch = async (...args: ConstructorParameters<typeof Request>) => {
+  const request = new Request(...args);
+  return request.url.endsWith('/api/import/pdf') && api.pdf
+    ? api.pdf(request)
+    : new Response('<p>preview</p>', {
+        headers: { 'content-type': 'text/html' },
+      });
+};
+
 describe('the preview', () => {
   // jsdom has no ResizeObserver; the preview frame watches its width.
-  beforeEach(() =>
+  beforeEach(() => {
     vi.stubGlobal(
       'ResizeObserver',
       class {
@@ -278,8 +292,9 @@ describe('the preview', () => {
         unobserve() {}
         disconnect() {}
       }
-    )
-  );
+    );
+    vi.stubGlobal('fetch', fakeFetch);
+  });
   afterEach(() => {
     vi.unstubAllGlobals();
     clearStartDraft();
@@ -322,9 +337,7 @@ describe('the preview', () => {
       .spyOn(HTMLAnchorElement.prototype, 'click')
       .mockImplementation(() => undefined);
     at(theme);
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Download resume.json' })
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'resume.json' }));
     expect(track).toHaveBeenCalledWith('start_json_downloaded', { theme });
     expect(click).toHaveBeenCalledOnce();
     // jsdom's Blob has no text().
@@ -336,6 +349,53 @@ describe('the preview', () => {
     expect(JSON.parse(text)).toEqual(
       withTheme({ basics: { name: 'Ada' } }, theme)
     );
+    click.mockRestore();
+  });
+
+  it('prints it to PDF without an account, and says when that fails', async () => {
+    const theme = START_THEMES[0] ?? 'elegant';
+    const blobs: Blob[] = [];
+    Object.assign(URL, {
+      createObjectURL: (b: Blob) => (blobs.push(b), 'blob:x'),
+      revokeObjectURL: () => undefined,
+    });
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
+    const sent: unknown[] = [];
+    let status = 200;
+    api.pdf = async (request) => {
+      sent.push(await request.json());
+      return status === 200
+        ? new Response(new Uint8Array([37, 80, 68, 70]), {
+            headers: { 'content-type': 'application/pdf' },
+          })
+        : Response.json(
+            { _tag: 'TooManyAttempts', retryAfterSeconds: 60 },
+            { status }
+          );
+    };
+    at(theme);
+    fireEvent.click(screen.getByRole('button', { name: 'a PDF' }));
+    await waitFor(() => expect(click).toHaveBeenCalledOnce());
+    expect(sent).toEqual([
+      { resume: withTheme({ basics: { name: 'Ada' } }, theme), theme },
+    ]);
+    expect(blobs[0]?.type).toBe('application/pdf');
+    expect(track).toHaveBeenCalledWith('start_pdf_downloaded', {
+      theme,
+      ok: true,
+      reason: null,
+    });
+
+    status = 429;
+    fireEvent.click(screen.getByRole('button', { name: 'a PDF' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/a lot of PDFs/);
+    expect(track).toHaveBeenCalledWith('start_pdf_downloaded', {
+      theme,
+      ok: false,
+      reason: 'TooManyAttempts',
+    });
     click.mockRestore();
   });
 

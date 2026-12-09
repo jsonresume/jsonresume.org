@@ -105,5 +105,17 @@ export class ImportApi extends HttpApiGroup.make('import').add(
       HttpApiSchema.asText({ contentType: 'text/html' })
     ),
     error: TooManyAttempts,
+  }),
+  // The same, printed to PDF: taken before (or instead of) an account.
+  HttpApiEndpoint.post('pdf', '/import/pdf', {
+    payload: Schema.Struct({
+      resume: Schema.Unknown,
+      theme: Schema.String,
+      paper: Schema.optional(Schema.Literals(['a4', 'letter'])),
+    }),
+    success: Schema.Uint8Array.pipe(
+      HttpApiSchema.asUint8Array({ contentType: 'application/pdf' })
+    ),
+    error: [TooManyAttempts, ImportFailed],
   })
 ) {}

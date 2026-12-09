@@ -4,7 +4,7 @@ import { track, trackLeaving } from '@repo/posthog/browser';
  * What /start tracks, to see where people leave it: each step reached,
  * each import's outcome (never its text), a file refused before sending
  * (by extension, never its name), a picker closed empty, the click to
- * save (or the resume.json taken instead), a saved draft picked up again, and a signed-in visitor going to
+ * save (or the resume.json or a PDF taken instead), a saved draft picked up again, and a signed-in visitor going to
  * the resume they have instead (1 in 5 who reach /start use the dashboard
  * too). Plain values only, as every browser event.
  */
@@ -18,6 +18,7 @@ export const startEvent = (
     | 'start_draft_resumed'
     | 'start_editor_opened'
     | 'start_json_downloaded'
+    | 'start_pdf_downloaded'
     | 'start_job_ask'
     | 'start_job_ask_continued',
   properties: Readonly<Record<string, string | number | boolean | null>>,

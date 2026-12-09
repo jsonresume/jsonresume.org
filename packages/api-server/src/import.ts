@@ -1,6 +1,7 @@
 import { Accounts, RateLimiter } from '@repo/accounts';
 import {
   IMPORT_MAX_BYTES,
+  ImportFailed,
   ImportTooLarge,
   JsonResumeApi,
   NothingToImport,
@@ -8,6 +9,7 @@ import {
   UnsupportedImport,
 } from '@repo/api';
 import { Importer, type ImportInput } from '@repo/resume-import';
+import { countryOf, paperFor, ResumePdf } from '@repo/resume-pdf';
 import { Effect, Stream } from 'effect';
 import { Multipart } from 'effect/http';
 import { HttpApiBuilder } from 'effect/http-api';
@@ -19,6 +21,8 @@ const ANONYMOUS_PER_HOUR = 10;
 const SIGNED_IN_PER_HOUR = 60;
 /** Previews before sign-up, per address: one per settled edit or theme. */
 const PREVIEWS_PER_HOUR = 240;
+/** PDFs before sign-up, per address: each holds a Chromium page a while. */
+const PDFS_PER_HOUR = 20;
 
 const LIMITS = new Set(['FileTooLarge', 'FieldTooLarge', 'BodyTooLarge']);
 
@@ -72,6 +76,7 @@ export const ImportHandlers = HttpApiBuilder.group(
       const importer = yield* Importer;
       const accounts = yield* Accounts;
       const limiter = yield* RateLimiter;
+      const pdfs = yield* ResumePdf;
       const signedIn = Effect.flatMap(cookie(sessionCookie.key), (token) =>
         token
           ? accounts.session(token).pipe(
@@ -90,6 +95,26 @@ export const ImportHandlers = HttpApiBuilder.group(
               3600
             );
             return yield* previewHtml(payload.resume, payload.theme);
+          })
+        )
+        .handle('pdf', ({ payload }) =>
+          Effect.gen(function* () {
+            const who = yield* client;
+            yield* limiter.hit(
+              `import-pdf:${who.address}`,
+              PDFS_PER_HOUR,
+              3600
+            );
+            const html = yield* previewHtml(payload.resume, payload.theme);
+            const paper = paperFor(payload.paper, countryOf(payload.resume));
+            return yield* pdfs.print(html, paper).pipe(
+              Effect.mapError(
+                () =>
+                  new ImportFailed({
+                    message: 'The PDF couldn’t be made. Try again.',
+                  })
+              )
+            );
           })
         )
         .handle('resume', ({ payload }) =>

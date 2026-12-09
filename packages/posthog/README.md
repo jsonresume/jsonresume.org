@@ -43,6 +43,7 @@ Browser events (`track` from `@repo/posthog/browser`):
 | ----------------------- | ------------------------------------------- | ----------------------- |
 | `start_step`, `start_import_result`, `start_save_clicked` | `/start` | `step`, `kind` (`file`, `text`, or `json`: a resume.json read in the browser, no import), `ok`, `reason`, `shrunk` (a large photo scaled down first), `theme` |
 | `start_file_refused`, `start_file_cancelled` | `/start` | `reason` (`type` or `size`), `ext` (the extension, never the name) |
+| `start_json_downloaded`, `start_pdf_downloaded` | `/start`, no account | `theme`; for the PDF `ok` and `reason` (`TooManyAttempts`, or the error) |
 | `sign_in_failed`        | `/signin`                                   | `reason` (no-account, github, password, or the error) |
 | `sign_up_from_sign_in`  | `/signin`                                   | none: Create an account with the email that had none |
 | `skills_market_shown`, `skills_market_clicked` | `/dashboard/jobs` | `skills` (rows shown), `asked` (skills posts ask for); `position` (row followed to its trend page) |

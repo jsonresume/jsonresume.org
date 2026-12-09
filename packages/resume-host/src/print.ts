@@ -1,19 +1,9 @@
 import { handlePath } from '@repo/profiles';
 import { docxContentType, qrPng, toDocx } from '@repo/resume-formats';
 import type { Entry } from '@repo/resume-formats/read';
-import { paperFor, ResumePdf } from '@repo/resume-pdf';
-import { Config, Effect, Predicate } from 'effect';
+import { countryOf, paperFor, ResumePdf } from '@repo/resume-pdf';
+import { Config, Effect } from 'effect';
 import { headers } from './outcome';
-
-/** Where the person lives, for the paper size: basics.location.countryCode. */
-const countryOf = (resume: unknown): string | undefined => {
-  const basics = Predicate.isObject(resume) ? resume['basics'] : undefined;
-  const location = Predicate.isObject(basics) ? basics['location'] : undefined;
-  const code = Predicate.isObject(location)
-    ? location['countryCode']
-    : undefined;
-  return Predicate.isString(code) ? code : undefined;
-};
 
 /** ?fit=1 (or true): shrink a page that runs slightly over onto one. */
 const fitAsked = (search: URLSearchParams) =>

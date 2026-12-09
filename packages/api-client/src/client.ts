@@ -145,6 +145,8 @@ export const exploreListingAtom = ApiClient.query('myListing', 'get', {
 export const setExploreListingAtom = ApiClient.mutation('myListing', 'set');
 /** Reads a resume from a file or text, without saving (the start page). */
 export const importResumeAtom = ApiClient.mutation('import', 'resume');
+/** Prints an unsaved resume in a theme to PDF (the start page, before an account). */
+export const importPdfAtom = ApiClient.mutation('import', 'pdf');
 
 /** Whether the page is private, and what stays off it: email, phone, street address. */
 export const privacyAtom = ApiClient.query('account', 'privacy', {
