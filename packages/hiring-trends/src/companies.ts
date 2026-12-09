@@ -15,6 +15,6 @@ export const companiesOf = (posts: ReadonlyArray<TrendPost>) => {
     });
   }
   return [...companies.values()]
-    .sort((a, b) => b.posts - a.posts || a.name.localeCompare(b.name))
+    .sort((a, b) => b.posts - a.posts || a.name.localeCompare(b.name, 'en'))
     .slice(0, COMPANIES);
 };

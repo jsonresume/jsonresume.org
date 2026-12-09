@@ -113,7 +113,7 @@ export function computeMarketDrift(parsedJobs) {
   }
 
   const sorted = Object.values(weeks).sort((a, b) =>
-    a.week.localeCompare(b.week)
+    a.week.localeCompare(b.week, 'en')
   );
   if (sorted.length < 2) {
     return { trends: sorted, growing: [], declining: [] };

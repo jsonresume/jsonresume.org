@@ -34,7 +34,7 @@ const topSkills = (
   for (const post of posts)
     for (const key of post.skills) counts.set(key, (counts.get(key) ?? 0) + 1);
   return [...counts]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'en'))
     .slice(0, TOP_SKILLS)
     .map(([key]) => ({ key, name: skillName(key), tracked: tracked(key) }));
 };
@@ -67,7 +67,9 @@ export function industries(
     posts: said.length,
     industries: [...by]
       .filter(([, list]) => list.length >= MIN_INDUSTRY_POSTS)
-      .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
+      .sort(
+        (a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'en')
+      )
       .map(([key, list]) => ({
         key,
         name: sectorLabels[key],

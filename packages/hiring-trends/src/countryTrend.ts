@@ -80,7 +80,7 @@ export function countryTrend(
   const top = (counts: ReadonlyMap<string, number>) =>
     [...counts]
       .filter(([key, n]) => n >= MIN_SKILL && !CATEGORIES.has(key))
-      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'en'))
       .slice(0, SKILLS)
       .map(([key]) => skill(key));
   const remotePosts = [...by.remote, ...by.anywhere];

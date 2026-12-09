@@ -40,7 +40,8 @@ export function mentionsSince(
   const rising = shifts
     .filter((s) => s.to >= MIN_SHARE && s.to > s.from)
     .sort(
-      (a, b) => b.to - b.from - (a.to - a.from) || a.key.localeCompare(b.key)
+      (a, b) =>
+        b.to - b.from - (a.to - a.from) || a.key.localeCompare(b.key, 'en')
     )
     .slice(0, SHIFTS);
   const faded = shifts
@@ -48,7 +49,8 @@ export function mentionsSince(
       (s) => s.peak >= MIN_PEAK && s.peakYear !== last.year && s.to < s.peak
     )
     .sort(
-      (a, b) => b.peak - b.to - (a.peak - a.to) || a.key.localeCompare(b.key)
+      (a, b) =>
+        b.peak - b.to - (a.peak - a.to) || a.key.localeCompare(b.key, 'en')
     )
     .slice(0, SHIFTS);
   return {

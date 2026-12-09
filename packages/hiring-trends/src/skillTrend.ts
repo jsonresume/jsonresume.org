@@ -114,7 +114,7 @@ export function skillTrend(
       .filter((s) => s.key !== key && tracked(s.key))
       .slice(0, 12),
     companies: [...companies.values()]
-      .sort((a, b) => b.posts - a.posts || a.name.localeCompare(b.name))
+      .sort((a, b) => b.posts - a.posts || a.name.localeCompare(b.name, 'en'))
       .slice(0, 20),
     resumes,
     seekerYears: skillSeekerYears(years, key),

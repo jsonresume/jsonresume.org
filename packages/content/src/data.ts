@@ -19,4 +19,4 @@ export const team: Team = decodeContent(Team)(teamJson);
 /** The project's documented history, oldest first. */
 export const history: ReadonlyArray<HistoryEvent> = [
   ...decodeContent(Schema.Array(HistoryEvent))(historyJson),
-].sort((a, b) => a.date.localeCompare(b.date));
+].sort((a, b) => a.date.localeCompare(b.date, 'en'));
