@@ -1,6 +1,7 @@
 import { RegistryProvider, useAtomSet } from '@effect/atom-react';
 import { Button, Callout } from '@jsonresume/ui';
 import type { Job } from '@repo/api';
+import type { PathwaysAsk } from '@repo/api/pathways';
 import {
   createVariantAtom,
   errorTag,
@@ -51,9 +52,11 @@ function Make({ job, ask }: Props) {
             or{' '}
             <a
               data-action="tailor-version"
-              href={ask(
-                `Tailor my resume variant "${made.slug}" for job ${job.id}: reorder and reword my highlights and skills to fit it, keeping everything true.`
-              )}
+              href={ask({
+                do: 'tailor-variant',
+                job: String(job.id),
+                variant: made.slug,
+              })}
             >
               tailor it with Pathways
             </a>
@@ -81,7 +84,7 @@ function Make({ job, ask }: Props) {
 
 interface Props {
   job: Job;
-  ask?: ((question: string) => string) | undefined;
+  ask?: ((ask: PathwaysAsk) => string) | undefined;
 }
 
 /** Signed in: a copy of your resume for this job, to tailor (a variant). */

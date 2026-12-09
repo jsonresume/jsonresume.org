@@ -105,7 +105,9 @@ describe('pages', () => {
     await renderWithRouter(<AiPage />, '/ai');
     oneH1();
     const link = screen.getByRole('link', { name: /Cover letter/ });
-    expect(link.getAttribute('href')).toMatch(/^\/dashboard\/pathways\?ask=/);
+    expect(link.getAttribute('href')).toBe(
+      '/dashboard/pathways?do=cover-letter-latest'
+    );
   });
 
   it('registry: what moved, what hasn’t, and how to ask', async () => {

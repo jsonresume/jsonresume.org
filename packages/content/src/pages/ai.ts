@@ -30,7 +30,7 @@ export const aiTools: AiTool[] = [
     name: 'Cover letter',
     description:
       'A cover letter for any job, from your resume and the post: ask Pathways, or use “Write a cover letter” on a job’s page.',
-    href: '/dashboard/pathways?ask=Write%20a%20cover%20letter%20for%20the%20job%20I%20marked%20interested%20most%20recently.',
+    href: '/dashboard/pathways?do=cover-letter-latest',
   },
   {
     name: 'Resume suggestions',
@@ -42,7 +42,7 @@ export const aiTools: AiTool[] = [
     name: 'Interview practice',
     description:
       'A mock interview for a job or your next role, one question at a time, with feedback, in Pathways.',
-    href: '/dashboard/pathways?ask=Give%20me%20a%20mock%20interview%20for%20my%20next%20role%2C%20one%20question%20at%20a%20time.',
+    href: '/dashboard/pathways?do=interview-next',
   },
 ];
 
