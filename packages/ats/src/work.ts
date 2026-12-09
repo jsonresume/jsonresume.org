@@ -10,6 +10,20 @@ import { check, issue, need, type Entry } from './scoring';
 
 /** The dates tracking systems parse: 2021, 2021-05 or 2021-05-01. */
 const ISO = /^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$/;
+/** A timestamp ("2006-03-01T00:00:00.000Z"): pages and PDFs print its day. */
+const STAMP = /^(\d{4}-\d{2}-\d{2})T[\d:.]+(Z|[+-]\d{2}:?\d{2})?$/;
+/** An end still going, which themes print as Present. */
+const ONGOING =
+  /^(present|current|currently|now|ongoing|today|presente|actual|actualmente|atual|heute|aujourd'hui|en cours|obecnie|heden)$/i;
+/**
+ * Readable as written: 62 timestamps and 34 "Present" ends in hosted
+ * resumes were told they weren't (2026-12-09), though every page and PDF
+ * prints them as dates.
+ */
+const readable = (key: string, value: string) =>
+  ISO.test(value) ||
+  ISO.test(STAMP.exec(value)?.[1] ?? '-') ||
+  (key === 'endDate' && ONGOING.test(value.trim()));
 /** Whether one date is earlier, at the precision both have: 2015 is not before 2015-09. */
 const before = (a: string, b: string) => {
   const n = Math.min(a.length, b.length);
@@ -147,7 +161,7 @@ export const dates = (
   ].flatMap(([e, at]) =>
     ['startDate', 'endDate'].flatMap((k) => {
       const v = text(e[k]);
-      return v && !ISO.test(v)
+      return v && !readable(k, v)
         ? [
             issue(
               'warning',
