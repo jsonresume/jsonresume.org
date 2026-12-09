@@ -105,3 +105,31 @@ describe('a resume written without the schema names', () => {
     ]);
   });
 });
+
+describe('a resume wrapped by an export', () => {
+  it('is read from inside { data }, and a schema resume is left as it is', () => {
+    const wrapped = {
+      export_type: 'resume',
+      schema_version: '2',
+      warnings: [{ field: 'x', message: 'y' }],
+      data: {
+        contact: { full_name: 'Grace Hopper', phone: '555-0100' },
+        summary: 'Compilers.',
+        experience: [{ company: 'Navy', role: 'Officer' }],
+      },
+    };
+    expect(asJsonResume(wrapped)).toMatchObject({
+      basics: {
+        name: 'Grace Hopper',
+        phone: '555-0100',
+        summary: 'Compilers.',
+      },
+      work: [{ company: 'Navy', position: 'Officer' }],
+    });
+    const schema = {
+      basics: { name: 'Ada' },
+      data: { basics: { name: 'Not this' } },
+    };
+    expect(asJsonResume(schema)).toBe(schema);
+  });
+});

@@ -89,10 +89,44 @@ export const fromReactiveResume = (doc: Entry): Entry => {
   return out;
 };
 
+/** Top-level names a resume has, in the schema or as people write it. */
+const RESUME_KEYS = [
+  'basics',
+  'work',
+  'education',
+  'skills',
+  'experience',
+  'summary',
+  'projects',
+  'personal_information',
+  'contact',
+];
+
+/**
+ * A resume an export wraps ({ data: { … }, export_type, warnings }), as
+ * the resume inside: 3,036 words showed as 6 on one page (2026-12-09).
+ */
+const unwrapped = (doc: unknown): unknown => {
+  if (!Predicate.isObject(doc) || Array.isArray(doc)) return doc;
+  const outer = doc as Entry;
+  if (RESUME_KEYS.some((k) => k in outer)) return doc;
+  const inner = ['data', 'resume']
+    .map((k) => outer[k])
+    .find(
+      (v): v is Entry =>
+        Predicate.isObject(v) &&
+        !Array.isArray(v) &&
+        RESUME_KEYS.some((k) => k in v)
+    );
+  return inner ?? doc;
+};
+
 /** The resume as JSON Resume, whatever it was written as. */
-export const asJsonResume = (doc: unknown): unknown =>
-  isReactiveResume(doc)
+export const asJsonResume = (written: unknown): unknown => {
+  const doc = unwrapped(written);
+  return isReactiveResume(doc)
     ? fromReactiveResume(doc)
     : Predicate.isObject(doc) && !Array.isArray(doc)
     ? withSchemaNames(doc as Entry)
     : doc;
+};
