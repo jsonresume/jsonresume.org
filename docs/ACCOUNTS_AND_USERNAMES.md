@@ -81,8 +81,11 @@ lowercase).
 - Ghosts and GitHub accounts: the gist, fetched live with a short cache. A
   deleted or secret gist, or a deleted GitHub user, means 404 from the next
   visit after GitHub says so: the ghost and its name protection go away, and
-  an account forgets its copy (the account stays; a new gist brings the page
-  back).
+  an account forgets its copy and its saves stay on jsonresume.org from then
+  on (changed 2026-12-09: 7 accounts in 60 days deleted the public gist the
+  editor made, then found the editor empty and the next save made the gist
+  again). The account stays, the editor opens on the last version saved, and
+  the page comes back when they save; Settings can point it at a gist again.
 - The gist stays the source of truth (changed 2026-10-24): saving in the
   editor writes to the person's resume.json gist (creating one if they have
   none) with their GitHub token, which GitHub grants with the `gist` scope at

@@ -3,6 +3,7 @@ import {
   InvalidLink,
   UsernameUnavailable,
 } from '@repo/api';
+import { ResumeVersions } from '@repo/resume-versions';
 import { Duration, Effect } from 'effect';
 import { accountsCore, normalEmail, normalName, unreachable } from './core';
 import { hashPassword, hashToken, newToken } from './crypto';
@@ -18,6 +19,7 @@ export const accountManagement = Effect.gen(function* () {
   const { store, usernames, mailer, siteUrl, later, startSession } =
     yield* accountsCore;
   const gist = yield* gistSync;
+  const versions = yield* ResumeVersions;
 
   /** Always succeeds, so it doesn't tell who has an account. */
   const requestPasswordReset = Effect.fn('Accounts.requestPasswordReset')(
@@ -105,8 +107,15 @@ export const accountManagement = Effect.gen(function* () {
     const primary =
       found.source === 'gist' ? fresh ?? found.mirror : found.stored;
     const here = yield* gist.startsHere({ ...found, userId });
+    // No copy left (its gist went): the last version saved, not an empty
+    // editor. Only its owner sees it; the page stays down until a save.
+    const kept = primary ?? found.stored ?? found.mirror;
+    const last =
+      kept === null || kept === undefined
+        ? (yield* versions.latest(userId))?.resume
+        : undefined;
     return {
-      resume: primary ?? found.stored ?? found.mirror ?? null,
+      resume: kept ?? last ?? null,
       // Where the next save goes, which the editor names on its button.
       source: here ? ('stored' as const) : found.source,
     };

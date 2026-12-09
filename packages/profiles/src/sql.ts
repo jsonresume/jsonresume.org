@@ -134,7 +134,7 @@ export const PgProfileStore = Layer.effect(
       dropMirror: (username) =>
         sql`
           UPDATE app.profiles SET gist_id = NULL, resume = NULL, fetched_at = NULL,
-            gist_updated_at = NULL
+            gist_updated_at = NULL, source = 'stored'
           WHERE username = ${username} AND kind = 'account'
         `.pipe(Effect.asVoid, Effect.orDie),
     });

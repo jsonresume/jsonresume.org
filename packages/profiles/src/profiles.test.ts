@@ -287,7 +287,32 @@ describe('Profiles.resume', () => {
         reason: 'unpublished',
       });
       const kept = yield* (yield* ProfileStore).find('mine');
-      expect(kept).toMatchObject({ kind: 'account', mirror: undefined });
+      // Saves stay here from now on: no new public gist on the next save.
+      expect(kept).toMatchObject({
+        kind: 'account',
+        mirror: undefined,
+        source: 'stored',
+      });
+    }).pipe(run(layer));
+  });
+
+  it('takes an account’s page down when its owner deletes the gist, and keeps saves here', () => {
+    const { github, layer } = setup(undefined, [account()]);
+    const mine = 'mine' as Username;
+    return Effect.gen(function* () {
+      const profiles = yield* Profiles;
+      yield* profiles.resume(mine);
+      github.state.users.set('foo', { id: 7, gists: [] });
+      yield* TestClock.adjust(Duration.minutes(5));
+      yield* profiles.resume(mine);
+      yield* settle;
+      expect(yield* Effect.flip(profiles.resume(mine))).toMatchObject({
+        reason: 'unpublished',
+      });
+      expect(yield* (yield* ProfileStore).find('mine')).toMatchObject({
+        mirror: undefined,
+        source: 'stored',
+      });
     }).pipe(run(layer));
   });
 

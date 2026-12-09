@@ -1,4 +1,4 @@
-import { Profiles, type Username } from '@repo/profiles';
+import { Profiles, ProfileStore, type Username } from '@repo/profiles';
 import { userActor } from '@repo/resume-versions';
 import { Effect } from 'effect';
 import { describe, expect, it } from 'vitest';
@@ -184,6 +184,46 @@ describe('saving to the gist', () => {
         expect((yield* accounts.currentResume(id)).resume).toEqual({
           basics: { name: 'Ada' },
         });
+      })
+    );
+  });
+
+  it('keeps the resume, and saves here, when its owner deletes the gist', async () => {
+    const { run, gists } = accountsStack();
+    gists.owners.set('tok', 6);
+    await run(
+      Effect.gen(function* () {
+        const accounts = yield* Accounts;
+        const result = yield* accounts.githubSignIn({
+          id: 6,
+          login: 'plain',
+          avatarUrl: null,
+          email: null,
+          grant: grant('tok'),
+        });
+        if (result._tag !== 'SignedIn') throw new Error('expected sign-in');
+        const id = result.user.id;
+        const ada = { basics: { name: 'Ada' } };
+        yield* accounts.saveResume(id, ada, userActor);
+        expect(gists.gists.size).toBe(1);
+
+        // GitHub says the gist is gone: what the page does then.
+        gists.gists.clear();
+        yield* (yield* ProfileStore).dropMirror(result.user.username);
+        expect((yield* accounts.account(id))?.source).toBe('stored');
+        // The editor opens on the last version, not an empty resume.
+        expect(yield* accounts.currentResume(id)).toEqual({
+          resume: ada,
+          source: 'stored',
+        });
+        // And the next save stays here: no new public gist.
+        yield* accounts.saveResume(
+          id,
+          { basics: { name: 'Ada L.' } },
+          userActor
+        );
+        expect(gists.gists.size).toBe(0);
+        expect((yield* accounts.account(id))?.hasStoredResume).toBe(true);
       })
     );
   });

@@ -60,7 +60,12 @@ export class ProfileStore extends Context.Service<
     removeGhost(username: string): Effect.Effect<void>;
     /** Keep the latest gist copy on an account. */
     saveMirror(username: string, mirror: GistMirror): Effect.Effect<void>;
-    /** Forget an account's gist copy: GitHub says the gist is gone or secret. */
+    /**
+     * Forget an account's gist copy: GitHub says the gist is gone or secret.
+     * Its owner took it down, so the page stays down, and saves stay here
+     * from now on: the editor wrote a new public gist on the next save, and
+     * people who deleted theirs found the editor empty.
+     */
     dropMirror(username: string): Effect.Effect<void>;
     /** A variant of an account's resume (/@name/slug), or undefined. */
     variant(userId: string, slug: string): Effect.Effect<unknown>;
@@ -98,6 +103,10 @@ export const memoryStore = (
     Effect.sync(() => {
       const current = profiles.get(username);
       if (current?.kind === 'account')
-        profiles.set(username, { ...current, mirror: undefined });
+        profiles.set(username, {
+          ...current,
+          mirror: undefined,
+          source: 'stored',
+        });
     }),
 });
