@@ -40,6 +40,7 @@ export const JobRoute = createLazyRoute('/_site/jobs/$id')({
         job={data.job}
         boardHref={paths.jobs}
         ask={paths.pathways}
+        startThenAsk={paths.startThenAsk}
         skillHref={skillHref(data.skillTrends)}
       />
     );

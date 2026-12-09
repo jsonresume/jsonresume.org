@@ -2,6 +2,7 @@ import { RegistryProvider, useAtomSet, useAtomValue } from '@effect/atom-react';
 import { THEME_METADATA } from '@jsonresume/theme-metadata';
 import { useEffect, useRef } from 'react';
 import { Container, Heading, Text } from '@jsonresume/ui';
+import { StartAskNote } from './AskNext';
 import { Choose } from './Choose';
 import { startEvent } from './events';
 import { Guided } from './Guided';
@@ -94,6 +95,7 @@ export function StartPage() {
               Bring the one you have, or answer a few questions. It takes about
               five minutes.
             </Text>
+            <StartAskNote />
           </div>
           <Step />
         </div>

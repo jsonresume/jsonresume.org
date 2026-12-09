@@ -1,4 +1,8 @@
-import { pathwaysHref, type PathwaysAsk } from '@repo/api/pathways';
+import {
+  pathwaysHref,
+  pathwaysQuery,
+  type PathwaysAsk,
+} from '@repo/api/pathways';
 /** Where things live on jsonresume.org and beyond. */
 export const paths = {
   home: '/',
@@ -58,6 +62,8 @@ export const paths = {
   /** Pathways, putting one of its known questions to the copilot on arrival. */
   pathways: (ask?: PathwaysAsk) =>
     ask ? pathwaysHref(ask) : '/dashboard/pathways',
+  /** /start, then on to Pathways' question once the resume is saved. */
+  startThenAsk: (ask: PathwaysAsk) => `/start?${pathwaysQuery(ask)}`,
   explore: '/explore',
   apps: '/apps',
   timeline: (username: string) => `/@${username}/timeline`,

@@ -23,6 +23,9 @@ export interface PathwaysAsk {
   readonly variant?: string;
 }
 
+const isAskKind = (value: string): value is PathwaysAskKind =>
+  (PATHWAYS_ASKS as ReadonlyArray<string>).includes(value);
+
 const JOB = /^\d{1,12}$/;
 const SLUG = /^[a-z0-9][a-z0-9-]{0,62}$/;
 
@@ -66,13 +69,33 @@ export const pathwaysQuestion = (ask: {
   }
 };
 
-/** The link that asks it: /dashboard/pathways?do=…&job=…&variant=… */
-export const pathwaysHref = (ask: PathwaysAsk) =>
-  `/dashboard/pathways?${[
+/** The query that names an ask: do=…&job=…&variant=… */
+export const pathwaysQuery = (ask: PathwaysAsk) =>
+  [
     ['do', ask.do],
     ['job', ask.job],
     ['variant', ask.variant],
   ]
     .filter((pair): pair is [string, string] => pair[1] !== undefined)
     .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
-    .join('&')}`;
+    .join('&');
+
+/** The link that asks it: /dashboard/pathways?do=…&job=…&variant=… */
+export const pathwaysHref = (ask: PathwaysAsk) =>
+  `/dashboard/pathways?${pathwaysQuery(ask)}`;
+
+/** An ask read back from a query, when it is one of ours. */
+export const pathwaysAskFrom = (query: {
+  get: (key: string) => string | null;
+}): PathwaysAsk | undefined => {
+  const kind = query.get('do');
+  const job = query.get('job') ?? undefined;
+  const variant = query.get('variant') ?? undefined;
+  if (!kind || !isAskKind(kind)) return undefined;
+  const ask: PathwaysAsk = {
+    do: kind,
+    ...(job === undefined ? {} : { job }),
+    ...(variant === undefined ? {} : { variant }),
+  };
+  return pathwaysQuestion(ask) === undefined ? undefined : ask;
+};

@@ -328,10 +328,19 @@ describe('JobPage', () => {
     expect(
       track.mock.calls.filter(([event]) => event === 'job_page_action')
     ).toEqual([
-      ['job_page_action', { action: 'apply', closed: true }],
-      ['job_page_action', { action: 'cover-letter', closed: true }],
-      ['job_page_action', { action: 'job-json', closed: true }],
-      ['job_page_action', { action: 'skill-trend', closed: true }],
+      ['job_page_action', { action: 'apply', closed: true, via_start: false }],
+      [
+        'job_page_action',
+        { action: 'cover-letter', closed: true, via_start: false },
+      ],
+      [
+        'job_page_action',
+        { action: 'job-json', closed: true, via_start: false },
+      ],
+      [
+        'job_page_action',
+        { action: 'skill-trend', closed: true, via_start: false },
+      ],
     ]);
   });
 });
