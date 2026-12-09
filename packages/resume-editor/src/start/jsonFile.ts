@@ -1,4 +1,5 @@
 import { Predicate } from 'effect';
+import { asJsonResume } from '@repo/resume-formats/reactive';
 import type { Json } from '../values';
 
 /** The top-level sections of a JSON Resume, to recognise one. */
@@ -45,7 +46,8 @@ export const readResumeJson = async (file: File): Promise<Json | null> => {
     const inner = parsed['resume'];
     const resume =
       Predicate.isObject(inner) && !Array.isArray(inner) ? inner : parsed;
-    return SECTIONS.some((key) => key in resume) ? resume : null;
+    // A Reactive Resume export has basics too: read it as a JSON Resume.
+    return SECTIONS.some((key) => key in resume) ? asJsonResume(resume) : null;
   } catch {
     return null;
   }

@@ -1,5 +1,5 @@
 import { handlePath, parseHandle, resumeFormats } from '@repo/profiles';
-import { formatResume } from '@repo/resume-formats';
+import { asJsonResume, formatResume } from '@repo/resume-formats';
 import {
   DEFAULT_THEME,
   isTheme,
@@ -115,7 +115,7 @@ export const resumeOutcome = Effect.fn('resumeOutcome')(function* (
     return redirect(handlePath(username, asFormat) + url.search, 301);
   if (resolved._tag !== 'Resume') return resolved;
 
-  const doc = decodeDocument(resolved.resume);
+  const doc = decodeDocument(asJsonResume(resolved.resume)); // Reactive Resume too
   if (doc._tag === 'None' || Array.isArray(resolved.resume)) {
     const message = 'expected an object';
     return problem(

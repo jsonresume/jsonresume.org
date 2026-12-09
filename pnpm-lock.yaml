@@ -2161,6 +2161,9 @@ importers:
       '@repo/posthog':
         specifier: workspace:^
         version: link:../posthog
+      '@repo/resume-formats':
+        specifier: workspace:*
+        version: link:../resume-formats
       '@repo/url-state':
         specifier: workspace:*
         version: link:../url-state

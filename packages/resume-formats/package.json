@@ -8,7 +8,8 @@
     ".": "./src/index.ts",
     "./read": "./src/read.ts",
     "./names": "./src/names.ts",
-    "./testing": "./src/testing.ts"
+    "./testing": "./src/testing.ts",
+    "./reactive": "./src/reactive.ts"
   },
   "scripts": {
     "test": "vitest run",
