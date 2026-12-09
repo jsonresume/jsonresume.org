@@ -2,7 +2,8 @@ import { track, trackLeaving } from '@repo/posthog/browser';
 
 /**
  * What /start tracks, to see where people leave it: each step reached,
- * each import's outcome (never its text), a file refused before sending
+ * each import's outcome (never its text), how much of it needed checking
+ * and correcting (counts only), a file refused before sending
  * (by extension, never its name), a picker closed empty, the click to
  * save (or the resume.json or a PDF taken instead), a saved draft picked up again, and a signed-in visitor going to
  * the resume they have instead (1 in 5 who reach /start use the dashboard
@@ -11,6 +12,7 @@ import { track, trackLeaving } from '@repo/posthog/browser';
 export const startEvent = (
   event:
     | 'start_step'
+    | 'start_review_done'
     | 'start_import_result'
     | 'start_save_clicked'
     | 'start_file_refused'
