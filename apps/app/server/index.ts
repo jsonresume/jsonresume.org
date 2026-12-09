@@ -25,6 +25,7 @@ import {
   sessionless,
 } from './agents';
 import { cardPath, createCardHandler } from './cards';
+import { homeTestRoute } from './homeTest';
 import { createTrendsCard, trendsCardRoutes } from './trendsCard';
 import { pruneCaches } from './prune';
 import { createExplorePage, explorePath } from './explorePage';
@@ -157,6 +158,7 @@ const main = Effect.gen(function* () {
       { prefix: '/ingest', fetch: posthogProxy() },
     ],
     dynamic: [
+      homeTestRoute(clientDir),
       { path: resumePath, fetch: resumes.fetch },
       { path: variantPath, fetch: resumes.fetch },
       { path: themeFontPath, fetch: themeFont },

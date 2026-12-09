@@ -1,4 +1,7 @@
 import { Button, CodeBlock, Hero } from '@jsonresume/ui';
+import { facts } from '@repo/content/facts';
+import { track } from '@repo/posthog/browser';
+import { useEffect } from 'react';
 import { paths, themeImageUrl } from '../links';
 import { SiteLink } from '../SiteLink';
 import * as s from './home.css';
@@ -38,12 +41,30 @@ function ResumeDemo() {
   );
 }
 
+/** Which hero a visit sees: B on the test's days (see home.css). */
+const heroShown = () =>
+  document.documentElement.dataset['hero'] === 'b' ? 'b' : 'a';
+
+/** Both heroes' words; the page shows one. */
+const both = (a: string, b: string) => (
+  <>
+    <span className={s.heroA}>{a}</span>
+    <span className={s.heroB}>{b}</span>
+  </>
+);
+
 export function HomeHero() {
+  useEffect(() => {
+    track('home_hero_seen', { variant: heroShown() });
+  }, []);
   return (
     <Hero
-      eyebrow="The open resume standard"
-      title="Your resume, as data."
-      lede="Write your career once, or bring the resume you have, and publish it as a website, a PDF, a Word file or anything else you can build. Open source and free, since 2014."
+      eyebrow={both('The open resume standard', 'Free and open source')}
+      title={both('Your resume, as data.', 'Your resume, ready in minutes.')}
+      lede={both(
+        'Write your career once, or bring the resume you have, and publish it as a website, a PDF, a Word file or anything else you can build. Open source and free, since 2014.',
+        `Upload the resume you have, or answer a few questions, and get your own page in any of ${facts.themeCount} themes, with PDF and Word downloads. Underneath, it is one open JSON file that you own and any tool can use.`
+      )}
       actions={
         <>
           <Button asChild variant="primary" size="lg">
