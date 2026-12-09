@@ -27,6 +27,7 @@
     "@repo/images": "workspace:*",
     "@repo/job-board": "workspace:^",
     "@repo/posthog": "workspace:^",
+    "@repo/resume-formats": "workspace:*",
     "@repo/url-state": "workspace:*",
     "@vanilla-extract/css": "^1.21.3",
     "@vanilla-extract/dynamic": "^2.1.5",

@@ -11,6 +11,7 @@ import {
   Stack,
 } from '@jsonresume/ui';
 import type { Account } from '@repo/api';
+import { asJsonResume } from '@repo/resume-formats/reactive';
 import {
   errorTag,
   keys,
@@ -42,7 +43,8 @@ export function StoredCard({ account }: { account: Account }) {
     if (!file) return;
     let resume: unknown;
     try {
-      resume = JSON.parse(await file.text());
+      // A Reactive Resume export is saved as the JSON Resume it means.
+      resume = asJsonResume(JSON.parse(await file.text()));
     } catch {
       return setMessage({
         tone: 'danger',

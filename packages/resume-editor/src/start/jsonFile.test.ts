@@ -17,6 +17,23 @@ describe('readResumeJson', () => {
     });
   });
 
+  it('reads a Reactive Resume export as a JSON Resume', async () => {
+    const rx = {
+      basics: { name: 'Ada', headline: 'Programmer' },
+      sections: {
+        skills: {
+          visible: true,
+          items: [{ visible: true, name: 'Maths', keywords: [] }],
+        },
+      },
+      metadata: {},
+    };
+    expect(await readResumeJson(file(JSON.stringify(rx)))).toEqual({
+      basics: { name: 'Ada', label: 'Programmer' },
+      skills: [{ name: 'Maths' }],
+    });
+  });
+
   it('leaves other files, broken JSON and non-resumes to the import', async () => {
     expect(
       await readResumeJson(file('{"basics":{}}', 'cv.txt', 'text/plain'))

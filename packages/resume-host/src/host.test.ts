@@ -23,6 +23,24 @@ const resumes: Record<string, unknown> = {
   yank: { basics: { name: 'Yank', location: { countryCode: 'US' } } },
   broken: { basics: { name: 'Broken' } },
   lingua: { basics: { name: 'Lingua' }, meta: { language: 'pt-BR' } },
+  // Reactive Resume's export, as some people's resume.json.
+  rx: {
+    basics: { name: 'Rx Person', url: { href: 'https://rx.example' } },
+    sections: {
+      experience: {
+        visible: true,
+        items: [
+          {
+            visible: true,
+            company: 'Rx Works',
+            position: 'Builder',
+            date: 'Jun 2020 - Present',
+          },
+        ],
+      },
+    },
+    metadata: { template: 'azurill' },
+  },
   list: [1, 2],
 };
 
@@ -182,6 +200,17 @@ describe('resumeOutcome', () => {
     expect(await response(await get('/@foo.yaml')).text()).toContain(
       'name: Foo Bar'
     );
+  });
+
+  it('reads a Reactive Resume export as the JSON Resume it means', async () => {
+    const json = await response(await get('/@rx.json')).json();
+    expect(json).toEqual({
+      basics: { name: 'Rx Person', url: 'https://rx.example' },
+      work: [{ name: 'Rx Works', position: 'Builder', startDate: '2020-06' }],
+    });
+    const page = await response(await get('/@rx')).text();
+    expect(page).toContain('Rx Works');
+    expect(page).not.toContain('[object Object]');
   });
 
   it('serves Markdown, counted', async () => {
