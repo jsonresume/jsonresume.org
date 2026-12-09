@@ -113,7 +113,10 @@ export function createResumeHandler<E>(
       const error = { code: problem.kind, message: describeProblem(problem) };
       return Response.json({ error }, { status, headers });
     }
-    const page = await render(request, { resumeProblem: problem });
+    const page = await render(request, {
+      resumeProblem: problem,
+      resumeOwner: unlisted,
+    });
     page.headers.forEach((value, name) => {
       if (!headers.has(name)) headers.set(name, value);
     });

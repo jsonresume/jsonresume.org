@@ -6,8 +6,24 @@ import { timelineOutcome } from './timeline';
 const profiles = Layer.succeed(
   Profiles,
   Profiles.of({
-    resume: (username: Username) =>
-      username === 'old'
+    resume: (username: Username, options?: { owner?: boolean }) =>
+      username === 'hidden' && options?.owner !== true
+        ? Effect.fail(
+            new ProfileNotFound({
+              username,
+              reason: 'private',
+              file: 'resume.json',
+            })
+          )
+        : username === 'hidden'
+        ? Effect.succeed({
+            _tag: 'Resume',
+            username,
+            resume: { basics: { name: 'Hid' } },
+            source: 'account',
+            stale: false,
+          })
+        : username === 'old'
         ? Effect.succeed({ _tag: 'Moved', username: 'new' })
         : username === 'ada'
         ? Effect.succeed({
@@ -27,9 +43,9 @@ const profiles = Layer.succeed(
   })
 );
 
-const get = (path: string) =>
+const get = (path: string, owner = false) =>
   Effect.runPromise(
-    timelineOutcome(new URL(path, 'https://jsonresume.org')).pipe(
+    timelineOutcome(new URL(path, 'https://jsonresume.org'), { owner }).pipe(
       Effect.provide(profiles)
     )
   );
@@ -65,5 +81,16 @@ describe('timelineOutcome', () => {
     expect(await get('/@ada')).toBeUndefined();
     expect(await get('/@ada.json/timeline')).toBeUndefined();
     expect(await get('/jobs/timeline')).toBeUndefined();
+  });
+
+  it('shows a private resume to its owner only', async () => {
+    expect(await get('/@hidden/timeline')).toMatchObject({
+      _tag: 'Problem',
+      problem: { kind: 'private' },
+    });
+    expect(await get('/@hidden/timeline', true)).toMatchObject({
+      _tag: 'Timeline',
+      resume: { basics: { name: 'Hid' } },
+    });
   });
 });

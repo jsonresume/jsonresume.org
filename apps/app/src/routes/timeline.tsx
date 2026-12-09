@@ -13,7 +13,11 @@ export const timelineRoute = createRoute({
     if (context.timeline)
       return { kind: 'timeline' as const, ...context.timeline };
     if (context.resumeProblem)
-      return { kind: 'problem' as const, problem: context.resumeProblem };
+      return {
+        kind: 'problem' as const,
+        problem: context.resumeProblem,
+        owner: context.resumeOwner === true,
+      };
     throw redirect({ href: location.href, reloadDocument: true });
   },
   head: ({ loaderData }) =>

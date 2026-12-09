@@ -90,6 +90,15 @@ export const problems: Record<
   }),
 };
 
+/**
+ * The owner, signed in, at their own page before it has a resume: told to
+ * sign in, one reloaded it four times before finding the dashboard.
+ */
+export const yours = (username: string): ProblemCopy => ({
+  title: 'Your page is waiting for a resume',
+  body: `Add one and it goes live at jsonresume.org/@${username}: bring the resume you have, or write it in the editor.`,
+});
+
 /** The other formats, linked from the page. */
 export const formats = [
   { label: 'PDF', extension: 'pdf' },

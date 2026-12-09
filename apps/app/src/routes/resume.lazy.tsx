@@ -5,6 +5,7 @@ const resume = getRouteApi('/_site/@{$handle}');
 
 export const Route = createLazyRoute('/_site/@{$handle}')({
   component: function ResumeRoute() {
-    return <ResumeUnavailablePage problem={resume.useLoaderData()} />;
+    const { problem, owner } = resume.useLoaderData();
+    return <ResumeUnavailablePage problem={problem} owner={owner} />;
   },
 });
