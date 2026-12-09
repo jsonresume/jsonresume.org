@@ -1,5 +1,5 @@
 import { Predicate } from 'effect';
-import { periodOf } from './reactiveText';
+import { isoDate, periodOf } from './reactiveText';
 
 /* A resume written without the schema's names: "experience" for work,
    "role" for position, "duration": "Jun 2020 – Present", contact details
@@ -47,8 +47,16 @@ const fillDates = (
   single: 'startDate' | 'endDate',
   ...aliases: string[]
 ) => {
-  fill(e, 'startDate', 'start_date');
-  fill(e, 'endDate', 'end_date', 'completion_date', 'graduation_date');
+  // As the schema writes dates: "08/2020" as written showed Invalid date.
+  for (const [now, ...names] of [
+    ['startDate', 'start_date'],
+    ['endDate', 'end_date', 'completion_date', 'graduation_date'],
+  ] as const) {
+    if (filled(e, now)) continue;
+    const date = names.map((a) => str(e[a])).find(Boolean);
+    const iso = date ? isoDate(date) : undefined;
+    if (iso) e[now] = iso;
+  }
   if (filled(e, 'startDate') || filled(e, 'endDate')) return;
   for (const alias of aliases) {
     const written = str(e[alias]);
