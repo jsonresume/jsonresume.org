@@ -1,16 +1,26 @@
 import { Predicate } from 'effect';
 
 const DATES = ['startDate', 'endDate', 'date', 'releaseDate'];
-/** What people write for an end date that hasn't come: themes say Present for none. */
-const ONGOING = /^(present|current|now|ongoing|today)$/i;
+/**
+ * What people write for an end date that hasn't come: themes say Present
+ * for none. In the languages hosted resumes use ("Presente" showed Invalid
+ * Date in even, professional and sidebar, 2026-12-09).
+ */
+const ONGOING =
+  /^(present|current|currently|now|ongoing|today|till date|to date|till now|presente|actual|actualidad|actualmente|atual|atualmente|attuale|heute|aujourd'hui|en cours|obecnie|heden|nu)$/i;
+/**
+ * A date with a note after it ("2020-05 (expected)", "2026 - Maestrando",
+ * "2019, 2020"): themes that parse it showed Invalid Date; the date stays.
+ */
+const NOTED = /^(\d{4}(?:-\d{2}){0,2})(?:\s*[,(]|\s+[-–—]\s*[^\d\s])/;
 
 /**
  * Dates as themes read them: blank ones and an end written as a word
  * ("Present", 28 people) go, so a theme says Present instead of Invalid
  * Date; a timestamp keeps its day (2006-03-01T00:00:00.000Z).
  */
-/** Two years in one field: "2012-2014", "2009 – 2026". */
-const YEARS = /^(\d{4})\s*[-–—]\s*(\d{4})$/;
+/** Two dates in one field: "2012-2014", "2009 – 2026", "2020-05 - 2021-06". */
+const YEARS = /^(\d{4}(?:-\d{2}){0,2})\s*[-–—]\s*(\d{4}(?:-\d{2}){0,2})$/;
 
 export const withDates = (out: Record<string, unknown>) => {
   // A range written in one end, which themes that format dates fail on
@@ -30,7 +40,15 @@ export const withDates = (out: Record<string, unknown>) => {
     const value = out[key];
     if (!Predicate.isString(value)) continue;
     const date = value.trim();
-    if (!date || (key === 'endDate' && ONGOING.test(date))) delete out[key];
+    const noted = NOTED.exec(date)?.[1];
+    // A word with no number in it ("Recent") is no date: Invalid Date.
+    if (
+      !date ||
+      !/\p{Nd}/u.test(date) ||
+      (key === 'endDate' && ONGOING.test(date))
+    )
+      delete out[key];
+    else if (noted) out[key] = noted;
     else
       out[key] = /^\d{4}-\d{2}-\d{2}T[\d:.]+Z?$/.test(date)
         ? date.slice(0, 10)
