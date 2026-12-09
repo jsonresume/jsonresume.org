@@ -1,9 +1,15 @@
 import { RegistryProvider, useAtom } from '@effect/atom-react';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { SaveBar } from './Actions';
 import { IMPORT_PATH, isUntouchedExample, Start } from './Start';
 import { draftAtom, savedAtom, serialize } from './state';
+
+const tracked = vi.fn();
+vi.mock('@repo/posthog/browser', () => ({
+  track: (...args: unknown[]) => tracked('track', ...args),
+  trackLeaving: (...args: unknown[]) => tracked('leaving', ...args),
+}));
 
 /** The editor's start and save, as ResumeEditor wires them. */
 function Harness() {
@@ -51,4 +57,25 @@ it('offers to import a resume first, read on /start and saved back here', () => 
   const link = screen.getByRole('link', { name: 'Import your resume' });
   expect(link).toHaveAttribute('href', IMPORT_PATH);
   expect(screen.getByRole('button', { name: 'Start blank' })).toBeEnabled();
+});
+
+it('counts which way in is chosen, the import as it leaves', () => {
+  tracked.mockClear();
+  window.history.replaceState(null, '', '/dashboard/editor?welcome=1');
+  render(<Start onStart={() => undefined} />);
+  fireEvent.click(screen.getByRole('link', { name: 'Import your resume' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Start blank' }));
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Start from an example' })
+  );
+  expect(tracked.mock.calls).toEqual([
+    [
+      'leaving',
+      'editor_start_chosen',
+      { choice: 'import', arrival: 'welcome' },
+    ],
+    ['track', 'editor_start_chosen', { choice: 'blank', arrival: 'welcome' }],
+    ['track', 'editor_start_chosen', { choice: 'example', arrival: 'welcome' }],
+  ]);
+  window.history.replaceState(null, '', '/');
 });

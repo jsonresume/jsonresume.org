@@ -2,7 +2,9 @@ import { useAtomValue } from '@effect/atom-react';
 import resume from '@jsonresume/sample-data/complete-resume.json';
 import { Button, Callout, EmptyState, Stack, Text } from '@jsonresume/ui';
 import { accountAtom } from '@repo/api-client';
+import { trackLeaving } from '@repo/posthog/browser';
 import { AsyncResult } from 'effect/reactivity';
+import { editorEvent } from './events';
 import { serialize } from './state';
 
 const EXAMPLE = serialize(resume);
@@ -21,21 +23,46 @@ export const IMPORT_PATH = '/start';
  * a third left without saving (14 days to 2026-11-18).
  */
 export function Start({ onStart }: { onStart: (resume: unknown) => void }) {
+  // Which way in (editor_start_chosen): new accounts with no resume left
+  // the editor after a median 11 seconds, 10 of 61 saving (14 days to
+  // 2026-12-09), and nothing said whether any of the three was tried.
+  const chose = (choice: 'blank' | 'example') => {
+    editorEvent('editor_start_chosen', { choice, arrival: arrival() });
+  };
   return (
     <EmptyState
       title="Start your resume"
       action={
         <Stack direction="row" wrap gap={3} justify="center">
           <Button asChild variant="primary">
-            <a href={IMPORT_PATH}>Import your resume</a>
+            <a
+              href={IMPORT_PATH}
+              onClick={() =>
+                trackLeaving('editor_start_chosen', {
+                  choice: 'import',
+                  arrival: arrival(),
+                })
+              }
+            >
+              Import your resume
+            </a>
           </Button>
           <Button
             variant="secondary"
-            onClick={() => onStart({ basics: { name: '' } })}
+            onClick={() => {
+              chose('blank');
+              onStart({ basics: { name: '' } });
+            }}
           >
             Start blank
           </Button>
-          <Button variant="secondary" onClick={() => onStart(resume)}>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              chose('example');
+              onStart(resume);
+            }}
+          >
             Start from an example
           </Button>
         </Stack>
