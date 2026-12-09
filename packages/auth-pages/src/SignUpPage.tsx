@@ -4,6 +4,7 @@ import { errorTag, keys, signUpAtom, usernameReason } from '@repo/api-client';
 import { track, trackLeaving } from '@repo/posthog/browser';
 import { account } from '@repo/content/pages';
 import { takeCarriedEmail } from './carriedEmail';
+import { startDraftDetails } from './fromStart';
 import {
   useEffect,
   useRef,
@@ -41,6 +42,7 @@ function SignUpForm({ next, signInLink }: SignUpPageProps) {
   // survives it; picked up here once it has.
   const nameInput = useRef<HTMLInputElement>(null);
   const emailInput = useRef<HTMLInputElement>(null);
+  const suggested = useRef<string | undefined>(undefined);
   useEffect(() => {
     const typed = sentUsername(nameInput.current?.value ?? '');
     if (typed) setName(typed);
@@ -48,7 +50,22 @@ function SignUpForm({ next, signInLink }: SignUpPageProps) {
     const carried = takeCarriedEmail();
     if (carried && emailInput.current && !emailInput.current.value)
       emailInput.current.value = carried;
-  }, []);
+    // From Save it: what the resume just made already says.
+    if (!fromStart) return;
+    const found = startDraftDetails();
+    const fill = (input: HTMLInputElement | null, value?: string) => {
+      if (!input || !value || input.value) return false;
+      input.value = value;
+      return true;
+    };
+    const username = fill(nameInput.current, found.username);
+    if (username) {
+      suggested.current = found.username;
+      setName(found.username ?? '');
+    }
+    const email = fill(emailInput.current, found.email);
+    if (username || email) track('sign_up_prefilled', { username, email });
+  }, [fromStart]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string>();
 
@@ -74,6 +91,11 @@ function SignUpForm({ next, signInLink }: SignUpPageProps) {
       trackLeaving('sign_up_completed', {
         method: 'password',
         from_start: fromStart,
+        // Kept the username suggested from their resume, or changed it.
+        suggested_kept:
+          suggested.current === undefined
+            ? null
+            : suggested.current === username,
       });
       return window.location.assign(safeNext(next, NEW_ACCOUNT_HOME));
     }
