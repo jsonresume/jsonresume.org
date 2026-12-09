@@ -133,6 +133,7 @@ const asEntry = (item: unknown): Entry | undefined =>
 
 const CONTACT = [
   'personal_information',
+  'contact',
   'personal_info',
   'contact_information',
   'contact_info',
