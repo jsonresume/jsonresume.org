@@ -1,4 +1,5 @@
 import { Predicate } from 'effect';
+import { withSchemaNames } from './loose';
 import { fromHtml } from './reactiveText';
 import {
   compact,
@@ -90,4 +91,8 @@ export const fromReactiveResume = (doc: Entry): Entry => {
 
 /** The resume as JSON Resume, whatever it was written as. */
 export const asJsonResume = (doc: unknown): unknown =>
-  isReactiveResume(doc) ? fromReactiveResume(doc) : doc;
+  isReactiveResume(doc)
+    ? fromReactiveResume(doc)
+    : Predicate.isObject(doc) && !Array.isArray(doc)
+    ? withSchemaNames(doc as Entry)
+    : doc;
