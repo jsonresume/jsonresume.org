@@ -17,6 +17,7 @@ import { Atom, AsyncResult } from 'effect/reactivity';
 import { useRef } from 'react';
 import { count, rangeDays } from './format';
 import { Notices } from './Notices';
+import { AgentInvite } from './overview/AgentInvite';
 import { Breakdowns } from './overview/Breakdowns';
 import { GetStarted } from './overview/GetStarted';
 import { Kpis } from './overview/Kpis';
@@ -119,6 +120,7 @@ export function OverviewPage() {
     >
       <Stack gap={6}>
         <Notices />
+        <AgentInvite />
         {shown ? (
           <Report
             overview={shown}

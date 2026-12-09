@@ -53,6 +53,7 @@ Browser events (`track` from `@repo/posthog/browser`):
 | `explore_result_opened` | a result on `/explore`                      | `rank`, `page`, `terms`, `skills` |
 | `editor_mode_changed`   | the editor's Form / JSON switch             | `mode`                  |
 | `page_not_found`        | the 404 page                                | `path`, `from` (referring host) |
+| `agent_invite_shown`, `agent_invite_clicked` | `/dashboard`, an account with a resume and no connected app or API key | `action` (`connect` or `dismiss`) |
 
 Emails tag links to our pages with `utm_source=email&utm_medium=email&utm_campaign=<kind>` (`compose`'s `campaign`), so PostHog's page views say which email a visit came from.
 
