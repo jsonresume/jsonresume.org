@@ -1,5 +1,5 @@
 import { media, vars } from '@jsonresume/ui/tokens';
-import { style } from '@vanilla-extract/css';
+import { globalStyle, style } from '@vanilla-extract/css';
 
 const { color, font, space, radius, shadow } = vars;
 const { md, lg } = media;
@@ -150,3 +150,12 @@ export const devLink = style({
   textUnderlineOffset: '0.2em',
   ':hover': { color: color.text.strong },
 });
+
+/*
+ * The hero test (apps/app/server/homeTest.ts): both heroes are on the page,
+ * and <html data-hero="b"> on B's days shows B instead of A.
+ */
+export const heroA = style({});
+export const heroB = style({ display: 'none' });
+globalStyle(`html[data-hero="b"] ${heroA}`, { display: 'none' });
+globalStyle(`html[data-hero="b"] ${heroB}`, { display: 'inline' });
