@@ -21,7 +21,7 @@ export function countryReach(
     if (s.country) counts.set(s.country, (counts.get(s.country) ?? 0) + 1);
   return [...counts]
     .filter(([, n]) => n >= MIN_REACH_SEEKERS)
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'en'))
     .slice(0, COUNTRIES)
     .map(([code, n]) => {
       const reach = { local: 0, remote: 0, anywhere: 0 };

@@ -158,5 +158,5 @@ export const orderPeople = (
     .sort(
       (a, b) =>
         weightOf(b.credits) - weightOf(a.credits) ||
-        a.name.localeCompare(b.name)
+        a.name.localeCompare(b.name, 'en')
     );

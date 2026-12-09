@@ -58,10 +58,11 @@ export default async function handler(req, res) {
       graphData: {
         nodes: graphData.nodes
           .map(withoutVector)
-          .sort((a, b) => a.id.localeCompare(b.id)),
+          .sort((a, b) => a.id.localeCompare(b.id, 'en')),
         links: graphData.links.sort(
           (a, b) =>
-            a.source.localeCompare(b.source) || a.target.localeCompare(b.target)
+            a.source.localeCompare(b.source, 'en') ||
+            a.target.localeCompare(b.target, 'en')
         ),
       },
       jobInfoMap,

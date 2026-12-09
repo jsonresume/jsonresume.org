@@ -53,7 +53,7 @@ export function seekerYears(
     years.set(year, y);
   }
   return [...years]
-    .sort(([a], [b]) => a.localeCompare(b))
+    .sort(([a], [b]) => a.localeCompare(b, 'en'))
     .map(([year, y]) => ({ year, ...y }));
 }
 

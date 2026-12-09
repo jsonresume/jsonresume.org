@@ -129,8 +129,8 @@ export function toTimeline(
     .filter((i): i is TimelineItem => i !== undefined)
     .sort(
       (a, b) =>
-        sortKey(b).localeCompare(sortKey(a)) ||
-        (b.start ?? '').localeCompare(a.start ?? '')
+        sortKey(b).localeCompare(sortKey(a), 'en') ||
+        (b.start ?? '').localeCompare(a.start ?? '', 'en')
     );
   const firstJob = items
     .filter((i) => i.kind === 'work' && i.start)

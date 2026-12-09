@@ -95,7 +95,7 @@ const rank = (
     .map((r) => r.entry);
 
 const newest = (a: Entry, b: Entry) =>
-  (b.listing.updatedAt ?? '').localeCompare(a.listing.updatedAt ?? '');
+  (b.listing.updatedAt ?? '').localeCompare(a.listing.updatedAt ?? '', 'en');
 
 /**
  * One page of people matching every word of the query, best matches first

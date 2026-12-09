@@ -71,7 +71,7 @@ describe('catalog', () => {
     ).toBe(true);
     const alphabetical = sortThemes(themes, 'name').map((t) => t.name);
     expect(alphabetical).toEqual(
-      [...alphabetical].sort((a, b) => a.localeCompare(b))
+      [...alphabetical].sort((a, b) => a.localeCompare(b, 'en'))
     );
     expect(themes[0].slug).toBe('elegant');
     expect(

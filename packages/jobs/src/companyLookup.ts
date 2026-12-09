@@ -115,7 +115,7 @@ export const companyLookup = (
           // The "Who is hiring?" months it posted in, newest first.
           months: [
             ...new Set(own.flatMap((n) => (n.month ? [n.month] : []))),
-          ].sort((a, b) => b.localeCompare(a)),
+          ].sort((a, b) => b.localeCompare(a, 'en')),
           ...(current.length > 0 ? {} : { past: summaries }),
         };
       });

@@ -29,7 +29,7 @@ export const spellingCounter = () => {
       for (const [key, byName] of counts) {
         if (isKnownSkill(key)) continue;
         const [best] = [...byName].sort(
-          (a, b) => b[1] - a[1] || a[0].localeCompare(b[0])
+          (a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'en')
         );
         if (best) names.set(key, skillName(best[0]));
       }

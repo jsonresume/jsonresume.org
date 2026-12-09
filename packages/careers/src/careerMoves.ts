@@ -107,8 +107,8 @@ export const CareerMovesLive = Layer.effect(
           .sort(
             (a, b) =>
               b.people - a.people ||
-              a.row.to_family.localeCompare(b.row.to_family) ||
-              a.row.to_seniority.localeCompare(b.row.to_seniority)
+              a.row.to_family.localeCompare(b.row.to_family, 'en') ||
+              a.row.to_seniority.localeCompare(b.row.to_seniority, 'en')
           )
           .slice(0, TOP)
           .flatMap((m): Move[] =>

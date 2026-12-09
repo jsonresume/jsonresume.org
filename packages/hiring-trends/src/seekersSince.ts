@@ -40,7 +40,8 @@ export function seekersSince(
       .filter((s) => sign * (s.to - s.from) > 0)
       .sort(
         (a, b) =>
-          sign * (b.to - b.from - (a.to - a.from)) || a.key.localeCompare(b.key)
+          sign * (b.to - b.from - (a.to - a.from)) ||
+          a.key.localeCompare(b.key, 'en')
       )
       .slice(0, SHIFTS);
   return {

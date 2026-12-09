@@ -89,5 +89,5 @@ export function skillSupply(
         n >= min && (offered.get(key) ?? 0) >= min && !CATEGORIES.has(key)
     )
     .map(([key, n]) => supplyOf(key, n, offered))
-    .sort((a, b) => b.perJob - a.perJob || a.key.localeCompare(b.key));
+    .sort((a, b) => b.perJob - a.perJob || a.key.localeCompare(b.key, 'en'));
 }

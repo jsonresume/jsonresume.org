@@ -19,7 +19,7 @@ export const themes: ReadonlyArray<ThemeSummary> = decodeThemes(
     .map(([slug, meta]) => ({ slug, ...meta }))
     .sort(
       (a, b) =>
-        b.usage.resumes - a.usage.resumes || a.name.localeCompare(b.name)
+        b.usage.resumes - a.usage.resumes || a.name.localeCompare(b.name, 'en')
     )
 );
 
@@ -94,7 +94,9 @@ export function sortThemes(
   sort = 'usage' as string | null
 ) {
   const order = orders[sort ?? 'usage'] ?? byUsage;
-  return [...list].sort((a, b) => order(a, b) || a.name.localeCompare(b.name));
+  return [...list].sort(
+    (a, b) => order(a, b) || a.name.localeCompare(b.name, 'en')
+  );
 }
 
 export function facetCounts(
@@ -111,7 +113,9 @@ export function facetCounts(
   }
   return [...counts]
     .map(([value, stats]) => ({ value, ...stats }))
-    .sort((a, b) => b.resumes - a.resumes || a.value.localeCompare(b.value));
+    .sort(
+      (a, b) => b.resumes - a.resumes || a.value.localeCompare(b.value, 'en')
+    );
 }
 
 export interface TagCount {
@@ -127,5 +131,5 @@ export function tagCounts(list: ReadonlyArray<ThemeSummary>): TagCount[] {
   }
   return [...counts]
     .map(([tag, count]) => ({ tag, count }))
-    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'en'));
 }

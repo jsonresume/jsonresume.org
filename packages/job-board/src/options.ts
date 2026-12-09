@@ -15,9 +15,9 @@ const names = new Intl.DisplayNames(['en'], { type: 'region' });
 export const countryOptions = CODES.map((code) => ({
   value: code,
   label: names.of(code) ?? code,
-})).sort((a, b) => a.label.localeCompare(b.label));
+})).sort((a, b) => a.label.localeCompare(b.label, 'en'));
 
 /** The industries the "Industry" filter offers, by name. */
 export const industryOptions = Object.entries(sectorLabels)
   .map(([value, label]) => ({ value, label }))
-  .sort((a, b) => a.label.localeCompare(b.label));
+  .sort((a, b) => a.label.localeCompare(b.label, 'en'));

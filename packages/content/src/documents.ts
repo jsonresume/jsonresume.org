@@ -61,7 +61,7 @@ export const loadGuide = (slug: string): Promise<Doc | undefined> =>
 /** Every guide, by title. */
 export const loadGuides = async (): Promise<Doc[]> =>
   (await loadAll(guideSlugs, loadGuide)).sort((a, b) =>
-    a.title.localeCompare(b.title)
+    a.title.localeCompare(b.title, 'en')
   );
 
 /** One blog post, or undefined for an unknown slug. */
@@ -81,7 +81,7 @@ export const loadDocs = (): Promise<Doc[]> => loadAll(docSlugs, loadDoc);
 /** Every post, newest first. */
 export const loadPosts = async (): Promise<BlogPost[]> =>
   (await loadAll(postSlugs, loadPost)).sort((a, b) =>
-    b.date.localeCompare(a.date)
+    b.date.localeCompare(a.date, 'en')
   );
 
 export interface PostLink {
@@ -142,5 +142,6 @@ export const loadExample = async (
 /** Every example, by field then role. */
 export const loadExamples = async (): Promise<ExampleResume[]> =>
   (await loadAll(exampleSlugs, loadExample)).sort(
-    (a, b) => a.field.localeCompare(b.field) || a.role.localeCompare(b.role)
+    (a, b) =>
+      a.field.localeCompare(b.field, 'en') || a.role.localeCompare(b.role, 'en')
   );

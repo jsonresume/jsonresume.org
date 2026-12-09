@@ -17,7 +17,9 @@ describe('themeOptions', () => {
       THEME_METADATA[RECOMMENDED_THEMES[0] ?? '']?.name
     );
     const others = rest?.options.map((o) => o.label) ?? [];
-    expect(others).toEqual([...others].sort((a, b) => a.localeCompare(b)));
+    expect(others).toEqual(
+      [...others].sort((a, b) => a.localeCompare(b, 'en'))
+    );
     const all = themeOptions.flatMap((g) => g.options.map((o) => o.value));
     expect(all.sort()).toEqual([...THEME_NAMES].sort());
   });

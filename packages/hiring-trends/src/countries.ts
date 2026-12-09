@@ -36,7 +36,7 @@ export function countryPages(
       (a, b) =>
         (people.get(b) ?? 0) - (people.get(a) ?? 0) ||
         (local.get(b) ?? 0) - (local.get(a) ?? 0) ||
-        a.localeCompare(b)
+        a.localeCompare(b, 'en')
     );
 }
 

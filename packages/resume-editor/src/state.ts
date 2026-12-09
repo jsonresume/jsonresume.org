@@ -20,7 +20,7 @@ export const themeOptions = [
     options: Object.keys(THEME_METADATA)
       .filter((slug) => !RECOMMENDED_THEMES.includes(slug))
       .map(option)
-      .sort((a, b) => a.label.localeCompare(b.label)),
+      .sort((a, b) => a.label.localeCompare(b.label, 'en')),
   },
 ];
 

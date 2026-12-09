@@ -83,7 +83,7 @@ export function skillsMarket(
       posts: now.length,
     },
     skills: skills.sort(
-      (a, b) => b.posts - a.posts || a.name.localeCompare(b.name)
+      (a, b) => b.posts - a.posts || a.name.localeCompare(b.name, 'en')
     ),
   };
 }

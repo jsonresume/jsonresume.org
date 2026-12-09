@@ -69,7 +69,7 @@ const companiesOf = (posts: ReadonlyArray<TrendPost>) => {
     byKey.set(key, c);
   }
   return [...byKey.values()]
-    .sort((a, b) => b.posts - a.posts || a.name.localeCompare(b.name))
+    .sort((a, b) => b.posts - a.posts || a.name.localeCompare(b.name, 'en'))
     .map((c) => ({
       name: c.name,
       posts: c.posts,
@@ -104,7 +104,7 @@ export function hiringMonth(
   const last = previous ? posts.filter((p) => p.month === previous.month) : [];
   const before = last.length > 0 ? shares(last) : null;
   const skills = [...now]
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'en'))
     .slice(0, MONTH_SKILLS)
     .map(([key, n]) => ({
       key,

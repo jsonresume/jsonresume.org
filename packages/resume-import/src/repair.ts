@@ -73,7 +73,7 @@ const latestFirst = (a: Path, b: Path) => {
     const [x, y] = [a[i], b[i]];
     if (x === y) continue;
     if (typeof x === 'number' && typeof y === 'number') return y - x;
-    return String(y).localeCompare(String(x));
+    return String(y).localeCompare(String(x), 'en');
   }
   return b.length - a.length;
 };

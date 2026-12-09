@@ -15,4 +15,18 @@ module.exports = {
   env: {
     es6: true,
   },
+  rules: {
+    // Sorting in the visitor's language breaks hydration: Slovak sorts "Ch"
+    // after "H", so the browser's list differed from the server's on /jobs
+    // and /themes (React #418, 2026-12-09). Name the locale.
+    'no-restricted-syntax': [
+      'error',
+      {
+        selector:
+          "CallExpression[callee.property.name='localeCompare'][arguments.length<2]",
+        message:
+          "Pass a locale: a.localeCompare(b, 'en'). The visitor's own sorts differently from the server's.",
+      },
+    ],
+  },
 };

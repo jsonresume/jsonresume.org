@@ -48,7 +48,9 @@ export function skillShares(
       before: then && then.length > 0 ? was / then.length : null,
     });
   }
-  return shares.sort((a, b) => b.posts - a.posts || a.key.localeCompare(b.key));
+  return shares.sort(
+    (a, b) => b.posts - a.posts || a.key.localeCompare(b.key, 'en')
+  );
 }
 
 /** Skills whose share grew (or shrank) most, by percentage points. */

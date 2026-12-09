@@ -51,7 +51,7 @@ export function computeTimeline(feedback, days) {
       map[d].notInterested++;
     }
   }
-  return Object.values(map).sort((a, b) => a.date.localeCompare(b.date));
+  return Object.values(map).sort((a, b) => a.date.localeCompare(b.date, 'en'));
 }
 
 export function computeMomentum(feedback) {

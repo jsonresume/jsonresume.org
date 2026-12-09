@@ -56,10 +56,11 @@ export async function POST(request) {
 
     return NextResponse.json({
       graphData: {
-        nodes: graphData.nodes.sort((a, b) => a.id.localeCompare(b.id)),
+        nodes: graphData.nodes.sort((a, b) => a.id.localeCompare(b.id, 'en')),
         links: graphData.links.sort(
           (a, b) =>
-            a.source.localeCompare(b.source) || a.target.localeCompare(b.target)
+            a.source.localeCompare(b.source, 'en') ||
+            a.target.localeCompare(b.target, 'en')
         ),
       },
       jobInfoMap,
