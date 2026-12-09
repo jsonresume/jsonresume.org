@@ -191,20 +191,22 @@ describe('the decided jobs page', () => {
     const { unmount } = show(
       decided({ preferences: { ...none, weeklyEmail: true } })
     );
-    expect(screen.queryByText('New jobs, by email')).toBeNull();
+    expect(screen.queryByText('Want the next ones by email?')).toBeNull();
     unmount();
     const nothing = show(
       decided({ counts: { apply: 0, stretch: 0, skip: 0, ruled_out: 1 } })
     );
-    expect(screen.queryByText('New jobs, by email')).toBeNull();
+    expect(screen.queryByText('Want the next ones by email?')).toBeNull();
     nothing.unmount();
     const offered = show(decided());
-    expect(screen.getByText('New jobs, by email')).toBeInTheDocument();
+    expect(
+      screen.getByText('Want the next ones by email?')
+    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
-    expect(screen.queryByText('New jobs, by email')).toBeNull();
+    expect(screen.queryByText('Want the next ones by email?')).toBeNull();
     offered.unmount();
     show(decided());
-    expect(screen.queryByText('New jobs, by email')).toBeNull();
+    expect(screen.queryByText('Want the next ones by email?')).toBeNull();
   });
 
   it('offers suggestions from marks, and drops one once answered', () => {
@@ -284,5 +286,20 @@ describe('the decided jobs page', () => {
     );
     expect(titles()).toEqual(['Frontend Engineer']);
     expect(screen.getByText('Still deciding')).toBeInTheDocument();
+  });
+});
+
+describe('the weekly email offer', () => {
+  it('comes after the jobs to apply for, and not under ruled out', () => {
+    window.localStorage.clear();
+    const { container } = show(decided());
+    const offer = screen.getByText('Want the next ones by email?');
+    const firstJob = screen.getByRole('heading', { name: 'Frontend Engineer' });
+    expect(
+      firstJob.compareDocumentPosition(offer) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Ruled out\s*1/ }));
+    expect(screen.queryByText('Want the next ones by email?')).toBeNull();
+    expect(container).toBeTruthy();
   });
 });
