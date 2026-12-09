@@ -130,6 +130,18 @@ describe('Review', () => {
     expect(foundSummary(resumeShown())).toBe(
       'Ada · 1 job · 0 schools · 0 skill groups'
     );
+    track.mockClear();
+    fireEvent.change(screen.getByDisplayValue('Analytical Engines'), {
+      target: { value: 'Analytical Engines Ltd' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Looks right' }));
+    expect(track).toHaveBeenCalledWith('start_review_done', {
+      unsure: 2,
+      low: 1,
+      corrected: 1,
+      warnings: 1,
+      next: 'preview',
+    });
   });
 });
 

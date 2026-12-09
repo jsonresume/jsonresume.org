@@ -1,6 +1,8 @@
 import { useAtom, useAtomSet, useAtomValue } from '@effect/atom-react';
 import { Button, Callout, Field, Heading, Input, Text } from '@jsonresume/ui';
 import { Predicate } from 'effect';
+import { useRef } from 'react';
+import { startEvent } from './events';
 import { getAt, setAt, type Json } from '../values';
 import { pathOf, pointerLabel } from './pointer';
 import * as s from './start.css';
@@ -38,6 +40,19 @@ export function Review() {
     .filter(([pointer]) => Predicate.isString(getAt(resume, pathOf(pointer))))
     .sort(([, a], [, b]) => (a === b ? 0 : a === 'low' ? -1 : 1));
   const warnings = result?.warnings ?? [];
+  // How good the import was (start_review_done): the fields it was unsure
+  // of, how many people corrected, what it left out, and where they went.
+  const corrected = useRef(new Set<string>());
+  const done = (next: 'preview' | 'guided' | 'choose') => {
+    startEvent('start_review_done', {
+      unsure: unsure.length,
+      low: unsure.filter(([, level]) => level === 'low').length,
+      corrected: corrected.current.size,
+      warnings: warnings.length,
+      next,
+    });
+    setStep(next);
+  };
 
   return (
     <>
@@ -64,9 +79,10 @@ export function Review() {
                 >
                   <Input
                     value={String(getAt(resume, pathOf(pointer)))}
-                    onChange={(e) =>
-                      setResume(setAt(resume, pathOf(pointer), e.target.value))
-                    }
+                    onChange={(e) => {
+                      corrected.current.add(pointer);
+                      setResume(setAt(resume, pathOf(pointer), e.target.value));
+                    }}
                   />
                 </Field>
               </div>
@@ -84,13 +100,13 @@ export function Review() {
         </Callout>
       )}
       <div className={s.actions}>
-        <Button variant="primary" onClick={() => setStep('preview')}>
+        <Button variant="primary" onClick={() => done('preview')}>
           Looks right
         </Button>
-        <Button variant="secondary" onClick={() => setStep('guided')}>
+        <Button variant="secondary" onClick={() => done('guided')}>
           Fill in the gaps
         </Button>
-        <Button variant="ghost" onClick={() => setStep('choose')}>
+        <Button variant="ghost" onClick={() => done('choose')}>
           Start over
         </Button>
       </div>

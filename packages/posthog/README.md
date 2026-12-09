@@ -42,6 +42,7 @@ Browser events (`track` from `@repo/posthog/browser`):
 | Event                   | Where                                       | Properties              |
 | ----------------------- | ------------------------------------------- | ----------------------- |
 | `start_step`, `start_import_result`, `start_save_clicked` | `/start` | `step`, `kind` (`file`, `text`, or `json`: a resume.json read in the browser, no import), `ok`, `reason`, `shrunk` (a large photo scaled down first), `theme` |
+| `start_review_done`     | `/start`, leaving the check of an import    | `unsure` (fields shown to check), `low` (of them, guesses), `corrected` (fields changed), `warnings` (left out), `next` (`preview`, `guided`, `choose`) |
 | `start_file_refused`, `start_file_cancelled` | `/start` | `reason` (`type` or `size`), `ext` (the extension, never the name) |
 | `start_json_downloaded`, `start_pdf_downloaded` | `/start`, no account | `theme`; for the PDF `ok` and `reason` (`TooManyAttempts`, or the error) |
 | `home_hero_seen`        | `/`                                         | `variant` (`a` or `b`: the hero test to 2027-01-07, apps/app/server/homeTest.ts) |
