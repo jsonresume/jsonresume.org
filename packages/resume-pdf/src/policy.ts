@@ -1,3 +1,4 @@
+import { Predicate } from 'effect';
 import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
 
@@ -18,6 +19,16 @@ export const paperFor = (
   const value = asked?.toLowerCase();
   if (value === 'a4' || value === 'letter') return value;
   return LETTER.has(countryCode?.toUpperCase() ?? '') ? 'letter' : 'a4';
+};
+
+/** Where the resume's owner lives: basics.location.countryCode. */
+export const countryOf = (resume: unknown): string | undefined => {
+  const basics = Predicate.isObject(resume) ? resume['basics'] : undefined;
+  const location = Predicate.isObject(basics) ? basics['location'] : undefined;
+  const code = Predicate.isObject(location)
+    ? location['countryCode']
+    : undefined;
+  return Predicate.isString(code) ? code : undefined;
 };
 
 /** Addresses a page must never reach. */

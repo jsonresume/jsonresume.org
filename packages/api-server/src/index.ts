@@ -41,7 +41,7 @@ const SystemHandlers = (version: string) =>
  * Every /api route: the HttpApi groups with their handlers and the session
  * middleware, plus the GitHub redirects. Needs Accounts, RateLimiter,
  * Analytics, AnalyticsStore, GithubOAuth, ApiKeys, OAuth, JobBoard, JobMatcher,
- * Explore and Importer
+ * Explore, Importer and ResumePdf
  * from the app.
  */
 export const apiRoutes = (version: string) =>

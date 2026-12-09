@@ -1667,6 +1667,9 @@ importers:
       '@repo/resume-import':
         specifier: workspace:*
         version: link:../resume-import
+      '@repo/resume-pdf':
+        specifier: workspace:*
+        version: link:../resume-pdf
       '@repo/resume-report':
         specifier: workspace:*
         version: link:../resume-report

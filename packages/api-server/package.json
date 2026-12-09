@@ -26,6 +26,7 @@
     "@repo/posthog": "workspace:^",
     "@repo/profiles": "workspace:*",
     "@repo/resume-import": "workspace:*",
+    "@repo/resume-pdf": "workspace:*",
     "@repo/resume-report": "workspace:*",
     "@repo/resume-themes": "workspace:*",
     "@repo/resume-versions": "workspace:*",

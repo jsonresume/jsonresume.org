@@ -27,6 +27,7 @@ import {
   fakeReader,
   testImporter,
 } from '@repo/resume-import/testing';
+import { PdfFailed, ResumePdf } from '@repo/resume-pdf';
 import { Proposals, ResumeVersions, Variants } from '@repo/resume-versions';
 import { ConfigProvider, Effect, Layer, ManagedRuntime, Stream } from 'effect';
 import { SqlClient } from 'effect/sql';
@@ -160,7 +161,23 @@ export function testServer() {
       )
     )
   );
+  // "Prints" the page as text, saying on what paper; HTML with "PDF-FAIL" fails.
+  const prints: Array<{ html: string; paper: string }> = [];
+  const pdf = Layer.succeed(
+    ResumePdf,
+    ResumePdf.of({
+      print: (html, paper) =>
+        html.includes('PDF-FAIL')
+          ? Effect.fail(new PdfFailed({ message: 'test' }))
+          : Effect.sync(() => {
+              prints.push({ html, paper });
+              return new TextEncoder().encode(`%PDF ${paper}\n${html}`);
+            }),
+      snapshot: () => Effect.succeed(new Uint8Array()),
+    })
+  );
   const app = apiRoutes('test').pipe(
+    Layer.provide(pdf),
     Layer.provide(careers),
     Layer.provide(trends),
     Layer.provide(webhooks),
@@ -221,6 +238,7 @@ export function testServer() {
     mail,
     events,
     modelCalls: reader.calls,
+    prints,
     github,
     gists: gists.state,
     identities,

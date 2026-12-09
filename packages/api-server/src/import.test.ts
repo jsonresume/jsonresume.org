@@ -137,3 +137,44 @@ describe('POST /api/import', () => {
     expect(server.events.at(-1)?.id).not.toMatch(/^import-/);
   });
 });
+
+describe('POST /api/import/pdf', () => {
+  const resume = (countryCode?: string, name = 'Ada Lovelace') => ({
+    basics: { name, ...(countryCode ? { location: { countryCode } } : {}) },
+  });
+  const pdf = (body: unknown) => server.post('/api/import/pdf', body);
+
+  it('prints the unsaved preview signed out, on the paper where its owner lives', async () => {
+    server = testServer();
+    const a4 = await pdf({ resume: resume(), theme: 'elegant' });
+    expect(a4.status).toBe(200);
+    expect(a4.headers.get('content-type')).toContain('application/pdf');
+    expect(new TextDecoder().decode(await a4.arrayBuffer())).toMatch(
+      /^%PDF a4\n/
+    );
+    expect(server.prints[0]?.html).toContain('Ada Lovelace');
+
+    await pdf({ resume: resume('US'), theme: 'elegant' });
+    await pdf({ resume: resume('US'), theme: 'elegant', paper: 'a4' });
+    expect(server.prints.map((p) => p.paper)).toEqual(['a4', 'letter', 'a4']);
+    // Nothing kept, nobody made.
+    expect(server.events).toEqual([]);
+  });
+
+  it('says so when the print fails, and limits prints per address', async () => {
+    server = testServer();
+    const failed = await pdf({
+      resume: resume('', 'PDF-FAIL'),
+      theme: 'elegant',
+    });
+    expect(failed.status).toBe(502);
+    expect(await failed.json()).toMatchObject({ _tag: 'ImportFailed' });
+
+    for (let i = 1; i < 20; i++)
+      expect((await pdf({ resume: resume(), theme: 'elegant' })).status).toBe(
+        200
+      );
+    const limited = await pdf({ resume: resume(), theme: 'elegant' });
+    expect(limited.status).toBe(429);
+  });
+});

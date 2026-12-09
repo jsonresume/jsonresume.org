@@ -13,11 +13,10 @@ import { useSignedInHint } from '@repo/api-client';
 import { AsyncResult } from 'effect/reactivity';
 import { useEffect, useRef } from 'react';
 import { useWide } from '../backup';
-import { downloadJson } from '../downloadJson';
-import { serialize } from '../state';
 import { writeStartDraft } from './draft';
 import { tidy } from './guided';
 import * as s from './start.css';
+import { TakeIt } from './TakeIt';
 import {
   START_THEMES,
   startImportAtom,
@@ -104,22 +103,10 @@ export function Preview() {
           </Button>
           <Text size="sm" tone="muted">
             Free. Your page lives at jsonresume.org/@you, with PDF and Word
-            downloads.
+            downloads that stay up to date.
           </Text>
           {signedIn ? null : (
-            <Text size="sm" tone="muted">
-              No account?{' '}
-              <Button
-                variant="link"
-                onClick={() => {
-                  startEvent('start_json_downloaded', { theme });
-                  downloadJson(serialize(withTheme(clean, theme)));
-                }}
-              >
-                Download resume.json
-              </Button>{' '}
-              and keep it.
-            </Text>
+            <TakeIt resume={withTheme(clean, theme)} theme={theme} />
           )}
           <Button
             variant="secondary"
