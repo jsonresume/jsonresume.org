@@ -11,6 +11,7 @@ import {
   Text,
 } from '@jsonresume/ui';
 import type { Job } from '@repo/api';
+import type { PathwaysAsk } from '@repo/api/pathways';
 import {
   companyText,
   employmentLabels,
@@ -93,7 +94,8 @@ export function JobPage({
 }: {
   job: Job;
   boardHref: string;
-  ask?: (question: string) => string;
+  /** A link that asks Pathways one of its known questions. */
+  ask?: (ask: PathwaysAsk) => string;
   /** A skill's trend page, when it has one. */
   skillHref?: (skill: string) => string | undefined;
 }) {

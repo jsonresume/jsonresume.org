@@ -1,3 +1,4 @@
+import { pathwaysHref, type PathwaysAsk } from '@repo/api/pathways';
 /** Where things live on jsonresume.org and beyond. */
 export const paths = {
   home: '/',
@@ -54,11 +55,9 @@ export const paths = {
   jobEmailStop: '/jobs/email/stop',
   /** Every email's on/off switch, from the link in any email. */
   emailSettings: '/emails',
-  /** Pathways, putting `ask` to the copilot on arrival. */
-  pathways: (ask?: string) =>
-    ask
-      ? `/dashboard/pathways?ask=${encodeURIComponent(ask)}`
-      : '/dashboard/pathways',
+  /** Pathways, putting one of its known questions to the copilot on arrival. */
+  pathways: (ask?: PathwaysAsk) =>
+    ask ? pathwaysHref(ask) : '/dashboard/pathways',
   explore: '/explore',
   apps: '/apps',
   timeline: (username: string) => `/@${username}/timeline`,

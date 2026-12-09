@@ -6,6 +6,7 @@ import {
   TabsTrigger,
 } from '@jsonresume/ui';
 import { useAtom } from '@effect/atom-react';
+import { pathwaysQuestion } from '@repo/api/pathways';
 import { optionParam, useAtomsInUrl } from '@repo/url-state';
 import { Atom } from 'effect/reactivity';
 import { useEffect } from 'react';
@@ -23,13 +24,20 @@ const tabs: ReadonlyArray<string> = ['copilot', 'tree', 'directions', 'swipe'];
 /** ?tab=tree|directions|swipe opens on that tab; the copilot is the default. */
 const tabParamAtom = Atom.make<string | null>(null);
 /**
- * ?ask= puts a question to the copilot on arrival (a job page's "Write a
- * cover letter"), then leaves the URL so a reload doesn't ask again.
+ * ?do= (with ?job= or ?variant=) puts one of Pathways' known questions to
+ * the copilot on arrival (a job page's "Write a cover letter"), then
+ * leaves the URL so a reload doesn't ask again. Only those: a question in
+ * a link is sent as the person's own, and the copilot can change their
+ * resume and account, so free text there (the old ?ask=) is never sent.
  */
-const askParamAtom = Atom.make<string | null>(null);
+const doParamAtom = Atom.make<string | null>(null);
+const jobParamAtom = Atom.make<string | null>(null);
+const variantParamAtom = Atom.make<string | null>(null);
 const bindings = [
   optionParam('tab', tabParamAtom),
-  optionParam('ask', askParamAtom),
+  optionParam('do', doParamAtom),
+  optionParam('job', jobParamAtom),
+  optionParam('variant', variantParamAtom),
 ];
 
 /**
@@ -43,7 +51,9 @@ export function PathwaysPage() {
   const copilot = useCopilot(user.username);
   useAtomsInUrl(bindings);
   const [tabParam, setTabParam] = useAtom(tabParamAtom);
-  const [asked, setAsked] = useAtom(askParamAtom);
+  const [action, setAction] = useAtom(doParamAtom);
+  const [job, setJob] = useAtom(jobParamAtom);
+  const [variant, setVariant] = useAtom(variantParamAtom);
   const tab: Tab = tabs.includes(tabParam ?? '')
     ? (tabParam as Tab)
     : 'copilot';
@@ -53,12 +63,15 @@ export function PathwaysPage() {
     copilot.send(question, from);
   };
   useEffect(() => {
-    if (!asked || copilot.busy) return;
-    setAsked(null);
-    ask(asked, 'link');
+    if (!action || copilot.busy) return;
+    const question = pathwaysQuestion({ do: action, job, variant });
+    setAction(null);
+    setJob(null);
+    setVariant(null);
+    if (question) ask(question, 'link');
     // Once per question in the URL.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [asked]);
+  }, [action]);
 
   return (
     <AppPage

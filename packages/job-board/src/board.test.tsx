@@ -282,7 +282,7 @@ describe('JobPage', () => {
       <JobPage
         job={full}
         boardHref="/jobs"
-        ask={(q) => `/ask?q=${encodeURIComponent(q)}`}
+        ask={(a) => `/ask?do=${a.do}&job=${a.job ?? ''}`}
         skillHref={(skill) => (skill === 'Go' ? '/jobs/trends/go' : undefined)}
       />
     );
@@ -294,10 +294,7 @@ describe('JobPage', () => {
     expect(screen.queryByRole('link', { name: 'React' })).toBeNull();
     expect(
       screen.getByRole('link', { name: 'Write a cover letter' })
-    ).toHaveAttribute(
-      'href',
-      expect.stringContaining(encodeURIComponent(`(job ${full.id})`))
-    );
+    ).toHaveAttribute('href', `/ask?do=cover-letter&job=${full.id}`);
     expect(screen.getByRole('link', { name: 'Apply' })).toHaveAttribute(
       'href',
       'mailto:jobs@acme.com'
