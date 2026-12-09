@@ -2,7 +2,13 @@ import sample from '@jsonresume/sample-data/complete-resume.json';
 import { renderTheme } from '@repo/resume-themes';
 import { Effect, Layer, ManagedRuntime } from 'effect';
 import { afterAll, describe, expect, it } from 'vitest';
-import { fitOnePage, MIN_SCALE, pageCount } from './fit';
+import {
+  fitOnePage,
+  MIN_SCALE,
+  pageCount,
+  TRIM_SCALES,
+  trimLastPage,
+} from './fit';
 import { ResumePdf } from './pdf';
 import { chromiumInstalled, readPdf } from './testing';
 
@@ -35,6 +41,33 @@ describe('pageCount', () => {
       1
     );
     expect(pageCount(new Uint8Array())).toBe(0);
+  });
+});
+
+describe('trimLastPage', () => {
+  it('takes back a short last page at the largest scale that does', async () => {
+    // 2.03 pages: 97% makes it 1.97, two pages instead of three.
+    const { scales, print } = printer(2.03);
+    const pdf = await Effect.runPromise(trimLastPage(print));
+    expect(pageCount(pdf)).toBe(2);
+    expect(scaleOf(pdf)).toBe(TRIM_SCALES[0]);
+    expect(scales).toEqual([1, 0.97]);
+  });
+
+  it('goes to 94% when 97% is not enough', async () => {
+    const { print } = printer(2.1);
+    const pdf = await Effect.runPromise(trimLastPage(print));
+    expect([pageCount(pdf), scaleOf(pdf)]).toEqual([2, 0.94]);
+  });
+
+  it('prints at full size when shrinking saves no page, or there is one', async () => {
+    for (const height of [0.9, 2.5]) {
+      const { print } = printer(height);
+      expect(scaleOf(await Effect.runPromise(trimLastPage(print)))).toBe(1);
+    }
+    const { scales, print } = printer(0.9);
+    await Effect.runPromise(trimLastPage(print));
+    expect(scales).toEqual([1]);
   });
 });
 
