@@ -74,6 +74,24 @@ describe('checkAts', () => {
     expect(messages.join(' ')).not.toContain('no company');
   });
 
+  it('reads a timestamp, and Present as an end, as dates', () => {
+    const report = checkAts({
+      work: [
+        {
+          name: 'A',
+          startDate: '2006-03-01T00:00:00.000Z',
+          endDate: 'Present',
+        },
+        { name: 'B', startDate: '2001-02', endDate: '2005-07-31T00:00:00Z' },
+        { name: 'C', startDate: 'Present', endDate: '03/04/2005' },
+      ],
+    });
+    const odd = issuesOf(report)
+      .filter((i) => i.message.includes('is not a date'))
+      .map((i) => i.field);
+    expect(odd).toEqual(['work[2].startDate', 'work[2].endDate']);
+  });
+
   it('compares dates at the precision both have', () => {
     const report = checkAts({
       work: [{ name: 'A', startDate: '2015-09', endDate: '2015' }],
