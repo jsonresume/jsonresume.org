@@ -235,6 +235,11 @@ describe('campaign tags', () => {
       'https://jsonresume.org/api/auth/verify?token=t\n'
     );
     expect(mail.text).toContain('https://github.com/jsonresume\n');
+    // Feedback, with the tags before the fragment that opens the card.
+    const feedback =
+      'https://jsonresume.org/?utm_source=email&amp;utm_medium=email&amp;utm_campaign=welcome#feedback';
+    expect(mail.text).toContain(feedback.replaceAll('&amp;', '&'));
+    expect(mail.html).toContain(`href="${feedback}"`);
   });
 
   it('says a saved resume goes with an unconfirmed account', () => {
