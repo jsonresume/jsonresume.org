@@ -57,7 +57,16 @@ export const trimLastPage = <E>(
     if (pages < 2) return full;
     for (const scale of TRIM_SCALES) {
       const pdf = yield* print(scale);
-      if (pageCount(pdf) < pages) return pdf;
+      const trimmed = pageCount(pdf);
+      if (trimmed < pages) {
+        // Counted from the log: how often a page is saved, at which scale.
+        yield* Effect.logInfo('PDF: short last page taken back', {
+          pages,
+          trimmed,
+          scale,
+        });
+        return pdf;
+      }
     }
     return full;
   });
