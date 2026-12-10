@@ -2,6 +2,7 @@ import type { ResumeListing } from '@repo/api';
 import { placeText } from '@repo/jobs/place';
 import { skillKey } from '@repo/jobs/skills';
 import { withCurrentNames } from '@repo/resume-formats/names';
+import { asJsonResume } from '@repo/resume-formats/reactive';
 import {
   employer,
   entries,
@@ -91,7 +92,9 @@ const SECTIONS = [
 
 /** A row as Explore lists it, or undefined when there is nothing to show. */
 export const toEntry = (row: Row): Entry | undefined => {
-  const found = entries([row.resume])[0];
+  // Written in another shape (Reactive Resume, "experience", { data }): read
+  // as the page shows it. 16 such resumes weren't listed (2026-12-10).
+  const found = entries([asJsonResume(row.resume)])[0];
   if (!found) return undefined;
   // Older field names (basics.headline, work.company) read as today's.
   const resume = withCurrentNames(found);
