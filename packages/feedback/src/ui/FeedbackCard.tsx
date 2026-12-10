@@ -125,7 +125,7 @@ function Card({ question, invited, path, onDone }: Props) {
                 <span className={s.emoji} aria-hidden="true">
                   {f.emoji}
                 </span>
-                {f.label}
+                <span className={s.label}>{f.label}</span>
               </button>
             ))}
           </div>
