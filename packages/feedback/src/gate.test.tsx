@@ -1,6 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { FeedbackGate } from './Gate';
+import { FeedbackGate, newTab } from './Gate';
 import { openFeedback } from './open';
 import { DWELL_MS, PAGES_FIRST } from './remember';
 
@@ -28,6 +28,7 @@ const wait = async (ms: number) => {
 
 beforeEach(() => {
   window.localStorage.clear();
+  newTab();
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
   vi.setSystemTime(new Date('2026-12-20T12:00:00Z'));
 });
@@ -77,5 +78,20 @@ describe('FeedbackGate', () => {
     await wait(0);
     expect(screen.getByText(/card for 2026-12-jobs-fit/)).toBeInTheDocument();
     window.history.replaceState(null, '', '/');
+  });
+
+  it('stays away once a task put it away, though the browser forgets', async () => {
+    ready();
+    const { rerender } = render(<FeedbackGate path="/dashboard/resume" />);
+    await wait(DWELL_MS);
+    expect(screen.getByText(/card for/)).toBeInTheDocument();
+    rerender(<FeedbackGate path="/dashboard/editor" />);
+    expect(screen.queryByText(/card for/)).toBeNull();
+    // Storage cleared or off: the tab still remembers it asked.
+    window.localStorage.clear();
+    ready();
+    rerender(<FeedbackGate path="/dashboard/resume" />);
+    await wait(DWELL_MS * 2);
+    expect(screen.queryByText(/card for/)).toBeNull();
   });
 });

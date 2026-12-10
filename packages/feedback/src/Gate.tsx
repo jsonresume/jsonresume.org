@@ -8,6 +8,17 @@ const FeedbackCard = lazy(() => import('./ui/FeedbackCard'));
 const automated = () =>
   typeof navigator !== 'undefined' && navigator.webdriver === true;
 
+/**
+ * Asked once in this tab, whatever storage says: with storage off, it would
+ * otherwise ask on every page.
+ */
+let askedInTab = false;
+
+/** For tests: a fresh tab. */
+export const newTab = () => {
+  askedInTab = false;
+};
+
 interface Showing {
   question: FeedbackQuestion;
   /** Opened from a Feedback link or #feedback, not asked by us. */
@@ -47,22 +58,28 @@ export function FeedbackGate({ path }: { path: string }) {
     };
   }, []);
 
+  // Moving into a task (the editor, signing in) puts an asked card away for
+  // good: it came back after each visit to the editor, counted as shown
+  // again (one browser, six times on 12-10). One asked for stays.
   useEffect(() => {
-    if (showing || automated()) return;
+    if (showing && !showing.invited && quietOn(path)) setShowing(undefined);
+  }, [path, showing]);
+
+  useEffect(() => {
+    if (showing || askedInTab || automated()) return;
     const asked = questionOn(new Date(), path);
     if (!due(recall(), asked, path, Date.now())) return;
     const timer = window.setTimeout(() => {
       const now = Date.now();
       if (document.visibilityState !== 'visible') return;
-      if (!due(recall(), asked, path, now)) return;
+      if (askedInTab || !due(recall(), asked, path, now)) return;
+      askedInTab = true;
       remember((r) => ({ ...r, shownAt: now }));
       setShowing({ question: asked, invited: false });
     }, DWELL_MS);
     return () => window.clearTimeout(timer);
   }, [path, showing]);
 
-  // Moving into a task (the editor, signing in) puts an asked card away;
-  // one asked for stays.
   if (!showing || (!showing.invited && quietOn(path))) return null;
   return (
     <Suspense fallback={null}>
