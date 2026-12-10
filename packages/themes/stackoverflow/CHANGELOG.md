@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.5
+
+### Patch Changes
+
+- 4b15d80: Printing keeps short entries (projects, volunteering, education, awards, publications, certificates) whole, so a project's name and dates no longer end one page with its text on the next.
+
 ## 2.1.4
 
 ### Patch Changes
