@@ -655,6 +655,17 @@ section .location {
   .item-count {
     display: none;
   }
+  /* Short entries stay whole on paper: a project's name and dates no
+     longer end one page with its text on the next. Jobs can be long, so
+     they still split. */
+  .project-item,
+  .volunteer-item,
+  .education-item,
+  .award-item,
+  .publication-item,
+  .certificate-item {
+    break-inside: avoid-page;
+  }
   .company::before,
   .institution::before,
   .organization::before,
