@@ -109,16 +109,36 @@ describe('FeedbackCard', () => {
     expect(onDone).not.toHaveBeenCalled();
   });
 
-  it('closes with ✕ or Escape, and stays quiet for a month after', () => {
+  it('closes with Escape from anywhere, and stays quiet for a month after', () => {
     const { onDone } = show();
-    fireEvent.keyDown(screen.getByRole('region', { name: 'Feedback' }), {
-      key: 'Escape',
-    });
+    fireEvent.keyDown(document.body, { key: 'Escape' });
     expect(onDone).toHaveBeenCalledOnce();
     expect(recall().done).toEqual(['q1']);
     expect(recall().quietUntil).toBeGreaterThan(Date.now());
     expect(calls.answers).toEqual([]);
     expect(actions()).toEqual(['shown', 'closed']);
+  });
+
+  it('closes with ✕', () => {
+    const { onDone } = show();
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onDone).toHaveBeenCalledOnce();
+    expect(actions()).toEqual(['shown', 'closed']);
+  });
+
+  it('leaves Escape to an open menu or dialog, and to typing elsewhere', () => {
+    const { onDone } = show();
+    const menu = document.createElement('div');
+    menu.setAttribute('role', 'menu');
+    document.body.append(menu);
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    menu.remove();
+    const field = document.createElement('input');
+    document.body.append(field);
+    field.focus();
+    fireEvent.keyDown(field, { key: 'Escape' });
+    field.remove();
+    expect(onDone).not.toHaveBeenCalled();
   });
 
   it('skipping the comment closes without the quiet month', async () => {

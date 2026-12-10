@@ -3,11 +3,12 @@ import { Button, Text, Textarea, visuallyHidden } from '@jsonresume/ui';
 import type { FeedbackScore } from '@repo/api';
 import { feedbackAnswerAtom, feedbackCommentAtom } from '@repo/api-client';
 import { Exit } from 'effect';
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cardEvent } from '../events';
 import type { FeedbackQuestion } from '../questions';
 import { finished, remember } from '../remember';
 import * as s from './card.css';
+import { useEscape } from './useEscape';
 
 const FACES: ReadonlyArray<{
   score: FeedbackScore;
@@ -83,12 +84,10 @@ function Card({ question, path, onDone }: Props) {
     setStep({ at: 'thanks' });
   };
 
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'Escape') close();
-  };
+  const card = useEscape(close);
 
   return (
-    <section className={s.card} aria-label="Feedback" onKeyDown={onKeyDown}>
+    <section ref={card} className={s.card} aria-label="Feedback">
       <div className={s.head}>
         <p className={s.question} aria-live="polite">
           {step.at === 'ask'
