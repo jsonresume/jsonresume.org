@@ -138,6 +138,21 @@ describe('search', () => {
     expect(first.people[0]?.username).toBe('p29');
   });
 
+  it('lists a resume written in another shape as its page reads it', () => {
+    const loose = toEntry({
+      username: 'grace',
+      resume: {
+        personal_information: { name: 'Grace Hopper', title: 'Admiral' },
+        experience: [{ company: 'Navy', role: 'Officer' }],
+      },
+      updatedAt: null,
+    });
+    expect(loose?.listing).toMatchObject({
+      name: 'Grace Hopper',
+      label: 'Admiral',
+    });
+  });
+
   it('keeps one of many copies of a template: the owner’s', () => {
     const copy = (username: string) =>
       toEntry({
