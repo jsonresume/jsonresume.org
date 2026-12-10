@@ -17,19 +17,22 @@ export const paperWidth = (paper: Paper) => (paper === 'letter' ? 816 : 794);
  * Never marked: a theme's own break rules; sections, articles and lists, or
  * anything holding two headings (a short section chained to the next one
  * moved both to a new page); blocks side by side in a grid or flex row or
- * in or around floats, where Chromium can't break anyway; and runs past the third child (a list
+ * floated or holding floats, where Chromium can't break anyway; and runs past the third child (a list
  * of skill tags became one unbreakable block). Those left pages 70–90%
  * empty in some themes.
  *
  * Across every theme, printing a long resume (2026-12-08): stranded headings
- * 154 → 97, pages +0.4%, pages over 40% empty 12 → 11.
+ * 154 → 97, pages +0.4%, pages over 40% empty 12 → 11. Counting blocks
+ * inside floated columns (2026-12-10): job titles in flat and pumpkin kept
+ * with their text, no page count or empty space changed in any theme.
  */
 export const keepHeadingsWithText = (): number => {
   // Floats lay out side by side too, and Chromium started an empty last
-  // page keeping a block of floated skill tags with the next (kendall).
+  // page keeping a block of floated skill tags with the next (kendall). Only
+  // the block itself and its children count: blocks inside a floated column
+  // (Bootstrap's col-sm-*, in flat and pumpkin) still keep with their text.
   const floats = (el: Element): boolean => {
-    for (let at: Element | null = el; at; at = at.parentElement)
-      if (getComputedStyle(at).float !== 'none') return true;
+    if (getComputedStyle(el).float !== 'none') return true;
     return Array.from(el.children).some(
       (child) => getComputedStyle(child).float !== 'none'
     );

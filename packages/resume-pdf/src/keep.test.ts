@@ -132,7 +132,15 @@ describe.runIf(run)('which blocks count as headings', () => {
     expect(
       await marked(`<div><div id="tags"><span style="float:left">React</span>
 <span style="float:left">Go</span></div><p>Text</p></div>
-<div style="float:left"><h3 id="inside">Skills</h3><p>Text</p></div>`)
+<div><h3 id="float" style="float:left">Skills</h3><p>Text</p></div>`)
     ).toEqual([]);
+  });
+
+  it('keeps headings inside a floated column (flat, pumpkin)', async () => {
+    expect(
+      await marked(`<div style="float:left;width:75%"><div>
+<h4 id="inside">Ephox</h4><div id="position">Developer</div>
+<div>${'Built things. '.repeat(20)}</div></div></div>`)
+    ).toEqual(['inside', 'position']);
   });
 });
