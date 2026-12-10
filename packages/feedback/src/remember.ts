@@ -31,8 +31,9 @@ export const QUIET_MS = 30 * DAY;
 
 /**
  * Where it never asks: resume pages (nothing of ours goes on them),
- * signing in and up, starting or editing a resume, links from emails, and
- * the registry page (mostly an uptime monitor).
+ * signing in and up, starting or editing a resume, a conversation with
+ * Pathways' copilot (its message box sits where the card would), links
+ * from emails, and the registry page (mostly an uptime monitor).
  */
 const QUIET_PATHS = [
   '/@',
@@ -45,6 +46,7 @@ const QUIET_PATHS = [
   '/emails',
   '/jobs/email',
   '/dashboard/editor',
+  '/dashboard/pathways',
   '/registry',
   '/_card',
 ];

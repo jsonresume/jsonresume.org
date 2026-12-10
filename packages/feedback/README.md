@@ -12,7 +12,7 @@ Feedback from the people using jsonresume.org, so we build what they want.
 - **When it asks** (`remember.ts`, in this browser only): after 3 pages, at
   most every 14 days, each question once; ✕ means no question for 30 days.
   Never on resume pages (nothing of ours goes on them), signing in or up,
-  /start, the editor, email links or /registry.
+  /start, the editor, a Pathways conversation, email links or /registry.
 - **The card** (`/ui`, `ui/FeedbackCard.tsx`): three faces; picking one sends
   the answer at once, then an optional comment (up to 2,000 characters) can be
   added to it once, within the hour. Escape or ✕ closes it.

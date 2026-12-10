@@ -43,6 +43,7 @@ describe('when the card may ask', () => {
       '/emails',
       '/jobs/email/stop',
       '/dashboard/editor',
+      '/dashboard/pathways',
       '/registry',
     ]) {
       expect(quietOn(path)).toBe(true);
