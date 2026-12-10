@@ -14,6 +14,8 @@ Feedback from the people using jsonresume.org, so we build what they want.
   most every 14 days, each question once; ✕ means no question for 30 days.
   Never on resume pages (nothing of ours goes on them), signing in or up,
   /start, the editor, a Pathways conversation, email links or /registry.
+  Walking into one of those puts an asked card away for good, and a tab asks
+  at most once even with storage off (`Gate.tsx`).
 - **Any time** (`/open`, `open.ts`): the Feedback link in the site footer and
   the dashboard sidebar calls `openFeedback()`, and a page opened at
   `#feedback` (a link in an email) opens it too. Asked for, it skips the rules
