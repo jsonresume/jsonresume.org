@@ -133,3 +133,23 @@ describe('a resume wrapped by an export', () => {
     expect(asJsonResume(schema)).toBe(schema);
   });
 });
+
+describe('what is left as the schema means it', () => {
+  it('never shows a top-level objective as the summary', () => {
+    const read = withSchemaNames({
+      basics: { name: 'Ada' },
+      objective: 'Lead a data team',
+      work: [{ name: 'Engines' }],
+    });
+    expect(read['basics']).toEqual({ name: 'Ada' });
+  });
+
+  it("reads a school's single full date as when it ended", () => {
+    const read = withSchemaNames({
+      education: [{ institution: 'Uni', year: '2020-05-01' }],
+    });
+    expect(read['education']).toEqual([
+      { institution: 'Uni', year: '2020-05-01', endDate: '2020-05-01' },
+    ]);
+  });
+});
