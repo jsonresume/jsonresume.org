@@ -154,7 +154,8 @@
       "underscore@<=1.13.7": "^1.13.8",
       "mdast-util-to-hast@>=13.0.0 <13.2.1": "^13.2.1",
       "@storybook/core@>=8.0.0 <8.6.19": "8.6.19",
-      "smol-toml@<1.9.0": "^1.9.0"
+      "smol-toml@<1.9.0": "^1.9.0",
+      "jsonresume-theme-elegant>tarball-extract": "link:./deploy/stubs/unused"
     }
   }
 }
