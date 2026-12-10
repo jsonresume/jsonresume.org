@@ -9,6 +9,26 @@ export interface Issue {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const MONTHS =
+  'January February March April May June July August September October November December'.split(
+    ' '
+  );
+
+/**
+ * A day the date pattern allows but the calendar doesn't: "2020-06-31"
+ * (72 hosted resumes, 2026-12-10). Themes print the next month for it, or
+ * Invalid date.
+ */
+const pastMonthEnd = (date: string): string | undefined => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!m) return undefined;
+  const [year, month] = [Number(m[1]), Number(m[2])];
+  const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return Number(m[3]) > last
+    ? `${MONTHS[month - 1] ?? ''} ${year} has ${last} days.`
+    : undefined;
+};
+
 const typeOf = (v: unknown): string =>
   Array.isArray(v)
     ? 'array'
@@ -75,6 +95,8 @@ export function validate(
         },
       ];
     }
+    const past = name === 'iso8601' ? pastMonthEnd(value) : undefined;
+    if (past) return [{ path, message: past }];
     if (node.format === 'email' && value !== '' && !EMAIL.test(value))
       return [{ path, message: 'Should be an email address.' }];
     if (

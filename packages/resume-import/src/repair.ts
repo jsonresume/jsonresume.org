@@ -22,6 +22,9 @@ const DOMAIN = /^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?(\/\S*)?$/i;
 /** A value rewritten to pass the schema, or undefined when it can't be. */
 const fix = (value: string, message: string): string | undefined => {
   if (message.startsWith('Use a date')) return isoDate(value);
+  // "2020-06-31": the month's last day, which is what was meant.
+  const last = /has (\d+) days\.$/.exec(message)?.[1];
+  if (last) return `${value.slice(0, 8)}${last}`;
   if (message.includes('full URL')) {
     if (/^mailto:/i.test(value)) return undefined;
     return DOMAIN.test(value) ? `https://${value}` : undefined;
