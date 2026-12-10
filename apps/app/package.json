@@ -37,6 +37,7 @@
     "@repo/database": "workspace:^",
     "@repo/domain": "workspace:*",
     "@repo/explore": "workspace:^",
+    "@repo/feedback": "workspace:*",
     "@repo/hiring-trends": "workspace:*",
     "@repo/images": "workspace:*",
     "@repo/job-board": "workspace:^",

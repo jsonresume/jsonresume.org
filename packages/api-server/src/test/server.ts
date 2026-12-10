@@ -14,6 +14,7 @@ import { Analytics } from '@repo/analytics';
 import { PgAnalyticsStore } from '@repo/analytics/sql';
 import { TestDatabase } from '@repo/database/testing';
 import { Explore } from '@repo/explore';
+import { Feedback } from '@repo/feedback';
 import { HiringTrendsService } from '@repo/hiring-trends';
 import { embedderFrom, JobBoard, JobMatcher } from '@repo/jobs';
 import { Copilot } from '@repo/pathways';
@@ -62,6 +63,7 @@ export function testServer() {
     PgAccountStore,
     PgProfileStore,
     PgAnalyticsStore,
+    Feedback.layer,
     ApiKeys.layer,
     OAuth.layer,
     ResumeVersions.layer,

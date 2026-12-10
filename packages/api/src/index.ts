@@ -5,6 +5,7 @@ import { AuthApi } from './AuthApi';
 import { CareerApi } from './CareerApi';
 import { EditorApi } from './EditorApi';
 import { EventsApi } from './EventsApi';
+import { FeedbackApi } from './FeedbackApi';
 import { EmailSettingsApi } from './EmailSettingsApi';
 import { JobDigestApi } from './JobDigestApi';
 import { ImportApi } from './ImportApi';
@@ -74,6 +75,7 @@ export {
 export * from './errors';
 export { EditorApi, EditorResume } from './EditorApi';
 export { EventsApi, PingEvent, ViewEvent } from './EventsApi';
+export * from './FeedbackApi';
 export * from './EmailSettingsApi';
 export { JobDigestApi } from './JobDigestApi';
 export {
@@ -201,6 +203,7 @@ export class JsonResumeApi extends HttpApi.make('jsonresume')
   .add(KeysApi)
   .add(AnalyticsApi)
   .add(EventsApi)
+  .add(FeedbackApi)
   .add(EditorApi)
   .add(ImportApi)
   .add(JobsApi)

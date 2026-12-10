@@ -19,6 +19,7 @@
     "@repo/api": "workspace:*",
     "@repo/careers": "workspace:*",
     "@repo/explore": "workspace:*",
+    "@repo/feedback": "workspace:*",
     "@repo/hiring-trends": "workspace:*",
     "@repo/job-digest": "workspace:*",
     "@repo/jobs": "workspace:^",

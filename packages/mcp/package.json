@@ -24,6 +24,7 @@
     "@repo/careers": "workspace:*",
     "@repo/contributors": "workspace:*",
     "@repo/explore": "workspace:*",
+    "@repo/feedback": "workspace:*",
     "@repo/hiring-trends": "workspace:*",
     "@repo/job-board": "workspace:*",
     "@repo/job-digest": "workspace:*",

@@ -1,0 +1,65 @@
+import { act, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FeedbackGate } from './Gate';
+import { DWELL_MS, PAGES_FIRST } from './remember';
+
+vi.mock('./ui/FeedbackCard', () => ({
+  default: ({ question }: { question: { id: string } }) => (
+    <p>card for {question.id}</p>
+  ),
+}));
+
+const ready = () =>
+  window.localStorage.setItem(
+    'jr:feedback',
+    JSON.stringify({ views: PAGES_FIRST, done: [] })
+  );
+
+const wait = async (ms: number) => {
+  await act(async () => {
+    vi.advanceTimersByTime(ms);
+  });
+  // The card is a lazy chunk: let it resolve.
+  await act(async () => {
+    await vi.dynamicImportSettled();
+  });
+};
+
+beforeEach(() => {
+  window.localStorage.clear();
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+  vi.setSystemTime(new Date('2026-12-20T12:00:00Z'));
+});
+afterEach(() => vi.useRealTimers());
+
+describe('FeedbackGate', () => {
+  it('shows the card after time on the page, once enough pages were seen', async () => {
+    ready();
+    render(<FeedbackGate path="/jobs" />);
+    await wait(DWELL_MS - 1000);
+    expect(screen.queryByText(/card for/)).toBeNull();
+    await wait(1000);
+    expect(screen.getByText(/card for 2026-12-working/)).toBeInTheDocument();
+    const kept = JSON.parse(window.localStorage.getItem('jr:feedback') ?? '{}');
+    expect(kept.shownAt).toBe(Date.now());
+  });
+
+  it('never on a first visit, a resume page or a task', async () => {
+    const { rerender } = render(<FeedbackGate path="/jobs" />);
+    await wait(DWELL_MS);
+    expect(screen.queryByText(/card for/)).toBeNull();
+    ready();
+    for (const path of ['/@ada', '/start', '/dashboard/editor']) {
+      rerender(<FeedbackGate path={path} />);
+      await wait(DWELL_MS);
+      expect(screen.queryByText(/card for/)).toBeNull();
+    }
+  });
+
+  it('counts the pages seen', () => {
+    const { rerender } = render(<FeedbackGate path="/" />);
+    rerender(<FeedbackGate path="/themes" />);
+    const kept = JSON.parse(window.localStorage.getItem('jr:feedback') ?? '{}');
+    expect(kept.views).toBe(2);
+  });
+});

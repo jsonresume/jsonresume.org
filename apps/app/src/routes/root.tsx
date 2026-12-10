@@ -11,6 +11,7 @@ import type {
   SkillTrend,
 } from '@repo/api';
 import type { ResumeProblem } from '@repo/domain';
+import { FeedbackGate } from '@repo/feedback/gate';
 import {
   authHintScript,
   NotFoundPage,
@@ -29,6 +30,7 @@ import {
 
 function RootDocument() {
   const loading = useRouterState({ select: (s) => s.status === 'pending' });
+  const path = useRouterState({ select: (s) => s.location.pathname });
   return (
     // The pre-paint scripts mark <html> before React hydrates it.
     <html lang="en" data-theme="system" suppressHydrationWarning>
@@ -41,6 +43,7 @@ function RootDocument() {
       <body className={base}>
         <RouteProgress active={loading} />
         <Outlet />
+        <FeedbackGate path={path} />
         <Scripts />
       </body>
     </html>
