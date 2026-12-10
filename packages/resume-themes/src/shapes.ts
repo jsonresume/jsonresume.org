@@ -101,6 +101,8 @@ const asText = (item: unknown): string[] => {
 };
 
 const TEXT_LISTS = ['highlights', 'keywords', 'courses'];
+/** Text written as a list of lines: themes run markdown on it (lucide stops). */
+const TEXTS = ['summary', 'description'];
 /** Ratings written as numbers (5 of 5): themes call string methods on them. */
 const TEXT_RATINGS = ['level', 'fluency'];
 
@@ -112,6 +114,8 @@ const withTextLists = (entry: unknown): unknown => {
     const list = out[key];
     if (Array.isArray(list)) out[key] = list.flatMap(asText);
   }
+  for (const key of TEXTS)
+    if (Array.isArray(out[key])) out[key] = out[key].flatMap(asText).join('\n');
   for (const key of TEXT_RATINGS) {
     const rating = out[key];
     if (rating === undefined || Predicate.isString(rating)) continue;

@@ -22,6 +22,23 @@ const NOTED = /^(\d{4}(?:-\d{2}){0,2})(?:\s*[,(]|\s+[-–—]\s*[^\d\s])/;
 /** Two dates in one field: "2012-2014", "2009 – 2026", "2020-05 - 2021-06". */
 const YEARS = /^(\d{4}(?:-\d{2}){0,2})\s*[-–—]\s*(\d{4}(?:-\d{2}){0,2})$/;
 
+/**
+ * A date that doesn't exist, as people write a month's end: "2020-06-31"
+ * (72 hosted resumes, 2026-12-10). JavaScript reads it as the next month
+ * (July) and moment as Invalid date; it becomes the month's last day. A
+ * month past 12 keeps only the year, a day 00 only the month.
+ */
+const real = (date: string): string => {
+  const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(date);
+  if (!m) return date;
+  const [year, month, day] = [m[1] ?? '', Number(m[2]), m[3]];
+  if (month < 1 || month > 12) return year;
+  if (day === undefined) return date;
+  if (Number(day) < 1) return `${year}-${m[2]}`;
+  const last = new Date(Date.UTC(Number(year), month, 0)).getUTCDate();
+  return Number(day) > last ? `${year}-${m[2]}-${last}` : date;
+};
+
 export const withDates = (out: Record<string, unknown>) => {
   // A range written in one end, which themes that format dates fail on
   // (pumpkin stops): its years become the start and the end.
@@ -48,11 +65,11 @@ export const withDates = (out: Record<string, unknown>) => {
       (key === 'endDate' && ONGOING.test(date))
     )
       delete out[key];
-    else if (noted) out[key] = noted;
+    else if (noted) out[key] = real(noted);
     else
       out[key] = /^\d{4}-\d{2}-\d{2}T[\d:.]+Z?$/.test(date)
-        ? date.slice(0, 10)
-        : value;
+        ? real(date.slice(0, 10))
+        : real(value);
   }
 };
 
