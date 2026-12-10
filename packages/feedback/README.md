@@ -2,8 +2,9 @@
 
 Feedback from the people using jsonresume.org, so we build what they want.
 
-- **The week's question** (`questions.ts`): the latest entry in `QUESTIONS`
-  whose `from` has come. To ask something new, add an entry with a new id and
+- **The week's question** (`questions.ts`): on a page, the latest started
+  entry in `QUESTIONS` aimed at it (`where: ['/jobs', …]`, paths and below),
+  else the latest general one. Agents get the general one. To ask something new, add an entry with a new id and
   a Monday `from`, and deploy. Answers are kept by id: never rename or reuse
   one.
 - **The gate** (`/gate`, `Gate.tsx`): mounted at the root of every page, light

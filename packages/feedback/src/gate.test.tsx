@@ -34,13 +34,13 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe('FeedbackGate', () => {
-  it('shows the card after time on the page, once enough pages were seen', async () => {
+  it('shows the page’s question after time on it, once enough pages were seen', async () => {
     ready();
     render(<FeedbackGate path="/jobs" />);
     await wait(DWELL_MS - 1000);
     expect(screen.queryByText(/card for/)).toBeNull();
     await wait(1000);
-    expect(screen.getByText(/card for 2026-12-working/)).toBeInTheDocument();
+    expect(screen.getByText(/card for 2026-12-jobs-fit/)).toBeInTheDocument();
     const kept = JSON.parse(window.localStorage.getItem('jr:feedback') ?? '{}');
     expect(kept.shownAt).toBe(Date.now());
   });
@@ -75,7 +75,7 @@ describe('FeedbackGate', () => {
     window.history.replaceState(null, '', '/jobs#feedback');
     render(<FeedbackGate path="/jobs" />);
     await wait(0);
-    expect(screen.getByText(/card for 2026-12-working/)).toBeInTheDocument();
+    expect(screen.getByText(/card for 2026-12-jobs-fit/)).toBeInTheDocument();
     window.history.replaceState(null, '', '/');
   });
 });
