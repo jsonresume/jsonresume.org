@@ -38,6 +38,10 @@ export const FeedbackToolkit = Toolkit.make(
         FeedbackComment,
         'What the person said, in their words (up to 2,000 characters)'
       ),
+      may_reply: optional(
+        Schema.Boolean,
+        'true only if the person agreed the team may email them about it'
+      ),
     }),
     success: Schema.Struct({ question: Schema.String, saved: Schema.Boolean }),
     ...failing,
@@ -56,7 +60,7 @@ export const FeedbackHandlers = FeedbackToolkit.toLayer(
           scores: ['sad', 'okay', 'happy'] as const,
           followUp: q.ask,
         })),
-      send_feedback: ({ score, comment }) =>
+      send_feedback: ({ score, comment, may_reply }) =>
         Effect.gen(function* () {
           const user = yield* caller;
           const q = yield* asked;
@@ -67,6 +71,7 @@ export const FeedbackHandlers = FeedbackToolkit.toLayer(
             userId: user.id,
             source: 'mcp',
             comment,
+            reply: may_reply === true,
           });
           return { question: q.id, saved: true };
         }),

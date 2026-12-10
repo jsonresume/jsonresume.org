@@ -51,8 +51,15 @@ export const FeedbackHandlers = HttpApiBuilder.group(
           Effect.gen(function* () {
             const who = yield* client;
             yield* limiter.hit(`feedback-comment:${who.address}`, 10, 3600);
-            const saved = yield* feedback.comment(payload.id, payload.comment);
-            if (saved) yield* Effect.logInfo('Feedback comment received');
+            const saved = yield* feedback.comment(
+              payload.id,
+              payload.comment,
+              payload.reply === true
+            );
+            if (saved)
+              yield* Effect.logInfo('Feedback comment received', {
+                reply: payload.reply === true,
+              });
             return { saved };
           }),
       });

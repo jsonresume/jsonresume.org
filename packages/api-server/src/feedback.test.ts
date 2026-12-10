@@ -53,8 +53,25 @@ describe('feedback', () => {
       score: 'happy',
       path: '/dashboard',
     });
-    const rows = await server.sql`SELECT user_id FROM app.feedback`;
-    expect(rows).toEqual([{ user_id: user.id }]);
+    const { id } = (await (
+      await server.post('/api/feedback/answer', {
+        question,
+        score: 'okay',
+        path: '/dashboard',
+      })
+    ).json()) as { id: string };
+    await server.post('/api/feedback/comment', {
+      id,
+      comment: 'Ask me anything',
+      reply: true,
+    });
+    const rows = await server.sql`
+      SELECT user_id, reply_ok FROM app.feedback ORDER BY created_at
+    `;
+    expect(rows).toEqual([
+      { user_id: user.id, reply_ok: false },
+      { user_id: user.id, reply_ok: true },
+    ]);
   });
 
   it('lets go of questions never asked, and refuses other faces and long text', async () => {

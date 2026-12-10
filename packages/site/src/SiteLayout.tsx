@@ -5,6 +5,7 @@ import {
   SiteHeaderLink,
   SkipLink,
 } from '@jsonresume/ui';
+import { FEEDBACK_HASH, openFeedback } from '@repo/feedback/open';
 import { useRouterState } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { HeaderAuth } from './HeaderAuth';
@@ -73,7 +74,20 @@ export function SiteLayout({ children }: { children: ReactNode }) {
           title: g.title,
           links: g.items.map(footerLink),
         }))}
-        legal={legalNav.map(footerLink)}
+        legal={[
+          ...legalNav.map(footerLink),
+          // Feedback any time, not only when the card asks.
+          <a
+            key="feedback"
+            href={FEEDBACK_HASH}
+            onClick={(event) => {
+              event.preventDefault();
+              openFeedback();
+            }}
+          >
+            Feedback
+          </a>,
+        ]}
         note="The open standard for resumes. Open source under the MIT license, built by volunteers since 2014."
       />
     </div>

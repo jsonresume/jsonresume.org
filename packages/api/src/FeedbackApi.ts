@@ -27,6 +27,8 @@ export const FeedbackAnswered = Schema.Struct({
 export const FeedbackFollowUp = Schema.Struct({
   id: Schema.String.pipe(Schema.check(Schema.isMaxLength(64))),
   comment: FeedbackComment,
+  /** Signed in: the team may email them about it. Off unless ticked. */
+  reply: Schema.optional(Schema.Boolean),
 });
 
 /**

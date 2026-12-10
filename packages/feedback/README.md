@@ -13,9 +13,16 @@ Feedback from the people using jsonresume.org, so we build what they want.
   most every 14 days, each question once; ✕ means no question for 30 days.
   Never on resume pages (nothing of ours goes on them), signing in or up,
   /start, the editor, a Pathways conversation, email links or /registry.
+- **Any time** (`/open`, `open.ts`): the Feedback link in the site footer and
+  the dashboard sidebar calls `openFeedback()`, and a page opened at
+  `#feedback` (a link in an email) opens it too. Asked for, it skips the rules
+  above, and closing it keeps nothing quiet.
 - **The card** (`/ui`, `ui/FeedbackCard.tsx`): three faces; picking one sends
   the answer at once, then an optional comment (up to 2,000 characters) can be
-  added to it once, within the hour. Escape or ✕ closes it.
+  added to it once, within the hour (`ui/CommentStep.tsx`). Signed in, people
+  can tick "You can email me about this" (`reply_ok`; off unless ticked, and
+  only kept on answers with an account): the team may reply by hand. Escape or
+  ✕ closes it.
 - **Where answers go** (`store.ts`, `app.feedback`): the face, the comment, the
   path, the account when signed in, and `web` or `mcp`. PostHog gets only
   `feedback_card` counts (shown, answered, closed, commented, skipped, failed;
@@ -26,6 +33,9 @@ Feedback from the people using jsonresume.org, so we build what they want.
 Read the answers read-only:
 
 ```sql
-SELECT question, score, comment, path, source, created_at
+SELECT question, score, comment, path, source, reply_ok, created_at
 FROM app.feedback ORDER BY created_at DESC;
 ```
+
+To reply to someone who ticked the box, find their email by `user_id` in
+`app.users` and write to them by hand. Never quote a comment anywhere public.

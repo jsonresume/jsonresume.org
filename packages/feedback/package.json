@@ -8,7 +8,8 @@
     ".": "./src/index.ts",
     "./questions": "./src/questions.ts",
     "./gate": "./src/Gate.tsx",
-    "./ui": "./src/ui/FeedbackCard.tsx"
+    "./ui": "./src/ui/FeedbackCard.tsx",
+    "./open": "./src/open.ts"
   },
   "sideEffects": [
     "**/*.css.ts"

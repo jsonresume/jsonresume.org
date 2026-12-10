@@ -12,6 +12,7 @@ import {
   type AppNavProps,
 } from '@jsonresume/ui';
 import { sessionAtom, signOutAtom, useIsClient } from '@repo/api-client';
+import { FEEDBACK_HASH, openFeedback } from '@repo/feedback/open';
 import { proxiedImage } from '@repo/images/url';
 import { AsyncResult } from 'effect/reactivity';
 import { useEffect, type ReactNode } from 'react';
@@ -158,6 +159,17 @@ export function DashboardShell({
         <Text as="span" size="xs">
           <Link tone="neutral" href="/">
             jsonresume.org
+          </Link>
+          {' · '}
+          <Link
+            tone="neutral"
+            href={FEEDBACK_HASH}
+            onClick={(event) => {
+              event.preventDefault();
+              openFeedback();
+            }}
+          >
+            Feedback
           </Link>
         </Text>
       }

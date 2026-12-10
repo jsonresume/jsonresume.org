@@ -1,13 +1,14 @@
 import { RegistryProvider, useAtomSet } from '@effect/atom-react';
-import { Button, Text, Textarea, visuallyHidden } from '@jsonresume/ui';
+import { Button, Text, visuallyHidden } from '@jsonresume/ui';
 import type { FeedbackScore } from '@repo/api';
 import { feedbackAnswerAtom, feedbackCommentAtom } from '@repo/api-client';
 import { Exit } from 'effect';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { cardEvent } from '../events';
 import type { FeedbackQuestion } from '../questions';
 import { finished, remember } from '../remember';
 import * as s from './card.css';
+import { CommentStep } from './CommentStep';
 import { useEscape } from './useEscape';
 
 const FACES: ReadonlyArray<{
@@ -22,6 +23,8 @@ const FACES: ReadonlyArray<{
 
 interface Props {
   question: FeedbackQuestion;
+  /** Opened from a Feedback link: closing it is no reason to stay quiet. */
+  invited: boolean;
   path: string;
   onDone: () => void;
 }
@@ -31,7 +34,7 @@ type Step =
   | { at: 'more'; score: FeedbackScore; id: string; busy: boolean }
   | { at: 'thanks' };
 
-function Card({ question, path, onDone }: Props) {
+function Card({ question, invited, path, onDone }: Props) {
   const answer = useAtomSet(feedbackAnswerAtom, { mode: 'promiseExit' });
   const send = useAtomSet(feedbackCommentAtom, { mode: 'promiseExit' });
   const [step, setStep] = useState<Step>({
@@ -39,16 +42,14 @@ function Card({ question, path, onDone }: Props) {
     busy: false,
     failed: false,
   });
-  const [comment, setComment] = useState('');
-  const box = useRef<HTMLTextAreaElement>(null);
+  const at = { question: question.id, path, invited };
 
   useEffect(() => {
-    cardEvent('shown', question.id, path);
+    cardEvent('shown', at);
     // Once per question shown, not per page it stays open on.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [question.id]);
   useEffect(() => {
-    if (step.at === 'more') box.current?.focus();
     if (step.at !== 'thanks') return;
     const timer = window.setTimeout(onDone, 2500);
     return () => window.clearTimeout(timer);
@@ -60,27 +61,27 @@ function Card({ question, path, onDone }: Props) {
       payload: { question: question.id, score, path },
     });
     if (Exit.isFailure(exit)) {
-      cardEvent('failed', question.id, path, score);
+      cardEvent('failed', at, { score });
       return setStep({ at: 'ask', busy: false, failed: true });
     }
     remember((r) => finished(r, question.id, false, Date.now()));
-    cardEvent('answered', question.id, path, score);
+    cardEvent('answered', at, { score });
     setStep({ at: 'more', score, id: exit.value.id, busy: false });
   };
 
   const close = () => {
     if (step.at === 'ask') {
-      remember((r) => finished(r, question.id, true, Date.now()));
-      cardEvent('closed', question.id, path);
-    } else if (step.at === 'more') cardEvent('skipped', question.id, path);
+      if (!invited) remember((r) => finished(r, question.id, true, Date.now()));
+      cardEvent('closed', at);
+    } else if (step.at === 'more') cardEvent('skipped', at);
     onDone();
   };
 
-  const submit = async () => {
-    if (step.at !== 'more' || !comment.trim()) return;
+  const submit = async (comment: string, reply: boolean) => {
+    if (step.at !== 'more') return;
     setStep({ ...step, busy: true });
-    await send({ payload: { id: step.id, comment: comment.trim() } });
-    cardEvent('commented', question.id, path, step.score);
+    await send({ payload: { id: step.id, comment, reply } });
+    cardEvent('commented', at, { score: step.score, reply });
     setStep({ at: 'thanks' });
   };
 
@@ -136,37 +137,12 @@ function Card({ question, path, onDone }: Props) {
         </>
       ) : null}
       {step.at === 'more' ? (
-        <form
-          className={s.more}
-          onSubmit={(event) => {
-            event.preventDefault();
-            void submit();
-          }}
-        >
-          <Textarea
-            ref={box}
-            rows={3}
-            maxLength={2000}
-            value={comment}
-            aria-label={`${question.ask[step.score]} (optional)`}
-            placeholder="Optional"
-            onChange={(event) => setComment(event.target.value)}
-          />
-          <div className={s.actions}>
-            <Button
-              type="submit"
-              size="sm"
-              variant="primary"
-              loading={step.busy}
-              disabled={!comment.trim()}
-            >
-              Send
-            </Button>
-            <Button type="button" size="sm" variant="ghost" onClick={close}>
-              No thanks
-            </Button>
-          </div>
-        </form>
+        <CommentStep
+          prompt={question.ask[step.score]}
+          busy={step.busy}
+          onSend={(comment, reply) => void submit(comment, reply)}
+          onSkip={close}
+        />
       ) : null}
     </section>
   );
@@ -175,8 +151,9 @@ function Card({ question, path, onDone }: Props) {
 /**
  * The feedback card: the week's question with three faces. A face is the
  * answer, sent at once; a comment is an optional second step. ✕ or Escape
- * closes it, and closing unanswered keeps every question away for a month
- * (remember.ts). Loaded by FeedbackGate only when it is due.
+ * closes it; closing one we asked, unanswered, keeps every question away
+ * for a month (remember.ts). Loaded by FeedbackGate when it is due or
+ * asked for.
  */
 export default function FeedbackCard(props: Props) {
   return (

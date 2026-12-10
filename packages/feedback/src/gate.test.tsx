@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FeedbackGate } from './Gate';
+import { openFeedback } from './open';
 import { DWELL_MS, PAGES_FIRST } from './remember';
 
 vi.mock('./ui/FeedbackCard', () => ({
@@ -61,5 +62,20 @@ describe('FeedbackGate', () => {
     rerender(<FeedbackGate path="/themes" />);
     const kept = JSON.parse(window.localStorage.getItem('jr:feedback') ?? '{}');
     expect(kept.views).toBe(2);
+  });
+
+  it('opens at once from a Feedback link, even on a first visit or a task', async () => {
+    render(<FeedbackGate path="/dashboard/editor" />);
+    await act(async () => openFeedback());
+    await wait(0);
+    expect(screen.getByText(/card for 2026-12-working/)).toBeInTheDocument();
+  });
+
+  it('opens at once on a page reached at #feedback', async () => {
+    window.history.replaceState(null, '', '/jobs#feedback');
+    render(<FeedbackGate path="/jobs" />);
+    await wait(0);
+    expect(screen.getByText(/card for 2026-12-working/)).toBeInTheDocument();
+    window.history.replaceState(null, '', '/');
   });
 });

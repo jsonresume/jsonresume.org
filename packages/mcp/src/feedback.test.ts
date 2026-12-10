@@ -15,6 +15,7 @@ describe('feedback tools', () => {
     const sent = await call('send_feedback', {
       score: 'okay',
       comment: 'Let me pick a theme per variant',
+      may_reply: true,
     });
     expect(sent.value).toEqual({ question: question.id, saved: true });
   });

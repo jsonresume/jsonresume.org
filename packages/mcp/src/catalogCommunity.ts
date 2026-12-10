@@ -20,7 +20,7 @@ export const communityTools: ReadonlyArray<McpToolInfo> = [
     name: 'send_feedback',
     group: 'community',
     description:
-      'Send the person’s feedback to the people who build jsonresume.org, as their answer to this week’s question (get_feedback_question): a score (sad, okay or happy) and, optionally, a comment in their own words. Only when the person asks to give feedback or answers the question: never on your own, and never invent or summarise what they think. Kept with their account; read by the team to decide what to build.',
+      'Send the person’s feedback to the people who build jsonresume.org, as their answer to this week’s question (get_feedback_question): a score (sad, okay or happy) and, optionally, a comment in their own words, and may_reply if they agree the team may email them about it. Only when the person asks to give feedback or answers the question: never on your own, and never invent or summarise what they think. Kept with their account; read by the team to decide what to build.',
     writes: true,
   },
 ];

@@ -34,19 +34,20 @@
     "lint": "eslint src --ext .ts,.tsx"
   },
   "dependencies": {
-    "@repo/posthog": "workspace:*",
     "@effect/atom-react": "4.0.6",
     "@jsonresume/schema": "workspace:*",
+    "@jsonresume/theme-metadata": "workspace:*",
     "@jsonresume/ui": "workspace:*",
     "@repo/api": "workspace:*",
     "@repo/api-client": "workspace:^",
     "@repo/content": "workspace:*",
     "@repo/domain": "workspace:*",
+    "@repo/feedback": "workspace:*",
     "@repo/images": "workspace:*",
     "@repo/mcp": "workspace:*",
+    "@repo/posthog": "workspace:*",
     "@repo/project-directory": "workspace:*",
     "@repo/schema-explorer": "workspace:*",
-    "@jsonresume/theme-metadata": "workspace:*",
     "@repo/theme-gallery": "workspace:*",
     "@repo/url-state": "workspace:*",
     "effect": "4.0.6"

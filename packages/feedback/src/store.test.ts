@@ -86,4 +86,23 @@ describe('Feedback', () => {
         ]);
       })
     ));
+
+  it('keeps leave to reply only on an answer with an account', () =>
+    run(
+      Effect.gen(function* () {
+        const feedback = yield* Feedback;
+        const sql = yield* SqlClient.SqlClient;
+        const id = yield* feedback.answer({
+          question: 'q1',
+          score: 'sad',
+          path: '/',
+          userId: null,
+          source: 'web',
+        });
+        // Signed out: there is no one to reply to, whatever was sent.
+        expect(yield* feedback.comment(id, 'Broken', true)).toBe(true);
+        const rows = yield* sql`SELECT reply_ok FROM app.feedback`;
+        expect(rows).toEqual([{ reply_ok: false }]);
+      })
+    ));
 });
