@@ -1,11 +1,21 @@
 import { mcp } from '@repo/content/pages';
 import { act, fireEvent, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithRouter } from '../../test/renderWithRouter';
 import { guideFor } from './ConnectGuides';
 import { McpPage } from './McpPage';
 
-afterEach(() => window.history.replaceState(null, '', '/'));
+const events = vi.hoisted(() => [] as Array<[string, unknown]>);
+vi.mock('@repo/posthog/browser', () => ({
+  track: (event: string, props: unknown) => events.push([event, props]),
+  trackLeaving: (event: string, props: unknown) =>
+    events.push([`${event} (leaving)`, props]),
+}));
+
+afterEach(() => {
+  window.history.replaceState(null, '', '/');
+  events.length = 0;
+});
 
 const panel = (name: string) =>
   screen
@@ -90,5 +100,27 @@ describe('/mcp connect guides', () => {
         if (client.code || text.includes('jsonresume.org/mcp'))
           expect(text).toContain(mcp.serverUrl);
       }
+  });
+
+  it('counts the app chosen, what is copied and the API key link', async () => {
+    Object.assign(navigator, {
+      clipboard: { writeText: () => Promise.resolve() },
+    });
+    await renderWithRouter(<McpPage />);
+    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Cursor' }));
+    await act(async () =>
+      fireEvent.click(
+        within(
+          screen.getByText('MCP server URL').closest('div')?.parentElement ??
+            document.body
+        ).getAllByRole('button', { name: 'Copy' })[0] as HTMLElement
+      )
+    );
+    fireEvent.click(screen.getByRole('link', { name: 'Create an API key' }));
+    expect(events).toEqual([
+      ['mcp_page', { action: 'guide', what: 'cursor' }],
+      ['mcp_page', { action: 'copied', what: 'server_url' }],
+      ['mcp_page (leaving)', { action: 'api_key', what: 'hero' }],
+    ]);
   });
 });

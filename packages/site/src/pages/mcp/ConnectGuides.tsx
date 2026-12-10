@@ -1,8 +1,9 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@jsonresume/ui';
 import { mcp } from '@repo/content/pages';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Client } from './Client';
 import * as s from './mcp.css';
+import { mcpPageEvent } from './tracking';
 
 const first = mcp.guides[0]?.id ?? '';
 
@@ -21,10 +22,14 @@ export const guideFor = (hash: string) => {
  */
 export function ConnectGuides() {
   const [tab, setTab] = useState(first);
+  // Radix reports one click twice (mouse down, then focus): count it once.
+  const counted = useRef(first);
   useEffect(() => {
     const follow = () => {
       const id = guideFor(window.location.hash);
-      if (id) setTab(id);
+      if (!id) return;
+      counted.current = id;
+      setTab(id);
     };
     follow();
     window.addEventListener('hashchange', follow);
@@ -32,7 +37,15 @@ export function ConnectGuides() {
   }, []);
 
   return (
-    <Tabs value={tab} onValueChange={setTab}>
+    <Tabs
+      value={tab}
+      onValueChange={(id) => {
+        setTab(id);
+        if (counted.current === id) return;
+        counted.current = id;
+        mcpPageEvent('guide', id);
+      }}
+    >
       <TabsList aria-label="Choose your app">
         {mcp.guides.map((guide) => (
           <TabsTrigger key={guide.id} value={guide.id}>

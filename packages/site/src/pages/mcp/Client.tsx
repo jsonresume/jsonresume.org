@@ -2,6 +2,7 @@ import { Badge, CodeBlock } from '@jsonresume/ui';
 import type { McpClient } from '@repo/content/pages';
 import { InlineMarkdown } from '../../InlineMarkdown';
 import * as s from './mcp.css';
+import { mcpPageEvent } from './tracking';
 
 const authBadge: Record<McpClient['auth'], string> = {
   oauth: 'Sign in',
@@ -39,7 +40,12 @@ export function Client({
         ))}
       </ol>
       {client.code ? (
-        <CodeBlock label={client.code.label} code={client.code.code} copyable />
+        <CodeBlock
+          label={client.code.label}
+          code={client.code.code}
+          copyable
+          onCopied={() => mcpPageEvent('copied', client.id)}
+        />
       ) : null}
     </section>
   );
