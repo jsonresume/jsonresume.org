@@ -1,15 +1,12 @@
 import { Predicate } from 'effect';
 import { isoDate, periodOf } from './reactiveText';
 
-/* A resume written without the schema's names: "experience" for work,
-   "role" for position, "duration": "Jun 2020 – Present", contact details
-   under "personal_information". Many come from asking a chatbot for a
-   resume.json. Themes read only the schema's names, so these sections
-   showed nothing: 31 of 4,063 hosted resumes on 2026-12-09. Each name is filled
+/* A resume written without the schema's names ("experience", "role",
+   "duration", "personal_information"), often by a chatbot: themes showed
+   nothing of it (31 of 4,063 hosted resumes, 2026-12-09). A name is filled
    only when the schema's own is empty, so a schema resume is unchanged.
-   Names some themes already read (company, gpa, a job's description, a
-   project's summary: see
-   @repo/resume-themes entryNames) are left to them. */
+   Names themes already read (company, gpa, a job's description, a
+   project's summary: @repo/resume-themes entryNames) are left to them. */
 
 type Entry = Record<string, unknown>;
 
@@ -63,7 +60,9 @@ const fillDates = (
     if (!written) continue;
     const { startDate, endDate } = periodOf(written);
     if (!startDate && !endDate) continue;
-    const range = /[-–—]|\bto\b/i.test(written.replace(/^\d{4}-\d{2}/, ''));
+    const range = /[-–—]|\bto\b/i.test(
+      written.replace(/^\d{4}-\d{2}(-\d{2})?/, '')
+    );
     if (startDate && !endDate && !range) e[single] = startDate;
     else
       Object.assign(
@@ -159,7 +158,9 @@ const withBasics = (doc: Entry, out: Entry) => {
   const place = str(contact['location']) ?? str(contact['address']);
   if (!basics['location'] && place) basics['location'] = { city: place };
   if (!filled(basics, 'summary')) {
-    const summary = ['summary', 'objective', 'profile']
+    // Not `objective`: a schema field of its own, never shown, that steers
+    // job matching (directionOf in @repo/jobs).
+    const summary = ['summary', 'profile']
       .map((k) => str(doc[k]))
       .find(Boolean);
     if (summary) basics['summary'] = summary;
