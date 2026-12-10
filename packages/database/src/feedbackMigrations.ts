@@ -25,4 +25,13 @@ export const feedbackMigrations: Record<
     `;
     yield* sql`CREATE INDEX feedback_question ON app.feedback (question, created_at)`;
   }),
+
+  // Leave to email the person about what they wrote, ticked by them (signed
+  // in only): the team replies by hand.
+  '37_feedback_reply': Effect.gen(function* () {
+    const sql = yield* SqlClient.SqlClient;
+    yield* sql`
+      ALTER TABLE app.feedback ADD COLUMN reply_ok boolean NOT NULL DEFAULT false
+    `;
+  }),
 };

@@ -2156,6 +2156,9 @@ importers:
       '@repo/content':
         specifier: workspace:*
         version: link:../content
+      '@repo/feedback':
+        specifier: workspace:*
+        version: link:../feedback
       '@repo/hiring-trends':
         specifier: workspace:*
         version: link:../hiring-trends
@@ -4252,6 +4255,9 @@ importers:
       '@repo/domain':
         specifier: workspace:*
         version: link:../domain
+      '@repo/feedback':
+        specifier: workspace:*
+        version: link:../feedback
       '@repo/images':
         specifier: workspace:*
         version: link:../images

@@ -120,6 +120,8 @@ const box = {
   flexShrink: 0,
   width: '1.125rem',
   height: '1.125rem',
+  // A button: the browser's padding left the tick 2px of room.
+  padding: 0,
   border: `2px solid ${color.border.strong}`,
   backgroundColor: color.surface.raised,
   color: color.action.inkText,
@@ -144,7 +146,13 @@ export const checkbox = style({
   },
 });
 
-export const checkIcon = style({ width: '0.75rem', height: '0.75rem' });
+/** Its own size, never shrunk by the base style's `max-width: 100%` on svg. */
+export const checkIcon = style({
+  display: 'block',
+  width: '0.75rem',
+  height: '0.75rem',
+  maxWidth: 'none',
+});
 
 export const inlineLabel = style({
   display: 'inline-flex',

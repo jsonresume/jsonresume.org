@@ -9,6 +9,7 @@ const calls = vi.hoisted(() => ({
   answers: [] as unknown[],
   comments: [] as unknown[],
   fail: false,
+  signedIn: false,
   track: [] as Array<[string, Record<string, unknown>]>,
 }));
 vi.mock('@repo/posthog/browser', () => ({
@@ -19,6 +20,7 @@ vi.mock('@repo/api-client', async () => {
   const { Atom } = await import('effect/reactivity');
   const { Effect } = await import('effect');
   return {
+    useSignedInHint: () => calls.signedIn,
     feedbackAnswerAtom: Atom.fn((arg: unknown) => {
       calls.answers.push(arg);
       return calls.fail
@@ -43,10 +45,15 @@ const question: FeedbackQuestion = {
   },
 };
 
-const show = () => {
+const show = (invited = false) => {
   const onDone = vi.fn();
   const view = render(
-    <FeedbackCard question={question} path="/jobs/123" onDone={onDone} />
+    <FeedbackCard
+      question={question}
+      invited={invited}
+      path="/jobs/123"
+      onDone={onDone}
+    />
   );
   return { onDone, ...view };
 };
@@ -61,6 +68,7 @@ beforeEach(() => {
   calls.comments.length = 0;
   calls.track.length = 0;
   calls.fail = false;
+  calls.signedIn = false;
 });
 
 describe('FeedbackCard', () => {
@@ -99,6 +107,7 @@ describe('FeedbackCard', () => {
         payload: {
           id: '00000000-0000-4000-8000-000000000001',
           comment: 'More remote jobs',
+          reply: false,
         },
       },
     ]);
@@ -161,5 +170,51 @@ describe('FeedbackCard', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('didn’t send');
     expect(recall().done).toEqual([]);
     expect(screen.getByRole('button', { name: 'Not good' })).toBeEnabled();
+  });
+
+  it('asked for from a link, closing it keeps nothing quiet', () => {
+    const { onDone } = show(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onDone).toHaveBeenCalledOnce();
+    expect(recall()).toEqual({ views: 0, done: [] });
+    expect(calls.track.at(-1)?.[1]).toMatchObject({
+      action: 'closed',
+      via: 'link',
+    });
+  });
+
+  it('signed in, offers leave to reply, off unless ticked', async () => {
+    calls.signedIn = true;
+    show();
+    await act(async () =>
+      fireEvent.click(screen.getByRole('button', { name: 'Good' }))
+    );
+    const consent = screen.getByRole('checkbox', {
+      name: 'You can email me about this',
+    });
+    expect(consent).not.toBeChecked();
+    fireEvent.click(consent);
+    fireEvent.change(screen.getByRole('textbox'), {
+      target: { value: 'Happy to talk' },
+    });
+    await act(async () =>
+      fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+    );
+    expect(calls.comments.at(-1)).toMatchObject({
+      payload: { comment: 'Happy to talk', reply: true },
+    });
+    expect(calls.track.at(-1)?.[1]).toMatchObject({
+      action: 'commented',
+      reply: true,
+      via: 'asked',
+    });
+  });
+
+  it('signed out, never asks for leave to reply', async () => {
+    show();
+    await act(async () =>
+      fireEvent.click(screen.getByRole('button', { name: 'Good' }))
+    );
+    expect(screen.queryByRole('checkbox')).toBeNull();
   });
 });

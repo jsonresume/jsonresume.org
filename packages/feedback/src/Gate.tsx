@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { FEEDBACK_HASH, OPEN_FEEDBACK } from './open';
 import { type FeedbackQuestion, questionOn } from './questions';
 import { DWELL_MS, due, quietOn, recall, remember, seen } from './remember';
 
@@ -7,22 +8,45 @@ const FeedbackCard = lazy(() => import('./ui/FeedbackCard'));
 const automated = () =>
   typeof navigator !== 'undefined' && navigator.webdriver === true;
 
+interface Showing {
+  question: FeedbackQuestion;
+  /** Opened from a Feedback link or #feedback, not asked by us. */
+  invited: boolean;
+}
+
 /**
  * Mounted once at the root, on every page: counts pages seen and, when the
  * week's question is due (remember.ts), loads and shows the card after
- * DWELL_MS on a visible page. Renders nothing on the server and until then,
- * and stays light: the card, with Effect and the API client, is a separate
- * chunk loaded only to show.
+ * DWELL_MS on a visible page; a Feedback link (open.ts) shows it at once.
+ * Renders nothing on the server and until then, and stays light: the card,
+ * with Effect and the API client, is a separate chunk loaded only to show.
  */
 export function FeedbackGate({ path }: { path: string }) {
-  const [question, setQuestion] = useState<FeedbackQuestion>();
+  const [showing, setShowing] = useState<Showing>();
 
   useEffect(() => {
     remember(seen);
   }, [path]);
 
   useEffect(() => {
-    if (question || automated()) return;
+    const open = () => {
+      const question = questionOn(new Date());
+      if (question) setShowing({ question, invited: true });
+    };
+    const onHash = () => {
+      if (window.location.hash === FEEDBACK_HASH) open();
+    };
+    onHash();
+    window.addEventListener(OPEN_FEEDBACK, open);
+    window.addEventListener('hashchange', onHash);
+    return () => {
+      window.removeEventListener(OPEN_FEEDBACK, open);
+      window.removeEventListener('hashchange', onHash);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (showing || automated()) return;
     const asked = questionOn(new Date());
     if (!due(recall(), asked, path, Date.now())) return;
     const timer = window.setTimeout(() => {
@@ -30,19 +54,21 @@ export function FeedbackGate({ path }: { path: string }) {
       if (document.visibilityState !== 'visible') return;
       if (!due(recall(), asked, path, now)) return;
       remember((r) => ({ ...r, shownAt: now }));
-      setQuestion(asked);
+      setShowing({ question: asked, invited: false });
     }, DWELL_MS);
     return () => window.clearTimeout(timer);
-  }, [path, question]);
+  }, [path, showing]);
 
-  // Moving into a task (the editor, signing in) puts it away unanswered.
-  if (!question || quietOn(path)) return null;
+  // Moving into a task (the editor, signing in) puts an asked card away;
+  // one asked for stays.
+  if (!showing || (!showing.invited && quietOn(path))) return null;
   return (
     <Suspense fallback={null}>
       <FeedbackCard
-        question={question}
+        question={showing.question}
+        invited={showing.invited}
         path={path}
-        onDone={() => setQuestion(undefined)}
+        onDone={() => setShowing(undefined)}
       />
     </Suspense>
   );

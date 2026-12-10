@@ -23,6 +23,7 @@
     "@repo/ats": "workspace:*",
     "@repo/auth-pages": "workspace:*",
     "@repo/content": "workspace:*",
+    "@repo/feedback": "workspace:*",
     "@repo/hiring-trends": "workspace:*",
     "@repo/images": "workspace:*",
     "@repo/job-board": "workspace:^",

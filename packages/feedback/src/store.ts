@@ -9,6 +9,8 @@ export interface FeedbackInput {
   readonly userId: string | null;
   readonly source: 'web' | 'mcp';
   readonly comment?: string | undefined;
+  /** The team may email the account about it (signed-in answers only). */
+  readonly reply?: boolean | undefined;
 }
 
 const Id = Schema.Array(Schema.Struct({ id: Schema.String }));
@@ -36,13 +38,15 @@ const make = Effect.gen(function* () {
   const answer = (input: FeedbackInput) =>
     sql`
       INSERT INTO app.feedback
-        (question, score, path, user_id, source, comment, commented_at)
+        (question, score, path, user_id, source, comment, commented_at,
+         reply_ok)
       VALUES (
         ${input.question}, ${input.score}, ${input.path}, ${input.userId},
         ${input.source}, ${input.comment ?? null},
         CASE WHEN ${
           input.comment ?? null
-        }::text IS NULL THEN NULL ELSE now() END
+        }::text IS NULL THEN NULL ELSE now() END,
+        ${input.reply === true && input.userId !== null}
       )
       RETURNING id
     `.pipe(
@@ -51,11 +55,15 @@ const make = Effect.gen(function* () {
       Effect.orDie
     );
 
-  /** Adds the comment to a fresh answer without one; false otherwise. */
-  const comment = (id: string, text: string) =>
+  /**
+   * Adds the comment to a fresh answer without one; false otherwise. Leave
+   * to reply counts only on an answer kept with an account.
+   */
+  const comment = (id: string, text: string, reply = false) =>
     UUID.test(id)
       ? sql`
-          UPDATE app.feedback SET comment = ${text}, commented_at = now()
+          UPDATE app.feedback SET comment = ${text}, commented_at = now(),
+            reply_ok = ${reply} AND user_id IS NOT NULL
           WHERE id = ${id} AND comment IS NULL
             AND created_at > now() - interval '1 hour'
           RETURNING id
