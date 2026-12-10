@@ -191,6 +191,20 @@ describe('repair and confidence', () => {
     expect([...changed].sort()).toEqual(['/basics/url', '/work/0/startDate']);
   });
 
+  it('reads a day past the month end as its last day', () => {
+    const { resume, warnings, changed } = repair({
+      work: [{ name: 'A', startDate: '2020-06-31', endDate: '2023-02-29' }],
+    });
+    expect(resume).toEqual({
+      work: [{ name: 'A', startDate: '2020-06-30', endDate: '2023-02-28' }],
+    });
+    expect(warnings).toEqual([]);
+    expect([...changed].sort()).toEqual([
+      '/work/0/endDate',
+      '/work/0/startDate',
+    ]);
+  });
+
   it('scores every field: high, unless unsure or rewritten', () => {
     const scored = score(
       {

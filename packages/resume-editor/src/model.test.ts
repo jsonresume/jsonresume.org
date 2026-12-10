@@ -101,6 +101,22 @@ describe('validate', () => {
     expect(issues[1]?.message).toContain('2024-06');
   });
 
+  it('finds a day past the month end, and leaves real dates alone', () => {
+    const issues = validate(
+      {
+        work: [
+          { startDate: '2020-06-31', endDate: '2023-02-29' },
+          { startDate: '2024-02-29', endDate: '2024-06-30' },
+        ],
+      },
+      schema
+    );
+    expect(issues).toEqual([
+      { path: ['work', 0, 'startDate'], message: 'June 2020 has 30 days.' },
+      { path: ['work', 0, 'endDate'], message: 'February 2023 has 28 days.' },
+    ]);
+  });
+
   it('accepts a location as text or as an object', () => {
     expect(
       validate(
