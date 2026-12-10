@@ -12,6 +12,7 @@ import {
 import type { HiddenField, Privacy } from '@repo/api';
 import { keys, privacyAtom, setPrivacyAtom } from '@repo/api-client';
 import { AsyncResult } from 'effect/reactivity';
+import { GistNote } from './GistNote';
 import { usePending } from './usePending';
 
 const FIELDS: ReadonlyArray<{ field: HiddenField; label: string }> = [
@@ -24,9 +25,10 @@ const NONE: typeof Privacy.Type = { hidden: [], pagePrivate: false };
 
 /**
  * Who sees the page at all, and the contact details kept off it, its
- * downloads and feeds. Each switch moves at once (see usePending).
+ * downloads and feeds. Each switch moves at once (see usePending). A page
+ * read from a public gist is told the gist still shows them (GistNote).
  */
-export function PrivacyCard() {
+export function PrivacyCard({ fromGist }: { fromGist: boolean }) {
   const result = useAtomValue(privacyAtom);
   const set = useAtomSet(setPrivacyAtom, { mode: 'promiseExit' });
   const server = AsyncResult.isSuccess(result) ? result.value : NONE;
@@ -74,6 +76,7 @@ export function PrivacyCard() {
               onCheckedChange={(checked) => toggle(field, checked === true)}
             />
           ))}
+          <GistNote hiding={fromGist && (pagePrivate || hidden !== '')} />
         </Stack>
       </CardContent>
     </Card>

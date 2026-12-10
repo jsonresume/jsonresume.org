@@ -85,12 +85,12 @@ export function StoredCard({ account }: { account: Account }) {
     if (copied)
       setMessage({
         tone: 'success',
-        text: 'Copied your resume from the gist. Your page shows the copy here now; the gist is left as it is.',
+        text: 'Copied your resume from the gist. Your page shows the copy here now, and the editor saves here. The gist is left as it is: delete it on GitHub, or take out what you don’t want public.',
       });
   };
 
   return (
-    <Card>
+    <Card id="saved-here">
       <CardHeader>
         <CardTitle level={2}>
           Saved here{' '}

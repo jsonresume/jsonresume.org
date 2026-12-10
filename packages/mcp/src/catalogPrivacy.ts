@@ -13,7 +13,7 @@ export const privacyTools: ReadonlyArray<McpToolInfo> = [
     name: 'set_hidden_fields',
     group: 'account',
     description:
-      'Choose the contact details to keep off your public page: pass every one to hide (email, phone, address), or an empty list to show them all. Your resume itself keeps them.',
+      'Choose the contact details to keep off your public page: pass every one to hide (email, phone, address), or an empty list to show them all. Your resume itself keeps them, so a page read from a public GitHub gist still has them on GitHub: to keep them off it, set_resume_source to "stored", then delete the gist or take them out of it.',
     writes: true,
   },
   {

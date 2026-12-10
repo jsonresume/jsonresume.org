@@ -144,7 +144,7 @@ export function SettingsPage() {
         <Details account={account} />
         <UsernameCard account={account} />
         <ExploreCard />
-        <PrivacyCard />
+        <PrivacyCard fromGist={account.source === 'gist'} />
         <EmailsCard />
         <ConnectionsCard />
         <ApiKeysCard />
