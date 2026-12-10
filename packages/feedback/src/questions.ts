@@ -1,11 +1,11 @@
 import type { FeedbackScore } from '@repo/api';
 
 /**
- * What the feedback card asks, by week: the latest question whose `from`
- * has come. Change it with a pull request, adding an entry with a new id
- * and a Monday `from`. Ids are kept with every answer, so never rename or
- * reuse one. Kept free of Effect: the gate that reads it loads on every
- * page.
+ * What the feedback card asks, by week: on a page, the latest started
+ * question aimed at it (`where`), or else the latest general one. Change it
+ * with a pull request, adding an entry with a new id and a Monday `from`.
+ * Ids are kept with every answer, so never rename or reuse one. Kept free
+ * of Effect: the gate that reads it loads on every page.
  */
 export interface FeedbackQuestion {
   /** Kept with each answer. */
@@ -15,6 +15,11 @@ export interface FeedbackQuestion {
   readonly text: string;
   /** The optional second step, after each face. */
   readonly ask: Readonly<Record<FeedbackScore, string>>;
+  /**
+   * Asked only on these paths and below ("/jobs" is /jobs/123 too), in
+   * place of the general question there. Without it: everywhere else.
+   */
+  readonly where?: ReadonlyArray<string>;
 }
 
 export const QUESTIONS: ReadonlyArray<FeedbackQuestion> = [
@@ -28,20 +33,43 @@ export const QUESTIONS: ReadonlyArray<FeedbackQuestion> = [
       happy: 'What do you use it for most?',
     },
   },
+  {
+    // Job matches people act on (goal M11): asked where the jobs are.
+    id: '2026-12-jobs-fit',
+    from: '2026-12-14',
+    text: 'How well do these jobs fit you?',
+    ask: {
+      sad: 'What’s wrong with them?',
+      okay: 'What would make them fit better?',
+      happy: 'What makes them a good fit?',
+    },
+    where: ['/jobs', '/dashboard/jobs'],
+  },
 ];
 
-/** The question being asked on a date, if any has started. */
+const under = (path: string, prefix: string) =>
+  path === prefix || path.startsWith(`${prefix}/`);
+
+/**
+ * The question asked on a date and page: the latest started one aimed at
+ * the page, else the latest general one; none before the first starts.
+ */
 export const questionOn = (
   date: Date,
+  path = '',
   questions: ReadonlyArray<FeedbackQuestion> = QUESTIONS
 ): FeedbackQuestion | undefined => {
   const day = date.toISOString().slice(0, 10);
-  return questions
-    .filter((q) => q.from <= day)
-    .reduce<FeedbackQuestion | undefined>(
-      (latest, q) => (latest && latest.from > q.from ? latest : q),
+  const latest = (list: ReadonlyArray<FeedbackQuestion>) =>
+    list.reduce<FeedbackQuestion | undefined>(
+      (best, q) => (best && best.from > q.from ? best : q),
       undefined
     );
+  const started = questions.filter((q) => q.from <= day);
+  return (
+    latest(started.filter((q) => q.where?.some((w) => under(path, w)))) ??
+    latest(started.filter((q) => q.where === undefined))
+  );
 };
 
 /** A question that has been asked: answers name one of these. */

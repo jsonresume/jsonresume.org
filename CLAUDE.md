@@ -47,7 +47,7 @@ Follow AGENTS.md for all new code (stack, packages, conventions): @AGENTS.md
 - **Feedback** (`@repo/feedback`, README there): a card in the corner asks the week's question with three faces (sad, okay, happy) and an optional comment. Answers go to `app.feedback` (`POST /api/feedback/answer`, `/comment`; MCP `get_feedback_question`, `send_feedback`), never to PostHog.
   - It asks after 3 pages and 20s on a page, at most every 14 days, each question once; ✕ means no question for 30 days. It never asks on resume pages or mid-task (`QUIET_PATHS` in `remember.ts`). The footer's and dashboard's Feedback link (`openFeedback`, or any URL with `#feedback`) opens it at any time.
   - Signed-in people can tick "You can email me about this" (`reply_ok`): only then may the maintainer reply, by hand.
-  - **Set the week's question** by adding an entry to `QUESTIONS` in `questions.ts` (a new id, a Monday `from`) and deploying. Never rename or reuse an id: answers are kept by it.
+  - **Set the week's question** by adding an entry to `QUESTIONS` in `questions.ts` (a new id, a Monday `from`; `where` aims it at paths, such as the jobs pages, in place of the general question there) and deploying. Never rename or reuse an id: answers are kept by it.
   - Read answers read-only: `SELECT question, score, comment, path, created_at FROM app.feedback ORDER BY created_at DESC`. Comments are people's own words: never paste them anywhere public.
 - **Skill names** are compared only through `skillKey`/`skillName` (`@repo/jobs`). Aliases are in `skillAliases.ts`, the one list. The jobs timer's `mergeSkills` folds stored duplicates and `embedSkills` gives missing vectors.
 

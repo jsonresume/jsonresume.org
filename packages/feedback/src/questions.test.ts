@@ -16,10 +16,34 @@ const q = (id: string, from: string): FeedbackQuestion => ({
 describe('the week’s question', () => {
   it('is the latest that has started, and none before the first', () => {
     const list = [q('b', '2027-01-04'), q('a', '2026-12-10')];
-    expect(questionOn(new Date('2026-12-09T12:00:00Z'), list)).toBeUndefined();
-    expect(questionOn(new Date('2026-12-10T00:00:00Z'), list)?.id).toBe('a');
-    expect(questionOn(new Date('2027-01-03T23:59:59Z'), list)?.id).toBe('a');
-    expect(questionOn(new Date('2027-02-01T00:00:00Z'), list)?.id).toBe('b');
+    expect(
+      questionOn(new Date('2026-12-09T12:00:00Z'), '/', list)
+    ).toBeUndefined();
+    expect(questionOn(new Date('2026-12-10T00:00:00Z'), '/', list)?.id).toBe(
+      'a'
+    );
+    expect(questionOn(new Date('2027-01-03T23:59:59Z'), '/', list)?.id).toBe(
+      'a'
+    );
+    expect(questionOn(new Date('2027-02-01T00:00:00Z'), '/', list)?.id).toBe(
+      'b'
+    );
+  });
+
+  it('asks a page the latest question aimed at it, and elsewhere the general one', () => {
+    const list = [
+      q('general', '2026-12-10'),
+      { ...q('jobs', '2026-12-14'), where: ['/jobs', '/dashboard/jobs'] },
+    ];
+    const on = (date: string, path: string) =>
+      questionOn(new Date(`${date}T12:00:00Z`), path, list)?.id;
+    expect(on('2026-12-13', '/jobs')).toBe('general');
+    expect(on('2026-12-14', '/jobs')).toBe('jobs');
+    expect(on('2026-12-14', '/jobs/123')).toBe('jobs');
+    expect(on('2026-12-14', '/dashboard/jobs')).toBe('jobs');
+    expect(on('2026-12-14', '/jobsearch')).toBe('general');
+    expect(on('2026-12-14', '/themes')).toBe('general');
+    expect(on('2026-12-14', '')).toBe('general');
   });
 
   it('counts only asked questions as answerable', () => {

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { FEEDBACK_HASH, OPEN_FEEDBACK } from './open';
 import { type FeedbackQuestion, questionOn } from './questions';
 import { DWELL_MS, due, quietOn, recall, remember, seen } from './remember';
@@ -23,6 +23,8 @@ interface Showing {
  */
 export function FeedbackGate({ path }: { path: string }) {
   const [showing, setShowing] = useState<Showing>();
+  const here = useRef(path);
+  here.current = path;
 
   useEffect(() => {
     remember(seen);
@@ -30,7 +32,7 @@ export function FeedbackGate({ path }: { path: string }) {
 
   useEffect(() => {
     const open = () => {
-      const question = questionOn(new Date());
+      const question = questionOn(new Date(), here.current);
       if (question) setShowing({ question, invited: true });
     };
     const onHash = () => {
@@ -47,7 +49,7 @@ export function FeedbackGate({ path }: { path: string }) {
 
   useEffect(() => {
     if (showing || automated()) return;
-    const asked = questionOn(new Date());
+    const asked = questionOn(new Date(), path);
     if (!due(recall(), asked, path, Date.now())) return;
     const timer = window.setTimeout(() => {
       const now = Date.now();
