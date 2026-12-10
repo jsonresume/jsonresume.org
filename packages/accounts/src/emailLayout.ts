@@ -49,8 +49,16 @@ const tagged = (url: string, site: string, campaign: string | undefined) => {
   if (!campaign || !url.startsWith(site) || url.startsWith(`${site}/api/`))
     return url;
   const tags = `utm_source=email&utm_medium=email&utm_campaign=${campaign}`;
-  return `${url}${url.includes('?') ? '&' : '?'}${tags}`;
+  // Before any #fragment, which the browser keeps from the server.
+  const [base = url, hash] = url.split('#');
+  return `${base}${base.includes('?') ? '&' : '?'}${tags}${
+    hash === undefined ? '' : `#${hash}`
+  }`;
 };
+
+/** The site's feedback card, opened at once (@repo/feedback, #feedback). */
+const feedbackUrl = (c: EmailContent) =>
+  tagged(`${c.site}/#feedback`, c.site, c.campaign);
 
 /** The content with its links tagged (see tagged). */
 const withTags = (c: EmailContent): EmailContent => ({
@@ -91,6 +99,7 @@ const plain = (c: EmailContent) =>
           ].join('\n'),
         ]
       : []),
+    `Something missing, or not working? Tell us: ${feedbackUrl(c)}`,
     `Questions or ideas? Join the JSON Resume Discord: ${DISCORD}`,
     'This email comes from a no-reply address, so replies aren’t read.',
   ].join('\n\n');
@@ -142,13 +151,16 @@ ${reason}
 <p class="jr-muted" style="margin:0 0 8px;font-size:13px;line-height:1.5;color:${MUTED}">${footerLink(
     'Dashboard',
     `${c.site}/dashboard`
+  )} &nbsp;·&nbsp; ${footerLink(
+    'Feedback',
+    feedbackUrl(c)
   )} &nbsp;·&nbsp; ${footerLink('Discord', DISCORD)} &nbsp;·&nbsp; ${footerLink(
     'GitHub',
     GITHUB
   )}</p>
 <p class="jr-muted" style="margin:0;font-size:13px;line-height:1.5;color:${MUTED}">Sent by ${escape(
     host
-  )}, the open source resume standard. It comes from a no-reply address, so replies aren’t read: ask on the Discord.</p>
+  )}, the open source resume standard. It comes from a no-reply address, so replies aren’t read: use Feedback, or ask on the Discord.</p>
 </td></tr></table></td></tr></table></body></html>`;
   return {
     to: c.to,
