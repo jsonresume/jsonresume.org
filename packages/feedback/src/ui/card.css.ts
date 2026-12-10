@@ -17,8 +17,10 @@ export const card = style({
   insetInlineStart: space[4],
   zIndex: zIndex.toast,
   display: 'grid',
-  gap: space[3],
-  padding: `${space[3]} ${space[4]} ${space[4]}`,
+  // Phones: tight, so it covers little of the page (both phone visitors on
+  // 12-10 closed it within 3s); wider screens have room.
+  gap: space[2],
+  padding: `${space[2]} ${space[3]} ${space[3]}`,
   border: `1px solid ${color.border.subtle}`,
   borderRadius: radius.lg,
   backgroundColor: color.surface.raised,
@@ -28,7 +30,12 @@ export const card = style({
   animation: `${rise} ${motion.duration.base} ${motion.easing.out}`,
   '@media': {
     '(prefers-reduced-motion: reduce)': { animation: 'none' },
-    [media.sm]: { insetInlineStart: 'auto', width: '22rem' },
+    [media.sm]: {
+      insetInlineStart: 'auto',
+      width: '22rem',
+      gap: space[3],
+      padding: `${space[3]} ${space[4]} ${space[4]}`,
+    },
   },
 });
 
@@ -56,7 +63,8 @@ export const face = style({
   justifyItems: 'center',
   gap: space[1],
   minWidth: '4.5rem',
-  padding: space[2],
+  minHeight: '2.75rem',
+  padding: space[1],
   border: 'none',
   borderRadius: radius.md,
   background: 'none',
@@ -79,10 +87,34 @@ export const face = style({
     '(prefers-reduced-motion: reduce)': {
       selectors: { '&:hover': { transform: 'none' } },
     },
+    [media.sm]: { padding: space[2] },
   },
 });
 
-export const emoji = style({ fontSize: '1.9rem', lineHeight: 1 });
+export const emoji = style({
+  fontSize: '1.5rem',
+  lineHeight: 1,
+  '@media': { [media.sm]: { fontSize: '1.9rem' } },
+});
+
+/** The face's word: phones show the faces alone (screen readers still read it). */
+export const label = style({
+  position: 'absolute',
+  width: '1px',
+  height: '1px',
+  overflow: 'hidden',
+  clipPath: 'inset(50%)',
+  whiteSpace: 'nowrap',
+  '@media': {
+    [media.sm]: {
+      position: 'static',
+      width: 'auto',
+      height: 'auto',
+      overflow: 'visible',
+      clipPath: 'none',
+    },
+  },
+});
 
 export const actions = style({
   display: 'flex',
