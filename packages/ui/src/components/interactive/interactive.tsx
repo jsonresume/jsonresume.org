@@ -183,12 +183,15 @@ export interface CodeBlockProps extends HTMLAttributes<HTMLDivElement> {
   label?: ReactNode;
   /** Show a copy button. Defaults to true. */
   copyable?: boolean;
+  /** Called once the code is on the clipboard, e.g. to count copies. */
+  onCopied?: () => void;
 }
 
 export function CodeBlock({
   code,
   label,
   copyable = true,
+  onCopied,
   className,
   ...props
 }: CodeBlockProps) {
@@ -205,6 +208,7 @@ export function CodeBlock({
     try {
       await navigator.clipboard.writeText(code);
       setCopied(true);
+      onCopied?.();
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => setCopied(false), 1600);
     } catch {

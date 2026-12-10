@@ -18,6 +18,7 @@ import { Client } from './Client';
 import { ConnectGuides } from './ConnectGuides';
 import * as s from './mcp.css';
 import { PromptList, ToolGroups } from './Tools';
+import { mcpPageEvent } from './tracking';
 
 const toc = [
   { id: 'connect', label: 'Connect' },
@@ -40,14 +41,22 @@ export function McpPage() {
         lede={mcp.intro.lede}
         actions={
           <Button asChild variant="secondary">
-            <SiteLink href={`${paths.dashboardSettings}#api-keys`}>
+            <SiteLink
+              href={`${paths.dashboardSettings}#api-keys`}
+              onClick={() => mcpPageEvent('api_key', 'hero')}
+            >
               Create an API key
             </SiteLink>
           </Button>
         }
         media={
           <div className={s.urlPanel}>
-            <CodeBlock label="MCP server URL" code={mcp.serverUrl} copyable />
+            <CodeBlock
+              label="MCP server URL"
+              code={mcp.serverUrl}
+              copyable
+              onCopied={() => mcpPageEvent('copied', 'server_url')}
+            />
             <p className={l.muted}>
               Streamable HTTP, with OAuth or an API key.
             </p>
