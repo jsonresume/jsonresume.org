@@ -83,6 +83,7 @@ package over growing an app.
 | `@repo/job-digest`        | The weekly jobs email (opt-in): new apply and stretch jobs from the dashboard's decisions, the one-click stop, the Monday timer's run.        |
 | `@repo/resume-report`     | The monthly resume report email: who read your resume in the last 30 days and from where, sent early each month when someone did.             |
 | `@repo/contributors`      | Everyone who has contributed to JSON Resume, with every credit linked: the /contributors page, `list_contributors`, the weekly collector.     |
+| `@repo/feedback`          | Feedback from the site: the week's question, the card with three faces and a comment, `app.feedback`, MCP `send_feedback`.                    |
 
 Dependency direction: `domain` ← `content`, `api` ← `site`, feature packages ←
 `apps/app`. Packages never import from apps. `@jsonresume/ui` imports nothing

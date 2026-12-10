@@ -13,6 +13,7 @@ import { TrendHandlers, TrendToolkit } from './trendTools';
 import { MonthHandlers, MonthToolkit } from './monthTools';
 import { ExportHandlers, ExportToolkit } from './exportTools';
 import { CommunityHandlers, CommunityToolkit } from './communityTools';
+import { FeedbackHandlers, FeedbackToolkit } from './feedbackTools';
 import { DirectoryHandlers, DirectoryToolkit } from './directoryTools';
 import { ImportHandlers, ImportToolkit } from './importTools';
 import { WebhookHandlers, WebhookToolkit } from './webhookTools';
@@ -134,8 +135,8 @@ const authentication = (site: string) =>
  * The MCP server at /mcp (Streamable HTTP, every current protocol
  * revision): the tools, the prompts, and the authentication in front.
  * Needs Accounts, ApiKeys, OAuth, AnalyticsStore, Explore, JobBoard,
- * JobMatcher, RateLimiter, Importer, Downloader, ResumeVersions and
- * HiringTrendsService.
+ * JobMatcher, RateLimiter, Importer, Downloader, ResumeVersions,
+ * HiringTrendsService and Feedback.
  */
 export const mcpRoutes = (site: string = SITE) =>
   Layer.mergeAll(
@@ -159,6 +160,7 @@ export const mcpRoutes = (site: string = SITE) =>
     McpServer.toolkit(DecisionToolkit).pipe(Layer.provide(DecisionHandlers)),
     McpServer.toolkit(ProposalToolkit).pipe(Layer.provide(ProposalHandlers)),
     McpServer.toolkit(CommunityToolkit).pipe(Layer.provide(CommunityHandlers)),
+    McpServer.toolkit(FeedbackToolkit).pipe(Layer.provide(FeedbackHandlers)),
     Prompts
   ).pipe(
     Layer.provideMerge(

@@ -57,6 +57,7 @@ Browser events (`track` from `@repo/posthog/browser`):
 | `editor_start_chosen`   | the editor with no resume yet               | `choice` (`import`, `blank`, `example`), `arrival` (`welcome`, `verified`, or null) |
 | `page_not_found`        | the 404 page                                | `path`, `from` (referring host) |
 | `agent_invite_shown`, `agent_invite_clicked` | `/dashboard`, an account with a resume and no connected app or API key | `action` (`connect` or `dismiss`) |
+| `feedback_card` | Any site page but resume pages and tasks (`@repo/feedback`), once a question is due | `action` (`shown`, `answered`, `closed`, `commented`, `skipped`, `failed`), `question` (its id), `area` (first path part or `home`), `score` (`sad`, `okay`, `happy`) when known. What people write goes only to `app.feedback`. |
 
 Emails tag links to our pages with `utm_source=email&utm_medium=email&utm_campaign=<kind>` (`compose`'s `campaign`), so PostHog's page views say which email a visit came from.
 

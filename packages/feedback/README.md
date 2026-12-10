@@ -1,0 +1,31 @@
+# @repo/feedback
+
+Feedback from the people using jsonresume.org, so we build what they want.
+
+- **The week's question** (`questions.ts`): the latest entry in `QUESTIONS`
+  whose `from` has come. To ask something new, add an entry with a new id and
+  a Monday `from`, and deploy. Answers are kept by id: never rename or reuse
+  one.
+- **The gate** (`/gate`, `Gate.tsx`): mounted at the root of every page, light
+  (no Effect). It counts pages seen and, when a question is due, loads the card
+  after 20 seconds on a visible page.
+- **When it asks** (`remember.ts`, in this browser only): after 3 pages, at
+  most every 14 days, each question once; ✕ means no question for 30 days.
+  Never on resume pages (nothing of ours goes on them), signing in or up,
+  /start, the editor, email links or /registry.
+- **The card** (`/ui`, `ui/FeedbackCard.tsx`): three faces; picking one sends
+  the answer at once, then an optional comment (up to 2,000 characters) can be
+  added to it once, within the hour. Escape or ✕ closes it.
+- **Where answers go** (`store.ts`, `app.feedback`): the face, the comment, the
+  path, the account when signed in, and `web` or `mcp`. PostHog gets only
+  `feedback_card` counts (shown, answered, closed, commented, skipped, failed;
+  the face and the area of the site), never what people write.
+- **Agents**: MCP `get_feedback_question` and `send_feedback`, only when the
+  person asks to give feedback.
+
+Read the answers read-only:
+
+```sql
+SELECT question, score, comment, path, source, created_at
+FROM app.feedback ORDER BY created_at DESC;
+```

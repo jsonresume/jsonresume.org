@@ -11,6 +11,7 @@ import { AuthHandlers } from './auth';
 import { CareerHandlers } from './career';
 import { AuthenticationLive } from './authentication';
 import { EditorHandlers } from './editor';
+import { FeedbackHandlers } from './feedback';
 import { ExploreHandlers, MyListingHandlers } from './explore';
 import { MyTrendsHandlers, TrendsHandlers } from './trends';
 import { ImportHandlers } from './import';
@@ -41,7 +42,7 @@ const SystemHandlers = (version: string) =>
  * Every /api route: the HttpApi groups with their handlers and the session
  * middleware, plus the GitHub redirects. Needs Accounts, RateLimiter,
  * Analytics, AnalyticsStore, GithubOAuth, ApiKeys, OAuth, JobBoard, JobMatcher,
- * Explore, Importer and ResumePdf
+ * Explore, Importer, ResumePdf and Feedback
  * from the app.
  */
 export const apiRoutes = (version: string) =>
@@ -58,6 +59,7 @@ export const apiRoutes = (version: string) =>
         ProposalsHandlers,
         AnalyticsHandlers,
         EventsHandlers,
+        FeedbackHandlers,
         EditorHandlers,
         ImportHandlers,
         JobsHandlers,

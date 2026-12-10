@@ -3,6 +3,7 @@ import { accountsStack } from '@repo/accounts/stack';
 import { PgAnalyticsStore } from '@repo/analytics/sql';
 import { plainCareers } from '@repo/careers/testing';
 import { Explore } from '@repo/explore';
+import { Feedback } from '@repo/feedback';
 import { HiringTrendsService } from '@repo/hiring-trends';
 import { embedderFrom, JobBoard, JobMatcher } from '@repo/jobs';
 import { ProductEvents } from '@repo/posthog';
@@ -59,6 +60,7 @@ export const setup = async () => {
     ApiKeys.layer,
     OAuth.layer,
     PgAnalyticsStore,
+    Feedback.layer,
     JobBoard.layer,
     Explore.layer,
     JobMatcher.layer.pipe(

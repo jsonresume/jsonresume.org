@@ -1,0 +1,50 @@
+{
+  "name": "@repo/feedback",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Feedback from the people using jsonresume.org: the week's question, a small card with three faces and an optional comment, and where the answers are kept",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./questions": "./src/questions.ts",
+    "./gate": "./src/Gate.tsx",
+    "./ui": "./src/ui/FeedbackCard.tsx"
+  },
+  "sideEffects": [
+    "**/*.css.ts"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src --ext .ts,.tsx"
+  },
+  "dependencies": {
+    "@effect/atom-react": "4.0.6",
+    "@jsonresume/ui": "workspace:*",
+    "@repo/api": "workspace:*",
+    "@repo/api-client": "workspace:*",
+    "@repo/posthog": "workspace:^",
+    "@vanilla-extract/css": "^1.21.3",
+    "effect": "4.0.6"
+  },
+  "peerDependencies": {
+    "react": "^19.2.0"
+  },
+  "devDependencies": {
+    "@effect/sql-pglite": "4.0.6",
+    "@repo/database": "workspace:*",
+    "@repo/eslint-config-custom": "workspace:*",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.0",
+    "@types/react": "^19.2.2",
+    "@vanilla-extract/vite-plugin": "^5.2.6",
+    "axe-core": "^4.14.0",
+    "jsdom": "^27.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tsconfig": "workspace:*",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.4",
+    "vitest": "^4.1.12"
+  }
+}

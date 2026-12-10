@@ -13,6 +13,7 @@ import { Analytics } from '@repo/analytics';
 import { PgAnalyticsStore } from '@repo/analytics/sql';
 import { CareerGraphs, CareersLive } from '@repo/careers';
 import { Explore } from '@repo/explore';
+import { Feedback } from '@repo/feedback';
 import { HiringTrendsService } from '@repo/hiring-trends';
 import { JobBoard, JobMatcher, OpenAiJobs } from '@repo/jobs';
 import { Copilot } from '@repo/pathways';
@@ -45,6 +46,7 @@ export const appServices = <E>(
     Proposals.layer,
     JobBoard.layer,
     Explore.layer,
+    Feedback.layer,
     JobMatcher.layer.pipe(Layer.provide(OpenAiJobs))
   ).pipe(Layer.provide(database));
   const profiles = Layer.mergeAll(Profiles.layer, Usernames.layer).pipe(

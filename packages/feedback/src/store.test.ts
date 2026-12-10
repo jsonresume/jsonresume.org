@@ -1,0 +1,89 @@
+// @vitest-environment node
+import { TestDatabase } from '@repo/database/testing';
+import { Effect, Layer, Schema } from 'effect';
+import { SqlClient } from 'effect/sql';
+import { describe, expect, it } from 'vitest';
+import { Feedback } from './store';
+
+const layer = Feedback.layer.pipe(Layer.provideMerge(TestDatabase));
+const run = <A, E>(
+  effect: Effect.Effect<A, E, Feedback | SqlClient.SqlClient>
+) => Effect.runPromise(effect.pipe(Effect.provide(layer)));
+
+const Row = Schema.Array(
+  Schema.Struct({
+    score: Schema.String,
+    comment: Schema.NullOr(Schema.String),
+    path: Schema.NullOr(Schema.String),
+    source: Schema.String,
+    commented: Schema.Boolean,
+  })
+);
+
+describe('Feedback', () => {
+  it('keeps a face, then one comment on it', () =>
+    run(
+      Effect.gen(function* () {
+        const feedback = yield* Feedback;
+        const sql = yield* SqlClient.SqlClient;
+        const id = yield* feedback.answer({
+          question: 'q1',
+          score: 'okay',
+          path: '/jobs',
+          userId: null,
+          source: 'web',
+        });
+        expect(id).toMatch(/^[0-9a-f-]{36}$/);
+        expect(yield* feedback.comment(id, 'More remote jobs')).toBe(true);
+        expect(yield* feedback.comment(id, 'Replaced?')).toBe(false);
+        expect(yield* feedback.comment('not-an-id', 'x')).toBe(false);
+        expect(
+          yield* feedback.comment('00000000-0000-4000-8000-000000000000', 'x')
+        ).toBe(false);
+        const rows = yield* sql`
+          SELECT score, comment, path, source,
+            commented_at IS NOT NULL AS commented
+          FROM app.feedback
+        `.pipe(Effect.flatMap(Schema.decodeUnknownEffect(Row)));
+        expect(rows).toEqual([
+          {
+            score: 'okay',
+            comment: 'More remote jobs',
+            path: '/jobs',
+            source: 'web',
+            commented: true,
+          },
+        ]);
+      })
+    ));
+
+  it('keeps an agent’s answer with its comment at once', () =>
+    run(
+      Effect.gen(function* () {
+        const feedback = yield* Feedback;
+        const sql = yield* SqlClient.SqlClient;
+        yield* feedback.answer({
+          question: 'q1',
+          score: 'happy',
+          path: null,
+          userId: null,
+          source: 'mcp',
+          comment: 'Works well from Claude',
+        });
+        const rows = yield* sql`
+          SELECT score, comment, path, source,
+            commented_at IS NOT NULL AS commented
+          FROM app.feedback
+        `.pipe(Effect.flatMap(Schema.decodeUnknownEffect(Row)));
+        expect(rows).toEqual([
+          {
+            score: 'happy',
+            comment: 'Works well from Claude',
+            path: null,
+            source: 'mcp',
+            commented: true,
+          },
+        ]);
+      })
+    ));
+});

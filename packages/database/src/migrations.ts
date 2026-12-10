@@ -2,6 +2,7 @@ import { Effect } from 'effect';
 import { SqlClient } from 'effect/sql';
 import { decisionMigrations } from './decisionMigrations';
 import { emailMigrations } from './emailMigrations';
+import { feedbackMigrations } from './feedbackMigrations';
 import { importMigrations } from './importMigrations';
 import { pageMigrations } from './pageMigrations';
 import { laterMigrations } from './laterMigrations';
@@ -440,4 +441,5 @@ export const migrations: Record<
   ...pageMigrations,
   ...viewMigrations,
   ...trendMigrations,
+  ...feedbackMigrations,
 };
