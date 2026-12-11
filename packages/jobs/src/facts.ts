@@ -28,7 +28,7 @@ export const noFacts: CompanyFacts = {
 
 /** Bump when the instructions change: facts are read again. */
 export const FACTS_VERSION = 'facts-1';
-const MODEL = 'gpt-5-mini';
+const MODEL = 'gpt-6.1-terra';
 
 const INSTRUCTIONS = `You read job posts from Hacker News "Who is hiring?" and say what each post states about the company. Answer for EVERY post, by its id.
 - sectors: what the company works on, 1-3 from the list, most central first. A company that sells to an industry is in that industry (payroll software for clinics: healthcare, enterprise_saas). Empty only when the post doesn't say.

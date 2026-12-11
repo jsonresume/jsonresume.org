@@ -34,7 +34,7 @@ Follow AGENTS.md for all new code (stack, packages, conventions): @AGENTS.md
 - **Job matching** (`JobMatcher.rank`):
   - Jobs the resume's country rules out are dropped (`eligibility.ts`).
   - Embeddings order the rest.
-  - For a signed-in user, `gpt-5-mini` judges the top 150 posts against the resume (`fitter.ts`). Results are cached in `app.job_fits` by resume hash + `FIT_VERSION`.
+  - For a signed-in user, `gpt-6.1-terra` judges the top 150 posts against the resume (`fitter.ts`). Results are cached in `app.job_fits` by resume hash + `FIT_VERSION`.
   - Pay, role level or an office the resume can't place caps the score (`level.ts`).
 - **Hiring trends** (`@repo/hiring-trends`, `/jobs/trends`, `/jobs/trends/:skill`, `GET /api/trends`, MCP `get_hiring_trends`/`get_skill_trend`): every parsed post, by thread month, recomputed hourly in memory. They need all months parsed by one prompt: reparse with the jobs runner's env (`JOBS_REPARSE_BEFORE`, `JOBS_THREADS`, …) after a parser change.
 - **Job decisions** (`docs/jobs-ranking/DECISION-MODEL.md`, `/dashboard/jobs`, MCP `decide_jobs`): dealbreakers, then a chance and an appeal, give apply, stretch, skip or ruled out. Marks are kept with their decision in `app.job_mark_events`.

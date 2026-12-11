@@ -37,7 +37,7 @@ export class Copilot extends Context.Service<
     Effect.gen(function* () {
       const key = yield* Config.option(Config.Redacted('OPENAI_API_KEY'));
       const name = yield* Config.String('PATHWAYS_MODEL').pipe(
-        Config.withDefault('gpt-5-mini')
+        Config.withDefault('gpt-6.1-terra')
       );
       if (Option.isNone(key)) return Copilot.of({ reply: () => unavailable });
       // Not strict: the resume tools take free-form JSON (a whole resume, a
