@@ -113,13 +113,19 @@ export function useEditorSession(username: string) {
 
   // The example isn't anyone's resume: it saves once something is changed.
   const example = isUntouchedExample(draft);
+  // One save at a time: `saving` only changes on the next render, so Save
+  // and ⌘S together (or a /start draft saving itself) sent two, and GitHub
+  // refused one of two writes to the same gist (2026-12-11).
+  const inFlight = useRef(false);
   const onSave = async () => {
-    if (!dirty || saving || !ready || example) return;
+    if (!dirty || inFlight.current || !ready || example) return;
+    inFlight.current = true;
     setSaving(true);
     const exit = await save({
       payload: { resume: draft },
       reactivityKeys: keys.account,
     });
+    inFlight.current = false;
     setSaving(false);
     const tag = errorTag(exit);
     if (tag !== undefined) {
