@@ -10,7 +10,7 @@ import {
 } from '@jsonresume/ui';
 import { track } from '@repo/posthog/browser';
 import { useRouterState } from '@tanstack/react-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { paths, resumeUrl } from '../links';
 import { SiteLink } from '../SiteLink';
 import * as l from './shared/layout.css';
@@ -45,7 +45,12 @@ const usernameIn = (pathname: string) =>
 
 export function NotFoundPage() {
   const pathname = useRouterState({ select: (r) => r.location.pathname });
-  const username = usernameIn(pathname);
+  // After hydration: the server sends one 404.html for every missing page,
+  // rendered at /404 (which looks like a username), so reading the path
+  // while rendering told every missing page "Looking for @404?" and broke
+  // hydration where the real path differs (React #418).
+  const [username, setUsername] = useState<string>();
+  useEffect(() => setUsername(usernameIn(pathname)), [pathname]);
   // Which missing pages people reach, and from where: broken links to fix.
   useEffect(() => {
     let from = 'direct';
@@ -84,6 +89,7 @@ export function NotFoundPage() {
             <form action={paths.explore} method="get" role="search">
               <div className={s.lostSearch}>
                 <SearchField
+                  key={username ?? ''}
                   name="q"
                   defaultValue={username ?? ''}
                   aria-label="Search resumes"
