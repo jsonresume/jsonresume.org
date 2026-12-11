@@ -181,7 +181,7 @@ describe('the API, over HTTP', () => {
     server = testServer();
     await server.post('/api/auth/signup', ada);
     const empty = await (await server.fetch('/api/editor/resume')).json();
-    expect(empty).toEqual({
+    expect(empty).toMatchObject({
       resume: null,
       source: 'stored',
       github: null,

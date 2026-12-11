@@ -90,7 +90,7 @@ export const tools: ReadonlyArray<McpToolInfo> = [
     name: 'get_resume',
     group: 'resume',
     description:
-      'Your resume as JSON Resume (the resume.json your page shows), with where it is kept (your GitHub gist or jsonresume.org) and its public URL.',
+      'Your resume as JSON Resume (the resume.json your page shows), with where it is kept (your GitHub gist or jsonresume.org) and its public URL. With nothing saved yet, also the resume you last uploaded (within 30 days), as it was read, ready to check and save.',
     writes: false,
   },
   {

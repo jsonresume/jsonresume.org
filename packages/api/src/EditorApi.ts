@@ -13,6 +13,14 @@ export const EditorResume = Schema.Struct({
   github: Schema.NullOr(Schema.String),
   /** Saves can be written to that gist (GitHub granted the gist permission). */
   gistWrite: Schema.Boolean,
+  /**
+   * With no resume yet: the one they last uploaded (on /start, within 30
+   * days), as it was read, to open in place of an empty editor. Their own
+   * copy in the browser lasts a day; the reminder email comes on day two.
+   */
+  uploaded: Schema.optional(
+    Schema.NullOr(Schema.Struct({ resume: Schema.Unknown, at: Schema.String }))
+  ),
 });
 
 /**

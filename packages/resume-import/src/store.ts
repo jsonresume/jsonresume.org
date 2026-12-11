@@ -31,7 +31,15 @@ export interface ImportRecord {
 /** Days a parsed resume is kept for the cache; the stats row stays. */
 export const KEEP_DAYS = 30;
 
+/** A resume someone uploaded, and when. */
+export interface LastUpload {
+  resume: Parsed['resume'];
+  at: Date;
+}
+
 const Row = Schema.Struct({ result: Schema.Unknown });
+const LastRow = Schema.Struct({ result: Schema.Unknown, at: Schema.Date });
+const decodeLast = Schema.decodeUnknownEffect(Schema.Array(LastRow));
 const decodeRows = Schema.decodeUnknownEffect(Schema.Array(Row));
 const decodeParsed = Schema.decodeUnknownOption(Parsed);
 
@@ -47,6 +55,11 @@ export class ImportStore extends Context.Service<
       version: string
     ): Effect.Effect<Option.Option<Parsed>>;
     record(row: ImportRecord): Effect.Effect<void>;
+    /**
+     * The resume this person last uploaded, within KEEP_DAYS, as it was
+     * read (before any changes they made on /start), and when.
+     */
+    lastFor(userId: string): Effect.Effect<Option.Option<LastUpload>>;
   }
 >()('@repo/resume-import/ImportStore') {
   /** Needs a SqlClient. */
@@ -55,6 +68,31 @@ export class ImportStore extends Context.Service<
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
       return ImportStore.of({
+        // A cache hit keeps no result of its own: it is on the row that read it.
+        lastFor: (userId) =>
+          sql`
+            SELECT i.created_at AS at, coalesce(i.result, (
+              SELECT r.result FROM app.imports r
+              WHERE r.file_hash = i.file_hash AND r.version = i.version
+                AND r.result IS NOT NULL
+              ORDER BY r.created_at DESC LIMIT 1
+            )) AS result
+            FROM app.imports i
+            WHERE i.user_id = ${userId} AND i.fields > 0
+              AND i.created_at > now() - make_interval(days => ${KEEP_DAYS})
+            ORDER BY i.created_at DESC LIMIT 1
+          `.pipe(
+            Effect.flatMap(decodeLast),
+            Effect.map((rows) =>
+              Option.flatMap(Option.fromNullishOr(rows[0]), (r) =>
+                Option.map(decodeParsed(r.result), (p) => ({
+                  resume: p.resume,
+                  at: r.at,
+                }))
+              )
+            ),
+            Effect.orElseSucceed(() => Option.none<LastUpload>())
+          ),
         find: (fileHash, version) =>
           sql`
             SELECT result FROM app.imports

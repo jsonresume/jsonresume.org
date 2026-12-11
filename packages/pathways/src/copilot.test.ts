@@ -9,6 +9,11 @@ import { LanguageModel } from 'effect/ai';
 import { expect, it } from 'vitest';
 import { Copilot } from './copilot';
 import { plainCareers } from '@repo/careers/testing';
+import {
+  emptyReply,
+  fakeReader,
+  testImporter,
+} from '@repo/resume-import/testing';
 
 /**
  * A model that first asks for get_account, then, seeing its result in the
@@ -49,7 +54,8 @@ it('streams a reply that uses the tools as the user, then answers', async () => 
     Explore.layer,
     JobMatcher.layer.pipe(
       Layer.provide(embedderFrom(() => new Float32Array(3072)))
-    )
+    ),
+    testImporter(fakeReader(emptyReply).layer)
   ).pipe(Layer.provideMerge(stack.layer));
   const withCareers = Layer.mergeAll(
     services,

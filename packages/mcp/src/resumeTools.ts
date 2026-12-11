@@ -1,6 +1,7 @@
 import schemaJson from '@jsonresume/schema/schema.json';
 import { Accounts } from '@repo/accounts';
 import { track } from '@repo/posthog';
+import { Importer } from '@repo/resume-import';
 import { Proposals, savedProperties } from '@repo/resume-versions';
 import { pathLabel, validate } from '@repo/resume-editor/validate';
 import type { JsonSchemaNode } from '@repo/schema-explorer/model';
@@ -67,6 +68,10 @@ export const ResumeToolkit = Toolkit.make(
       resume: Schema.Unknown,
       source: Schema.Literals(['gist', 'stored']),
       url: Schema.String,
+      // With no resume yet: the one last uploaded (import), not saved.
+      uploaded: Schema.NullOr(
+        Schema.Struct({ resume: Schema.Unknown, at: Schema.String })
+      ),
     }),
     ...failing,
   }).annotateMerge(hints('get_resume')),
@@ -102,11 +107,12 @@ export const ResumeToolkit = Toolkit.make(
   }).annotateMerge(hints('get_resume_schema'))
 );
 
-/** Needs Accounts and Proposals. */
+/** Needs Accounts, Proposals and the Importer. */
 export const ResumeHandlers = ResumeToolkit.toLayer(
   Effect.gen(function* () {
     const accounts = yield* Accounts;
     const proposals = yield* Proposals;
+    const importer = yield* Importer;
     const current = Effect.gen(function* () {
       const user = yield* caller;
       return { user, ...(yield* accounts.currentResume(user.id)) };
@@ -154,11 +160,12 @@ export const ResumeHandlers = ResumeToolkit.toLayer(
 
     return {
       get_resume: () =>
-        Effect.map(current, ({ user, resume, source }) => ({
-          resume,
-          source,
-          url: `${SITE}/@${user.username}`,
-        })),
+        Effect.gen(function* () {
+          const { user, resume, source } = yield* current;
+          const uploaded =
+            resume === null ? yield* importer.lastUpload(user.id) : null;
+          return { resume, source, url: `${SITE}/@${user.username}`, uploaded };
+        }),
       save_resume: ({ resume, propose, note }) =>
         save(resume, { propose, note }),
       update_resume_section: ({ section, value, propose, note }) =>

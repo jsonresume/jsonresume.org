@@ -15,7 +15,7 @@ import { detect, type Source, type Upload } from './detect';
 import { tidy } from './extract';
 import { ResumeReader } from './reader';
 import { readSource } from './readSource';
-import { ImportStore } from './store';
+import { ImportStore, type LastUpload } from './store';
 
 /** Stored with each import: inputs read at another version are read again. */
 export const IMPORT_VERSION = 'import-1';
@@ -67,6 +67,10 @@ export class Importer extends Context.Service<
       input: ImportInput,
       userId?: string | null
     ): Effect.Effect<ImportResult, ImportError>;
+    /** The resume this person last uploaded (ImportStore.lastFor), or null. */
+    lastUpload(
+      userId: string
+    ): Effect.Effect<{ resume: LastUpload['resume']; at: string } | null>;
   }
 >()('@repo/resume-import/Importer') {
   /** Needs a ResumeReader and an ImportStore; reports to PostHog where it can. */
@@ -160,7 +164,17 @@ export class Importer extends Context.Service<
         return { ...parsed, kind, fields, cached, ms };
       });
 
-      return Importer.of({ run });
+      const lastUpload = (userId: string) =>
+        Effect.map(store.lastFor(userId), (found) =>
+          Option.getOrNull(
+            Option.map(found, (u) => ({
+              resume: u.resume,
+              at: u.at.toISOString(),
+            }))
+          )
+        );
+
+      return Importer.of({ run, lastUpload });
     })
   );
 }

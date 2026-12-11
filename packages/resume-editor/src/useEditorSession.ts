@@ -5,7 +5,12 @@ import { AsyncResult } from 'effect/reactivity';
 import { useEffect, useRef, useState } from 'react';
 import { clearBackup, useBackup } from './backup';
 import { editorEvent } from './events';
-import { clearStartDraft, readStartDraft, startOpening } from './start/draft';
+import {
+  clearStartDraft,
+  readStartDraft,
+  startOpening,
+  uploadNotice,
+} from './start/draft';
 import { isUntouchedExample } from './Start';
 import {
   dirtyAtom,
@@ -68,7 +73,8 @@ export function useEditorSession(username: string) {
     const url = new URL(window.location.href);
     const asked = url.searchParams.has('start');
     const start = startOpening(asked, saved !== null, readStartDraft());
-    const opening = start ? start.resume : saved;
+    const upload = start || saved !== null ? null : loaded.value.uploaded;
+    const opening = start ? start.resume : upload ? upload.resume : saved;
     setDraft(opening);
     setSaved(serialize(saved));
     setText(serialize(opening));
@@ -78,7 +84,9 @@ export function useEditorSession(username: string) {
       // Opened a /start draft without ?start=1: how often that happens.
       startDraft: start?.mode === 'found',
       source: loaded.value.source,
+      fromUpload: !!upload,
     });
+    if (upload) setNotice({ tone: 'info', text: uploadNotice(upload.at) });
     if (!start) return;
     clearStartDraft();
     if (asked) {
