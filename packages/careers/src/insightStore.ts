@@ -48,6 +48,13 @@ export interface Stored {
   evidence: ReadonlyArray<Evidence>;
 }
 
+/**
+ * Days a reading is kept after it was last used. It is kept by a hash of
+ * the resume, not by account, so this is what removes a deleted account's
+ * readings (and the resume's words quoted in them).
+ */
+export const KEEP_DAYS = 60;
+
 const strength = (n: number): 1 | 2 | 3 => (n >= 3 ? 3 : n <= 1 ? 1 : 2);
 
 /** app.resume_insights and app.resume_evidence, by resume key. */
@@ -59,6 +66,11 @@ export const insightStore = (sql: SqlClient.SqlClient) => {
         WHERE resume_key = ${key}
       `.pipe(Effect.flatMap(decodeRows(InsightRow)));
       if (!row) return Option.none<Stored>();
+      // Kept while used (KEEP_DAYS); marked at most once a day.
+      yield* sql`
+        UPDATE app.resume_insights SET used_at = now()
+        WHERE resume_key = ${key} AND used_at < now() - interval '1 day'
+      `;
       const evidence = yield* sql`
         SELECT e.entry, e.skill_id, s.key, s.name, e.strength, e.last_year, e.quote
         FROM app.resume_evidence e JOIN app.skills s ON s.id = e.skill_id
@@ -99,7 +111,11 @@ export const insightStore = (sql: SqlClient.SqlClient) => {
                 ${JSON.stringify(insight.foundations)}::jsonb, ${insight.model})
         ON CONFLICT (resume_key) DO UPDATE SET level = EXCLUDED.level,
           strengths = EXCLUDED.strengths, foundations = EXCLUDED.foundations,
-          model = EXCLUDED.model, created_at = now()
+          model = EXCLUDED.model, created_at = now(), used_at = now()
+      `;
+      yield* sql`
+        DELETE FROM app.resume_insights
+        WHERE used_at < now() - make_interval(days => ${KEEP_DAYS})
       `;
       yield* sql`DELETE FROM app.resume_evidence WHERE resume_key = ${key}`;
       // One row per entry and skill: the strongest.
