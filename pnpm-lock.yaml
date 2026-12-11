@@ -2882,6 +2882,9 @@ importers:
       '@repo/jobs':
         specifier: workspace:*
         version: link:../jobs
+      '@repo/resume-import':
+        specifier: workspace:*
+        version: link:../resume-import
       '@types/node':
         specifier: ^20.19.24
         version: 20.19.24

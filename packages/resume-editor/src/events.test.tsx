@@ -15,8 +15,9 @@ beforeEach(() => track.mockClear());
 
 let edit: (resume: unknown) => void = () => undefined;
 let opened: unknown;
+let notice: string | undefined;
 function Session() {
-  useEditorSession('ada');
+  notice = useEditorSession('ada').notice?.text;
   edit = useAtomSet(draftAtom);
   opened = useAtomValue(draftAtom);
   return null;
@@ -45,6 +46,7 @@ it('tracks opening the editor, then the first change only', () => {
     fromStart: false,
     startDraft: false,
     source: 'stored',
+    fromUpload: false,
   });
   act(() => edit({ basics: { name: 'Ada Lovelace' } }));
   act(() => edit({ basics: { name: 'Ada King' } }));
@@ -78,8 +80,55 @@ it('opens a resume made on /start in an empty account, unsaved', () => {
     fromStart: false,
     startDraft: true,
     source: 'gist',
+    fromUpload: false,
   });
   expect(localStorage.getItem('jr-start-draft')).toBeNull();
+});
+
+const uploaded = {
+  resume: { basics: { name: 'Ada' }, work: [] },
+  at: '2026-12-09T10:00:00.000Z',
+};
+const withUpload = () =>
+  render(
+    <RegistryProvider
+      initialValues={[
+        [
+          editorResumeAtom,
+          AsyncResult.success({
+            resume: null,
+            source: 'stored',
+            github: null,
+            gistWrite: false,
+            uploaded,
+          }),
+        ],
+      ]}
+    >
+      <Session />
+    </RegistryProvider>
+  );
+
+it('opens the resume they uploaded, unsaved, when the account is empty', () => {
+  withUpload();
+  expect(opened).toEqual(uploaded.resume);
+  expect(notice).toBe(
+    'The resume you uploaded on December 9 is open, as we read it. Check it, then Save to put it on your page.'
+  );
+  expect(track).toHaveBeenCalledWith(
+    'editor_opened',
+    expect.objectContaining({ hadResume: false, fromUpload: true })
+  );
+});
+
+it('prefers the draft from /start in this browser, which has their changes', () => {
+  writeStartDraft({ basics: { name: 'Ada King' } });
+  withUpload();
+  expect(opened).toEqual({ basics: { name: 'Ada King' } });
+  expect(track).toHaveBeenCalledWith(
+    'editor_opened',
+    expect.objectContaining({ startDraft: true, fromUpload: false })
+  );
 });
 
 it('chooses how a /start draft opens', () => {
