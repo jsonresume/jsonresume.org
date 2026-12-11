@@ -63,3 +63,31 @@ describe('purgeUnverified', () => {
     );
   });
 });
+
+describe('purgeExpired', () => {
+  it('deletes sessions and email links a month past expiry, codes a day past', async () => {
+    const { run } = accountsStack();
+    await run(
+      Effect.gen(function* () {
+        const accounts = yield* Accounts;
+        const sql = yield* SqlClient.SqlClient;
+        yield* accounts.signUp(signUp('ada'));
+        const count = (table: 'sessions' | 'email_tokens') =>
+          sql<{ n: number }>`SELECT count(*)::int AS n FROM ${sql('app')}.${sql(
+            table
+          )}`.pipe(Effect.map((r) => r[0]?.n ?? 0));
+        const sessions = yield* count('sessions');
+        const links = yield* count('email_tokens');
+        expect(sessions).toBeGreaterThan(0);
+        expect(yield* accounts.purgeExpired).toBe(0);
+        // Expired, but not long enough: kept.
+        yield* sql`UPDATE app.sessions SET expires_at = now() - interval '29 days'`;
+        expect(yield* accounts.purgeExpired).toBe(0);
+        yield* sql`UPDATE app.sessions SET expires_at = now() - interval '31 days'`;
+        yield* sql`UPDATE app.email_tokens SET expires_at = now() - interval '31 days'`;
+        expect(yield* accounts.purgeExpired).toBe(sessions + links);
+        expect(yield* count('sessions')).toBe(0);
+      })
+    );
+  });
+});

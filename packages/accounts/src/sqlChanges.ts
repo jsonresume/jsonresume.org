@@ -121,6 +121,23 @@ export const accountChanges = (
         Effect.orDie
       );
 
+    // Sign-in sessions, email links and OAuth codes well past expiry: they
+    // can no longer be used, so only their hashes and account ids were left.
+    // (Expired OAuth tokens stay: they tell an app its refresh token was
+    // replaced rather than unknown.)
+    const purgeExpired = () =>
+      Effect.gen(function* () {
+        const gone = yield* Effect.all([
+          sql`DELETE FROM app.sessions
+            WHERE expires_at < now() - interval '30 days' RETURNING 1`,
+          sql`DELETE FROM app.email_tokens
+            WHERE expires_at < now() - interval '30 days' RETURNING 1`,
+          sql`DELETE FROM app.oauth_codes
+            WHERE expires_at < now() - interval '1 day' RETURNING 1`,
+        ]);
+        return gone.reduce((n, rows) => n + rows.length, 0);
+      }).pipe(Effect.orDie);
+
     const purgeRetired = () =>
       sql<{ username: string }>`DELETE FROM app.profiles
         WHERE kind = 'alias' AND retired_until < now() RETURNING username`.pipe(
@@ -138,5 +155,6 @@ export const accountChanges = (
       githubGrant,
       saveMirrorFor,
       purgeRetired,
+      purgeExpired,
     };
   });

@@ -136,6 +136,8 @@ export class AccountStore extends Context.Service<
     ): Effect.Effect<void>;
     /** Free names whose rename redirect has run out; how many. */
     purgeRetired(): Effect.Effect<number>;
+    /** Delete sessions, email links and OAuth codes long expired; how many. */
+    purgeExpired(): Effect.Effect<number>;
     account(userId: string): Effect.Effect<AccountRecord | undefined>;
     saveStoredResume(userId: string, resume: unknown): Effect.Effect<void>;
     setSource(userId: string, source: 'gist' | 'stored'): Effect.Effect<void>;
