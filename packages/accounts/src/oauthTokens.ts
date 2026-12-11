@@ -19,18 +19,21 @@ export const tokenQueries = (
     clientId: string,
     userId: string,
     scope: string,
-    nonce: string | null = null
+    nonce: string | null = null,
+    prior: string | null = null
   ) =>
     Effect.gen(function* () {
       const access = `jro_${newToken()}`;
       const refresh = `jrr_${newToken()}`;
       yield* sql`
         INSERT INTO app.oauth_tokens (client_id, user_id, access_hash, refresh_hash, scope,
-                                      access_expires_at, refresh_expires_at)
+                                      access_expires_at, refresh_expires_at, prior_refresh_hash)
         VALUES (${clientId}, ${userId}, ${hashToken(access)}, ${hashToken(
         refresh
       )}, ${scope},
-                ${yield* at(O.ACCESS_TTL)}, ${yield* at(O.REFRESH_TTL)})
+                ${yield* at(O.ACCESS_TTL)}, ${yield* at(
+        O.REFRESH_TTL
+      )}, ${prior})
       `.pipe(Effect.orDie);
       return {
         tokens: {
@@ -90,6 +93,13 @@ export const tokenQueries = (
    * A refresh token gets a new pair. The used one works for REFRESH_REUSE
    * more (never longer than it had), and its access token until it expires.
    * Pairs past both expiries are cleared then.
+   *
+   * The new pair also remembers the token that got it, which keeps working
+   * until the new pair's own is used (as Cloudflare's provider does): Codex
+   * and others sometimes lose the new token and send the old one for days,
+   * and strict single use signed them out for good. Using a remembered token
+   * again retires the pair it got last time, unless that pair is from a
+   * refresh REFRESH_REUSE ago or less (two sessions refreshing at once).
    */
   const refresh = Effect.fn('OAuth.refresh')(function* (
     token: string,
@@ -97,18 +107,22 @@ export const tokenQueries = (
     secret: string | undefined
   ) {
     const client = yield* clients.authenticateClient(clientId, secret);
+    const hash = hashToken(token);
+    const reuse = yield* at(O.REFRESH_REUSE);
+    const recent = yield* at(-O.REFRESH_REUSE);
     const [row] = yield* sql<{
       client_id: string;
       user_id: string;
       scope: string;
     }>`
       UPDATE app.oauth_tokens
-      SET refresh_expires_at = least(refresh_expires_at, ${yield* at(
-        O.REFRESH_REUSE
-      )})
-      WHERE refresh_hash = ${hashToken(
-        token
-      )} AND refresh_expires_at > now() AND client_id = ${client.id}
+      SET refresh_expires_at = CASE
+            WHEN refresh_hash = ${hash} OR created_at < ${recent}
+            THEN least(refresh_expires_at, ${reuse})
+            ELSE refresh_expires_at END,
+          prior_refresh_hash = NULL
+      WHERE (refresh_hash = ${hash} OR prior_refresh_hash = ${hash})
+        AND refresh_expires_at > now() AND client_id = ${client.id}
       RETURNING client_id, user_id, scope
     `.pipe(Effect.orDie);
     if (!row) {
@@ -129,10 +143,19 @@ export const tokenQueries = (
       DELETE FROM app.oauth_tokens WHERE client_id = ${row.client_id} AND user_id = ${row.user_id}
         AND access_expires_at < now() AND refresh_expires_at < now()
     `.pipe(Effect.orDie);
-    return yield* issueTokens(row.client_id, row.user_id, row.scope);
+    return yield* issueTokens(
+      row.client_id,
+      row.user_id,
+      row.scope,
+      null,
+      hash
+    );
   });
 
-  /** RFC 7009: an access or refresh token (and its pair) stops working. */
+  /**
+   * RFC 7009: an access or refresh token (and its pair) stops working, and
+   * so does the pair a remembered refresh token would still get.
+   */
   const revoke = Effect.fn('OAuth.revoke')(function* (
     token: string,
     clientId: string,
@@ -142,7 +165,8 @@ export const tokenQueries = (
     const hash = hashToken(token);
     yield* sql`
       DELETE FROM app.oauth_tokens
-      WHERE client_id = ${client.id} AND (access_hash = ${hash} OR refresh_hash = ${hash})
+      WHERE client_id = ${client.id}
+        AND (access_hash = ${hash} OR refresh_hash = ${hash} OR prior_refresh_hash = ${hash})
     `.pipe(Effect.orDie);
   });
 
