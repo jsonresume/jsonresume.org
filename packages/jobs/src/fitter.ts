@@ -30,6 +30,8 @@ const MODEL = 'gpt-6.1-terra';
 export const FIT_VERSION = 'fit-3';
 const CHUNK = 25;
 const POST_CHARS = 1500;
+/** One request that hangs must not hold up the rest. */
+const CHUNK_TIMEOUT = '2 minutes';
 
 const INSTRUCTIONS = `You judge how well job posts from Hacker News "Who is hiring?" fit one candidate as their next job. Score EVERY post you are given, 0-100.
 85+: their recent work is what the role does and their level fits. 70-84: strong. 50-69: plausible. 30-49: weak. Under 30: poor.
@@ -44,6 +46,57 @@ const Scores = Schema.Struct({ scores: Schema.Array(Fit) });
 
 const block = (job: FitJob) =>
   `[${job.id}] ${job.company}\n${job.text.slice(0, POST_CHARS)}`;
+
+type ScoreChunk = (
+  candidate: string,
+  jobs: ReadonlyArray<FitJob>
+) => Effect.Effect<ReadonlyArray<Fit>, FitFailed>;
+
+const chunks = <A>(items: ReadonlyArray<A>) =>
+  Array.from({ length: Math.ceil(items.length / CHUNK) }, (_, i) =>
+    items.slice(i * CHUNK, (i + 1) * CHUNK)
+  );
+
+/**
+ * Judges jobs in chunks of 25, in parallel. A chunk that fails (a network
+ * error, a timeout) or a post the model skips is asked again once, so one
+ * bad request costs a retry, not the whole run. Fails only when nothing
+ * was judged.
+ */
+export const fitInChunks =
+  (scoreChunk: ScoreChunk) =>
+  (
+    candidate: string,
+    jobs: ReadonlyArray<FitJob>
+  ): Effect.Effect<ReadonlyArray<Fit>, FitFailed> =>
+    Effect.gen(function* () {
+      const asked = new Set(jobs.map((j) => j.id));
+      let failure: FitFailed | undefined;
+      const pass = (list: ReadonlyArray<FitJob>) =>
+        Effect.forEach(
+          chunks(list),
+          (c) =>
+            scoreChunk(candidate, c).pipe(
+              Effect.catchTag('FitFailed', (e) => {
+                failure = e;
+                return Effect.as(
+                  Effect.logWarning('Job fit chunk failed', {
+                    error: e.message,
+                  }),
+                  []
+                );
+              })
+            ),
+          { concurrency: 8 }
+        ).pipe(Effect.map((all) => all.flat().filter((f) => asked.has(f.id))));
+      const first = yield* pass(jobs);
+      const got = new Set(first.map((f) => f.id));
+      const missing = jobs.filter((j) => !got.has(j.id));
+      const second = missing.length === 0 ? [] : yield* pass(missing);
+      const all = [...first, ...second];
+      if (all.length === 0 && failure !== undefined) return yield* failure;
+      return all;
+    }).pipe(Effect.withSpan('JobFitter.fit'));
 
 /** Scores jobs against a candidate, many at a time. */
 export class JobFitter extends Context.Service<
@@ -78,31 +131,10 @@ export class JobFitter extends Context.Service<
         }).pipe(
           Effect.map(({ value }) => value.scores),
           Effect.provide(model),
+          Effect.timeout(CHUNK_TIMEOUT),
           Effect.mapError((e) => new FitFailed({ message: e.message }))
         );
-      const chunks = <A>(items: ReadonlyArray<A>) =>
-        Array.from({ length: Math.ceil(items.length / CHUNK) }, (_, i) =>
-          items.slice(i * CHUNK, (i + 1) * CHUNK)
-        );
-      const pass = (candidate: string, jobs: ReadonlyArray<FitJob>) =>
-        Effect.forEach(chunks(jobs), (c) => scoreChunk(candidate, c), {
-          concurrency: 8,
-        }).pipe(Effect.map((all) => all.flat()));
-
-      return JobFitter.of({
-        // The model sometimes skips a post in a long list: ask again once.
-        fit: Effect.fn('JobFitter.fit')(function* (candidate, jobs) {
-          const asked = new Set(jobs.map((j) => j.id));
-          const first = (yield* pass(candidate, jobs)).filter((f) =>
-            asked.has(f.id)
-          );
-          const got = new Set(first.map((f) => f.id));
-          const missing = jobs.filter((j) => !got.has(j.id));
-          if (missing.length === 0) return first;
-          const second = yield* pass(candidate, missing);
-          return [...first, ...second.filter((f) => asked.has(f.id))];
-        }),
-      });
+      return JobFitter.of({ fit: fitInChunks(scoreChunk) });
     })
   );
 }
