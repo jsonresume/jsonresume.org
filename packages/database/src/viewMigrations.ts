@@ -60,4 +60,11 @@ export const viewMigrations: Record<
           CHECK (kind IN ('page', 'json', 'yaml', 'txt', 'md', 'docx', 'pdf'))
     `;
   }),
+
+  // How fast a page painted, so slow themes can be found (first contentful
+  // paint in ms, from the page's own ping; null when it opened hidden).
+  '38_view_paint': Effect.gen(function* () {
+    const sql = yield* SqlClient.SqlClient;
+    yield* sql`ALTER TABLE app.resume_views ADD COLUMN IF NOT EXISTS paint_ms integer`;
+  }),
 };

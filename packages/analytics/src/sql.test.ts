@@ -33,8 +33,12 @@ describe('PgAnalyticsStore', () => {
         const a = view();
         yield* store.recordView(a);
         yield* store.recordView(a); // a repeated beacon counts once
-        yield* store.recordPing(a.id, 40, 80);
-        yield* store.recordPing(a.id, 10, 20); // pings never shrink a view
+        yield* store.recordPing(a.id, 40, 80, 950.6);
+        yield* store.recordPing(a.id, 10, 20, 3000); // pings never shrink a view
+        const [painted] = yield* sql<{
+          paint_ms: number;
+        }>`SELECT paint_ms FROM app.resume_views WHERE id = ${a.id}`;
+        expect(painted?.paint_ms).toBe(951); // the first paint sent is kept
         yield* store.recordView(
           view({ visitor: 'v2', referrer: 'linkedin.com', device: 'mobile' })
         );

@@ -21,7 +21,13 @@ export class AnalyticsStore extends Context.Service<
   AnalyticsStore,
   {
     recordView(view: ViewRecord): Effect.Effect<void>;
-    recordPing(id: string, seconds: number, depth: number): Effect.Effect<void>;
+    /** `paint`: first contentful paint in ms, kept from the first ping with one. */
+    recordPing(
+      id: string,
+      seconds: number,
+      depth: number,
+      paint?: number | null
+    ): Effect.Effect<void>;
     overview(username: string, range: AnalyticsRange): Effect.Effect<Overview>;
   }
 >()('@repo/analytics/AnalyticsStore') {}

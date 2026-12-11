@@ -60,7 +60,12 @@ export const EventsHandlers = HttpApiBuilder.group(
             );
           }).pipe(Effect.catchTag('TooManyAttempts', () => Effect.void)),
         ping: ({ payload }) =>
-          analytics.ping(payload.viewId, payload.seconds, payload.depth),
+          analytics.ping(
+            payload.viewId,
+            payload.seconds,
+            payload.depth,
+            payload.paint
+          ),
       });
     })
 );

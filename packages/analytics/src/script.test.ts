@@ -3,12 +3,18 @@ import { describe, expect, it } from 'vitest';
 import { withTracking } from './script';
 import { browser, device, isBot, referrerHost } from './visitor';
 
-const page = (html: string) => {
+const page = (html: string, visible = false) => {
   const sent: Array<{ path: string; body: unknown }> = [];
   const dom = new JSDOM(html, {
     runScripts: 'dangerously',
     url: 'https://jsonresume.org/@ada',
+    // jsdom reports the page visible only when it pretends to draw.
+    pretendToBeVisual: visible,
     beforeParse(window) {
+      Object.defineProperty(window.performance, 'getEntriesByName', {
+        value: (name: string) =>
+          name === 'first-contentful-paint' ? [{ startTime: 812.4 }] : [],
+      });
       // No sendBeacon in jsdom, so the script falls back to fetch.
       Object.defineProperty(window, 'fetch', {
         value: (path: string, init: { body: string }) => {
@@ -57,6 +63,28 @@ describe('withTracking', () => {
       body: { viewId: '11111111-2222-4333-8444-555555555555' },
     });
     dom.window.close();
+  });
+
+  it('sends when it first painted, only if it opened in view', async () => {
+    const shown = page(
+      withTracking('<html><body><h1>Ada</h1></body></html>', 'ada', 'elegant'),
+      true
+    );
+    shown.dom.window.dispatchEvent(new shown.dom.window.Event('pagehide'));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(shown.sent.at(-1)).toMatchObject({
+      path: '/api/events/ping',
+      body: { paint: 812 },
+    });
+    shown.dom.window.close();
+
+    const background = page(withTracking('<body></body>', 'ada', null));
+    background.dom.window.dispatchEvent(
+      new background.dom.window.Event('pagehide')
+    );
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(background.sent.at(-1)).toMatchObject({ body: { paint: null } });
+    background.dom.window.close();
   });
 
   it('keeps a username that looks like code inert', () => {

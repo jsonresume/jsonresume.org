@@ -1,7 +1,9 @@
 /**
  * The script added to every themed resume page. It reports the view when
  * the page opens, then how long it was visible and how far down it was
- * read: when hidden or closed, and every 30 seconds while visible. No
+ * read: when hidden or closed, and every 30 seconds while visible, with
+ * how soon it first painted if it opened in view (a tab opened in the
+ * background paints late, which says nothing about the theme). No
  * cookies, no storage, nothing about the reader beyond what the request
  * itself carries. Kept tiny and dependency-free; failures are silent.
  */
@@ -12,7 +14,9 @@ const literal = (value: string | null) =>
 const source = (username: string, theme: string | null) => `(function(){try{
 var u=${literal(username)},t=${literal(theme)};
 var c=window.crypto,v=c&&c.randomUUID?c.randomUUID():null;if(!v)return;
-var shown=0,since=document.visibilityState==="visible"?Date.now():0,depth=0;
+var shown=0,since=document.visibilityState==="visible"?Date.now():0,depth=0,open=since>0;
+function paint(){if(!open||!window.performance||!performance.getEntriesByName)return null;
+var e=performance.getEntriesByName("first-contentful-paint")[0];return e?Math.round(e.startTime):null}
 function measure(){var h=document.documentElement,b=document.body,
 s=Math.max(h.scrollHeight,b?b.scrollHeight:0,1);
 depth=Math.max(depth,Math.min(100,Math.round((window.scrollY+window.innerHeight)/s*100)))}
@@ -20,7 +24,7 @@ function send(p,d){var j=JSON.stringify(d);
 if(navigator.sendBeacon&&navigator.sendBeacon(p,new Blob([j],{type:"application/json"})))return;
 fetch(p,{method:"POST",body:j,headers:{"content-type":"application/json"},keepalive:true}).catch(function(){})}
 function seconds(){return Math.min(86400,Math.round((shown+(since?Date.now()-since:0))/1000))}
-function ping(){send("/api/events/ping",{viewId:v,seconds:seconds(),depth:depth})}
+function ping(){send("/api/events/ping",{viewId:v,seconds:seconds(),depth:depth,paint:paint()})}
 measure();addEventListener("scroll",measure,{passive:true});
 send("/api/events/view",{viewId:v,username:u,theme:t,referrer:document.referrer||null,width:window.innerWidth});
 document.addEventListener("visibilitychange",function(){

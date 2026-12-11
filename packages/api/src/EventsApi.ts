@@ -31,6 +31,17 @@ export const PingEvent = Schema.Struct({
   depth: Schema.Number.pipe(
     Schema.check(Schema.isBetween({ minimum: 0, maximum: 100 }))
   ),
+  /**
+   * First contentful paint in ms, when the page opened visible: how fast
+   * each theme shows, by theme. Absent from pages cached before it.
+   */
+  paint: Schema.optional(
+    Schema.NullOr(
+      Schema.Number.pipe(
+        Schema.check(Schema.isBetween({ minimum: 0, maximum: 120_000 }))
+      )
+    )
+  ),
 });
 
 /** Resume page beacons. Public, no cookies needed, always 204. */

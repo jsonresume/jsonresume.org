@@ -86,6 +86,7 @@ describe('the API, over HTTP', () => {
       viewId: '22222222-2222-4222-8222-222222222222',
       seconds: 42,
       depth: 75,
+      paint: 640, // how soon it painted: kept for theme speed, not shown
     });
     server.jar.set('jr_session', session);
 
