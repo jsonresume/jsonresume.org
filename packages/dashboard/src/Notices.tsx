@@ -78,8 +78,9 @@ export function Notices() {
       ) : null}
       {!unverified && !account.public ? (
         <Callout tone="info" title="Your page isn’t live yet">
-          Add a resume on the <a href="/dashboard/resume">Resume</a> page: link
-          GitHub to use your gist, or upload resume.json.
+          Write one in the <a href="/dashboard/editor">editor</a>, or bring the
+          one you have on the <a href="/dashboard/resume">Resume</a> page: a
+          resume.json file or a GitHub gist.
         </Callout>
       ) : null}
     </>

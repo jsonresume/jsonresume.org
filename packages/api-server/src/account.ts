@@ -6,6 +6,8 @@ import { emailSettings, setEmailSettings } from '@repo/job-digest';
 import { PreferenceStore } from '@repo/jobs';
 import { HttpApiBuilder } from 'effect/http-api';
 import { clearSession } from './http';
+import { pageHasResume } from './pageResume';
+import { Profiles } from '@repo/profiles';
 import { track } from '@repo/posthog';
 import { savedProperties, userActor } from '@repo/resume-versions';
 
@@ -13,14 +15,11 @@ const toAccount = (
   record: AccountRecord,
   emailDelivery: boolean,
   gistWrite: boolean,
-  pagePrivate: boolean
+  pagePrivate: boolean,
+  hasResume: boolean
 ) => {
   const { user } = record;
   const verified = user.emailVerified || user.githubId !== null;
-  const hasResume =
-    record.source === 'stored'
-      ? record.hasStoredResume
-      : user.githubLogin !== null;
   return new Account({
     username: user.username,
     path: `/@${user.username}`,
@@ -45,6 +44,7 @@ export const AccountHandlers = HttpApiBuilder.group(
   (handlers) =>
     Effect.gen(function* () {
       const accounts = yield* Accounts;
+      const profiles = yield* Profiles;
       const services = Context.make(Accounts, accounts).pipe(
         Context.add(PreferenceStore, yield* PreferenceStore)
       );
@@ -56,7 +56,8 @@ export const AccountHandlers = HttpApiBuilder.group(
           record,
           accounts.emailDelivery,
           yield* accounts.canWriteGist(user.id),
-          yield* accounts.pagePrivate(user.id)
+          yield* accounts.pagePrivate(user.id),
+          yield* pageHasResume(profiles, record)
         );
       });
       return handlers.handleAll({
