@@ -109,14 +109,21 @@ const AccountEmails = Layer.effectDiscard(
   })
 );
 
-/** Hourly: frees the names of email accounts never verified, and of renames past their redirect. */
+/**
+ * Hourly: frees the names of email accounts never verified, and of renames
+ * past their redirect; deletes sign-in credentials long expired.
+ */
 export const PurgeUnverified = Layer.effectDiscard(
   Effect.gen(function* () {
     const accounts = yield* Accounts;
-    yield* Effect.all([accounts.purgeUnverified, accounts.purgeRetired]).pipe(
-      Effect.tap(([unverified, retired]) =>
-        unverified + retired > 0
-          ? Effect.logInfo('Freed usernames', { unverified, retired })
+    yield* Effect.all([
+      accounts.purgeUnverified,
+      accounts.purgeRetired,
+      accounts.purgeExpired,
+    ]).pipe(
+      Effect.tap(([unverified, retired, expired]) =>
+        unverified + retired + expired > 0
+          ? Effect.logInfo('Purged', { unverified, retired, expired })
           : Effect.void
       ),
       Effect.repeat(Schedule.spaced(Duration.hours(1))),
