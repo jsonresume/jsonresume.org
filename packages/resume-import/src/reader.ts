@@ -5,7 +5,7 @@ import { LanguageModel, type Prompt } from 'effect/ai';
 import { FetchHttpClient } from 'effect/http';
 import { ModelReply } from './shape';
 
-export const MODEL = 'gpt-5-mini';
+export const MODEL = 'gpt-6.1-terra';
 
 const INSTRUCTIONS = `You turn a resume (text taken from a PDF, a Word document, a LinkedIn profile or pasted, or a scan or photo of one) into JSON Resume.
 

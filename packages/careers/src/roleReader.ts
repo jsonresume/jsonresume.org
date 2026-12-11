@@ -11,7 +11,7 @@ export class ReadFailed extends Schema.TaggedError<ReadFailed>()('ReadFailed', {
 /** Stored in app.job_roles.model: posts read at another version are read again. */
 export const ROLES_VERSION = 'roles-1';
 
-const MODEL = 'gpt-5-mini';
+const MODEL = 'gpt-6.1-terra';
 const POST_CHARS = 4000;
 
 const ReadRequirement = Schema.Struct({

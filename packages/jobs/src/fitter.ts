@@ -25,7 +25,7 @@ export interface FitJob {
   text: string;
 }
 
-const MODEL = 'gpt-5-mini';
+const MODEL = 'gpt-6.1-terra';
 /** Bump when the instructions change: cached fits are keyed by it. */
 export const FIT_VERSION = 'fit-3';
 const CHUNK = 25;
