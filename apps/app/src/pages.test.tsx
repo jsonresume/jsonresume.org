@@ -105,9 +105,9 @@ describe('every page', () => {
       expect(html).toContain('Page not found');
       expect(html).toContain('content="noindex"');
     }
-    // A bare name is probably someone's resume, which lives at /@name.
+    // The pointer to /@name comes after hydration (NotFoundPage): the one
+    // 404.html served for every missing page can't depend on the path.
     const { html } = await page('/nope');
-    expect(html).toContain('Looking for @nope?');
-    expect(html).toContain('href="/@nope"');
+    expect(html).not.toContain('Looking for @');
   });
 });
