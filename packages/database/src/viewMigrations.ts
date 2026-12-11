@@ -67,4 +67,14 @@ export const viewMigrations: Record<
     const sql = yield* SqlClient.SqlClient;
     yield* sql`ALTER TABLE app.resume_views ADD COLUMN IF NOT EXISTS paint_ms integer`;
   }),
+  // Views of names no profile holds: left by the purge of unconfirmed
+  // accounts, which kept them until #1119. Nobody sees them, but whoever
+  // takes the name next would.
+  '41_orphan_views': Effect.gen(function* () {
+    const sql = yield* SqlClient.SqlClient;
+    yield* sql`
+      DELETE FROM app.resume_views v
+      WHERE NOT EXISTS (SELECT 1 FROM app.profiles p WHERE p.username = v.username)
+    `;
+  }),
 };

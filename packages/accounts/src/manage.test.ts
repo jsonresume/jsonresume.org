@@ -99,7 +99,7 @@ describe('renaming', () => {
 });
 
 describe('deleting', () => {
-  it('needs the username typed back, then removes the account, its names and views', async () => {
+  it('needs the username typed back, then removes the account, its names, views and uploads', async () => {
     const { run } = accountsStack();
     await run(
       Effect.gen(function* () {
@@ -109,6 +109,8 @@ describe('deleting', () => {
         yield* accounts.rename(user.id, 'ada-l');
         yield* sql`INSERT INTO app.resume_views (id, username, kind, visitor)
           VALUES ('00000000-0000-4000-8000-000000000002', 'ada-l', 'page', 'v')`;
+        yield* sql`INSERT INTO app.imports (user_id, kind, file_hash, ms, fields, version, result)
+          VALUES (${user.id}, 'pdf', 'h', 1, 1, 'v', '{"basics":{"name":"Ada"}}'::jsonb)`;
         expect(
           (yield* Effect.flip(accounts.deleteAccount(user.id, 'ada')))._tag
         ).toBe('ConfirmationMismatch');
@@ -117,6 +119,10 @@ describe('deleting', () => {
           (SELECT count(*) FROM app.users)::int + (SELECT count(*) FROM app.profiles)::int
           + (SELECT count(*) FROM app.resume_views)::int AS n`;
         expect(left[0]?.n).toBe(0);
+        // The upload's row stays as a count, without the account or resume.
+        const uploads = yield* sql<{ user_id: string | null; result: unknown }>`
+          SELECT user_id, result FROM app.imports`;
+        expect(uploads).toEqual([{ user_id: null, result: null }]);
         // The name is free straight away.
         const again = yield* accounts.signUp({ ...ada, email: 'new@x.io' });
         expect(again.user.username).toBe('ada');
