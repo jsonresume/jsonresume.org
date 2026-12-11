@@ -70,29 +70,61 @@ export const welcomeEmail = (
     ...optional('You get this once, because you made an account.', links),
   });
 
-/** Two days in, still nothing on the page: the one nudge. */
-export const emptyPageEmail = (
-  { to, username, site }: Who,
-  links: EmailLinks
-) =>
+/**
+ * Two days in, nothing saved, but they uploaded a resume we still hold: the
+ * editor opens it, so the nudge says so rather than asking for it again
+ * (6 of 11 such people got "upload your resume" and none saved, 2026-12-11).
+ */
+const waitingEmail = ({ to, username, site }: Who, links: EmailLinks) =>
   compose({
     to,
     site,
-    campaign: 'empty_page',
-    subject: `Your page at /@${username} is still empty`,
-    preview: 'Start from the resume you already have. It takes about a minute.',
-    heading: 'Start from the resume you have',
+    campaign: 'empty_page_uploaded',
+    subject: `Your resume is ready to save at /@${username}`,
+    preview: 'We kept the resume you uploaded. Check it and press Save.',
+    heading: 'Your resume is waiting',
     intro: [
-      `${site}/@${username} is yours, but there’s no resume on it yet.`,
-      'You don’t need to type it out: upload a PDF or Word file, a photo of it, or paste the text, and we turn it into JSON Resume for you to check and save.',
+      `${site}/@${username} is yours, but nothing is saved on it yet.`,
+      'We kept the resume you uploaded, as we read it. Open the editor, check it, and press Save: your page goes live with it.',
     ],
-    action: { label: 'Import your resume', url: `${site}/start` },
+    action: { label: 'Open your resume', url: `${site}/dashboard/editor` },
     items: [
       {
-        title: 'Or write it from scratch',
-        text: 'The editor fills in section by section, with a live preview in any theme.',
-        url: `${site}/dashboard/editor`,
+        title: 'Or start again',
+        text: 'Upload another file, or answer a few questions instead.',
+        url: `${site}/start`,
       },
     ],
     ...optional('This is the only reminder we send about it.', links),
   });
+
+/** Two days in, still nothing on the page: the one nudge. */
+export const emptyPageEmail = (
+  { to, username, site }: Who,
+  links: EmailLinks,
+  uploaded = false
+) =>
+  uploaded
+    ? waitingEmail({ to, username, site }, links)
+    : compose({
+        to,
+        site,
+        campaign: 'empty_page',
+        subject: `Your page at /@${username} is still empty`,
+        preview:
+          'Start from the resume you already have. It takes about a minute.',
+        heading: 'Start from the resume you have',
+        intro: [
+          `${site}/@${username} is yours, but there’s no resume on it yet.`,
+          'You don’t need to type it out: upload a PDF or Word file, a photo of it, or paste the text, and we turn it into JSON Resume for you to check and save.',
+        ],
+        action: { label: 'Import your resume', url: `${site}/start` },
+        items: [
+          {
+            title: 'Or write it from scratch',
+            text: 'The editor fills in section by section, with a live preview in any theme.',
+            url: `${site}/dashboard/editor`,
+          },
+        ],
+        ...optional('This is the only reminder we send about it.', links),
+      });
