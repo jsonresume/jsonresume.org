@@ -1,5 +1,6 @@
 import { RegistryProvider, useAtomSet, useAtomValue } from '@effect/atom-react';
 import { THEME_METADATA } from '@jsonresume/theme-metadata';
+import { hasSignedInHint } from '@repo/api-client';
 import { useEffect, useRef } from 'react';
 import { Container, Heading, Text } from '@jsonresume/ui';
 import { StartAskNote } from './AskNext';
@@ -43,9 +44,10 @@ function Step() {
       live = false;
     };
   }, [setTheme, setResume, setStep]);
-  // Each step reached, to see where people leave (start_step).
+  // Each step reached, to see where people leave (start_step), and whether
+  // they were signed in: 1 in 5 have an account, and aren't who /start is for.
   useEffect(() => {
-    startEvent('start_step', { step });
+    startEvent('start_step', { step, signed_in: hasSignedInHint() });
   }, [step]);
   // A new step or section starts at its top: its buttons are at the bottom
   // of a long form, so on a phone the next one would open scrolled past.

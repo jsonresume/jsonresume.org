@@ -15,7 +15,9 @@ export const useIsClient = () =>
     () => false
   );
 
-const hasHint = () =>
+/** The hint, read now: for an event sent from an effect, after hydration. */
+export const hasSignedInHint = () =>
+  typeof document !== 'undefined' &&
   document.cookie.split('; ').some((c) => c === `${SIGNED_IN_HINT}=1`);
 
 /**
@@ -23,4 +25,4 @@ const hasHint = () =>
  * set beside the session. A hint only: pages that need the user ask the API.
  */
 export const useSignedInHint = () =>
-  useSyncExternalStore(noop, hasHint, () => false);
+  useSyncExternalStore(noop, hasSignedInHint, () => false);
