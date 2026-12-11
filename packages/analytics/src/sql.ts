@@ -173,13 +173,16 @@ export const PgAnalyticsStore = Layer.effect(
           ON CONFLICT (id) DO NOTHING
         `.pipe(Effect.asVoid, Effect.orDie),
       // Pings only grow a view, and only within a day of it opening.
-      recordPing: (id, seconds, depth) =>
+      recordPing: (id, seconds, depth, paint) =>
         sql`
           UPDATE app.resume_views
           SET visible_seconds = greatest(visible_seconds, ${Math.round(
             seconds
           )}),
-              read_depth = greatest(read_depth, ${Math.round(depth)})
+              read_depth = greatest(read_depth, ${Math.round(depth)}),
+              paint_ms = coalesce(paint_ms, ${
+                paint === undefined || paint === null ? null : Math.round(paint)
+              })
           WHERE id = ${id} AND kind = 'page' AND viewed_at > now() - interval '1 day'
         `.pipe(Effect.asVoid, Effect.orDie),
       overview,

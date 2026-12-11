@@ -42,7 +42,12 @@ export class Analytics extends Context.Service<
   Analytics,
   {
     view(input: ViewInput, client: Client): Effect.Effect<void>;
-    ping(id: string, seconds: number, depth: number): Effect.Effect<void>;
+    ping(
+      id: string,
+      seconds: number,
+      depth: number,
+      paint?: number | null
+    ): Effect.Effect<void>;
   }
 >()('@repo/analytics/Analytics') {
   static readonly layer = Layer.effect(
