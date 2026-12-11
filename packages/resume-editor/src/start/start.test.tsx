@@ -9,6 +9,7 @@ import { parseSkills, skillsText, tidy } from './guided';
 import { Choose } from './Choose';
 import { Guided } from './Guided';
 import { Preview } from './Preview';
+import { StartPage } from './StartPage';
 import { pathOf, pointerLabel } from './pointer';
 import { foundSummary, Review } from './Review';
 import {
@@ -237,6 +238,23 @@ describe('Choose, signed in', () => {
     link.addEventListener('click', (e) => e.preventDefault());
     fireEvent.click(link);
     expect(track).toHaveBeenCalledWith('start_editor_opened', {});
+  });
+
+  it('says whether each step was reached signed in', () => {
+    document.cookie = 'jr_signed_in=; max-age=0';
+    track.mockClear();
+    const { unmount } = render(<StartPage />);
+    expect(track).toHaveBeenCalledWith('start_step', {
+      step: 'choose',
+      signed_in: false,
+    });
+    unmount();
+    document.cookie = 'jr_signed_in=1';
+    render(<StartPage />);
+    expect(track).toHaveBeenCalledWith('start_step', {
+      step: 'choose',
+      signed_in: true,
+    });
   });
 });
 

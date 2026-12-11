@@ -1,7 +1,8 @@
 import { track, trackLeaving } from '@repo/posthog/browser';
 
 /**
- * What /start tracks, to see where people leave it: each step reached,
+ * What /start tracks, to see where people leave it: each step reached
+ * (and whether the visitor was signed in),
  * each import's outcome (never its text), how much of it needed checking
  * and correcting (counts only), a file refused before sending
  * (by extension, never its name), a picker closed empty, the click to
