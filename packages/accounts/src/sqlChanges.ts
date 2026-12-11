@@ -23,12 +23,31 @@ export const accountChanges = (
       }).pipe(sql.withTransaction, Effect.orDie);
 
     // The names go with the account (profiles cascade), and so do the views
-    // of every name it held: nothing about the account is kept.
-    const deleteUser = (userId: string) =>
+    // of every name it held; a trigger forgets the resumes read from its
+    // uploads (users_forget_imports): nothing about the account is kept.
+    const deleteUsers = (ids: ReadonlyArray<string>) =>
       Effect.gen(function* () {
+        if (ids.length === 0) return;
         yield* sql`DELETE FROM app.resume_views WHERE username IN (
-          SELECT username FROM app.profiles WHERE user_id = ${userId})`;
-        yield* sql`DELETE FROM app.users WHERE id = ${userId}`;
+          SELECT username FROM app.profiles WHERE user_id IN ${sql.in(ids)})`;
+        yield* sql`DELETE FROM app.users WHERE id IN ${sql.in(ids)}`;
+      });
+    const deleteUser = (userId: string) =>
+      deleteUsers([userId]).pipe(sql.withTransaction, Effect.orDie);
+
+    // Unconfirmed accounts past their hold, deleted the same way.
+    const purgeUnverified = (emptyBefore: Date, resumeBefore: Date) =>
+      Effect.gen(function* () {
+        const rows = yield* sql<{ id: string }>`SELECT u.id FROM app.users u
+          WHERE u.email_verified_at IS NULL AND u.github_id IS NULL
+            AND u.created_at < ${emptyBefore}
+            AND (u.created_at < ${resumeBefore} OR NOT EXISTS (
+              SELECT 1 FROM app.profiles p
+              WHERE p.user_id = u.id AND p.kind = 'account'
+                AND (p.stored_resume IS NOT NULL OR p.resume IS NOT NULL)))
+          FOR UPDATE`;
+        yield* deleteUsers(rows.map((r) => r.id));
+        return rows.length;
       }).pipe(sql.withTransaction, Effect.orDie);
 
     const renameUser = (userId: string, username: string, retiredUntil: Date) =>
@@ -112,6 +131,7 @@ export const accountChanges = (
     return {
       setPassword,
       deleteUser,
+      purgeUnverified,
       renameUser,
       resumeOf,
       setGithubGrant,

@@ -175,18 +175,6 @@ export const PgAccountStore = Layer.effect(
           Effect.asVoid,
           Effect.orDie
         ),
-      purgeUnverified: (emptyBefore, resumeBefore) =>
-        sql<{ id: string }>`DELETE FROM app.users u
-          WHERE u.email_verified_at IS NULL AND u.github_id IS NULL
-            AND u.created_at < ${emptyBefore}
-            AND (u.created_at < ${resumeBefore} OR NOT EXISTS (
-              SELECT 1 FROM app.profiles p
-              WHERE p.user_id = u.id AND p.kind = 'account'
-                AND (p.stored_resume IS NOT NULL OR p.resume IS NOT NULL)))
-          RETURNING u.id`.pipe(
-          Effect.map((rows) => rows.length),
-          Effect.orDie
-        ),
     });
   })
 );
