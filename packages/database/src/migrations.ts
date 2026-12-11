@@ -6,6 +6,7 @@ import { feedbackMigrations } from './feedbackMigrations';
 import { importMigrations } from './importMigrations';
 import { pageMigrations } from './pageMigrations';
 import { laterMigrations } from './laterMigrations';
+import { oauthMigrations } from './oauthMigrations';
 import { trendMigrations } from './trendMigrations';
 import { viewMigrations } from './viewMigrations';
 
@@ -442,4 +443,5 @@ export const migrations: Record<
   ...viewMigrations,
   ...trendMigrations,
   ...feedbackMigrations,
+  ...oauthMigrations,
 };
