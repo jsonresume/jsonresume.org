@@ -260,6 +260,8 @@ describe('the MCP server', () => {
     expect(
       (await call('get_resume_analytics', { range: '7d' })).value.totals.views
     ).toBe(0);
+    // No range: the last 30 days, not an invalid-parameters error.
+    expect((await call('get_resume_analytics', {})).value.range).toBe('30d');
     expect((await call('search_jobs', { query: 'rust' })).value).toEqual({
       total: 0,
       jobs: [],
