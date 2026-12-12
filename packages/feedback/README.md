@@ -28,8 +28,10 @@ Feedback from the people using jsonresume.org, so we build what they want.
   ✕ closes it.
 - **Where answers go** (`store.ts`, `app.feedback`): the face, the comment, the
   path, the account when signed in, and `web` or `mcp`. PostHog gets only
-  `feedback_card` counts (shown, answered, closed, commented, skipped, failed;
-  the face and the area of the site), never what people write.
+  `feedback_card` counts (shown, answered, closed, commented, skipped, failed,
+  and left: still unanswered when the page closed or a task put it away, with
+  its seconds on screen; the face and the area of the site), never what
+  people write.
 - **Agents**: MCP `get_feedback_question` and `send_feedback`, only when the
   person asks to give feedback.
 
