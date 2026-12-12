@@ -155,7 +155,9 @@
       "mdast-util-to-hast@>=13.0.0 <13.2.1": "^13.2.1",
       "@storybook/core@>=8.0.0 <8.6.19": "8.6.19",
       "smol-toml@<1.9.0": "^1.9.0",
-      "jsonresume-theme-elegant>tarball-extract": "link:./deploy/stubs/unused"
+      "jsonresume-theme-elegant>tarball-extract": "link:./deploy/stubs/unused",
+      "cross-spawn@>=7.0.0 <7.1.1": "7.1.1",
+      "terser@>=5.0.0 <5.51.3": "^5.51.3"
     }
   }
 }
