@@ -31,7 +31,7 @@ Every open job gets a decision for each person: **apply**, **stretch**, **skip**
 
 ## Tracking (PostHog)
 
-Server: `jobs_decided` (verdict counts, whether preferences are stated, suggestions, what is pending, milliseconds), `job_preferences_saved` (source, which preferences are set; never the free text), `job_marked` (mark, reason, source, position, and the verdict, chance and appeal shown). Browser: `jobs_view_changed`, `job_opened` (verdict, position, chance, appeal), `job_preferences_opened`, `job_suggestion_answered`.
+Server: `jobs_decided` (verdict counts, whether preferences are stated, suggestions, what is pending, milliseconds), `job_preferences_saved` (source, which preferences are set; never the free text), `job_marked` (mark, reason, source, position, and the verdict, chance and appeal shown). Browser: `jobs_view_changed`, `job_opened` (verdict, position, chance, appeal, newTab; sent by beacon, middle clicks included), `job_preferences_opened`, `job_suggestion_answered`.
 
 ## Next
 
