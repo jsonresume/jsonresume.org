@@ -93,6 +93,7 @@ export function formatDateRange({
     // displayed month always matches the input (#450).
     const isDateOnlyIso =
       typeof dateStr === 'string' && /^\d{4}(-\d{2}){0,2}$/.test(dateStr);
+    const isYearOnly = isDateOnlyIso && dateStr.length === 4;
     const date = typeof dateStr === 'string' ? new Date(dateStr) : dateStr;
 
     if (isNaN(date.getTime())) return dateStr; // Invalid date, return as-is
@@ -105,7 +106,7 @@ export function formatDateRange({
     };
 
     const options = {
-      ...monthFormats[format],
+      ...(isYearOnly ? {} : monthFormats[format]),
       year: 'numeric',
     };
 
