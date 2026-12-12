@@ -11,6 +11,7 @@ import {
 import { withTracking } from '@repo/analytics';
 import { Effect, Random, Schema } from 'effect';
 import { externalizeFonts } from './fonts';
+import { pageHeaders } from './indexable';
 import { withResumeLanguage } from './lang';
 import { headers, lookup, problem, redirect, respond } from './outcome';
 import { docxResponse, pdfResponse, qrResponse } from './print';
@@ -156,15 +157,14 @@ export const resumeOutcome = Effect.fn('resumeOutcome')(function* (
             Effect.map(asFile)
           )
         : Effect.succeed(
-            // Every themed page reports its views (see @repo/analytics),
-            // and says what it is to search engines and link previews.
+            // Reports its views (@repo/analytics); says what it is (seo.ts).
             new Response(
               withTracking(
                 withProfileHead(externalizeFonts(html), username, doc.value),
                 username,
                 theme
               ),
-              { headers: headers('text/html; charset=utf-8') }
+              { headers: pageHeaders(doc.value) }
             )
           )
     ),
