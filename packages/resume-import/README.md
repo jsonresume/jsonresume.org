@@ -10,7 +10,7 @@ to an account: the result goes to a review screen, and the person saves it.
   and other zips are refused with a message saying what to do instead. At
   most 5 MB (`IMPORT_MAX_BYTES` in `@repo/api`).
 - **Reading**: LinkedIn exports map column by column (`fromLinkedIn`), with
-  no model. Everything else goes to `ResumeReader`: `gpt-5-mini` with
+  no model. Everything else goes to `ResumeReader`: `gpt-6.1-terra` with
   structured output shaped like JSON Resume (`shape.ts`), which also lists
   the fields it inferred or is unsure of. `OPENAI_API_KEY` turns it on;
   without it model imports fail with `ImportFailed` and LinkedIn still works.

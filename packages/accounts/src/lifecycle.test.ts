@@ -1,5 +1,6 @@
 import { userActor } from '@repo/resume-versions';
 import { Effect } from 'effect';
+import { SqlClient } from 'effect/sql';
 import { describe, expect, it } from 'vitest';
 import { Accounts } from './accounts';
 import { compose } from './emailLayout';
@@ -163,6 +164,37 @@ describe('sendAccountEmails', () => {
           'Your page at /@plain is still empty'
         );
         expect(yield* accounts.sendAccountEmailsAt(later)).toBe(0);
+      })
+    );
+  });
+});
+
+describe('the nudge after an upload', () => {
+  it('says the uploaded resume is waiting in the editor', async () => {
+    const { run, mail } = accountsStack();
+    await run(
+      Effect.gen(function* () {
+        const accounts = yield* Accounts;
+        const sql = yield* SqlClient.SqlClient;
+        const signedIn = yield* accounts.githubSignIn({
+          id: 7,
+          login: 'uploader',
+          avatarUrl: null,
+          email: 'uploader@example.com',
+        });
+        if (signedIn._tag !== 'SignedIn') throw new Error(signedIn._tag);
+        yield* sql`
+          INSERT INTO app.imports
+            (user_id, kind, file_hash, ms, fields, model, version, cached, result)
+          VALUES (${signedIn.user.id}, 'pdf', 'h1', 9000, 40, 'm', 'v1', false,
+            '{"resume":{},"confidence":{},"warnings":[]}'::jsonb)`;
+        yield* accounts.sendAccountEmails;
+        const later = new Date(Date.now() + 2 * DAY + HOUR);
+        expect(yield* accounts.sendAccountEmailsAt(later)).toBe(1);
+        expect(mail.at(-1)?.subject).toBe(
+          'Your resume is ready to save at /@uploader'
+        );
+        expect(mail.at(-1)?.text).toContain('/dashboard/editor');
       })
     );
   });

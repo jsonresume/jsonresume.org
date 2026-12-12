@@ -1,5 +1,6 @@
 import {
   currentResumeAtom,
+  editorResumeAtom,
   jobDecisionsAtom,
   jobDecisionsNowAtom,
   mySkillsMarketAtom,
@@ -9,7 +10,11 @@ import { pageData } from './Prefetch';
 
 describe('pageData', () => {
   it('starts what each page reads', () => {
-    expect(pageData('/dashboard/editor', '')).toContain(currentResumeAtom);
+    // The atom the editor reads: the same request through another atom
+    // was fetched twice, the editor's copy only after the session.
+    expect(pageData('/dashboard/editor', '')).toContain(editorResumeAtom);
+    expect(pageData('/dashboard/editor', '')).not.toContain(currentResumeAtom);
+    expect(pageData('/dashboard/resume', '')).toContain(currentResumeAtom);
     // JobsPage reads the decisions (an older list of matches was fetched).
     expect(pageData('/dashboard/jobs', '')).toEqual([
       jobDecisionsNowAtom,

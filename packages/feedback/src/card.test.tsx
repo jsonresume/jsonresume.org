@@ -15,6 +15,8 @@ const calls = vi.hoisted(() => ({
 vi.mock('@repo/posthog/browser', () => ({
   track: (event: string, props: Record<string, unknown>) =>
     calls.track.push([event, props]),
+  trackLeaving: (event: string, props: Record<string, unknown>) =>
+    calls.track.push([event, props]),
 }));
 vi.mock('@repo/api-client', async () => {
   const { Atom } = await import('effect/reactivity');

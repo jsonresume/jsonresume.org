@@ -91,7 +91,7 @@ export class Planner extends Context.Service<
   static readonly layer = Layer.effect(
     Planner,
     Effect.gen(function* () {
-      const model = yield* OpenAiLanguageModel.model('gpt-5-mini', {
+      const model = yield* OpenAiLanguageModel.model('gpt-6.1-terra', {
         reasoning: { effort: 'low' },
       }).captureRequirements;
       return Planner.of({

@@ -6,6 +6,7 @@ import {
   oauthAppsAtom,
   connectionsAtom,
   currentResumeAtom,
+  editorResumeAtom,
   exploreListingAtom,
   jobDecisionsAtom,
   jobDecisionsNowAtom,
@@ -32,6 +33,10 @@ export const pageData = (
       ];
     }
     case '/dashboard/editor':
+      // The editor's own atom: currentResumeAtom is the same request, but
+      // a separate atom, so the editor still waited for the session and
+      // asked again (p75 2.0s in, 12-12; LCP p75 2.6s).
+      return [accountAtom, editorResumeAtom];
     case '/dashboard/resume':
       return [accountAtom, currentResumeAtom];
     case '/dashboard/settings':

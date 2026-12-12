@@ -1,5 +1,12 @@
 # @repo/resume-import
 
+## 0.0.7
+
+### Patch Changes
+
+- @repo/resume-editor@0.0.8
+- @repo/resume-pdf@0.0.0
+
 ## 0.0.6
 
 ### Patch Changes

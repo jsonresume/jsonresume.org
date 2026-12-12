@@ -68,3 +68,14 @@ export const startOpening = (
     : hasSaved
     ? undefined
     : { resume: draft.resume, mode: 'found' };
+
+/**
+ * Opening the resume they uploaded on /start but never saved, kept by the
+ * server: 11 of 65 people who uploaded signed in in 30 days to 2026-12-11
+ * never saved, and their browser's copy is gone after a day.
+ */
+export const uploadNotice = (at: string) =>
+  `The resume you uploaded on ${new Date(at).toLocaleDateString('en', {
+    month: 'long',
+    day: 'numeric',
+  })} is open, as we read it. Check it, then Save to put it on your page.`;

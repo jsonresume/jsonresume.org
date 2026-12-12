@@ -34,7 +34,7 @@ Follow AGENTS.md for all new code (stack, packages, conventions): @AGENTS.md
 - **Job matching** (`JobMatcher.rank`):
   - Jobs the resume's country rules out are dropped (`eligibility.ts`).
   - Embeddings order the rest.
-  - For a signed-in user, `gpt-5-mini` judges the top 150 posts against the resume (`fitter.ts`). Results are cached in `app.job_fits` by resume hash + `FIT_VERSION`.
+  - For a signed-in user, `gpt-6.1-terra` judges the top 150 posts against the resume (`fitter.ts`). Results are cached in `app.job_fits` by resume hash + `FIT_VERSION`.
   - Pay, role level or an office the resume can't place caps the score (`level.ts`).
 - **Hiring trends** (`@repo/hiring-trends`, `/jobs/trends`, `/jobs/trends/:skill`, `GET /api/trends`, MCP `get_hiring_trends`/`get_skill_trend`): every parsed post, by thread month, recomputed hourly in memory. They need all months parsed by one prompt: reparse with the jobs runner's env (`JOBS_REPARSE_BEFORE`, `JOBS_THREADS`, …) after a parser change.
 - **Job decisions** (`docs/jobs-ranking/DECISION-MODEL.md`, `/dashboard/jobs`, MCP `decide_jobs`): dealbreakers, then a chance and an appeal, give apply, stretch, skip or ruled out. Marks are kept with their decision in `app.job_mark_events`.
@@ -42,6 +42,7 @@ Follow AGENTS.md for all new code (stack, packages, conventions): @AGENTS.md
 - **Pathways → Tree** (`@repo/careers`, README there): models read each resume version into skill evidence and role families, and each job post into roles and requirements. `refreshMoves` (the weekly `jsonresume-career-moves` timer) learns where people go next. One vocabulary ties these together: `families.ts`.
   - Both model steps start when a resume is saved by any route (`ResumeSaved` in `@repo/accounts`, settling for 25s) or when the dashboard opens. Runs are shared by content hash.
   - `/api/me/career` waits 5s, then answers `pending`.
+  - Readings (`app.resume_insights`, with quotes in `resume_evidence`) are kept by resume hash, not account, and expire 60 days after last use (`KEEP_DAYS` in `insightStore.ts`), as /privacy says. Keep the privacy page in step with any new model call or store of resume text.
   - Tests use `@repo/careers/testing`, which calls no models.
 - **Emails** (`@repo/accounts` `lifecycle.ts`, README there): a fresh confirm link a day after signup and a last call before the name is freed; a welcome; one nudge if the page is still empty. Each at most once, every five minutes (`AccountJobs`). Early each month, a resume report to people whose page had readers (`@repo/resume-report`). Every email is built by `compose` (`emailLayout.ts`). Every optional email links to `/emails` (switches by signed token, no sign-in) and sends `List-Unsubscribe` one-click headers. Keep both on any new email.
 - **Feedback** (`@repo/feedback`, README there): a card in the corner asks the week's question with three faces (sad, okay, happy) and an optional comment. Answers go to `app.feedback` (`POST /api/feedback/answer`, `/comment`; MCP `get_feedback_question`, `send_feedback`), never to PostHog.

@@ -66,7 +66,9 @@ export const AccountToolkit = Toolkit.make(
   }).annotateMerge(hints('set_theme', true)),
   Tool.make('get_resume_analytics', {
     description: describe('get_resume_analytics'),
-    parameters: Schema.Struct({ range: AnalyticsRange }),
+    // Optional, the last 30 days when left out: agents' first call often
+    // left it out and failed (Cursor 11-23, Codex 12-11).
+    parameters: Schema.Struct({ range: Schema.optional(AnalyticsRange) }),
     success: Overview,
     ...failing,
   }).annotateMerge(hints('get_resume_analytics')),
@@ -142,7 +144,7 @@ export const AccountHandlers = AccountToolkit.toLayer(
         }),
       get_resume_analytics: ({ range }) =>
         Effect.flatMap(caller, (user) =>
-          analytics.overview(user.username, range)
+          analytics.overview(user.username, range ?? '30d')
         ),
       get_account: () =>
         Effect.gen(function* () {

@@ -22,6 +22,8 @@ export interface Candidate {
   verifiedAt: Date | null;
   github: boolean;
   hasResume: boolean;
+  /** An upload on /start the editor can open (the server still holds it). */
+  uploaded?: boolean;
   sent: ReadonlyArray<string>;
 }
 
@@ -72,6 +74,7 @@ const Row = Schema.Struct({
   email_verified_at: Schema.NullOr(Schema.Date),
   github: Schema.Boolean,
   has_resume: Schema.Boolean,
+  uploaded: Schema.Boolean,
   sent: Schema.Array(Schema.String),
 });
 const decodeRows = Schema.decodeUnknownEffect(Schema.Array(Row));
@@ -87,6 +90,10 @@ export const lifecycleEmails = Effect.gen(function* () {
       SELECT u.id, u.email, p.username, u.created_at, u.email_verified_at,
              u.github_id IS NOT NULL AS github,
              (p.stored_resume IS NOT NULL OR p.resume IS NOT NULL) AS has_resume,
+             EXISTS (SELECT 1 FROM app.imports i WHERE i.user_id = u.id
+               AND i.fields > 0 AND EXISTS (SELECT 1 FROM app.imports r
+                 WHERE r.file_hash = i.file_hash AND r.version = i.version
+                   AND r.result IS NOT NULL)) AS uploaded,
              COALESCE((SELECT array_agg(e.kind) FROM app.account_emails e
                        WHERE e.user_id = u.id), '{}') AS sent
       FROM app.users u
@@ -104,6 +111,7 @@ export const lifecycleEmails = Effect.gen(function* () {
             verifiedAt: r.email_verified_at,
             github: r.github,
             hasResume: r.has_resume,
+            uploaded: r.uploaded,
             sent: r.sent,
           })
         )
@@ -128,7 +136,7 @@ export const lifecycleEmails = Effect.gen(function* () {
       if (kind === 'welcome')
         return yield* mailer.send(welcomeEmail(who, c.hasResume, links));
       if (kind === 'empty_page')
-        return yield* mailer.send(emptyPageEmail(who, links));
+        return yield* mailer.send(emptyPageEmail(who, links, c.uploaded));
       const user = yield* store.findById(c.userId);
       if (!user) return;
       yield* sendVerification(

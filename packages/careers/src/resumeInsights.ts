@@ -23,7 +23,7 @@ import {
 const WAIT = Duration.seconds(40);
 /** Marks insights read without a model: a reader, once there, reads again. */
 const NO_MODEL = 'none';
-const MODEL = 'gpt-5-mini';
+const MODEL = 'gpt-6.1-terra';
 
 /**
  * What a resume shows, per version: entries and foundations straight from

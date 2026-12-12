@@ -128,5 +128,6 @@ export const accountManagement = Effect.gen(function* () {
     deleteAccount,
     currentResume,
     purgeRetired: store.purgeRetired(),
+    purgeExpired: store.purgeExpired(),
   };
 });

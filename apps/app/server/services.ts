@@ -101,12 +101,14 @@ export const appServices = <E>(
   const trends = HiringTrendsService.layer.pipe(
     Layer.provide(Layer.merge(stores, database))
   );
-  // Pathways' copilot uses every MCP tool, so everything above.
+  // Pathways' copilot uses every MCP tool, so everything above (get_resume
+  // reads the last upload, so the importer too).
   return Layer.mergeAll(
     Copilot.layer,
     ResumePdf.layer,
     ProductEvents.layer,
-    imports,
     webhooks
-  ).pipe(Layer.provideMerge(Layer.mergeAll(accounts, careers, trends)));
+  ).pipe(
+    Layer.provideMerge(Layer.mergeAll(accounts, careers, trends, imports))
+  );
 };

@@ -1,5 +1,12 @@
 # @repo/auth-pages
 
+## 0.0.8
+
+### Patch Changes
+
+- @repo/mcp@0.0.8
+- @repo/resume-editor@0.0.8
+
 ## 0.0.7
 
 ### Patch Changes

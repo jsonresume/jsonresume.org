@@ -5,7 +5,12 @@ import { AsyncResult } from 'effect/reactivity';
 import { useEffect, useRef, useState } from 'react';
 import { clearBackup, useBackup } from './backup';
 import { editorEvent } from './events';
-import { clearStartDraft, readStartDraft, startOpening } from './start/draft';
+import {
+  clearStartDraft,
+  readStartDraft,
+  startOpening,
+  uploadNotice,
+} from './start/draft';
 import { isUntouchedExample } from './Start';
 import {
   dirtyAtom,
@@ -68,7 +73,8 @@ export function useEditorSession(username: string) {
     const url = new URL(window.location.href);
     const asked = url.searchParams.has('start');
     const start = startOpening(asked, saved !== null, readStartDraft());
-    const opening = start ? start.resume : saved;
+    const upload = start || saved !== null ? null : loaded.value.uploaded;
+    const opening = start ? start.resume : upload ? upload.resume : saved;
     setDraft(opening);
     setSaved(serialize(saved));
     setText(serialize(opening));
@@ -78,7 +84,9 @@ export function useEditorSession(username: string) {
       // Opened a /start draft without ?start=1: how often that happens.
       startDraft: start?.mode === 'found',
       source: loaded.value.source,
+      fromUpload: !!upload,
     });
+    if (upload) setNotice({ tone: 'info', text: uploadNotice(upload.at) });
     if (!start) return;
     clearStartDraft();
     if (asked) {
@@ -113,13 +121,19 @@ export function useEditorSession(username: string) {
 
   // The example isn't anyone's resume: it saves once something is changed.
   const example = isUntouchedExample(draft);
+  // One save at a time: `saving` only changes on the next render, so Save
+  // and ⌘S together (or a /start draft saving itself) sent two, and GitHub
+  // refused one of two writes to the same gist (2026-12-11).
+  const inFlight = useRef(false);
   const onSave = async () => {
-    if (!dirty || saving || !ready || example) return;
+    if (!dirty || inFlight.current || !ready || example) return;
+    inFlight.current = true;
     setSaving(true);
     const exit = await save({
       payload: { resume: draft },
       reactivityKeys: keys.account,
     });
+    inFlight.current = false;
     setSaving(false);
     const tag = errorTag(exit);
     if (tag !== undefined) {

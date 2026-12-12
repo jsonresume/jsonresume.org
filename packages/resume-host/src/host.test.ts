@@ -15,6 +15,7 @@ import { describeProblem } from './problems';
 const resumes: Record<string, unknown> = {
   foo: { basics: { name: 'Foo Bar' }, meta: { theme: 'even' } },
   plain: { basics: { name: 'Plain' } },
+  filled: { basics: { name: 'Filled' }, skills: [{ name: 'Go' }] },
   gone: { basics: { name: 'Gone Theme' }, meta: { theme: 'rocketspacer' } },
   npm: {
     basics: { name: 'Npm Named' },
@@ -143,6 +144,16 @@ describe('resumeOutcome', () => {
     const moved = response(await get('/@merged/acme.pdf'));
     expect(moved.status).toBe(301);
     expect(moved.headers.get('location')).toBe('/@mine/acme.pdf');
+  });
+
+  it('asks search engines not to list a page with only the basics', async () => {
+    const thin = response(await get('/@plain'));
+    expect(thin.headers.get('x-robots-tag')).toBe('noindex');
+    expect(await thin.text()).toContain('Plain');
+    const full = response(await get('/@filled'));
+    expect(full.headers.get('x-robots-tag')).toBeNull();
+    const json = response(await get('/@plain.json'));
+    expect(json.headers.get('x-robots-tag')).toBeNull();
   });
 
   it('leaves other paths alone', async () => {

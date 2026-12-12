@@ -508,7 +508,7 @@ done
 
 Jobs come from Hacker News "Who is hiring?" threads. Every two hours
 jsonresume.org imports new posts, parses each into structured data (title,
-company, skills, pay, remote policy, location) with `gpt-5-mini`, and embeds
+company, skills, pay, remote policy, location) with `gpt-6.1-terra`, and embeds
 those parsed fields with OpenAI's `text-embedding-3-large` (3072 dimensions).
 A company reposting the same role each month is grouped into one job, which
 carries how many months it has been posted (`repost.months`).

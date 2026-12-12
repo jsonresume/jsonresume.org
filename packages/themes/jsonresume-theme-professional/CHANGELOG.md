@@ -1,5 +1,11 @@
 # @jsonresume/jsonresume-theme-professional
 
+## 1.0.37
+
+### Patch Changes
+
+- @jsonresume/core@0.4.4
+
 ## 1.0.36
 
 ### Patch Changes

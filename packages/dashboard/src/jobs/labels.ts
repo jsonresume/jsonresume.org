@@ -24,11 +24,13 @@ export const markViews: ReadonlyArray<{ value: JobMark; label: string }> = [
   { value: 'not_interested', label: 'Passed' },
 ];
 
-/** What the page tracks, beyond the server's own events (job_marked, jobs_decided). */
+/**
+ * What the page tracks, beyond the server's own events (job_marked,
+ * jobs_decided) and job_opened (DecisionCard, by beacon).
+ */
 export const jobsEvent = (
   event:
     | 'jobs_view_changed'
-    | 'job_opened'
     | 'job_apply_clicked'
     | 'job_preferences_opened'
     | 'job_suggestion_answered'

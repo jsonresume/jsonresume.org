@@ -1,5 +1,14 @@
 # @repo/dashboard
 
+## 0.0.8
+
+### Patch Changes
+
+- @repo/resume-formats@0.0.2
+- @repo/ats@0.0.4
+- @repo/hiring-trends@0.0.1
+- @repo/auth-pages@0.0.8
+
 ## 0.0.7
 
 ### Patch Changes

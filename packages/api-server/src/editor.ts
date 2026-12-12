@@ -1,6 +1,7 @@
 import { Accounts, RateLimiter } from '@repo/accounts';
 import { CurrentUser, JsonResumeApi } from '@repo/api';
 import { CareerGraphs } from '@repo/careers';
+import { Importer } from '@repo/resume-import';
 import { Effect } from 'effect';
 import { HttpApiBuilder } from 'effect/http-api';
 import { previewHtml } from './preview';
@@ -14,6 +15,7 @@ export const EditorHandlers = HttpApiBuilder.group(
       const accounts = yield* Accounts;
       const careers = yield* CareerGraphs;
       const limiter = yield* RateLimiter;
+      const importer = yield* Importer;
       return handlers.handleAll({
         resume: () =>
           Effect.gen(function* () {
@@ -24,10 +26,15 @@ export const EditorHandlers = HttpApiBuilder.group(
             if (current.resume !== null)
               yield* careers.prepare(user.id, current.resume, 'opened');
             const gistWrite = yield* accounts.canWriteGist(user.id);
+            const uploaded =
+              current.resume === null
+                ? yield* importer.lastUpload(user.id)
+                : null;
             return {
               ...current,
               github: user.github?.login ?? null,
               gistWrite,
+              uploaded,
             };
           }),
         preview: ({ payload }) =>

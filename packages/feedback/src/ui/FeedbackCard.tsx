@@ -10,6 +10,7 @@ import { finished, remember } from '../remember';
 import * as s from './card.css';
 import { CommentStep } from './CommentStep';
 import { useEscape } from './useEscape';
+import { useLeft } from './useLeft';
 
 const FACES: ReadonlyArray<{
   score: FeedbackScore;
@@ -43,6 +44,7 @@ function Card({ question, invited, path, onDone }: Props) {
     failed: false,
   });
   const at = { question: question.id, path, invited };
+  const settled = useLeft(at);
 
   useEffect(() => {
     cardEvent('shown', at);
@@ -64,12 +66,14 @@ function Card({ question, invited, path, onDone }: Props) {
       cardEvent('failed', at, { score });
       return setStep({ at: 'ask', busy: false, failed: true });
     }
+    settled();
     remember((r) => finished(r, question.id, false, Date.now()));
     cardEvent('answered', at, { score });
     setStep({ at: 'more', score, id: exit.value.id, busy: false });
   };
 
   const close = () => {
+    settled();
     if (step.at === 'ask') {
       if (!invited) remember((r) => finished(r, question.id, true, Date.now()));
       cardEvent('closed', at);

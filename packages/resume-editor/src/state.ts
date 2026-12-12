@@ -69,7 +69,8 @@ export const themeOf = (resume: Json): string => {
 /** The draft's theme alone: its readers skip re-rendering as text changes. */
 export const draftThemeAtom = Atom.make((get) => themeOf(get(draftAtom)));
 
-export const editorResumeAtom = ApiClient.query('editor', 'resume', {});
+/** Fetched by the dashboard's prefetch too: see @repo/api-client. */
+export { editorResumeAtom } from '@repo/api-client';
 
 /**
  * A preview per resume and theme, keyed by both serialised, so repeating

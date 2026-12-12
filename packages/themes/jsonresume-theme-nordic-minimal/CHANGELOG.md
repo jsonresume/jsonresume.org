@@ -1,5 +1,11 @@
 # jsonresume-theme-nordic-minimal
 
+## 1.1.17
+
+### Patch Changes
+
+- @jsonresume/core@0.4.4
+
 ## 1.1.16
 
 ### Patch Changes

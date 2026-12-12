@@ -9,7 +9,7 @@ export class ParseFailed extends Schema.TaggedError<ParseFailed>()(
   { message: Schema.String }
 ) {}
 
-const MODEL = 'gpt-5-mini';
+const MODEL = 'gpt-6.1-terra';
 
 const INSTRUCTIONS = `You turn one job post from Hacker News "Who is hiring?" into structured data.
 

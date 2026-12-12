@@ -58,6 +58,21 @@ describe('formatDateRange', () => {
     ).toMatch(/01\/2020|01\s*2020/);
   });
 
+  it('formats each end of a mixed-precision range independently', () => {
+    expect(formatDateRange({ startDate: '2020', endDate: '2022-09' })).toBe(
+      '2020 - Sep 2022'
+    );
+    expect(formatDateRange({ startDate: '2020-01', endDate: '2022' })).toBe(
+      'Jan 2020 - 2022'
+    );
+  });
+
+  it('honours the numbering system for year-only dates', () => {
+    expect(
+      formatDateRange({ startDate: '2020', numberingSystem: 'arab' })
+    ).toBe('٢٠٢٠');
+  });
+
   it('localizes the present label (fr-FR => Présent, de => Heute)', () => {
     expect(
       formatDateRange({
@@ -119,8 +134,15 @@ describe('formatDateRange timezone safety (#450)', () => {
   });
 
   it('never shifts year precision (YYYY)', () => {
-    expect(formatDateRange({ startDate: '2020' })).toBe('Jan 2020');
+    expect(formatDateRange({ startDate: '2020' })).toBe('2020');
   });
+
+  it.each(['long', 'numeric'])(
+    'displays only the input year (YYYY) with the %s format',
+    (format) => {
+      expect(formatDateRange({ startDate: '2020', format })).toBe('2020');
+    }
+  );
 
   it('holds across long and numeric formats at the year boundary', () => {
     expect(formatDateRange({ startDate: '2021-01-01', format: 'long' })).toBe(

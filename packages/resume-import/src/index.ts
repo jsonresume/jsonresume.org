@@ -16,7 +16,7 @@ export { fromLinkedIn } from './linkedin';
 export { MODEL, ResumeReader, ResumeReaderFromEnv } from './reader';
 export { repair } from './repair';
 export { ModelReply } from './shape';
-export { ImportStore, type ImportRecord } from './store';
+export { ImportStore, type ImportRecord, type LastUpload } from './store';
 
 /**
  * The Importer as the server runs it: OpenAI from OPENAI_API_KEY, the
