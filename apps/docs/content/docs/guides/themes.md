@@ -61,7 +61,7 @@ export const supportsStructuredLocations = true;
   `education`, and `volunteer`, just as in `basics.location`. For themes
   without this option, the CLI converts those objects to strings and emits a
   deprecation warning on first use of that fallback. Locations supplied as
-  strings are passed through in either case.
+  strings are passed through without triggering a warning.
 
 ### Try it locally
 

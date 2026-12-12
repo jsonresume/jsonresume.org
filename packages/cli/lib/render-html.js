@@ -125,10 +125,17 @@ export const withStringLocations = (resume) => {
     out[section] = resume[section].map((entry) => {
       const location = entry && entry.location;
       if (!location || typeof location !== 'object') return entry;
-      const text = [location.city, location.region, location.countryCode]
-        .filter(Boolean)
-        .join(', ');
-      return { ...entry, location: text };
+      return {
+        ...entry,
+        location: deprecate(
+          () =>
+            [location.city, location.region, location.countryCode]
+              .filter(Boolean)
+              .join(', '),
+          'Converting structured entry locations to strings is deprecated. Theme authors should handle location objects and export supportsStructuredLocations = true.',
+          'RESUME_CLI_LEGACY_LOCATIONS',
+        )(),
+      };
     });
   }
   return out;
@@ -159,11 +166,7 @@ export default async ({ resume, themePath }) => {
     withProjectSummaries(
       theme.supportsStructuredLocations === true
         ? resume
-        : deprecate(
-            withStringLocations,
-            'Legacy string-location handling for themes is deprecated. Theme authors should handle location objects and export supportsStructuredLocations = true.',
-            'RESUME_CLI_LEGACY_LOCATIONS',
-          )(resume),
+        : withStringLocations(resume),
     ),
   );
 };

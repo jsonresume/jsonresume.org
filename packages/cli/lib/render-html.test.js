@@ -1,6 +1,7 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import util from 'util';
 import renderHTML, {
   loadTheme,
   resolveThemePath,
@@ -42,21 +43,24 @@ describe('renderHTML', () => {
       'a theme that opts in',
       'exports.supportsStructuredLocations = true;',
       location,
+      location,
     ],
-    ['a legacy theme', '', 'Bangkok, TH'],
+    ['a legacy theme with structured locations', '', location, 'Bangkok, TH'],
+    ['a legacy theme with string locations', '', 'Portugal', 'Portugal'],
   ])(
-    'passes the expected location format to %s',
-    async (_theme, themeOptions, entryLocation) => {
+    'renders locations with the expected warning behavior for %s',
+    async (_theme, themeOptions, inputLocation, expectedLocation) => {
       const dir = fs.mkdtempSync(
         path.join(os.tmpdir(), 'resume-cli-locations-'),
       );
       const themePath = path.join(dir, 'index.cjs');
       const resumeWithLocations = {
         basics: { location },
-        work: [{ location }, { location: 'Remote' }],
-        education: [{ location }],
-        volunteer: [{ location }],
+        work: [{ location: inputLocation }, { location: 'Remote' }],
+        education: [{ location: inputLocation }],
+        volunteer: [{ location: inputLocation }],
       };
+      const deprecation = jest.spyOn(util, 'deprecate');
 
       try {
         fs.writeFileSync(
@@ -69,11 +73,17 @@ describe('renderHTML', () => {
         });
         expect(JSON.parse(rendered)).toEqual({
           basics: { location },
-          work: [{ location: entryLocation }, { location: 'Remote' }],
-          education: [{ location: entryLocation }],
-          volunteer: [{ location: entryLocation }],
+          work: [{ location: expectedLocation }, { location: 'Remote' }],
+          education: [{ location: expectedLocation }],
+          volunteer: [{ location: expectedLocation }],
         });
+        expect(
+          deprecation.mock.calls.some(
+            ([, , code]) => code === 'RESUME_CLI_LEGACY_LOCATIONS',
+          ),
+        ).toBe(inputLocation !== expectedLocation);
       } finally {
+        deprecation.mockRestore();
         fs.rmSync(themePath, { force: true });
         fs.rmdirSync(dir);
       }
