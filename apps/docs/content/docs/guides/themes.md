@@ -61,7 +61,8 @@ export const supportsStructuredLocations = true;
   `education`, and `volunteer`, just as in `basics.location`. For themes
   without this option, the CLI converts those objects to strings and emits a
   deprecation warning on first use of that fallback. Locations supplied as
-  strings are passed through without triggering a warning.
+  strings are passed through without triggering a warning. Resume pages on
+  jsonresume.org follow the same rule for gallery themes.
 
 ### Try it locally
 

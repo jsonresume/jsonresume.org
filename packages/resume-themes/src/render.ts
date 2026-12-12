@@ -1,11 +1,8 @@
-import {
-  normalizeDates,
-  withProjectSummaries,
-  withStringLocations,
-} from '@jsonresume/utils';
+import { normalizeDates, withProjectSummaries } from '@jsonresume/utils';
 import { Effect, Schema } from 'effect';
 import { createRequire } from 'node:module';
 import { withRegionCodes } from './regions.ts';
+import { locationsFor } from './locations.ts';
 import { withoutEmptyImages } from './empty-images.ts';
 import { withoutEmptyLinks } from './empty-links.ts';
 import { withLinkSchemes } from './bare-links.ts';
@@ -144,7 +141,7 @@ const load = (theme: string) =>
 /**
  * Render a resume as a complete HTML page with a gallery theme. Dates,
  * locations, project summaries and the basics are normalised first, the
- * way every theme expects them (#296, #323).
+ * way the theme expects them (#296, #323, #1127).
  */
 export const renderTheme = Effect.fn('renderTheme')(function* (
   theme: string,
@@ -156,7 +153,8 @@ export const renderTheme = Effect.fn('renderTheme')(function* (
   const prepared = withLegacyFields(
     theme,
     withProjectSummaries(
-      withStringLocations(
+      locationsFor(
+        renderable,
         normalizeDates(
           withRegionCodes(
             theme,
