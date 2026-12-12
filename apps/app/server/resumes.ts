@@ -1,4 +1,5 @@
 import type { ApiKeys, RateLimiter } from '@repo/accounts';
+import { retryLostConnection } from '@repo/database';
 import { resumeProblemStatus } from '@repo/domain';
 import { Analytics, clientFrom } from '@repo/analytics';
 import type { Profiles } from '@repo/profiles';
@@ -73,13 +74,19 @@ export function createResumeHandler<E>(
   options: { memoMap?: Layer.MemoMap } = {}
 ) {
   const runtime = ManagedRuntime.make(services, options);
+  // Every read below rides out a database restart (retryLostConnection);
+  // the view count, a write, does not.
 
   const fetch = async (request: Request): Promise<Response | undefined> => {
-    const gate = await runtime.runPromise(gateRead(request));
+    const gate = await runtime.runPromise(
+      retryLostConnection(gateRead(request))
+    );
     if (gate._tag === 'Refused') return gate.response;
     const reader = gate._tag === 'Keyed' ? gate.reader : undefined;
     const url = new URL(request.url);
-    let outcome = await runtime.runPromise(resumeOutcome(url));
+    let outcome = await runtime.runPromise(
+      retryLostConnection(resumeOutcome(url))
+    );
     // Not published yet, or private: its owner still sees it (the dashboard
     // links its page and downloads), kept out of search and the counts.
     let unlisted = false;
@@ -87,9 +94,13 @@ export function createResumeHandler<E>(
       outcome?._tag === 'Problem' &&
       (outcome.problem.kind === 'unpublished' ||
         outcome.problem.kind === 'private') &&
-      (await runtime.runPromise(isOwner(request, outcome.problem.username)))
+      (await runtime.runPromise(
+        retryLostConnection(isOwner(request, outcome.problem.username))
+      ))
     ) {
-      outcome = await runtime.runPromise(resumeOutcome(url, { owner: true }));
+      outcome = await runtime.runPromise(
+        retryLostConnection(resumeOutcome(url, { owner: true }))
+      );
       unlisted = true;
     }
     if (outcome === undefined) return undefined;
@@ -130,7 +141,8 @@ export function createResumeHandler<E>(
    */
   const bare = (request: Request) =>
     Promise.resolve(strayPunctuation(request) ?? familiarPath(request)).then(
-      (moved) => moved ?? runtime.runPromise(bareName(request))
+      (moved) =>
+        moved ?? runtime.runPromise(retryLostConnection(bareName(request)))
     );
 
   return { fetch, bare, dispose: () => runtime.dispose() };
