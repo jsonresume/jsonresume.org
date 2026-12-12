@@ -1,6 +1,7 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
+import util from 'util';
 import renderHTML, {
   loadTheme,
   resolveThemePath,
@@ -35,6 +36,59 @@ describe('renderHTML', () => {
       renderHTML({ resume, themePath: 'unknown' }),
     ).rejects.toBeTruthy();
   });
+
+  const location = { city: 'Bangkok', countryCode: 'TH' };
+  it.each([
+    [
+      'a theme that opts in',
+      'exports.supportsStructuredLocations = true;',
+      location,
+      location,
+    ],
+    ['a legacy theme with structured locations', '', location, 'Bangkok, TH'],
+    ['a legacy theme with string locations', '', 'Portugal', 'Portugal'],
+  ])(
+    'renders locations with the expected warning behavior for %s',
+    async (_theme, themeOptions, inputLocation, expectedLocation) => {
+      const dir = fs.mkdtempSync(
+        path.join(os.tmpdir(), 'resume-cli-locations-'),
+      );
+      const themePath = path.join(dir, 'index.cjs');
+      const resumeWithLocations = {
+        basics: { location },
+        work: [{ location: inputLocation }, { location: 'Remote' }],
+        education: [{ location: inputLocation }],
+        volunteer: [{ location: inputLocation }],
+      };
+      const deprecation = jest.spyOn(util, 'deprecate');
+
+      try {
+        fs.writeFileSync(
+          themePath,
+          `exports.render = JSON.stringify;\n${themeOptions}`,
+        );
+        const rendered = await renderHTML({
+          resume: resumeWithLocations,
+          themePath,
+        });
+        expect(JSON.parse(rendered)).toEqual({
+          basics: { location },
+          work: [{ location: expectedLocation }, { location: 'Remote' }],
+          education: [{ location: expectedLocation }],
+          volunteer: [{ location: expectedLocation }],
+        });
+        expect(
+          deprecation.mock.calls.some(
+            ([, , code]) => code === 'RESUME_CLI_LEGACY_LOCATIONS',
+          ),
+        ).toBe(inputLocation !== expectedLocation);
+      } finally {
+        deprecation.mockRestore();
+        fs.rmSync(themePath, { force: true });
+        fs.rmdirSync(dir);
+      }
+    },
+  );
 
   describe('should render html when theme is available', () => {
     it('with long theme name', async () => {
