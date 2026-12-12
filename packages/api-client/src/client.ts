@@ -42,6 +42,12 @@ export const accountAtom = ApiClient.query('account', 'get', {
 export const currentResumeAtom = ApiClient.query('editor', 'resume', {
   reactivityKeys: keys.account,
 });
+/**
+ * The editor's copy of the same: read once as the draft's start, so it is
+ * not fetched again when a save changes the account. Here, not in the
+ * editor, so the dashboard can start it alongside the session check.
+ */
+export const editorResumeAtom = ApiClient.query('editor', 'resume', {});
 export const overviewAtom = Atom.family((range: AnalyticsRange) =>
   ApiClient.query('analytics', 'overview', {
     query: { range },
