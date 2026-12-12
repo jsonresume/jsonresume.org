@@ -44,11 +44,24 @@ Guidelines:
   `certificates`, `publications`, `skills`, `languages`, `interests`,
   `references`, `projects`.
 
-Optional exports for PDF export via `resume-cli`:
+### Optional CLI exports
+
+`resume-cli` reads these options alongside `render`. If your theme exports a
+default object containing `render`, declare the options on that object.
 
 ```js
 export const pdfRenderOptions = { mediaType: 'print' };
+export const pdfViewport = { width: 1280, height: 900 };
+export const supportsStructuredLocations = true;
 ```
+
+- `pdfRenderOptions` configures PDF export. The example uses print styles.
+- `pdfViewport` sets the Chromium viewport for PDF export.
+- `supportsStructuredLocations` gives `render` location objects in `work`,
+  `education`, and `volunteer`, just as in `basics.location`. For themes
+  without this option, the CLI converts those objects to strings and emits a
+  deprecation warning on first use of that fallback. Locations supplied as
+  strings are passed through in either case.
 
 ### Try it locally
 

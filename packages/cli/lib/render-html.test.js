@@ -36,6 +36,50 @@ describe('renderHTML', () => {
     ).rejects.toBeTruthy();
   });
 
+  const location = { city: 'Bangkok', countryCode: 'TH' };
+  it.each([
+    [
+      'a theme that opts in',
+      'exports.supportsStructuredLocations = true;',
+      location,
+    ],
+    ['a legacy theme', '', 'Bangkok, TH'],
+  ])(
+    'passes the expected location format to %s',
+    async (_theme, themeOptions, entryLocation) => {
+      const dir = fs.mkdtempSync(
+        path.join(os.tmpdir(), 'resume-cli-locations-'),
+      );
+      const themePath = path.join(dir, 'index.cjs');
+      const resumeWithLocations = {
+        basics: { location },
+        work: [{ location }, { location: 'Remote' }],
+        education: [{ location }],
+        volunteer: [{ location }],
+      };
+
+      try {
+        fs.writeFileSync(
+          themePath,
+          `exports.render = JSON.stringify;\n${themeOptions}`,
+        );
+        const rendered = await renderHTML({
+          resume: resumeWithLocations,
+          themePath,
+        });
+        expect(JSON.parse(rendered)).toEqual({
+          basics: { location },
+          work: [{ location: entryLocation }, { location: 'Remote' }],
+          education: [{ location: entryLocation }],
+          volunteer: [{ location: entryLocation }],
+        });
+      } finally {
+        fs.rmSync(themePath, { force: true });
+        fs.rmdirSync(dir);
+      }
+    },
+  );
+
   describe('should render html when theme is available', () => {
     it('with long theme name', async () => {
       expect(

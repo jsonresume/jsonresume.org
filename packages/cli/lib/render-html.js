@@ -1,3 +1,4 @@
+import { deprecate } from 'util';
 import { ThemeNotFoundError } from './theme-errors';
 
 const { pathToFileURL } = require('url');
@@ -154,5 +155,15 @@ export default async ({ resume, themePath }) => {
     throw new Error('theme.render is not a function');
   }
 
-  return theme.render(withProjectSummaries(withStringLocations(resume)));
+  return theme.render(
+    withProjectSummaries(
+      theme.supportsStructuredLocations === true
+        ? resume
+        : deprecate(
+            withStringLocations,
+            'Legacy string-location handling for themes is deprecated. Theme authors should handle location objects and export supportsStructuredLocations = true.',
+            'RESUME_CLI_LEGACY_LOCATIONS',
+          )(resume),
+    ),
+  );
 };
