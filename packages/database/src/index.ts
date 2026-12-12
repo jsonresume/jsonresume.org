@@ -4,6 +4,7 @@ import { Migrator, SqlClient, type SqlError } from 'effect/sql';
 import { migrations } from './migrations';
 
 export { jsonbText } from './jsonb';
+export { isConnectionLost, retryLostConnection } from './reconnect';
 export { migrations } from './migrations';
 
 /** Postgres from DATABASE_URL, migrated before anything uses it. */
