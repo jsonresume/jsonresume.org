@@ -1,6 +1,6 @@
 {
   "name": "@repo/hiring-trends",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "private": true,
   "description": "Hiring trends from Hacker News \"Who is hiring?\": posts, remote work, skills and pay month by month, and one skill across the threads",
   "type": "module",

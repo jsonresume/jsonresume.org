@@ -1,5 +1,11 @@
 # jsonresume-theme-latin-american-cv
 
+## 0.2.3
+
+### Patch Changes
+
+- @jsonresume/theme-primitives@0.3.1
+
 ## 0.2.2
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # jsonresume-theme-executive-slate
 
+## 1.1.18
+
+### Patch Changes
+
+- @jsonresume/core@0.4.4
+
 ## 1.1.17
 
 ### Patch Changes

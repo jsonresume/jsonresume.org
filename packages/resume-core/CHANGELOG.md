@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.4
+
+### Patch Changes
+
+- Updated dependencies [6506265]
+  - @jsonresume/utils@0.5.1
+
 ## 0.4.3
 
 ### Patch Changes
