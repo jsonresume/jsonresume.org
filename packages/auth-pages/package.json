@@ -1,6 +1,6 @@
 {
   "name": "@repo/auth-pages",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "private": true,
   "description": "Sign in, sign up and choose-a-username pages for jsonresume.org",
   "type": "module",

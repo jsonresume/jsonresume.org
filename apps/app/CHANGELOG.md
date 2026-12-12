@@ -1,5 +1,27 @@
 # app
 
+## 0.0.14
+
+### Patch Changes
+
+- @repo/resume-themes@0.0.12
+- @repo/dashboard@0.0.8
+- @repo/explore@0.0.4
+- @repo/mcp@0.0.8
+- @repo/resume-editor@0.0.8
+- @repo/resume-host@0.0.12
+- @repo/timeline@0.0.4
+- @repo/api-server@0.0.14
+- @repo/resume-pdf@0.0.0
+- @repo/hiring-trends@0.0.1
+- @repo/pathways@0.0.8
+- @repo/resume-versions@0.0.4
+- @repo/auth-pages@0.0.8
+- @repo/site@0.0.8
+- @repo/resume-import@0.0.7
+- @repo/accounts@0.0.4
+- @repo/job-digest@0.0.2
+
 ## 0.0.13
 
 ### Patch Changes

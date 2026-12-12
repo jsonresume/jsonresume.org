@@ -1,6 +1,6 @@
 {
   "name": "@repo/explore",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "private": true,
   "description": "Explore: every public resume, searchable by name, role, place and skill, and the opt-out",
   "type": "module",

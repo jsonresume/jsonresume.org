@@ -1,5 +1,11 @@
 # jsonresume-theme-london-bureau
 
+## 0.2.19
+
+### Patch Changes
+
+- @jsonresume/core@0.4.4
+
 ## 0.2.18
 
 ### Patch Changes

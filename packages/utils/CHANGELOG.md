@@ -1,5 +1,11 @@
 # @jsonresume/utils
 
+## 0.5.1
+
+### Patch Changes
+
+- 6506265: Preserve year-only dates in `formatDateRange`. For example, a range from `2020` to `2022-09` now displays as `2020 - Sep 2022` in English.
+
 ## 0.5.0
 
 ### Minor Changes

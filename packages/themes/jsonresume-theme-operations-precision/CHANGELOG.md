@@ -1,5 +1,11 @@
 # jsonresume-theme-operations-precision
 
+## 0.3.16
+
+### Patch Changes
+
+- @jsonresume/core@0.4.4
+
 ## 0.3.15
 
 ### Patch Changes

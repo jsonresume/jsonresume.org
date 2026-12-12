@@ -1,5 +1,11 @@
 # @repo/site
 
+## 0.0.8
+
+### Patch Changes
+
+- @repo/mcp@0.0.8
+
 ## 0.0.7
 
 ### Patch Changes

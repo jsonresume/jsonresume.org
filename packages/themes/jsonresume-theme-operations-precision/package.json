@@ -1,6 +1,6 @@
 {
   "name": "jsonresume-theme-operations-precision",
-  "version": "0.3.15",
+  "version": "0.3.16",
   "description": "Operations professionals - show your systematic approach, process improvements",
   "main": "./dist/index.js",
   "type": "module",

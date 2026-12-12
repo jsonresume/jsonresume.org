@@ -1,5 +1,11 @@
 # jsonresume-theme-field-researcher
 
+## 0.2.18
+
+### Patch Changes
+
+- @jsonresume/core@0.4.4
+
 ## 0.2.17
 
 ### Patch Changes

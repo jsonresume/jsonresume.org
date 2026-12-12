@@ -1,5 +1,20 @@
 # @repo/api-server
 
+## 0.0.14
+
+### Patch Changes
+
+- @repo/resume-themes@0.0.12
+- @repo/explore@0.0.4
+- @repo/resume-pdf@0.0.0
+- @repo/hiring-trends@0.0.1
+- @repo/pathways@0.0.8
+- @repo/resume-versions@0.0.4
+- @repo/resume-import@0.0.7
+- @repo/accounts@0.0.4
+- @repo/job-digest@0.0.2
+- @repo/resume-report@0.0.2
+
 ## 0.0.13
 
 ### Patch Changes

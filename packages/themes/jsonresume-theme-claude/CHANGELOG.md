@@ -1,5 +1,12 @@
 # jsonresume-theme-claude
 
+## 1.0.8
+
+### Patch Changes
+
+- Updated dependencies [6506265]
+  - @jsonresume/utils@0.5.1
+
 ## 1.0.7
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@repo/job-digest",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "description": "The weekly jobs email: new jobs to apply for, decided as on the dashboard, sent to those who turned it on",
   "type": "module",
