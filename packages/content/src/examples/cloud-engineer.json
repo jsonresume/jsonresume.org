@@ -1,0 +1,75 @@
+{
+  "slug": "cloud-engineer",
+  "role": "Cloud Engineer",
+  "field": "Technology",
+  "intro": "A cloud engineer resume about infrastructure as code, migrations and the bill: what moved, how safely, and what it costs now.",
+  "tips": [
+    "Name the clouds and the services you run, with their scale.",
+    "Show migrations as before and after: downtime, cost, deploy time.",
+    "List certifications, but let the work carry the resume."
+  ],
+  "resume": {
+    "basics": {
+      "name": "Daniel Kowalski",
+      "label": "Cloud Engineer",
+      "email": "daniel@example.com",
+      "location": {
+        "city": "Warsaw",
+        "countryCode": "PL"
+      },
+      "summary": "Cloud engineer with five years on AWS and Azure. Everything in code, reviewed and repeatable, with the monthly bill in mind."
+    },
+    "work": [
+      {
+        "name": "Medilink",
+        "position": "Cloud Engineer",
+        "startDate": "2022-01",
+        "summary": "Software for 600 clinics.",
+        "highlights": [
+          "Migrated 45 applications from a data centre to AWS over 14 months with one planned hour of downtime.",
+          "Wrote the Terraform modules every team now uses for networks, databases and queues.",
+          "Cut the monthly cloud bill by 28% with rightsizing, savings plans and storage lifecycle rules."
+        ]
+      },
+      {
+        "name": "Grupa Nordtel",
+        "position": "Systems Administrator",
+        "startDate": "2019-07",
+        "endDate": "2021-12",
+        "highlights": [
+          "Automated server builds with Ansible; a new server went from two days to 20 minutes.",
+          "Ran backups and restore tests for 200 servers; every quarterly restore test passed."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "institution": "Warsaw University of Technology",
+        "area": "Computer Science",
+        "studyType": "BSc",
+        "endDate": "2019"
+      }
+    ],
+    "skills": [
+      {
+        "name": "Cloud",
+        "keywords": ["AWS", "Azure", "Networking", "IAM"]
+      },
+      {
+        "name": "Infrastructure as code",
+        "keywords": ["Terraform", "Ansible", "GitHub Actions"]
+      },
+      {
+        "name": "Systems",
+        "keywords": ["Linux", "Docker", "Kubernetes", "Bash", "Python"]
+      }
+    ],
+    "certificates": [
+      {
+        "name": "AWS Certified Solutions Architect – Associate",
+        "issuer": "Amazon Web Services",
+        "date": "2022-06"
+      }
+    ]
+  }
+}

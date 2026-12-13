@@ -1,0 +1,80 @@
+{
+  "slug": "ai-engineer",
+  "role": "AI Engineer",
+  "field": "Technology",
+  "intro": "An AI engineer resume about LLM features people use: what shipped, how it was evaluated, and what it cost to run.",
+  "tips": [
+    "Name the product features you built on language models, and who used them.",
+    "Show how you measured quality: evaluation sets, regressions caught, accuracy before and after.",
+    "Give the cost and latency side too: tokens, caching, smaller models."
+  ],
+  "resume": {
+    "basics": {
+      "name": "Priya Raman",
+      "label": "AI Engineer",
+      "email": "priya@example.com",
+      "location": {
+        "city": "Bengaluru",
+        "countryCode": "IN"
+      },
+      "summary": "AI engineer with five years building search and assistant features on language models. I start with an evaluation set and keep cost per request in view."
+    },
+    "work": [
+      {
+        "name": "Ledgerline",
+        "position": "Senior AI Engineer",
+        "startDate": "2023-04",
+        "summary": "Accounting software for 40,000 small businesses.",
+        "highlights": [
+          "Shipped an assistant that answers questions over a company's books, used by 12,000 businesses a month.",
+          "Built a 1,200-question evaluation set that every prompt and model change must pass before release.",
+          "Cut cost per answer by 60% with retrieval caching and routing simple questions to a smaller model."
+        ]
+      },
+      {
+        "name": "Docuport",
+        "position": "Machine Learning Engineer",
+        "startDate": "2021-06",
+        "endDate": "2023-03",
+        "highlights": [
+          "Replaced keyword search with hybrid retrieval; the share of searches ending in a click rose from 41% to 58%.",
+          "Ran document extraction on 2 million invoices a month with field accuracy above 97%."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "institution": "Indian Institute of Technology Madras",
+        "area": "Computer Science",
+        "studyType": "BTech",
+        "endDate": "2021"
+      }
+    ],
+    "skills": [
+      {
+        "name": "AI",
+        "keywords": [
+          "LLM applications",
+          "Retrieval",
+          "Evaluation",
+          "Prompt design",
+          "Fine-tuning"
+        ]
+      },
+      {
+        "name": "Engineering",
+        "keywords": [
+          "Python",
+          "TypeScript",
+          "FastAPI",
+          "PostgreSQL",
+          "pgvector"
+        ]
+      },
+      {
+        "name": "Operations",
+        "keywords": ["Observability", "Cost tracking", "AWS"]
+      }
+    ]
+  }
+}

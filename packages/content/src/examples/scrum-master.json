@@ -1,0 +1,81 @@
+{
+  "slug": "scrum-master",
+  "role": "Scrum Master",
+  "field": "Technology",
+  "intro": "A scrum master resume that shows teams improving: more predictable delivery, fewer blockers, and practices the team kept.",
+  "tips": [
+    "Show what changed for the teams: predictability, cycle time, morale surveys.",
+    "Name the practices you introduced and whether they stuck.",
+    "Give the number of teams and people you worked with."
+  ],
+  "resume": {
+    "basics": {
+      "name": "Lena Fischer",
+      "label": "Scrum Master",
+      "email": "lena@example.com",
+      "location": {
+        "city": "Hamburg",
+        "countryCode": "DE"
+      },
+      "summary": "Scrum master with six years coaching product teams in e-commerce. I help teams plan honestly, remove blockers and run retrospectives that change things."
+    },
+    "work": [
+      {
+        "name": "Hanse Retail Digital",
+        "position": "Scrum Master",
+        "startDate": "2022-01",
+        "summary": "Online shop, 14 product teams.",
+        "highlights": [
+          "Coached three teams; the share of sprint goals met rose from 55% to 85% in a year.",
+          "Cut median cycle time from 9 to 4 days by limiting work in progress.",
+          "Started a scrum master guild of 12 people that meets every two weeks."
+        ]
+      },
+      {
+        "name": "Nordlicht Software",
+        "position": "Project Coordinator",
+        "startDate": "2019-03",
+        "endDate": "2021-12",
+        "highlights": [
+          "Coordinated releases for four teams building a logistics platform.",
+          "Moved the teams from quarterly to two-week releases."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "institution": "University of Hamburg",
+        "area": "Business Informatics",
+        "studyType": "BSc",
+        "endDate": "2019"
+      }
+    ],
+    "skills": [
+      {
+        "name": "Agile",
+        "keywords": [
+          "Scrum",
+          "Kanban",
+          "Facilitation",
+          "Retrospectives",
+          "Coaching"
+        ]
+      },
+      {
+        "name": "Delivery",
+        "keywords": ["Flow metrics", "Release planning", "Dependency mapping"]
+      },
+      {
+        "name": "Tools",
+        "keywords": ["Jira", "Miro", "Confluence"]
+      }
+    ],
+    "certificates": [
+      {
+        "name": "Professional Scrum Master I",
+        "issuer": "Scrum.org",
+        "date": "2020-05"
+      }
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "slug": "data-engineer",
+  "role": "Data Engineer",
+  "field": "Technology",
+  "intro": "A data engineer resume built on pipelines others depend on: their scale, their reliability and the decisions they made possible.",
+  "tips": [
+    "Give the scale: rows or events a day, sources, the number of people using the data.",
+    "Show reliability: freshness targets, failed runs before and after, tests on data.",
+    "Name the tools, but lead with what the data let the business do."
+  ],
+  "resume": {
+    "basics": {
+      "name": "Tomás Herrera",
+      "label": "Data Engineer",
+      "email": "tomas@example.com",
+      "location": {
+        "city": "Madrid",
+        "countryCode": "ES"
+      },
+      "summary": "Data engineer with six years building batch and streaming pipelines. I like data that arrives on time, is tested, and that analysts trust."
+    },
+    "work": [
+      {
+        "name": "Rutafresca",
+        "position": "Senior Data Engineer",
+        "startDate": "2022-02",
+        "summary": "Grocery delivery in four countries.",
+        "highlights": [
+          "Moved 140 nightly jobs to an orchestrated pipeline with data tests; failed runs fell from 12 a month to 1.",
+          "Built a streaming order pipeline processing 3 million events a day with dashboards under five minutes behind.",
+          "Cut warehouse spend by 30% by partitioning the largest tables and dropping unused models."
+        ]
+      },
+      {
+        "name": "Banco Meridia",
+        "position": "Data Engineer",
+        "startDate": "2019-09",
+        "endDate": "2022-01",
+        "highlights": [
+          "Built the customer data model used by 60 analysts across risk and marketing.",
+          "Automated regulatory reports that took three people a week each month."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "institution": "Universidad Politécnica de Madrid",
+        "area": "Computer Engineering",
+        "studyType": "BSc",
+        "endDate": "2019"
+      }
+    ],
+    "skills": [
+      {
+        "name": "Pipelines",
+        "keywords": ["Airflow", "dbt", "Kafka", "Spark"]
+      },
+      {
+        "name": "Storage",
+        "keywords": ["Snowflake", "BigQuery", "PostgreSQL", "Parquet"]
+      },
+      {
+        "name": "Languages",
+        "keywords": ["SQL", "Python", "Scala"]
+      }
+    ]
+  }
+}

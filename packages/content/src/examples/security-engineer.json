@@ -1,0 +1,85 @@
+{
+  "slug": "security-engineer",
+  "role": "Security Engineer",
+  "field": "Technology",
+  "intro": "A security engineer resume that shows risk going down: vulnerabilities fixed faster, attacks caught, engineers who ship safely.",
+  "tips": [
+    "Measure security in outcomes: time to fix, findings caught before release, incidents.",
+    "Show how you made the secure way the easy way for other engineers.",
+    "Keep anything confidential vague: name the kind of issue, not the customer."
+  ],
+  "resume": {
+    "basics": {
+      "name": "Samuel Adeyemi",
+      "label": "Security Engineer",
+      "email": "samuel@example.com",
+      "location": {
+        "city": "London",
+        "countryCode": "GB"
+      },
+      "summary": "Application security engineer with six years in fintech. I build guardrails into the tools engineers already use, so security doesn't wait for a review."
+    },
+    "work": [
+      {
+        "name": "Brightvault",
+        "position": "Senior Security Engineer",
+        "startDate": "2022-04",
+        "summary": "Savings and investment app, 1.5 million customers.",
+        "highlights": [
+          "Cut median time to fix critical vulnerabilities from 21 days to 4 with ownership rules and automatic tickets.",
+          "Added dependency and secret scanning to every repository; 300 leaked or vulnerable items fixed in the first quarter.",
+          "Ran threat modelling for 25 new features with their teams before they shipped."
+        ]
+      },
+      {
+        "name": "Kestrel Pay",
+        "position": "Security Analyst",
+        "startDate": "2019-10",
+        "endDate": "2022-03",
+        "highlights": [
+          "Built detection rules that caught three account-takeover campaigns within hours.",
+          "Ran the bug bounty programme: 140 reports triaged, 38 paid."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "institution": "University of Birmingham",
+        "area": "Computer Science",
+        "studyType": "BSc",
+        "endDate": "2019"
+      }
+    ],
+    "skills": [
+      {
+        "name": "Application security",
+        "keywords": [
+          "Threat modelling",
+          "Code review",
+          "OWASP Top 10",
+          "Secure SDLC"
+        ]
+      },
+      {
+        "name": "Tools",
+        "keywords": [
+          "Semgrep",
+          "Burp Suite",
+          "Snyk",
+          "GitHub Advanced Security"
+        ]
+      },
+      {
+        "name": "Cloud and detection",
+        "keywords": ["AWS security", "IAM", "SIEM", "Python"]
+      }
+    ],
+    "certificates": [
+      {
+        "name": "OSCP",
+        "issuer": "OffSec",
+        "date": "2021-11"
+      }
+    ]
+  }
+}

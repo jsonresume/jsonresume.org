@@ -1,0 +1,73 @@
+{
+  "slug": "technical-writer",
+  "role": "Technical Writer",
+  "field": "Technology",
+  "intro": "A technical writer resume that shows docs people used: fewer support tickets, faster onboarding, and pages kept true to the product.",
+  "tips": [
+    "Show the effect of the docs: support tickets, time to first success, search success.",
+    "Name the audiences you wrote for, from end users to API developers.",
+    "Mention the docs-as-code tooling and how you kept docs current."
+  ],
+  "resume": {
+    "basics": {
+      "name": "Grace Mwangi",
+      "label": "Technical Writer",
+      "email": "grace@example.com",
+      "location": {
+        "city": "Nairobi",
+        "countryCode": "KE"
+      },
+      "summary": "Technical writer with six years writing API references, guides and tutorials for developer tools. I test every step I write."
+    },
+    "work": [
+      {
+        "name": "Signalfox",
+        "position": "Senior Technical Writer",
+        "startDate": "2022-03",
+        "summary": "Messaging API for developers.",
+        "highlights": [
+          "Rewrote the getting-started guide; time to first sent message fell from 25 to 8 minutes.",
+          "Generated the API reference from the OpenAPI spec, so 200 endpoints stay in step with each release.",
+          "Cut documentation-related support tickets by 40% in a year."
+        ]
+      },
+      {
+        "name": "Kilimo Cloud",
+        "position": "Technical Writer",
+        "startDate": "2019-08",
+        "endDate": "2022-02",
+        "highlights": [
+          "Wrote the user guide and in-app help for a farm management app with 50,000 users.",
+          "Set up a docs-as-code workflow with reviews in Git."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "institution": "University of Nairobi",
+        "area": "Communication",
+        "studyType": "BA",
+        "endDate": "2018"
+      }
+    ],
+    "skills": [
+      {
+        "name": "Writing",
+        "keywords": [
+          "API references",
+          "Tutorials",
+          "Style guides",
+          "Information architecture"
+        ]
+      },
+      {
+        "name": "Tools",
+        "keywords": ["Markdown", "Git", "OpenAPI", "Docusaurus"]
+      },
+      {
+        "name": "Technical",
+        "keywords": ["REST APIs", "JavaScript", "Python", "curl"]
+      }
+    ]
+  }
+}

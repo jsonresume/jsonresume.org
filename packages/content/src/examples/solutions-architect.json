@@ -1,0 +1,78 @@
+{
+  "slug": "solutions-architect",
+  "role": "Solutions Architect",
+  "field": "Technology",
+  "intro": "A solutions architect resume that pairs each design with the customer problem it solved and the revenue or savings that followed.",
+  "tips": [
+    "Lead with customers and outcomes: deals won, migrations delivered, costs saved.",
+    "Show the range: discovery, design, proof of concept, hand-over.",
+    "Keep the technology list honest and current."
+  ],
+  "resume": {
+    "basics": {
+      "name": "Maya Lindqvist",
+      "label": "Solutions Architect",
+      "email": "maya@example.com",
+      "location": {
+        "city": "Stockholm",
+        "countryCode": "SE"
+      },
+      "summary": "Solutions architect with eight years designing data and integration platforms for enterprise customers, from first call to production."
+    },
+    "work": [
+      {
+        "name": "Corvane",
+        "position": "Senior Solutions Architect",
+        "startDate": "2021-03",
+        "summary": "Integration platform for manufacturers and retailers.",
+        "highlights": [
+          "Led technical discovery and proofs of concept for 22 enterprise deals worth 9 million euros a year.",
+          "Designed a reference architecture for event-driven integrations now used in 70% of new projects.",
+          "Cut average onboarding from 16 to 9 weeks with reusable templates and a hand-over checklist."
+        ]
+      },
+      {
+        "name": "Nordbyte Consulting",
+        "position": "Integration Developer",
+        "startDate": "2017-08",
+        "endDate": "2021-02",
+        "highlights": [
+          "Built ERP integrations for 14 clients in retail and logistics.",
+          "Trained 30 client developers on the integration platform."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "institution": "KTH Royal Institute of Technology",
+        "area": "Information Technology",
+        "studyType": "MSc",
+        "endDate": "2017"
+      }
+    ],
+    "skills": [
+      {
+        "name": "Architecture",
+        "keywords": [
+          "Integration patterns",
+          "Event-driven systems",
+          "APIs",
+          "Security reviews"
+        ]
+      },
+      {
+        "name": "Platforms",
+        "keywords": ["Azure", "AWS", "Kafka", "SAP"]
+      },
+      {
+        "name": "Customer work",
+        "keywords": [
+          "Discovery",
+          "Proofs of concept",
+          "Workshops",
+          "Technical writing"
+        ]
+      }
+    ]
+  }
+}

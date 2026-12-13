@@ -1,0 +1,73 @@
+{
+  "slug": "embedded-software-engineer",
+  "role": "Embedded Software Engineer",
+  "field": "Engineering",
+  "intro": "An embedded software engineer resume about devices in the field: the hardware, the constraints, and how reliably the firmware ran.",
+  "tips": [
+    "Name the microcontrollers, buses and real-time systems you worked with.",
+    "Give the constraints you met: memory, power, timing.",
+    "Show field results: units shipped, battery life, failure rates."
+  ],
+  "resume": {
+    "basics": {
+      "name": "Kenji Watanabe",
+      "label": "Embedded Software Engineer",
+      "email": "kenji@example.com",
+      "location": {
+        "city": "Osaka",
+        "countryCode": "JP"
+      },
+      "summary": "Embedded software engineer with seven years writing firmware for battery-powered sensors and motor controllers, from board bring-up to updates over the air."
+    },
+    "work": [
+      {
+        "name": "Hikari Devices",
+        "position": "Senior Embedded Software Engineer",
+        "startDate": "2021-01",
+        "summary": "Industrial sensors, 400,000 units installed.",
+        "highlights": [
+          "Extended sensor battery life from 3 to 5 years by reworking sleep modes and radio scheduling.",
+          "Built over-the-air updates with signed images and rollback; 99.8% of units update on the first try.",
+          "Brought up firmware on three new boards, each in under six weeks."
+        ]
+      },
+      {
+        "name": "Kansai Motion",
+        "position": "Firmware Engineer",
+        "startDate": "2017-04",
+        "endDate": "2020-12",
+        "highlights": [
+          "Wrote the control loop for a brushless motor driver running at 20 kHz on a Cortex-M4.",
+          "Set up hardware-in-the-loop tests that ran on every commit."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "institution": "Osaka University",
+        "area": "Electrical Engineering",
+        "studyType": "MEng",
+        "endDate": "2017"
+      }
+    ],
+    "skills": [
+      {
+        "name": "Firmware",
+        "keywords": ["C", "C++", "FreeRTOS", "Zephyr", "Bootloaders"]
+      },
+      {
+        "name": "Hardware",
+        "keywords": ["ARM Cortex-M", "SPI", "I2C", "CAN", "BLE"]
+      },
+      {
+        "name": "Tools",
+        "keywords": [
+          "Oscilloscopes",
+          "JTAG",
+          "Hardware-in-the-loop testing",
+          "Python"
+        ]
+      }
+    ]
+  }
+}

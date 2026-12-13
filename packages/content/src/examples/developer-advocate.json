@@ -1,0 +1,73 @@
+{
+  "slug": "developer-advocate",
+  "role": "Developer Advocate",
+  "field": "Technology",
+  "intro": "A developer advocate resume that connects content and community to adoption: developers reached, sign-ups, and product changes they asked for.",
+  "tips": [
+    "Tie content to adoption: sign-ups, activations, docs traffic.",
+    "Show you write and ship code: samples, SDKs, open source.",
+    "Mention the feedback you carried back to the product team, and what changed."
+  ],
+  "resume": {
+    "basics": {
+      "name": "Jordan Lee",
+      "label": "Developer Advocate",
+      "email": "jordan@example.com",
+      "location": {
+        "city": "Singapore",
+        "countryCode": "SG"
+      },
+      "summary": "Developer advocate with six years helping developers succeed with APIs and open-source tools, through code samples, talks and docs."
+    },
+    "work": [
+      {
+        "name": "Tidewave",
+        "position": "Senior Developer Advocate",
+        "startDate": "2022-06",
+        "summary": "Real-time database for app developers.",
+        "highlights": [
+          "Built 30 sample apps and starter templates; projects started from a template grew to 35% of new sign-ups.",
+          "Gave 18 conference talks and workshops in Asia and Europe to over 4,000 developers.",
+          "Collected developer feedback into a monthly report; it led to a new TypeScript SDK and offline mode."
+        ]
+      },
+      {
+        "name": "Lionbyte",
+        "position": "Software Engineer",
+        "startDate": "2019-01",
+        "endDate": "2022-05",
+        "highlights": [
+          "Built the public REST API and its documentation for a logistics platform.",
+          "Maintained the open-source Python client, which reached 1,500 GitHub stars."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "institution": "National University of Singapore",
+        "area": "Computer Science",
+        "studyType": "BComp",
+        "endDate": "2018"
+      }
+    ],
+    "skills": [
+      {
+        "name": "Advocacy",
+        "keywords": [
+          "Technical writing",
+          "Public speaking",
+          "Workshops",
+          "Community"
+        ]
+      },
+      {
+        "name": "Engineering",
+        "keywords": ["TypeScript", "Python", "React", "REST APIs", "SDK design"]
+      },
+      {
+        "name": "Content",
+        "keywords": ["Video", "Live coding", "Blog posts"]
+      }
+    ]
+  }
+}
