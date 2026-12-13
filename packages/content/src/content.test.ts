@@ -181,6 +181,21 @@ describe('examples and guides', () => {
     expect(relatedExamples('no-such-example')).toEqual([]);
   });
 
+  it('indexes every example by field then job title without loading them', async () => {
+    const { exampleIndex, exampleSlugs, loadExample } = await import(
+      './documents'
+    );
+    const index = exampleIndex();
+    expect(index.map((e) => e.slug).sort()).toEqual([...exampleSlugs].sort());
+    const keys = index.map((e) => `${e.field}|${e.role}`);
+    expect(keys).toEqual([...keys].sort((a, b) => a.localeCompare(b, 'en')));
+    const first = index[0];
+    const loaded = first && (await loadExample(first.slug));
+    expect(loaded && { role: loaded.role, field: loaded.field }).toEqual(
+      first && { role: first.role, field: first.field }
+    );
+  });
+
   it('gives a jobs board search only as plain words', async () => {
     const { loadExamples } = await import('./documents');
     const withJobs = (await loadExamples()).filter((e) => e.jobs);

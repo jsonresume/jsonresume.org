@@ -6,7 +6,8 @@ import { track, trackLeaving } from '@repo/posthog/browser';
  * each import's outcome (never its text), how much of it needed checking
  * and correcting (counts only), a file refused before sending
  * (by extension, never its name), a picker closed empty, the click to
- * save (or the resume.json or a PDF taken instead), a saved draft picked up again, and a signed-in visitor going to
+ * save (or the resume.json or a PDF taken instead), a saved draft picked up again, an
+ * example begun from (its slug), and a signed-in visitor going to
  * the resume they have instead (1 in 5 who reach /start use the dashboard
  * too). Plain values only, as every browser event.
  */
@@ -20,6 +21,7 @@ export const startEvent = (
     | 'start_file_refused'
     | 'start_file_cancelled'
     | 'start_draft_resumed'
+    | 'start_example_chosen'
     | 'start_editor_opened'
     | 'start_json_downloaded'
     | 'start_pdf_downloaded'

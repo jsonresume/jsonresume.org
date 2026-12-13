@@ -30,6 +30,15 @@ export const way = style({
   backgroundColor: color.surface.raised,
 });
 
+/** Beginning from an example: a sentence and a picker, wrapping on a phone. */
+export const fromExample = style({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: space[3],
+  minWidth: 0,
+});
+
 /** Short on a phone, so starting from scratch shows without scrolling. */
 export const paste = style({
   minHeight: '4.5rem',

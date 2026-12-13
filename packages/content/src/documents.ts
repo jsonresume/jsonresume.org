@@ -171,6 +171,20 @@ export const relatedExamples = (slug: string, limit = 5): RelatedExample[] => {
   return [...same.slice(at + 1), ...same.slice(0, at)].slice(0, limit);
 };
 
+/** Every example's slug, job title and field, by field then role: no example loaded. */
+export const exampleIndex = (): Array<RelatedExample & { field: string }> =>
+  Object.entries(exampleRoles)
+    .map(([path, role]) => ({
+      slug: slugOf(path),
+      role,
+      field: exampleFields[path] ?? '',
+    }))
+    .sort(
+      (a, b) =>
+        a.field.localeCompare(b.field, 'en') ||
+        a.role.localeCompare(b.role, 'en')
+    );
+
 /** Every example, by field then role. */
 export const loadExamples = async (): Promise<ExampleResume[]> =>
   (await loadAll(exampleSlugs, loadExample)).sort(

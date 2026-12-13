@@ -14,6 +14,7 @@ import { Exit } from 'effect';
 import { useEffect, useRef, useState } from 'react';
 import * as s from './start.css';
 import { extensionOf, fitImage } from './fitImage';
+import { FromExample } from './FromExample';
 import { readResumeJson } from './jsonFile';
 import { useLeftWhileReading } from './leaving';
 import { PickUp } from './PickUp';
@@ -171,6 +172,7 @@ export function Choose() {
           </Button>
         </section>
       </div>
+      <FromExample disabled={busy} />
       <Text size="sm" tone="muted">
         {signedIn
           ? 'Nothing is saved until you choose Save it. Your resume stays in this browser until then.'
