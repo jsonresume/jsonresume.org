@@ -290,7 +290,32 @@ describe('Importer', () => {
         broken.layer
       )
     );
-    expect(JSON.stringify(exit)).toContain('ImportFailed');
+    // Text it can read by rules comes back marked for checking, not an error.
+    const fallback = Exit.isSuccess(exit) ? exit.value : undefined;
+    expect(fallback?.resume).toMatchObject({
+      basics: { name: 'Ada Lovelace', email: 'ada@example.com' },
+      work: [
+        {
+          name: 'Analytical Engines Ltd',
+          position: 'Programmer',
+          startDate: '1842-01',
+          endDate: '1843-09',
+        },
+      ],
+    });
+    expect(fallback?.warnings.join(' ')).toContain('Read without AI');
+    expect(Object.values(fallback?.confidence ?? {})).not.toContain('high');
+    // Text the rules find nothing in still fails as the model did.
+    const nothingRead = await Effect.runPromiseExit(
+      Effect.provide(
+        broken.importing({
+          _tag: 'Text',
+          text: 'just some words with nothing a resume would have in them',
+        }),
+        broken.layer
+      )
+    );
+    expect(JSON.stringify(nothingRead)).toContain('ImportFailed');
     expect(broken.events.at(-1)).toMatchObject({
       event: 'import_finished',
       properties: { ok: false, fields_found: 0 },
