@@ -3,9 +3,17 @@ import { RegistryProvider } from '@effect/atom-react';
 import { cleanup, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fieldHint, hideableAt, PRIVACY_SETTINGS } from './PrivacyHint';
+import {
+  fieldHint,
+  hideableAt,
+  PRIVACY_SETTINGS,
+  SAVED_HERE,
+} from './PrivacyHint';
 
-const hidden = vi.hoisted(() => ({ fields: [] as string[] }));
+const hidden = vi.hoisted(() => ({
+  fields: [] as string[],
+  source: 'stored' as 'stored' | 'gist',
+}));
 vi.mock('@repo/api-client', async (importOriginal) => {
   const { Atom, AsyncResult } = await import('effect/reactivity');
   const real = await importOriginal<Record<string, unknown>>();
@@ -13,6 +21,9 @@ vi.mock('@repo/api-client', async (importOriginal) => {
     ...real,
     privacyAtom: Atom.make(() =>
       AsyncResult.success({ hidden: hidden.fields, pagePrivate: false })
+    ),
+    accountAtom: Atom.make(() =>
+      AsyncResult.success({ source: hidden.source, github: 'ada' })
     ),
   };
 });
@@ -63,6 +74,32 @@ describe('PrivacyHint', () => {
     expect(
       screen.getByText(/Hidden from your public page and downloads/)
     ).toBeTruthy();
+  });
+
+  it('read from a public gist, says the gist shows it, and the way off GitHub', () => {
+    hidden.source = 'gist';
+    hidden.fields = [];
+    show(fieldHint(['basics', 'phone'], undefined));
+    expect(
+      screen.getByText(/Shown on your public page and in your public gist\./)
+    ).toBeTruthy();
+    expect(
+      screen
+        .getByRole('link', { name: 'Hide it on your page' })
+        .getAttribute('href')
+    ).toBe(PRIVACY_SETTINGS);
+    expect(
+      screen
+        .getByRole('link', { name: 'keep your resume on jsonresume.org' })
+        .getAttribute('href')
+    ).toBe(SAVED_HERE);
+    cleanup();
+    hidden.fields = ['phone'];
+    show(fieldHint(['basics', 'phone'], undefined));
+    expect(
+      screen.getByText(/your public gist on GitHub still has it/)
+    ).toBeTruthy();
+    hidden.source = 'stored';
   });
 
   it('leaves other fields with their description alone', () => {

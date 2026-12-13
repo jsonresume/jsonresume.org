@@ -29,6 +29,7 @@ import { HistoryCard } from './history/HistoryCard';
 import { VariantsCard } from './VariantsCard';
 import { ProposalsCard } from './ProposalsCard';
 import { StoredCard } from './StoredCard';
+import { useSectionInHash } from './settings/useSectionInHash';
 
 const formats = [
   { label: 'PDF', ext: 'pdf' },
@@ -98,6 +99,7 @@ function GistCard({ account, use }: { account: Account; use: () => void }) {
 /** Where /@username reads the resume, and whether it is live. */
 export function ResumePage() {
   const result = useAtomValue(accountAtom);
+  useSectionInHash(AsyncResult.isSuccess(result));
   // The cards under the two sources wait for the resume, so they appear
   // with the tracking-systems card above them instead of being pushed down
   // the screen by it (layout shift 0.19 on a 1728px-wide screen).

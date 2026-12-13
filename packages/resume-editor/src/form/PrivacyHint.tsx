@@ -1,12 +1,14 @@
 import { useAtomValue } from '@effect/atom-react';
 import type { HiddenField } from '@repo/api';
-import { privacyAtom } from '@repo/api-client';
+import { accountAtom, privacyAtom } from '@repo/api-client';
 import { AsyncResult } from 'effect/reactivity';
 import type { ReactNode } from 'react';
 import type { Path } from '../values';
 
 /** Where Settings keeps the switches that hide contact details. */
 export const PRIVACY_SETTINGS = '/dashboard/settings#privacy';
+/** The switch to a copy kept on jsonresume.org (the dashboard's StoredCard). */
+export const SAVED_HERE = '/dashboard/resume#saved-here';
 
 /** The contact detail a field holds, if Settings can hide it. */
 export const hideableAt = (path: Path): HiddenField | undefined => {
@@ -37,11 +39,35 @@ export function PrivacyHint({
   description: string | undefined;
 }) {
   const privacy = useAtomValue(privacyAtom);
+  const account = useAtomValue(accountAtom);
   const hidden =
     AsyncResult.isSuccess(privacy) && privacy.value.hidden.includes(field);
+  // Saves go to a gist that feeds the page (as the editor's Save does):
+  // hiding keeps it off jsonresume.org, not off GitHub. 251 of 408
+  // accounts read a gist, and 22 of them hide a detail (2026-12-13).
+  const gist =
+    AsyncResult.isSuccess(account) &&
+    account.value.source === 'gist' &&
+    account.value.github !== null;
+  const lead = description ? `${sentence(description)} ` : '';
+  if (gist && hidden)
+    return (
+      <>
+        {lead}Hidden from your page here, but your public gist on GitHub still
+        has it. <a href={SAVED_HERE}>Keep your resume on jsonresume.org</a>.
+      </>
+    );
+  if (gist)
+    return (
+      <>
+        {lead}Shown on your public page and in your public gist.{' '}
+        <a href={PRIVACY_SETTINGS}>Hide it on your page</a>, or{' '}
+        <a href={SAVED_HERE}>keep your resume on jsonresume.org</a>.
+      </>
+    );
   return (
     <>
-      {description ? `${sentence(description)} ` : ''}
+      {lead}
       {hidden ? (
         <>
           Hidden from your public page and downloads (
