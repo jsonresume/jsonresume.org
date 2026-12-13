@@ -3,6 +3,7 @@ import { Toolkit } from 'effect/ai';
 import { AccountHandlers, AccountToolkit } from './accountTools';
 import { CompanyHandlers, CompanyToolkit } from './companyTools';
 import { DecisionHandlers, DecisionToolkit } from './decisionTools';
+import { ExampleHandlers, ExampleToolkit } from './exampleTools';
 import { ExploreHandlers, ExploreToolkit } from './exploreTools';
 import { ExportHandlers, ExportToolkit } from './exportTools';
 import { JobHandlers, JobToolkit } from './jobTools';
@@ -23,6 +24,7 @@ export const AgentToolkit = Toolkit.merge(
   JobToolkit,
   TrendToolkit,
   MonthToolkit,
+  ExampleToolkit,
   CompanyToolkit,
   DecisionToolkit,
   VersionToolkit
@@ -37,6 +39,7 @@ export const AgentHandlers = Layer.mergeAll(
   JobHandlers,
   TrendHandlers,
   MonthHandlers,
+  ExampleHandlers,
   CompanyHandlers,
   DecisionHandlers,
   VersionHandlers
