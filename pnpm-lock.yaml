@@ -2768,9 +2768,15 @@ importers:
       '@repo/careers':
         specifier: workspace:*
         version: link:../careers
+      '@repo/content':
+        specifier: workspace:*
+        version: link:../content
       '@repo/contributors':
         specifier: workspace:*
         version: link:../contributors
+      '@repo/domain':
+        specifier: workspace:*
+        version: link:../domain
       '@repo/explore':
         specifier: workspace:*
         version: link:../explore
