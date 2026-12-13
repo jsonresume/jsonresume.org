@@ -1,4 +1,4 @@
-import { track } from '@repo/posthog/browser';
+import { trackLeaving } from '@repo/posthog/browser';
 import type { MouseEvent } from 'react';
 
 /** What a job page's links and buttons do, named on each as data-action. */
@@ -26,6 +26,7 @@ const isAction = (value: string | null | undefined): value is JobAction =>
  * A job page's clicks, to see what its visitors do there (about 60 a week
  * opened one, and nothing said whether anyone applied): the action, and
  * whether the post is still on the board. Never the job or the person.
+ * By beacon: each of these links leaves the page (#1064).
  */
 export const jobPageClicks =
   (closed: boolean) => (event: MouseEvent<HTMLElement>) => {
@@ -35,5 +36,5 @@ export const jobPageClicks =
     // Signed out, Pathways' asks go by /start to bring a resume first.
     const viaStart = (link?.getAttribute('href') ?? '').startsWith('/start');
     if (isAction(action))
-      track('job_page_action', { action, closed, via_start: viaStart });
+      trackLeaving('job_page_action', { action, closed, via_start: viaStart });
   };

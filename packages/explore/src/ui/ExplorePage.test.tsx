@@ -6,7 +6,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ExplorePage, type ExploreLinks } from './ExplorePage';
 
 const track = vi.hoisted(() => vi.fn());
-vi.mock('@repo/posthog/browser', () => ({ track }));
+const trackLeaving = vi.hoisted(() => vi.fn());
+vi.mock('@repo/posthog/browser', () => ({ track, trackLeaving }));
 
 afterEach(cleanup);
 
@@ -127,7 +128,7 @@ describe('ExplorePage', () => {
     );
     link.addEventListener('click', (e) => e.preventDefault());
     link.click();
-    expect(track).toHaveBeenCalledWith('explore_suggestion_opened', {
+    expect(trackLeaving).toHaveBeenCalledWith('explore_suggestion_opened', {
       terms: 1,
       total: 0,
     });

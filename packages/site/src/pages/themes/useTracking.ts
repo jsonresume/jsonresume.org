@@ -1,4 +1,4 @@
-import { track } from '@repo/posthog/browser';
+import { trackLeaving } from '@repo/posthog/browser';
 import type { MouseEvent } from 'react';
 
 /** The ways to use a theme the preview offers, named on each as data-action. */
@@ -29,5 +29,6 @@ export const themeUseClicks =
     // The snippet counts only when its copy button is pressed.
     const copied = action !== 'copy-meta' || !!event.target.closest('button');
     if (isAction(action) && copied)
-      track('theme_use_action', { action, theme });
+      // By beacon: most of these links leave the page (#1064).
+      trackLeaving('theme_use_action', { action, theme });
   };

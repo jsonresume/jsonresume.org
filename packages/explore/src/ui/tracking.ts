@@ -1,4 +1,4 @@
-import { track } from '@repo/posthog/browser';
+import { track, trackLeaving } from '@repo/posthog/browser';
 import { useEffect, type MouseEvent } from 'react';
 
 const PAGE_SIZE = 24;
@@ -57,7 +57,8 @@ export function useExploreTracking(
     const cards = [...event.currentTarget.querySelectorAll('a[href^="/@"]')];
     const index = link ? cards.indexOf(link) : -1;
     if (index < 0) return;
-    track('explore_result_opened', {
+    // By beacon, as these links leave the page (#1064).
+    trackLeaving('explore_result_opened', {
       terms: termsOf(query).length,
       skills: skill,
       rank: (page - 1) * PAGE_SIZE + index + 1,
@@ -68,7 +69,7 @@ export function useExploreTracking(
 
   /** "Did you mean" taken: whether a misspelling offered a way on. */
   const suggestionOpened = () =>
-    track('explore_suggestion_opened', {
+    trackLeaving('explore_suggestion_opened', {
       terms: termsOf(query).length,
       total,
     });

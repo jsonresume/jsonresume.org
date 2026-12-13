@@ -1,5 +1,5 @@
 import { useAtomValue } from '@effect/atom-react';
-import { track } from '@repo/posthog/browser';
+import { track, trackLeaving } from '@repo/posthog/browser';
 import { useEffect, type MouseEvent } from 'react';
 import { jobFiltersAtom } from './atoms';
 
@@ -54,7 +54,8 @@ export function useBoardTracking(results: number) {
     const jobs = [...event.currentTarget.querySelectorAll('a')].filter((a) =>
       JOB_PATH.test(a.getAttribute('href') ?? '')
     );
-    track('jobs_board_action', {
+    // By beacon: the link leaves the page (#1064).
+    trackLeaving('jobs_board_action', {
       action: 'open-job',
       position: jobs.indexOf(link) + 1,
       filtered:
@@ -68,6 +69,6 @@ export function useBoardTracking(results: number) {
   };
 }
 
-/** The board's call to rank every job against your resume. */
+/** The board's call to rank every job against your resume (a link: by beacon). */
 export const rankClicked = (signedIn: boolean) =>
-  track('jobs_board_action', { action: 'rank', signedIn });
+  trackLeaving('jobs_board_action', { action: 'rank', signedIn });

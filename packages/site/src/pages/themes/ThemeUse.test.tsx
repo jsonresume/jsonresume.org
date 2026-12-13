@@ -13,7 +13,7 @@ vi.mock('./UseTheme', () => ({
 }));
 const track = vi.fn();
 vi.mock('@repo/posthog/browser', () => ({
-  track: (...args: unknown[]) => track(...args),
+  trackLeaving: (...args: unknown[]) => track(...args),
 }));
 
 const theme = { slug: 'elegant', name: 'Elegant' } as ThemeSummary;
