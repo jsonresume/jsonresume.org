@@ -28,6 +28,7 @@ import { OAuthAppsCard } from './settings/OAuthAppsCard';
 import { ExploreCard } from './settings/ExploreCard';
 import { EmailsCard } from './settings/EmailsCard';
 import { PrivacyCard } from './settings/PrivacyCard';
+import { useSectionInHash } from './settings/useSectionInHash';
 import { UsernameCard } from './settings/UsernameCard';
 import { forget } from '@repo/posthog/browser';
 
@@ -116,6 +117,7 @@ function Details({ account }: { account: Account }) {
 export function SettingsPage() {
   const result = useAtomValue(accountAtom);
   const signOut = useAtomSet(signOutAtom, { mode: 'promiseExit' });
+  useSectionInHash(AsyncResult.isSuccess(result));
   if (!AsyncResult.isSuccess(result))
     return <AppPage title="Settings">{null}</AppPage>;
   const account = result.value;
