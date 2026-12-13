@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { visuallyHidden } from '../../styles/shared.css';
 import { Button } from '../button/button';
+import * as d from './dropzone.css';
 import * as s from './inputs.css';
 
 export interface FileDropzoneProps {
@@ -85,7 +86,7 @@ export function FileDropzone({
 
   return (
     <div
-      className={s.dropzone}
+      className={d.dropzone}
       data-dragging={dragging}
       data-invalid={Boolean(error)}
       onDragOver={(e) => {
@@ -100,7 +101,7 @@ export function FileDropzone({
       }}
     >
       <svg
-        className={s.dropzoneIcon}
+        className={d.dropzoneIcon}
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
@@ -113,8 +114,8 @@ export function FileDropzone({
           strokeLinejoin="round"
         />
       </svg>
-      <p className={s.dropzoneTitle}>{title}</p>
-      {hint ? <p className={s.dropzoneHint}>{hint}</p> : null}
+      <p className={d.dropzoneTitle}>{title}</p>
+      {hint ? <p className={d.dropzoneHint}>{hint}</p> : null}
       <Button
         size="sm"
         disabled={disabled}
@@ -136,7 +137,7 @@ export function FileDropzone({
           e.target.value = '';
         }}
       />
-      <p id={errorId} className={s.dropzoneHint} role="alert">
+      <p id={errorId} className={d.dropzoneHint} role="alert">
         {error}
       </p>
     </div>

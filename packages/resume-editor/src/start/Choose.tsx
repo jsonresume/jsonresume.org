@@ -131,6 +131,25 @@ export function Choose() {
             disabled={busy}
           />
         </section>
+        <section className={s.way} aria-labelledby="start-scratch">
+          <Heading level={2} size="group" id="start-scratch">
+            Start from scratch
+          </Heading>
+          <Text size="sm" tone="muted">
+            A few questions at a time: who you are, where you’ve worked, what
+            you studied and what you’re good at.
+          </Text>
+          <Button
+            variant="secondary"
+            disabled={busy}
+            onClick={() => {
+              setResult(null);
+              setStep('guided');
+            }}
+          >
+            Start writing
+          </Button>
+        </section>
         <section className={s.way} aria-labelledby="start-paste">
           <Heading level={2} size="group" id="start-paste">
             Paste it
@@ -149,25 +168,6 @@ export function Choose() {
             onClick={() => void read('text', () => run({ payload: { text } }))}
           >
             Read it
-          </Button>
-        </section>
-        <section className={s.way} aria-labelledby="start-scratch">
-          <Heading level={2} size="group" id="start-scratch">
-            Start from scratch
-          </Heading>
-          <Text size="sm" tone="muted">
-            A few questions at a time: who you are, where you’ve worked, what
-            you studied and what you’re good at.
-          </Text>
-          <Button
-            variant="secondary"
-            disabled={busy}
-            onClick={() => {
-              setResult(null);
-              setStep('guided');
-            }}
-          >
-            Start writing
           </Button>
         </section>
       </div>

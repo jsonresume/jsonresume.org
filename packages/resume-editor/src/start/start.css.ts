@@ -30,7 +30,11 @@ export const way = style({
   backgroundColor: color.surface.raised,
 });
 
-export const paste = style({ minHeight: '8rem' });
+/** Short on a phone, so starting from scratch shows without scrolling. */
+export const paste = style({
+  minHeight: '4.5rem',
+  '@media': { [media.md]: { minHeight: '8rem' } },
+});
 
 export const fields = style({
   display: 'grid',
