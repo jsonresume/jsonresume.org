@@ -2,6 +2,7 @@ import type { JobSummary } from '@repo/api';
 import { Duration, Effect, Schema } from 'effect';
 import type { SqlClient } from 'effect/sql';
 import { rows, Row, toRow } from './boardRows';
+import { eligibility, type Placed } from './eligibility';
 import { toSummary } from './summary';
 import { dot, fromBytes, normalize } from './vectors';
 
@@ -24,11 +25,78 @@ export interface Candidate {
 const companyKey = (s: JobSummary) => s.company.trim().toLowerCase();
 
 /**
- * The open jobs most like a post, by cosine: never the job itself or
- * another post from its company, best first.
+ * Where most visitors to job pages are (Google landings 12-07..12-13: US
+ * 120 of 227, India 46, then Pakistan, the UK, Canada, Nigeria, Germany),
+ * plus the rest of the big markets: enough to tell whether two jobs can be
+ * taken from the same country.
+ */
+const PROBES = [
+  'US',
+  'IN',
+  'GB',
+  'CA',
+  'DE',
+  'FR',
+  'NL',
+  'ES',
+  'IT',
+  'IE',
+  'PL',
+  'PT',
+  'SE',
+  'UA',
+  'RO',
+  'TR',
+  'BR',
+  'MX',
+  'AR',
+  'CO',
+  'NG',
+  'KE',
+  'ZA',
+  'EG',
+  'PK',
+  'ID',
+  'PH',
+  'SG',
+  'JP',
+  'AU',
+];
+
+const reaches = new WeakMap<object, ReadonlySet<string> | 'anywhere'>();
+
+/**
+ * The countries someone can take a job from, among the probes and its own;
+ * "anywhere" when it is open worldwide or where can't be told.
+ */
+export const reachOf = (job: Placed): ReadonlySet<string> | 'anywhere' => {
+  const known = reaches.get(job);
+  if (known) return known;
+  const probes = job.countryCode
+    ? [...PROBES, job.countryCode.toUpperCase()]
+    : PROBES;
+  const read = probes.map((c) => [c, eligibility(job, c)] as const);
+  const reach =
+    job.remote === 'remote_global' || read.every(([, e]) => e === 'unclear')
+      ? 'anywhere'
+      : new Set(read.filter(([, e]) => e === 'yes').map(([c]) => c));
+  reaches.set(job, reach);
+  return reach;
+};
+
+/** Whether someone could take both jobs from the same country. */
+const sameReach = (a: Placed, b: Placed) => {
+  const [x, y] = [reachOf(a), reachOf(b)];
+  return x === 'anywhere' || y === 'anywhere' || [...x].some((c) => y.has(c));
+};
+
+/**
+ * The open jobs most like a post, by cosine: never the job itself, another
+ * post from its company, or one nobody who can take it could take too (a
+ * US-only post listed Europe-only ones), best first.
  */
 export const mostSimilar = (
-  target: { id: number; company: string; vector: Float32Array },
+  target: Placed & { id: number; company: string; vector: Float32Array },
   candidates: ReadonlyArray<Candidate>,
   limit = SIMILAR_LIMIT
 ): JobSummary[] => {
@@ -37,7 +105,8 @@ export const mostSimilar = (
     .filter(
       (c) =>
         c.summary.id !== target.id &&
-        (company === '' || companyKey(c.summary) !== company)
+        (company === '' || companyKey(c.summary) !== company) &&
+        sameReach(target, c.summary)
     )
     .map((c) => ({ summary: c.summary, score: dot(target.vector, c.vector) }))
     .filter((c) => c.score >= SIMILAR_MIN)
@@ -81,8 +150,8 @@ export const similarJobs = (
       Duration.minutes(5)
     );
 
-    /** For a job (its id, and its company as the page shows it). */
-    return (job: { id: number; company: string }) =>
+    /** For a job: its id, its company as the page shows it, and where it is open. */
+    return (job: Placed & { id: number; company: string }) =>
       Effect.gen(function* () {
         const [target] = yield* sql`
           SELECT embedding FROM app.jobs WHERE id = ${job.id}
