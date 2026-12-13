@@ -9,6 +9,16 @@ export class ParseFailed extends Schema.TaggedError<ParseFailed>()(
   { message: Schema.String }
 ) {}
 
+/**
+ * Whether a failure is the model account's, not the post's: out of credit
+ * or quota (2026-12-13), rate limited, or the key refused. Such a post is
+ * tried again next run instead of using up one of its attempts.
+ */
+export const accountProblem = (message: string) =>
+  /quota|billing|credit|rate.?limit|too many requests|unauthori[sz]ed|invalid.?api.?key|\b(401|429)\b/i.test(
+    message
+  );
+
 const MODEL = 'gpt-6.1-terra';
 
 const INSTRUCTIONS = `You turn one job post from Hacker News "Who is hiring?" into structured data.
