@@ -13,6 +13,9 @@ export const paths = {
   examples: '/examples',
   /** An example resume for a job title. */
   example: (slug: string) => `/examples/${slug}`,
+  /** An example resume rendered by a theme, for the example page's frame. */
+  exampleInTheme: (slug: string, theme: string) =>
+    `/examples/${slug}/in/${theme}`,
   guides: '/guides',
   guide: (slug: string) => `/guides/${slug}`,
   /** A theme's own page: what it is, its preview and how to use it. */

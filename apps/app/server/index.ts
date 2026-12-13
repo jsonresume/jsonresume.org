@@ -44,6 +44,7 @@ import {
 } from './resumes';
 import { createTrendPages, trendRoutes } from './trendPages';
 import { createSitemaps, liveSitemapPath, sitemapPath } from './sitemaps';
+import { examplePreview, examplePreviewPath } from './examplePreview';
 import { createTimelinePage, timelinePath } from './timelinePage';
 import { appServices } from './services';
 
@@ -166,6 +167,7 @@ const main = Effect.gen(function* () {
       { path: cardPath, fetch: cards.fetch },
       ...trendsCardRoutes(trendsCard),
       { path: timelinePath, fetch: timeline.fetch },
+      { path: examplePreviewPath, fetch: examplePreview },
       { path: jobsPath, fetch: jobs.board },
       { path: jobPath, fetch: jobs.job },
       { path: companyPath, fetch: jobs.company },

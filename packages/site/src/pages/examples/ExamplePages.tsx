@@ -11,6 +11,7 @@ import {
 import type { Doc, ExampleResume } from '@repo/domain';
 import { paths } from '../../links';
 import * as s from './examples.css';
+import { ExampleThemes } from './ExampleThemes';
 import { ResumeText } from './ResumeText';
 
 const start = (slug: string) => `${paths.start}?example=${slug}`;
@@ -33,22 +34,25 @@ export function ExamplePage({ example }: { example: ExampleResume }) {
       />
       <Section spacing="lg">
         <Container>
-          <div className={s.layout}>
-            <ResumeText resume={example.resume} />
-            <aside className={s.tips}>
-              <h2>What makes it work</h2>
-              <ol>
-                {example.tips.map((tip) => (
-                  <li key={tip}>{tip}</li>
-                ))}
-              </ol>
-              <Text size="sm" tone="muted">
-                A fictional person, written to show the shape. Start with it,
-                replace every line with yours, and pick a theme.
-              </Text>
-              <a href={paths.examples}>All examples</a>
-              <a href={paths.guides}>How to write each part</a>
-            </aside>
+          <div className={s.stack}>
+            <ExampleThemes slug={example.slug} role={example.role} />
+            <div className={s.layout}>
+              <ResumeText resume={example.resume} />
+              <aside className={s.tips}>
+                <h2>What makes it work</h2>
+                <ol>
+                  {example.tips.map((tip) => (
+                    <li key={tip}>{tip}</li>
+                  ))}
+                </ol>
+                <Text size="sm" tone="muted">
+                  A fictional person, written to show the shape. Start with it,
+                  replace every line with yours, and pick a theme.
+                </Text>
+                <a href={paths.examples}>All examples</a>
+                <a href={paths.guides}>How to write each part</a>
+              </aside>
+            </div>
           </div>
         </Container>
       </Section>
