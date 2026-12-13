@@ -8,6 +8,7 @@
     "Show results in latency, cost or reliability, not just the tools used.",
     "Group skills by languages, data stores and infrastructure so they scan fast."
   ],
+  "jobs": "backend",
   "resume": {
     "basics": {
       "name": "Javier Ortega",

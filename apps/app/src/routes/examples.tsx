@@ -22,18 +22,19 @@ export const exampleRoute = createRoute({
   getParentRoute: () => siteRoute,
   path: '/examples/$slug',
   loader: async ({ params }) => {
-    const example = await (await documents()).loadExample(params.slug);
+    const content = await documents();
+    const example = await content.loadExample(params.slug);
     if (!example) throw notFound();
-    return example;
+    return { example, related: content.relatedExamples(example.slug) };
   },
   head: ({ loaderData }) =>
     loaderData
       ? pageHead({
-          title: `${loaderData.role} resume example`,
-          description: `${loaderData.intro} Free to start from.`,
-          path: paths.example(loaderData.slug),
+          title: `${loaderData.example.role} resume example`,
+          description: `${loaderData.example.intro} Free to start from.`,
+          path: paths.example(loaderData.example.slug),
           parents: [{ name: 'Resume examples', path: paths.examples }],
-          crumb: loaderData.role,
+          crumb: loaderData.example.role,
         })
       : {},
 }).lazy(() => import('./examples.lazy').then((m) => m.ExampleRoute));

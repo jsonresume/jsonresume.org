@@ -8,6 +8,7 @@
     "Show people outcomes: hires, promotions, retention.",
     "Show delivery outcomes: what shipped, faster or more reliably."
   ],
+  "jobs": "engineering manager",
   "resume": {
     "basics": {
       "name": "Rachel Thompson",

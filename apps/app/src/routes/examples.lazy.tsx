@@ -11,7 +11,10 @@ export const ExamplesRoute = createLazyRoute('/_site/examples')({
   component: () => <ExamplesPage examples={examples.useLoaderData()} />,
 });
 export const ExampleRoute = createLazyRoute('/_site/examples/$slug')({
-  component: () => <ExamplePage example={example.useLoaderData()} />,
+  component: () => {
+    const { example: data, related } = example.useLoaderData();
+    return <ExamplePage example={data} related={related} />;
+  },
 });
 export const GuidesRoute = createLazyRoute('/_site/guides')({
   component: () => <GuidesPage guides={guides.useLoaderData()} />,

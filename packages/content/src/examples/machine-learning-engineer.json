@@ -8,6 +8,7 @@
     "Name the metric each model improved for the business.",
     "Mention the pipeline work: data, evaluation, monitoring."
   ],
+  "jobs": "machine learning",
   "resume": {
     "basics": {
       "name": "Lukas Becker",

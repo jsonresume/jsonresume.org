@@ -8,6 +8,7 @@
     "Show how you measured quality: evaluation sets, regressions caught, accuracy before and after.",
     "Give the cost and latency side too: tokens, caching, smaller models."
   ],
+  "jobs": "ai engineer",
   "resume": {
     "basics": {
       "name": "Priya Raman",

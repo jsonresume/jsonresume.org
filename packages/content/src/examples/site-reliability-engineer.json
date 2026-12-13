@@ -8,6 +8,7 @@
     "Describe incidents through what changed afterwards, not only how you fixed them.",
     "Show toil you automated away, in hours or pages a week."
   ],
+  "jobs": "sre",
   "resume": {
     "basics": {
       "name": "Hannah Okafor",

@@ -8,6 +8,7 @@
     "Show crash rate, start time or battery wins.",
     "Say which platforms and frameworks: native, cross-platform or both."
   ],
+  "jobs": "mobile",
   "resume": {
     "basics": {
       "name": "Kenji Watanabe",

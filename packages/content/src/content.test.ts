@@ -166,6 +166,28 @@ describe('examples and guides', () => {
     }
   });
 
+  it('names related examples in the same field, not the example itself', async () => {
+    const { relatedExamples, loadExample } = await import('./documents');
+    const related = relatedExamples('data-engineer');
+    expect(related.length).toBeGreaterThan(0);
+    expect(related.length).toBeLessThanOrEqual(5);
+    expect(related.map((r) => r.slug)).not.toContain('data-engineer');
+    for (const r of related)
+      expect((await loadExample(r.slug))?.field).toBe('Technology');
+    // The next ones by job title: Data Engineer is followed by Data Scientist.
+    expect(related[0]?.slug).toBe('data-scientist');
+    // Wrapping round: the last in Technology still gets five.
+    expect(relatedExamples('technical-writer')).toHaveLength(5);
+    expect(relatedExamples('no-such-example')).toEqual([]);
+  });
+
+  it('gives a jobs board search only as plain words', async () => {
+    const { loadExamples } = await import('./documents');
+    const withJobs = (await loadExamples()).filter((e) => e.jobs);
+    expect(withJobs.length).toBeGreaterThanOrEqual(15);
+    for (const e of withJobs) expect(e.jobs).toMatch(/^[a-z][a-z ]*$/);
+  });
+
   it('loads every guide with a title and description', async () => {
     const { guideSlugs, loadGuides } = await import('./documents');
     const guides = await loadGuides();

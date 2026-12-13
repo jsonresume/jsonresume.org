@@ -17,5 +17,16 @@ export const ExampleResume = Schema.Struct({
   tips: Schema.Array(NonEmptyText),
   /** The resume itself (JSON Resume). */
   resume: Schema.Record(Schema.String, Schema.Unknown),
+  /**
+   * A search on the jobs board (/jobs?q=) that usually finds open posts for
+   * the role; only for roles "Who is hiring?" asks for often.
+   */
+  jobs: Schema.optional(NonEmptyText),
 });
+
+/** Another example to read next: its page and its job title. */
+export interface RelatedExample {
+  readonly slug: string;
+  readonly role: string;
+}
 export type ExampleResume = typeof ExampleResume.Type;
