@@ -256,28 +256,39 @@ describe('ranking against a resume', () => {
   });
 });
 
+const fullJob = (): Job => ({
+  ...job(),
+  summary: 'Acme builds rockets.',
+  timezones: null,
+  visa: 'yes',
+  equity: null,
+  skillDetails: [
+    { name: 'Go', keywords: ['gRPC', 'go'] },
+    { name: 'React', keywords: ['React'] },
+  ],
+  responsibilities: ['Build APIs'],
+  qualifications: ['5 years of Go'],
+  apply: 'jobs@acme.com',
+  post: ['Acme | Berlin | Hybrid', 'Apply: https://acme.com/jobs'],
+  author: 'acme',
+  closed: true,
+  companySlug: 'acme',
+  countryCode: 'US',
+  applicantCountries: [],
+  similar: [
+    job({
+      id: 7,
+      title: 'Platform Engineer',
+      company: 'Beta',
+      location: null,
+      remote: 'remote_global',
+    }),
+  ],
+});
+
 describe('JobPage', () => {
   it('shows the role and the original post, and passes axe', async () => {
-    const full: Job = {
-      ...job(),
-      summary: 'Acme builds rockets.',
-      timezones: null,
-      visa: 'yes',
-      equity: null,
-      skillDetails: [
-        { name: 'Go', keywords: ['gRPC', 'go'] },
-        { name: 'React', keywords: ['React'] },
-      ],
-      responsibilities: ['Build APIs'],
-      qualifications: ['5 years of Go'],
-      apply: 'jobs@acme.com',
-      post: ['Acme | Berlin | Hybrid', 'Apply: https://acme.com/jobs'],
-      author: 'acme',
-      closed: true,
-      companySlug: 'acme',
-      countryCode: 'US',
-      applicantCountries: [],
-    };
+    const full = fullJob();
     const { container } = render(
       <JobPage
         job={full}
@@ -315,6 +326,11 @@ describe('JobPage', () => {
     expect(
       screen.getByRole('link', { name: 'The company (company.json)' })
     ).toHaveAttribute('href', '/api/companies/acme/document');
+    // Similar open jobs at other companies, each a link to its page.
+    expect(
+      screen.getByRole('link', { name: 'Platform Engineer' })
+    ).toHaveAttribute('href', '/jobs/7');
+    expect(screen.getByText(/^Beta · /)).toBeInTheDocument();
     expect(await violations(container)).toEqual([]);
 
     // What visitors do there: the action and whether the post is closed.
@@ -323,6 +339,7 @@ describe('JobPage', () => {
       'Write a cover letter',
       'This job (job.json)',
       'Go',
+      'Platform Engineer',
     ])
       fireEvent.click(screen.getByRole('link', { name }));
     expect(
@@ -341,7 +358,16 @@ describe('JobPage', () => {
         'job_page_action',
         { action: 'skill-trend', closed: true, via_start: false },
       ],
+      [
+        'job_page_action',
+        { action: 'similar', closed: true, via_start: false },
+      ],
     ]);
+  });
+
+  it('shows no similar jobs section when none is close enough', () => {
+    render(<JobPage job={{ ...fullJob(), similar: [] }} boardHref="/jobs" />);
+    expect(screen.queryByRole('heading', { name: 'Similar jobs' })).toBeNull();
   });
 });
 

@@ -18,6 +18,7 @@ import {
 import { toJob, toSummary } from './summary';
 import { toJobDocument } from './jobDocument';
 import { companyLookup } from './companyLookup';
+import { similarJobs } from './similar';
 
 /** Jobs stay on the board this long: two monthly threads. */
 export const OPEN_DAYS = 62;
@@ -82,8 +83,16 @@ const make = Effect.gen(function* () {
       })
     );
 
+  const similar = yield* similarJobs(sql, open);
+
+  /** A job with the open jobs most like it (`similar`, see similar.ts). */
   const job = (id: number) =>
-    find(id).pipe(Effect.map(({ row, full }) => toJob(row, full)));
+    find(id).pipe(
+      Effect.map(({ row, full }) => toJob(row, full)),
+      Effect.flatMap((found) =>
+        Effect.map(similar(found), (more) => ({ ...found, similar: more }))
+      )
+    );
 
   /** The job as a job-schema v1 document (#353). */
   const document = (id: number) =>

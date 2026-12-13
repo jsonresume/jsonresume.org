@@ -115,3 +115,18 @@ export const prepare = style({
   justifyItems: 'start',
   padding: space[5],
 });
+
+export const similar = style({
+  display: 'grid',
+  gap: space[3],
+  margin: 0,
+  padding: 0,
+  listStyle: 'none',
+});
+
+globalStyle(`${similar} > li`, { display: 'grid', gap: space[1] });
+
+export const similarMeta = style({
+  color: color.text.muted,
+  fontSize: font.size.sm,
+});

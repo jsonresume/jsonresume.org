@@ -27,6 +27,7 @@ import * as s from './job.css';
 import { applyHref, Linkified } from './Linkified';
 import { JobLinks } from './JobLinks';
 import { Prepare } from './Prepare';
+import { SimilarJobs } from './SimilarJobs';
 import { VariantForJob } from './VariantForJob';
 import { jobPageClicks } from './tracking';
 
@@ -180,6 +181,10 @@ export function JobPage({
           </article>
           <div className={s.aside}>
             <Facts job={job} />
+            <SimilarJobs
+              jobs={job.similar ?? []}
+              jobHref={(id) => `${boardHref}/${id}`}
+            />
             {ask ? <Prepare job={job} ask={ask} start={startThenAsk} /> : null}
             <JobLinks job={job} boardHref={boardHref} />
           </div>
