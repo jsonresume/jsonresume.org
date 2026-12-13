@@ -1,0 +1,74 @@
+{
+  "slug": "customer-success-manager",
+  "role": "Customer Success Manager",
+  "field": "Business",
+  "intro": "A customer success manager resume built on retention and growth: renewals, expansion, and customers who got value fast.",
+  "tips": [
+    "Lead with retention: gross and net revenue retention, renewals, churn.",
+    "Show the book you managed: number of accounts and their total value.",
+    "Name what you built for customers: onboarding, health scores, playbooks."
+  ],
+  "resume": {
+    "basics": {
+      "name": "Marcus Bell",
+      "label": "Customer Success Manager",
+      "email": "marcus@example.com",
+      "location": {
+        "city": "Austin",
+        "countryCode": "US"
+      },
+      "summary": "Customer success manager with seven years in B2B software. I get customers to their first result quickly and keep them renewing."
+    },
+    "work": [
+      {
+        "name": "Shiftboard",
+        "position": "Senior Customer Success Manager",
+        "startDate": "2022-02",
+        "summary": "Scheduling software for hospitals and retailers.",
+        "highlights": [
+          "Managed 45 mid-market accounts worth 3.2 million dollars a year with 96% gross retention.",
+          "Grew the book by 118% net revenue retention through expansions to new sites.",
+          "Built an onboarding plan that cut time to first live schedule from 30 to 12 days."
+        ]
+      },
+      {
+        "name": "Fieldnote",
+        "position": "Customer Success Associate",
+        "startDate": "2019-06",
+        "endDate": "2022-01",
+        "highlights": [
+          "Supported 120 small business accounts with a customer satisfaction score of 94%.",
+          "Wrote the help-centre articles behind a 25% drop in support tickets."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "institution": "University of Texas at Austin",
+        "area": "Business Administration",
+        "studyType": "BBA",
+        "endDate": "2019"
+      }
+    ],
+    "skills": [
+      {
+        "name": "Customer success",
+        "keywords": [
+          "Onboarding",
+          "Renewals",
+          "Expansion",
+          "Health scores",
+          "QBRs"
+        ]
+      },
+      {
+        "name": "Tools",
+        "keywords": ["Salesforce", "Gainsight", "HubSpot", "Zendesk"]
+      },
+      {
+        "name": "Data",
+        "keywords": ["Excel", "Looker", "SQL basics"]
+      }
+    ]
+  }
+}

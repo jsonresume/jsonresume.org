@@ -1,0 +1,86 @@
+{
+  "slug": "software-engineering-intern",
+  "role": "Software Engineering Intern",
+  "field": "Entry level",
+  "intro": "A resume for a software engineering internship: projects and coursework with real results, since work history is short.",
+  "tips": [
+    "Put projects first, each with what it does and who used it.",
+    "Give numbers even for small work: users, stars, test coverage, speed.",
+    "List the languages you have actually shipped code in."
+  ],
+  "resume": {
+    "basics": {
+      "name": "Aisha Rahman",
+      "label": "Computer Science Student",
+      "email": "aisha@example.com",
+      "location": {
+        "city": "Toronto",
+        "countryCode": "CA"
+      },
+      "summary": "Third-year computer science student looking for a summer 2027 software engineering internship. I like building tools people use and testing them properly."
+    },
+    "work": [
+      {
+        "name": "University of Toronto, Department of Computer Science",
+        "position": "Teaching Assistant",
+        "startDate": "2025-09",
+        "highlights": [
+          "Run weekly labs for 40 students in an introductory programming course.",
+          "Wrote autograder tests used by 600 students each term."
+        ]
+      },
+      {
+        "name": "Maple Leaf Tutoring",
+        "position": "Web Developer (part-time)",
+        "startDate": "2024-05",
+        "endDate": "2025-08",
+        "highlights": [
+          "Built a booking site in React and Node.js used by 300 families.",
+          "Replaced a spreadsheet schedule, cutting double bookings to zero."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "institution": "University of Toronto",
+        "area": "Computer Science",
+        "studyType": "BSc",
+        "startDate": "2024-09",
+        "endDate": "2028-06",
+        "score": "3.8/4.0",
+        "courses": [
+          "Data Structures and Algorithms",
+          "Operating Systems",
+          "Databases",
+          "Software Design"
+        ]
+      }
+    ],
+    "skills": [
+      {
+        "name": "Languages",
+        "keywords": ["Python", "TypeScript", "Java", "C", "SQL"]
+      },
+      {
+        "name": "Frameworks",
+        "keywords": ["React", "Node.js", "Flask"]
+      },
+      {
+        "name": "Tools",
+        "keywords": ["Git", "Linux", "Docker", "PostgreSQL"]
+      }
+    ],
+    "projects": [
+      {
+        "name": "CourseMap",
+        "description": "A course planner for University of Toronto students.",
+        "highlights": [
+          "Used by 2,000 students in its first term.",
+          "Parses the course calendar nightly into a searchable prerequisite graph."
+        ],
+        "startDate": "2025-01",
+        "url": "https://example.com/coursemap"
+      }
+    ]
+  }
+}

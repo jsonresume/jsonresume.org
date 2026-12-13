@@ -1,0 +1,73 @@
+{
+  "slug": "technical-program-manager",
+  "role": "Technical Program Manager",
+  "field": "Technology",
+  "intro": "A technical program manager resume about programs that crossed many teams and landed: scope, dates and the risks handled on the way.",
+  "tips": [
+    "Give each program's size: teams, engineers, months, systems touched.",
+    "Show delivery against dates, and what you did when a date was at risk.",
+    "Prove technical depth with the systems and trade-offs you understood."
+  ],
+  "resume": {
+    "basics": {
+      "name": "Olivia Brennan",
+      "label": "Technical Program Manager",
+      "email": "olivia@example.com",
+      "location": {
+        "city": "Seattle",
+        "countryCode": "US"
+      },
+      "summary": "Technical program manager with nine years running infrastructure and platform programs across engineering teams, from plan to launch."
+    },
+    "work": [
+      {
+        "name": "Northwind Cloud",
+        "position": "Senior Technical Program Manager",
+        "startDate": "2021-10",
+        "summary": "Cloud storage provider.",
+        "highlights": [
+          "Ran a two-year data centre migration across 18 teams, finished a month early with no customer-visible incidents.",
+          "Set up quarterly planning for the infrastructure organisation of 220 engineers.",
+          "Brought a delayed compliance program back on track and passed the audit on its original date."
+        ]
+      },
+      {
+        "name": "Cascade Health",
+        "position": "Technical Program Manager",
+        "startDate": "2017-05",
+        "endDate": "2021-09",
+        "highlights": [
+          "Led the move of patient records to a new platform across 6 teams and 40 hospitals.",
+          "Introduced a shared risk register reviewed weekly with engineering leads."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "institution": "University of Washington",
+        "area": "Computer Engineering",
+        "studyType": "BS",
+        "endDate": "2015"
+      }
+    ],
+    "skills": [
+      {
+        "name": "Program management",
+        "keywords": [
+          "Planning",
+          "Risk management",
+          "Dependencies",
+          "Stakeholder updates"
+        ]
+      },
+      {
+        "name": "Technical",
+        "keywords": ["Cloud infrastructure", "Data migrations", "APIs", "SQL"]
+      },
+      {
+        "name": "Tools",
+        "keywords": ["Jira", "Confluence", "Asana"]
+      }
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "slug": "game-developer",
+  "role": "Game Developer",
+  "field": "Technology",
+  "intro": "A game developer resume that names shipped titles, the systems you owned, and how players and performance responded.",
+  "tips": [
+    "List shipped games with platforms, and your part in each.",
+    "Name the systems you owned: gameplay, tools, networking, rendering.",
+    "Give numbers players feel: frame rate, load times, crashes, retention."
+  ],
+  "resume": {
+    "basics": {
+      "name": "Chloé Martin",
+      "label": "Game Developer",
+      "email": "chloe@example.com",
+      "location": {
+        "city": "Montreal",
+        "countryCode": "CA"
+      },
+      "summary": "Gameplay programmer with six years and three shipped titles on PC and consoles. I care about game feel and a steady frame rate."
+    },
+    "work": [
+      {
+        "name": "Studio Boréal",
+        "position": "Senior Gameplay Programmer",
+        "startDate": "2022-05",
+        "summary": "Independent studio, 60 people.",
+        "highlights": [
+          "Owned combat and enemy behaviour for an action game released on PC, PlayStation 5 and Xbox Series X|S.",
+          "Held 60 frames per second on console in the busiest fights by moving AI updates to a job system.",
+          "Built level tools that let designers place encounters without a programmer, cutting iteration from days to hours."
+        ]
+      },
+      {
+        "name": "Pixelune",
+        "position": "Game Programmer",
+        "startDate": "2019-06",
+        "endDate": "2022-04",
+        "highlights": [
+          "Shipped two mobile games with 3 million downloads between them.",
+          "Cut the crash rate from 1.2% to 0.2% of sessions before launch."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "institution": "Université de Montréal",
+        "area": "Computer Science",
+        "studyType": "BSc",
+        "endDate": "2019"
+      }
+    ],
+    "skills": [
+      {
+        "name": "Engines",
+        "keywords": ["Unreal Engine", "Unity", "Custom engines"]
+      },
+      {
+        "name": "Programming",
+        "keywords": ["C++", "C#", "Gameplay systems", "AI", "Profiling"]
+      },
+      {
+        "name": "Platforms",
+        "keywords": ["PC", "PlayStation", "Xbox", "iOS", "Android"]
+      }
+    ]
+  }
+}

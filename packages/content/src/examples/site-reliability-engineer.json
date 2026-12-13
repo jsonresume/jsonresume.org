@@ -1,0 +1,73 @@
+{
+  "slug": "site-reliability-engineer",
+  "role": "Site Reliability Engineer",
+  "field": "Technology",
+  "intro": "A site reliability engineer resume that leads with uptime, incidents and toil removed, each with a number.",
+  "tips": [
+    "State the service levels you owned and how they moved.",
+    "Describe incidents through what changed afterwards, not only how you fixed them.",
+    "Show toil you automated away, in hours or pages a week."
+  ],
+  "resume": {
+    "basics": {
+      "name": "Hannah Okafor",
+      "label": "Site Reliability Engineer",
+      "email": "hannah@example.com",
+      "location": {
+        "city": "Dublin",
+        "countryCode": "IE"
+      },
+      "summary": "Site reliability engineer with seven years running payment and messaging systems. I work on fewer pages, faster recovery and calm incident reviews."
+    },
+    "work": [
+      {
+        "name": "Paystream",
+        "position": "Senior Site Reliability Engineer",
+        "startDate": "2021-05",
+        "summary": "Card payments for online shops, 9,000 requests a second at peak.",
+        "highlights": [
+          "Raised checkout API availability from 99.9% to 99.99% over a year by removing two single points of failure.",
+          "Cut median time to recover from 48 to 14 minutes with runbooks and automated rollback.",
+          "Reduced on-call pages from 30 a week to 6 by deleting noisy alerts and alerting on service levels."
+        ]
+      },
+      {
+        "name": "Chatterly",
+        "position": "Systems Engineer",
+        "startDate": "2018-03",
+        "endDate": "2021-04",
+        "highlights": [
+          "Moved 300 services to Kubernetes with no customer-facing downtime.",
+          "Introduced blameless incident reviews, run after every major incident."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "institution": "Trinity College Dublin",
+        "area": "Computer Science",
+        "studyType": "BA",
+        "endDate": "2018"
+      }
+    ],
+    "skills": [
+      {
+        "name": "Reliability",
+        "keywords": [
+          "SLOs",
+          "Incident response",
+          "Capacity planning",
+          "Chaos testing"
+        ]
+      },
+      {
+        "name": "Platforms",
+        "keywords": ["Kubernetes", "Terraform", "AWS", "Linux"]
+      },
+      {
+        "name": "Observability",
+        "keywords": ["Prometheus", "Grafana", "OpenTelemetry"]
+      }
+    ]
+  }
+}

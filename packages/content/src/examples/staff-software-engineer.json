@@ -1,0 +1,80 @@
+{
+  "slug": "staff-software-engineer",
+  "role": "Staff Software Engineer",
+  "field": "Technology",
+  "intro": "A staff engineer resume about reach beyond one team: technical direction set, systems that many teams build on, and engineers grown.",
+  "tips": [
+    "Show influence across teams: designs adopted, migrations led, standards set.",
+    "Pick two or three big technical bets and their outcomes.",
+    "Include mentoring and hiring, with numbers."
+  ],
+  "resume": {
+    "basics": {
+      "name": "Rafael Costa",
+      "label": "Staff Software Engineer",
+      "email": "rafael@example.com",
+      "location": {
+        "city": "Lisbon",
+        "countryCode": "PT"
+      },
+      "summary": "Staff engineer with eleven years building backend systems for marketplaces. I set technical direction across teams and still write code every week."
+    },
+    "work": [
+      {
+        "name": "Viagem",
+        "position": "Staff Software Engineer",
+        "startDate": "2021-07",
+        "summary": "Travel marketplace, 30 engineering teams.",
+        "highlights": [
+          "Led the split of a ten-year-old monolith into services owned by 12 teams; deploys went from weekly to 40 a day.",
+          "Wrote the design review process now used for every cross-team change.",
+          "Mentored eight engineers, four of whom were promoted to senior."
+        ]
+      },
+      {
+        "name": "Mercado Aberto",
+        "position": "Senior Software Engineer",
+        "startDate": "2016-02",
+        "endDate": "2021-06",
+        "highlights": [
+          "Built the search ranking service handling 5,000 queries a second.",
+          "Cut p99 checkout latency from 1.8 s to 400 ms."
+        ]
+      },
+      {
+        "name": "Lusoft",
+        "position": "Software Engineer",
+        "startDate": "2013-09",
+        "endDate": "2016-01",
+        "highlights": ["Built billing integrations for 50 telecom resellers."]
+      }
+    ],
+    "education": [
+      {
+        "institution": "University of Lisbon",
+        "area": "Computer Science",
+        "studyType": "MSc",
+        "endDate": "2013"
+      }
+    ],
+    "skills": [
+      {
+        "name": "Architecture",
+        "keywords": [
+          "Distributed systems",
+          "Service design",
+          "Migrations",
+          "Design reviews"
+        ]
+      },
+      {
+        "name": "Languages",
+        "keywords": ["Java", "Kotlin", "Go", "SQL"]
+      },
+      {
+        "name": "Platforms",
+        "keywords": ["Kafka", "PostgreSQL", "Elasticsearch", "Kubernetes"]
+      }
+    ]
+  }
+}
