@@ -3,7 +3,7 @@ import { Embedder } from './embedder';
 import { repostFamilies } from './families';
 import { refreshFacts } from './factsRefresh';
 import { HackerNews } from './hackerNews';
-import { JobParser } from './parser';
+import { accountProblem, JobParser } from './parser';
 import { decodePosting, embeddingText, type Posting } from './posting';
 import { JobStore } from './store';
 import { fromBytes, toBytes } from './vectors';
@@ -107,12 +107,13 @@ export const runPipeline = Effect.fn('Jobs.pipeline')(function* (
             })
           ),
           Effect.catchTag('ParseFailed', (e) =>
-            store
-              .parseFailed(id, e.message)
-              .pipe(
-                Effect.andThen(count('parseFailed')),
-                Effect.andThen(Effect.logWarning(`job ${id}: ${e.message}`))
-              )
+            (accountProblem(e.message)
+              ? Effect.void
+              : store.parseFailed(id, e.message)
+            ).pipe(
+              Effect.andThen(count('parseFailed')),
+              Effect.andThen(Effect.logWarning(`job ${id}: ${e.message}`))
+            )
           )
         ),
       { concurrency: options.concurrency, discard: true }
