@@ -68,7 +68,7 @@ const asText = (resume: Obj) => {
   out.push('', 'Education');
   for (const e of items(resume.education))
     out.push(
-      `${str(e.studyType)} ${str(e.area)}, ${str(e.institution)} (${str(
+      `${str(e.studyType)} in ${str(e.area)}, ${str(e.institution)} (${str(
         e.startDate
       )} – ${str(e.endDate)})`
     );

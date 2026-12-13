@@ -14,7 +14,7 @@ import { score } from './confidence';
 import { detect, type Source, type Upload } from './detect';
 import { tidy } from './extract';
 import { ResumeReader } from './reader';
-import { readSource } from './readSource';
+import { FALLBACK, readSource } from './readSource';
 import { ImportStore, type LastUpload } from './store';
 
 /** Stored with each import: inputs read at another version are read again. */
@@ -138,7 +138,11 @@ export class Importer extends Context.Service<
                 ms: yield* elapsed,
                 fields: scored.fields,
                 model: got.model,
-                version,
+                // A rules fallback isn't the model's read: never served as one.
+                version:
+                  got.model === FALLBACK
+                    ? `${IMPORT_VERSION}:${FALLBACK}`
+                    : version,
                 cached: false,
                 result,
               });

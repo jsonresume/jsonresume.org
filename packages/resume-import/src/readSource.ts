@@ -1,9 +1,15 @@
 import type { NothingToImport } from '@repo/api';
 import { Effect } from 'effect';
+
+/** The model name kept with a read done by rules because the model failed. */
+export const FALLBACK = 'rules-fallback';
+const FALLBACK_NOTE =
+  'Read without AI (the reader was unavailable): check every field.';
 import type { Unsure } from './confidence';
 import type { Source } from './detect';
 import { modelText } from './extract';
 import { fromLinkedIn } from './linkedin';
+import { fromText } from './rules';
 import type { ResumeReader } from './reader';
 
 /**
@@ -33,7 +39,21 @@ export const readSource =
         );
         if (extracted) {
           warnings = extracted.warnings;
-          reply = yield* reader.read(extracted.text);
+          const text = extracted.text;
+          const read = yield* Effect.result(reader.read(text));
+          // Out of credit or over its limit: rules beat an error.
+          if (read._tag === 'Failure') {
+            const { resume, unsure } = fromText(text);
+            if (Object.keys(resume).length === 0)
+              return yield* Effect.fail(read.failure);
+            return {
+              resume,
+              unsure,
+              warnings: [...warnings, FALLBACK_NOTE],
+              model: FALLBACK,
+            };
+          }
+          reply = read.success;
         } else {
           reply = yield* reader.readFile({
             mediaType: 'application/pdf',
