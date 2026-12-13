@@ -37,7 +37,7 @@ export const Reading = Schema.Struct({
 });
 export type Reading = typeof Reading.Type;
 
-const MODEL = 'gpt-6.1-terra';
+const MODEL = 'gpt-6-luna';
 
 const INSTRUCTIONS = `You read one resume (JSON Resume) and say, for every entry listed, what it shows.
 

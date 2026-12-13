@@ -1,5 +1,6 @@
 import { Duration, Effect } from 'effect';
 import { describe, expect, it } from 'vitest';
+import { TestClock } from 'effect/testing';
 import { CareerGraphs } from './careerGraph';
 import { pass, seed, setup, timed } from './test/careerStack';
 import { resume } from './test/fakes';
@@ -93,5 +94,27 @@ describe('preparing the tree when resumes are saved', () => {
     expect(after.pending).toBe(false);
     expect(reads.started).toEqual(['Ada v1', 'Ada v2']);
     expect(calls.fits).toBe(2);
+  });
+
+  it('prepares in the background at most once a day per person', async () => {
+    const { layer, reads } = setup();
+    await Effect.runPromise(
+      Effect.gen(function* () {
+        const userId = yield* seed;
+        const careers = yield* CareerGraphs;
+        yield* careers.prepare(userId, version(1), 'saved');
+        yield* pass(120);
+        // An hour later: saved and opened, but not read until asked for.
+        yield* TestClock.adjust(Duration.hours(1));
+        yield* careers.prepare(userId, version(2), 'saved');
+        yield* careers.prepare(userId, version(2), 'opened');
+        yield* pass(120);
+        // A day after the first finished: read again.
+        yield* TestClock.adjust(Duration.hours(24));
+        yield* careers.prepare(userId, version(3), 'saved');
+        yield* pass(120);
+      }).pipe(Effect.provide(layer))
+    );
+    expect(reads.started).toEqual(['Ada v1', 'Ada v3']);
   });
 });

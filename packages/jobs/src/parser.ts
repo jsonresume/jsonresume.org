@@ -19,7 +19,7 @@ export const accountProblem = (message: string) =>
     message
   );
 
-const MODEL = 'gpt-6.1-terra';
+const MODEL = 'gpt-6-luna';
 
 const INSTRUCTIONS = `You turn one job post from Hacker News "Who is hiring?" into structured data.
 
