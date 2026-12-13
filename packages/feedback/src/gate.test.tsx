@@ -1,3 +1,4 @@
+import { SIGNED_IN_HINT } from '@repo/api/cookies';
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FeedbackGate, newTab } from './Gate';
@@ -10,11 +11,17 @@ vi.mock('./ui/FeedbackCard', () => ({
   ),
 }));
 
-const ready = () =>
+const signIn = (on: boolean) => {
+  document.cookie = `${SIGNED_IN_HINT}=1; path=/${on ? '' : '; max-age=0'}`;
+};
+/** Signed in, with enough pages seen. */
+const ready = () => {
+  signIn(true);
   window.localStorage.setItem(
     'jr:feedback',
     JSON.stringify({ views: PAGES_FIRST, done: [] })
   );
+};
 
 const wait = async (ms: number) => {
   await act(async () => {
@@ -27,6 +34,7 @@ const wait = async (ms: number) => {
 };
 
 beforeEach(() => {
+  signIn(false);
   window.localStorage.clear();
   newTab();
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
@@ -56,6 +64,17 @@ describe('FeedbackGate', () => {
       await wait(DWELL_MS);
       expect(screen.queryByText(/card for/)).toBeNull();
     }
+  });
+
+  it('never asks a signed-out visitor, whose Feedback link still opens it', async () => {
+    ready();
+    signIn(false);
+    render(<FeedbackGate path="/jobs" />);
+    await wait(DWELL_MS * 2);
+    expect(screen.queryByText(/card for/)).toBeNull();
+    await act(async () => openFeedback());
+    await wait(0);
+    expect(screen.getByText(/card for 2026-12-jobs-fit/)).toBeInTheDocument();
   });
 
   it('counts the pages seen', () => {

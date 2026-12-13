@@ -1,3 +1,4 @@
+import { hasSignedInHint } from '@repo/api-client/hints';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { FEEDBACK_HASH, OPEN_FEEDBACK } from './open';
 import { type FeedbackQuestion, questionOn } from './questions';
@@ -65,8 +66,11 @@ export function FeedbackGate({ path }: { path: string }) {
     if (showing && !showing.invited && quietOn(path)) setShowing(undefined);
   }, [path, showing]);
 
+  // Asked only of signed-in people: of those asked in the week to 12-13, 2
+  // of 14 signed in answered, against 1 of 55 signed out (13 closed it, 11
+  // left it). The Feedback link still opens it for anyone.
   useEffect(() => {
-    if (showing || askedInTab || automated()) return;
+    if (showing || askedInTab || automated() || !hasSignedInHint()) return;
     const asked = questionOn(new Date(), path);
     if (!due(recall(), asked, path, Date.now())) return;
     const timer = window.setTimeout(() => {
