@@ -27,9 +27,7 @@ describe('ExampleThemes', () => {
       screen.getByTitle('The Paralegal example in the Pro theme')
     ).toHaveProperty('src', 'http://localhost:3000/examples/paralegal/in/pro');
     expect(
-      screen
-        .getByRole('link', { name: 'Start with this example in Pro' })
-        .getAttribute('href')
+      screen.getByRole('link', { name: 'Start in Pro' }).getAttribute('href')
     ).toBe('/start?example=paralegal&theme=pro');
     expect(track).not.toHaveBeenCalled();
   });
@@ -46,7 +44,7 @@ describe('ExampleThemes', () => {
     expect(
       screen
         .getByRole('link', {
-          name: 'Start with this example in Harvard Classic',
+          name: 'Start in Harvard Classic',
         })
         .getAttribute('href')
     ).toBe('/start?example=paralegal&theme=harvard-classic');

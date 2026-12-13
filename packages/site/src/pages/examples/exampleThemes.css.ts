@@ -29,7 +29,10 @@ export const frame = style({
   border: 0,
 });
 
+// Its button names the theme: "Awesome Professional" is long, and a
+// button that can't shrink pushed a phone's page 5px wide (2026-12-13).
 export const actions = style({
+  minWidth: 0,
   display: 'flex',
   flexWrap: 'wrap',
   alignItems: 'center',

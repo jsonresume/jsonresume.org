@@ -55,7 +55,7 @@ export function ExampleThemes({ slug, role }: { slug: string; role: string }) {
       <div className={s.actions}>
         <Button asChild variant="primary">
           <a href={`${paths.start}?example=${slug}&theme=${theme}`}>
-            Start with this example in {name}
+            Start in {name}
           </a>
         </Button>
         <span className={s.note}>
