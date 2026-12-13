@@ -10,8 +10,10 @@ Feedback from the people using jsonresume.org, so we build what they want.
 - **The gate** (`/gate`, `Gate.tsx`): mounted at the root of every page, light
   (no Effect). It counts pages seen and, when a question is due, loads the card
   after 20 seconds on a visible page.
-- **When it asks** (`remember.ts`, in this browser only): after 3 pages, at
-  most every 14 days, each question once; ✕ means no question for 30 days.
+- **When it asks** (`remember.ts`, in this browser only): only someone signed
+  in (the signed-in hint cookie; signed-out visitors answered 1 in 55 times),
+  after 3 pages, at most every 14 days, each question once; ✕ means no
+  question for 30 days.
   Never on resume pages (nothing of ours goes on them), signing in or up,
   /start, the editor, a Pathways conversation, email links or /registry.
   Walking into one of those puts an asked card away for good, and a tab asks
