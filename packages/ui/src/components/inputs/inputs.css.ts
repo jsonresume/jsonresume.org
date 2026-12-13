@@ -384,45 +384,6 @@ export const optionEmpty = style({
   color: color.text.muted,
 });
 
-/* FileDropzone */
-
-export const dropzone = style({
-  display: 'grid',
-  justifyItems: 'center',
-  gap: space[2],
-  padding: `${space[8]} ${space[6]}`,
-  border: `2px dashed ${color.border.default}`,
-  borderRadius: radius.sm,
-  backgroundColor: color.surface.subtle,
-  textAlign: 'center',
-  transition: `border-color ${transition}, background-color ${transition}`,
-  selectors: {
-    '&[data-dragging="true"]': {
-      borderColor: color.action.ink,
-      backgroundColor: color.surface.brandSubtle,
-    },
-    '&[data-invalid="true"]': { borderColor: color.status.danger },
-  },
-});
-
-export const dropzoneIcon = style({
-  width: '2rem',
-  height: '2rem',
-  color: color.text.muted,
-});
-
-export const dropzoneTitle = style({
-  margin: 0,
-  color: color.text.strong,
-  fontWeight: font.weight.semibold,
-});
-
-export const dropzoneHint = style({
-  margin: 0,
-  color: color.text.muted,
-  fontSize: font.size.xs,
-});
-
 export const fileList = style({
   display: 'grid',
   gap: space[2],
