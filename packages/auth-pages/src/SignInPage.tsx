@@ -8,7 +8,7 @@ import {
   useIsClient,
 } from '@repo/api-client';
 import { account } from '@repo/content/pages';
-import { track } from '@repo/posthog/browser';
+import { track, trackLeaving } from '@repo/posthog/browser';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { carryEmail } from './carriedEmail';
 import { ResetOffer } from './ResetOffer';
@@ -110,7 +110,7 @@ function SignInForm({
             href={signUpHref}
             onClick={() => {
               carryEmail(unknownEmail);
-              track('sign_up_from_sign_in', {});
+              trackLeaving('sign_up_from_sign_in', {});
             }}
           >
             {copy.createWith(unknownEmail)}

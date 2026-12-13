@@ -68,7 +68,7 @@ describe('an email with no account', () => {
     expect(create).toHaveAttribute('href', '/signup?next=%2Fjobs');
     create.addEventListener('click', (e) => e.preventDefault());
     fireEvent.click(create);
-    expect(track).toHaveBeenCalledWith('sign_up_from_sign_in', {});
+    expect(trackLeaving).toHaveBeenCalledWith('sign_up_from_sign_in', {});
     view.unmount();
 
     render(<SignUpPage signInLink={null} />);

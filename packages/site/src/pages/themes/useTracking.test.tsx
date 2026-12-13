@@ -5,7 +5,7 @@ import { themeUseClicks } from './useTracking';
 
 const track = vi.fn();
 vi.mock('@repo/posthog/browser', () => ({
-  track: (...args: unknown[]) => track(...args),
+  trackLeaving: (...args: unknown[]) => track(...args),
 }));
 afterEach(cleanup);
 

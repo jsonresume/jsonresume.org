@@ -13,8 +13,10 @@ import { applyHref } from './Linkified';
 import { SIGNED_IN_HINT } from '@repo/api/cookies';
 
 const track = vi.fn();
+const trackLeaving = vi.fn();
 vi.mock('@repo/posthog/browser', () => ({
   track: (...args: unknown[]) => track(...args),
+  trackLeaving: (...args: unknown[]) => trackLeaving(...args),
 }));
 
 const job = (overrides: Partial<JobSummary> = {}): JobSummary => ({
@@ -181,6 +183,7 @@ describe('JobBoardPage', () => {
     // Cleared before the search: axe can take longer than the 1s the
     // search takes to settle, and the event must not be wiped after it.
     track.mockClear();
+    trackLeaving.mockClear();
     await act(async () => {
       fireEvent.change(screen.getByRole('searchbox'), {
         target: { value: 'figma' },
@@ -207,6 +210,9 @@ describe('JobBoardPage', () => {
           results: 1,
         },
       ],
+    ]);
+    // The link leaves the page, so its event goes by beacon.
+    expect(trackLeaving.mock.calls).toEqual([
       [
         'jobs_board_action',
         { action: 'open-job', position: 1, filtered: true },
@@ -244,7 +250,7 @@ describe('ranking against a resume', () => {
     expect(rank()).toHaveAttribute('href', '/signup?next=%2Fdashboard%2Fjobs');
     rank().addEventListener('click', (e) => e.preventDefault());
     fireEvent.click(rank());
-    expect(track).toHaveBeenCalledWith('jobs_board_action', {
+    expect(trackLeaving).toHaveBeenCalledWith('jobs_board_action', {
       action: 'rank',
       signedIn: false,
     });
@@ -343,7 +349,7 @@ describe('JobPage', () => {
     ])
       fireEvent.click(screen.getByRole('link', { name }));
     expect(
-      track.mock.calls.filter(([event]) => event === 'job_page_action')
+      trackLeaving.mock.calls.filter(([event]) => event === 'job_page_action')
     ).toEqual([
       ['job_page_action', { action: 'apply', closed: true, via_start: false }],
       [
