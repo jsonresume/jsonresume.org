@@ -1,10 +1,19 @@
 import { candidateText, type RunOptions } from '@repo/jobs';
-import { Duration, Effect, Fiber } from 'effect';
+import { Clock, Duration, Effect, Fiber } from 'effect';
 import { createHash } from 'node:crypto';
 import { resumeKey } from './resumeEntries';
 
 /** How long after a save to start: a burst of saves settles on its last. */
 export const SETTLE = Duration.seconds(25);
+
+/**
+ * At most one finished background run per person in this long: each run
+ * judges 150 jobs with a model, and saves and editor opens asked for ~64
+ * a day from ~8 people (2026-12-13) when 41 a week looked at matches. A
+ * newer version waits until they open the Tree or their matches, which
+ * read it then.
+ */
+export const BACKGROUND_EVERY = Duration.hours(24);
 
 /** Why the work is wanted: a save (settles first) or the dashboard opening. */
 export type PrepareReason = 'saved' | 'opened';
@@ -22,7 +31,7 @@ interface Slot {
 
 /**
  * Getting a resume version's model work done before anyone asks, at most
- * one run per user. A save replaces the user's pending or running work for
+ * one run per user at a time and one finished run a day (BACKGROUND_EVERY). A save replaces the user's pending or running work for
  * another version (interrupting its model calls) and starts after SETTLE;
  * the same version saved again changes nothing. The dashboard opening
  * starts work at once, only when the user has none pending; for a version
@@ -37,6 +46,7 @@ export const preparer = (
   ) => Effect.Effect<unknown>
 ) => {
   const slots = new Map<string, Slot>();
+  const finished = new Map<string, number>();
 
   return Effect.fn('Careers.prepare')(function* (
     userId: string,
@@ -46,6 +56,10 @@ export const preparer = (
     const version = versionOf(resume);
     const held = slots.get(userId);
     if (held && (held.version === version || reason === 'opened')) return;
+    const now = yield* Clock.currentTimeMillis;
+    const last = finished.get(userId);
+    if (last !== undefined && now - last < Duration.toMillis(BACKGROUND_EVERY))
+      return;
     const slot: Slot = { version };
     slots.set(userId, slot);
     const current = () => slots.get(userId) === slot;
@@ -56,6 +70,7 @@ export const preparer = (
       if (!current()) return;
       // Owned, so a newer save's interrupt stops these model calls too.
       yield* models(userId, resume, { wait: Duration.infinity, owned: true });
+      finished.set(userId, yield* Clock.currentTimeMillis);
     }).pipe(
       Effect.catchDefect((defect) =>
         Effect.logWarning('Career prepare failed', { defect: String(defect) })

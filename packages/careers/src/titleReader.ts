@@ -21,7 +21,7 @@ export interface ReadTitle {
   seniority: Seniority;
 }
 
-const MODEL = 'gpt-6.1-terra';
+const MODEL = 'gpt-6-luna';
 /** Bump when the instructions or families change: stored readings name it. */
 export const TITLES_VERSION = 'titles-1';
 const CHUNK = 150;
