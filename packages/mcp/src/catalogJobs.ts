@@ -20,7 +20,7 @@ export const jobTools: ReadonlyArray<McpToolInfo> = [
     name: 'get_job',
     group: 'jobs',
     description:
-      'One job in full: the role, company, pay, where, skills, responsibilities, how to apply, the original post, and your mark.',
+      'One job in full: the role, company, pay, where, skills, responsibilities, how to apply, the original post, your mark, and up to five similar open jobs at other companies.',
     writes: false,
   },
   {

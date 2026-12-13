@@ -74,6 +74,8 @@ export const Job = Schema.Struct({
   countryCode: Schema.NullOr(Schema.String),
   /** A remote post's countries, from its regions; empty for anywhere. */
   applicantCountries: Schema.Array(Schema.String),
+  /** Open jobs at other companies whose posts read most like this one. */
+  similar: Schema.optional(Schema.Array(JobSummary)),
 });
 export type Job = typeof Job.Type;
 
