@@ -163,6 +163,35 @@ describe('MonthPage', () => {
     expect(
       screen.getByRole('link', { name: '← October 2026' })
     ).toHaveAttribute('href', '/jobs/trends/months/2026-10');
+    // The newest month: its posts are on the board.
+    expect(
+      screen.getByRole('link', { name: 'Browse the jobs' })
+    ).toHaveAttribute('href', '/jobs');
+  });
+
+  it('leads only the newest month to the board', () => {
+    const m = hiringMonth(posts, overview, '2026-10', tracked, names);
+    if (!m) throw new Error('no month');
+    expect(m.newer).toBe('2026-11');
+    render(
+      <MonthPage
+        month={{ ...m, hiringThread: null, seekersThread: null }}
+        links={{
+          board: '/jobs',
+          trends: '/jobs/trends',
+          skill: (k) => k,
+          month: (mm) => mm,
+          company: (c) => c,
+        }}
+      />
+    );
+    expect(
+      screen.queryByRole('link', { name: 'Browse the jobs' })
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Open jobs' })).toHaveAttribute(
+      'href',
+      '/jobs'
+    );
   });
 });
 

@@ -19,6 +19,18 @@ export const lede = style({
   fontSize: font.size.md,
 });
 
+export const actions = style({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: space[3],
+});
+
+export const actionNote = style({
+  color: color.text.muted,
+  fontSize: font.size.sm,
+});
+
 export const summary = style({
   margin: 0,
   color: color.text.strong,

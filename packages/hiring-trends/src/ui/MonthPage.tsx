@@ -2,6 +2,7 @@ import {
   BarList,
   BreadcrumbItem,
   Breadcrumbs,
+  Button,
   Container,
   Heading,
   Section,
@@ -48,8 +49,10 @@ const against = (before: number | undefined, month: string | undefined) =>
     : `${before} in ${monthLabel(month)}`;
 
 /**
- * /jobs/trends/months/:month: one month's "Who is hiring?" thread: its
- * figures against the month before, the skills asked for, every company.
+ * /jobs/trends/months/:month: one month's "Who is hiring?" thread against
+ * the month before, its skills and companies. The newest leads to the
+ * board: most who searched for the thread (13 of 24 sessions a week) left
+ * within 16s, with only the raw HN thread on to the jobs (2026-12-13).
  */
 export function MonthPage({
   month: m,
@@ -103,6 +106,16 @@ export function MonthPage({
               )}
               {(m.hiringThread || m.seekersThread) && '.'}
             </p>
+            {m.newer === null && (
+              <div className={s.actions}>
+                <Button asChild variant="primary">
+                  <a href={links.board}>Browse the jobs</a>
+                </Button>
+                <span className={s.actionNote}>
+                  Every open post, filtered by remote, pay, skill or country.
+                </span>
+              </div>
+            )}
           </header>
           <div className={s.stats}>
             <StatTile
