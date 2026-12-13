@@ -52,6 +52,10 @@ export const FakeParser = Layer.succeed(
   JobParser,
   JobParser.of({
     parse: (html) => {
+      if (html.includes('out of credit')) {
+        const message = 'Quota exhausted. Check your account billing.';
+        return Effect.fail(new ParseFailed({ message }));
+      }
       if (html.includes('unparseable')) {
         return Effect.fail(new ParseFailed({ message: 'model refused' }));
       }

@@ -128,6 +128,24 @@ jobs:
           }
           check_jobs
 
+          # The model account (OpenAI) behind imports, job parsing and
+          # Pathways: down when the last pipeline run had posts it refused
+          # (credit, quota or key; ran dry 2026-12-13 unnoticed for hours).
+          check_models() {
+            echo "::group::Probe Model account"
+            body=$(curl -sS --max-time 25 "https://jsonresume.org/api/jobs/status?cb=${CB}-${RANDOM}" 2>/dev/null || true)
+            refused=$(echo "$body" | jq -r '.lastRun.stats.modelRefused // 0' 2>/dev/null || echo 0)
+            if [ "${refused:-0}" -gt 0 ] 2>/dev/null; then
+              status=down; detail="the model account refused ${refused} job posts in the last run (credit, quota or key): imports and Pathways fail too"
+            else
+              status=up; detail="no refusals in the last run"
+            fi
+            echo "result: $status ($detail)"
+            echo "::endgroup::"
+            printf '%s|%s|%s\n' models "$status" "$detail" >> "$RESULTS"
+          }
+          check_models
+
           echo "===== Probe summary ====="
           cat "$RESULTS"
           echo "results_file=$RESULTS" >> "$GITHUB_OUTPUT"
@@ -150,6 +168,7 @@ jobs:
               docs: 'Docs (jsonresume.org/docs)',
               styleguide: 'Styleguide (styleguide.jsonresume.org)',
               jobs: 'Jobs pipeline (jsonresume.org/api/jobs/status)',
+              models: 'Model account (OpenAI credit, quota or key)',
               supabase: 'Supabase (database/auth)',
             };
 
