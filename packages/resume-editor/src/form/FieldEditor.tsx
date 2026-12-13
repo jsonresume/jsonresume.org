@@ -14,6 +14,7 @@ import { memo, type ReactNode } from 'react';
 import { itemTitle, type FieldSpec } from '../model';
 import type { Json, Path } from '../values';
 import { pathKey, sameField, useForm } from './context';
+import { fieldHint } from './PrivacyHint';
 
 const text = (v: Json) =>
   Predicate.isString(v) || Predicate.isNumber(v) ? String(v) : '';
@@ -74,7 +75,7 @@ function FieldEditorView({ spec, value, path }: Props) {
   const field = (control: ReactNode, hint?: string) => (
     <Field
       label={spec.label}
-      hint={hint ?? spec.description}
+      hint={hint ?? fieldHint(path, spec.description)}
       data-path={pathKey(path)}
       {...(error ? { error } : {})}
     >
