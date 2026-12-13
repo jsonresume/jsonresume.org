@@ -20,6 +20,7 @@ import { createResumeHandler, variantPath } from './resumes';
 import { createSitemaps, liveSitemapPath, sitemapPath } from './sitemaps';
 import { cardPath, createCardHandler } from './cards';
 import { createTrendsCard, trendsCardRoutes } from './trendsCard';
+import { examplePreview, examplePreviewPath } from './examplePreview';
 import { createTimelinePage, timelinePath } from './timelinePage';
 import { appServices } from './services';
 import { DevSeed } from './devSeed';
@@ -87,6 +88,10 @@ app.get(
 for (const route of trendsCardRoutes(trendsCard))
   app.get(route.path, (c) => route.fetch(c.req.raw));
 app.get(cardPath, (c) => cards.fetch(c.req.raw));
+app.get(
+  examplePreviewPath,
+  async (c, next) => (await examplePreview(c.req.raw)) ?? next()
+);
 app.get(
   timelinePath,
   async (c, next) => (await timeline.fetch(c.req.raw)) ?? next()

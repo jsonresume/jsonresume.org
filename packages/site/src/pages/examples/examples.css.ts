@@ -3,6 +3,8 @@ import { style } from '@vanilla-extract/css';
 
 const { color, font, space, radius } = vars;
 
+export const stack = style({ display: 'grid', gap: space[12], minWidth: 0 });
+
 export const layout = style({
   display: 'grid',
   gap: space[8],
