@@ -31,6 +31,7 @@ import {
 import { Cause, Config, Effect, Layer, Option } from 'effect';
 import { FetchHttpClient } from 'effect/http';
 import { CareerSkills } from './careerSkills';
+import { AiUsageLog } from './aiUsage';
 
 /** Roles and archetypes: a failure here is logged, and the pipeline's run stands. */
 const careers = Effect.gen(function* () {
@@ -113,4 +114,6 @@ const services = Layer.mergeAll(
   OpenAiJobs
 ).pipe(Layer.provideMerge(PgLive));
 
-NodeRuntime.runMain(main.pipe(Effect.provide(services)));
+NodeRuntime.runMain(
+  main.pipe(Effect.provide(Layer.merge(services, AiUsageLog)))
+);

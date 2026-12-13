@@ -26,6 +26,7 @@ import { PgProfileStore } from '@repo/profiles/sql';
 import { Effect, Layer } from 'effect';
 import type { SqlClient } from 'effect/sql';
 import { ProductEvents } from '@repo/posthog';
+import { AiUsageLog } from './aiUsage';
 
 /**
  * Every service the server uses, over one database. Build it once and share
@@ -107,7 +108,8 @@ export const appServices = <E>(
     Copilot.layer,
     ResumePdf.layer,
     ProductEvents.layer,
-    webhooks
+    webhooks,
+    AiUsageLog
   ).pipe(
     Layer.provideMerge(Layer.mergeAll(accounts, careers, trends, imports))
   );

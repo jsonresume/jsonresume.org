@@ -10,10 +10,11 @@ import { CareerAiFromEnv } from '@repo/careers';
 import { refreshMoves } from '@repo/careers/moves';
 import { PgLive } from '@repo/database';
 import { Effect, Layer } from 'effect';
+import { AiUsageLog } from '../server/aiUsage';
 
 NodeRuntime.runMain(
   refreshMoves.pipe(
     Effect.tap((stats) => Effect.logInfo('Career moves refreshed', stats)),
-    Effect.provide(Layer.mergeAll(PgLive, CareerAiFromEnv))
+    Effect.provide(Layer.mergeAll(PgLive, CareerAiFromEnv, AiUsageLog))
   )
 );
