@@ -8,6 +8,7 @@
     "Show migrations as before and after: downtime, cost, deploy time.",
     "List certifications, but let the work carry the resume."
   ],
+  "jobs": "cloud engineer",
   "resume": {
     "basics": {
       "name": "Daniel Kowalski",

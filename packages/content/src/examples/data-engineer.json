@@ -8,6 +8,7 @@
     "Show reliability: freshness targets, failed runs before and after, tests on data.",
     "Name the tools, but lead with what the data let the business do."
   ],
+  "jobs": "data engineer",
   "resume": {
     "basics": {
       "name": "Tomás Herrera",

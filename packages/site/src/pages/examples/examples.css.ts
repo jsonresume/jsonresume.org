@@ -91,3 +91,10 @@ export const roles = style({
   display: 'grid',
   gap: space[2],
 });
+
+export const related = style({
+  display: 'grid',
+  gap: space[1],
+  margin: 0,
+  paddingInlineStart: space[5],
+});

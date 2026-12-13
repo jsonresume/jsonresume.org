@@ -8,6 +8,7 @@
     "Give the constraints you met: memory, power, timing.",
     "Show field results: units shipped, battery life, failure rates."
   ],
+  "jobs": "embedded",
   "resume": {
     "basics": {
       "name": "Kenji Watanabe",

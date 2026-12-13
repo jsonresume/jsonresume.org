@@ -1,4 +1,9 @@
-import { BlogPost, Doc, ExampleResume } from '@repo/domain';
+import {
+  BlogPost,
+  Doc,
+  ExampleResume,
+  type RelatedExample,
+} from '@repo/domain';
 import { Schema } from 'effect';
 import { decodeContent } from './decode';
 import { parseFrontMatter } from './frontMatter';
@@ -137,6 +142,33 @@ export const loadExample = async (
 ): Promise<ExampleResume | undefined> => {
   const source = exampleSources[`./examples/${slug}.json`];
   return source ? decodeExample(await source()) : undefined;
+};
+
+// Each example's job title and field, read eagerly: only those two values
+// are bundled, so related examples need no other example loaded.
+const exampleRoles = import.meta.glob<string>('./examples/*.json', {
+  import: 'role',
+  eager: true,
+});
+const exampleFields = import.meta.glob<string>('./examples/*.json', {
+  import: 'field',
+  eager: true,
+});
+
+/**
+ * Up to `limit` other examples in the same field: the ones after it by job
+ * title, wrapping round, so each example is linked from its neighbours
+ * rather than every page linking the same first few.
+ */
+export const relatedExamples = (slug: string, limit = 5): RelatedExample[] => {
+  const field = exampleFields[`./examples/${slug}.json`];
+  if (field === undefined) return [];
+  const same = Object.entries(exampleRoles)
+    .map(([path, role]) => ({ slug: slugOf(path), role }))
+    .filter((e) => exampleFields[`./examples/${e.slug}.json`] === field)
+    .sort((a, b) => a.role.localeCompare(b.role, 'en'));
+  const at = same.findIndex((e) => e.slug === slug);
+  return [...same.slice(at + 1), ...same.slice(0, at)].slice(0, limit);
 };
 
 /** Every example, by field then role. */

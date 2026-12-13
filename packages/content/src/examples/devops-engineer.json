@@ -8,6 +8,7 @@
     "Name the scale: services, clusters, traffic, spend.",
     "Show what you automated and how much time it saved."
   ],
+  "jobs": "devops",
   "resume": {
     "basics": {
       "name": "Lars Eriksson",

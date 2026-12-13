@@ -8,7 +8,7 @@ import {
   Section,
   Text,
 } from '@jsonresume/ui';
-import type { Doc, ExampleResume } from '@repo/domain';
+import type { Doc, ExampleResume, RelatedExample } from '@repo/domain';
 import { paths } from '../../links';
 import * as s from './examples.css';
 import { ExampleThemes } from './ExampleThemes';
@@ -16,8 +16,18 @@ import { ResumeText } from './ResumeText';
 
 const start = (slug: string) => `${paths.start}?example=${slug}`;
 
-/** /examples/<slug>: a strong resume for one job title, and what to copy. */
-export function ExamplePage({ example }: { example: ExampleResume }) {
+/**
+ * /examples/<slug>: a strong resume for one job title, and what to copy.
+ * Those who search for one are looking for work: a role "Who is hiring?"
+ * asks for links to its open posts, and every page to others in its field.
+ */
+export function ExamplePage({
+  example,
+  related = [],
+}: {
+  example: ExampleResume;
+  related?: ReadonlyArray<RelatedExample>;
+}) {
   return (
     <>
       <Hero
@@ -49,6 +59,27 @@ export function ExamplePage({ example }: { example: ExampleResume }) {
                   A fictional person, written to show the shape. Start with it,
                   replace every line with yours, and pick a theme.
                 </Text>
+                {example.jobs && (
+                  <a
+                    href={`${paths.jobs}?q=${encodeURIComponent(example.jobs)}`}
+                  >
+                    Open {example.role.toLowerCase()} jobs from Hacker News
+                  </a>
+                )}
+                {related.length > 0 && (
+                  <nav aria-labelledby="related-examples">
+                    <h2 id="related-examples">
+                      More {example.field.toLowerCase()} examples
+                    </h2>
+                    <ul className={s.related}>
+                      {related.map((r) => (
+                        <li key={r.slug}>
+                          <a href={paths.example(r.slug)}>{r.role}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  </nav>
+                )}
                 <a href={paths.examples}>All examples</a>
                 <a href={paths.guides}>How to write each part</a>
               </aside>
