@@ -30,10 +30,7 @@ export const defaults: PipelineOptions = {
 /** Repost families look this far back: a role reposted for months. */
 const FAMILY_DAYS = 365;
 const EMBED_BATCH = 50;
-/**
- * A thread listing missing more posts than this is taken as partial (a
- * search hiccup), not as that many deletions.
- */
+/** A listing missing more posts than this is partial (a hiccup), not deletions. */
 const missingAllowed = (known: number) => Math.max(5, known * 0.1);
 
 const daysAgo = (days: number) =>
@@ -44,7 +41,9 @@ const daysAgo = (days: number) =>
 /**
  * One run of the jobs pipeline: import the newest "Who is hiring?" posts,
  * parse new ones into Postings, embed them, then regroup repost families.
- * Each run is recorded in app.job_runs with its counts, or its error.
+ * Each run is recorded in app.job_runs with its counts, or its error;
+ * modelRefused counts posts the model account refused (credit, quota, key),
+ * left for the next run, which the uptime check alerts on.
  */
 export const runPipeline = Effect.fn('Jobs.pipeline')(function* (
   options: PipelineOptions = defaults
@@ -107,13 +106,14 @@ export const runPipeline = Effect.fn('Jobs.pipeline')(function* (
             })
           ),
           Effect.catchTag('ParseFailed', (e) =>
-            (accountProblem(e.message)
-              ? Effect.void
-              : store.parseFailed(id, e.message)
-            ).pipe(
-              Effect.andThen(count('parseFailed')),
-              Effect.andThen(Effect.logWarning(`job ${id}: ${e.message}`))
-            )
+            accountProblem(e.message)
+              ? count('modelRefused')
+              : store
+                  .parseFailed(id, e.message)
+                  .pipe(
+                    Effect.andThen(count('parseFailed')),
+                    Effect.andThen(Effect.logWarning(`job ${id}: ${e.message}`))
+                  )
           )
         ),
       { concurrency: options.concurrency, discard: true }

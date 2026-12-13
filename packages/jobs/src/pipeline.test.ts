@@ -129,6 +129,27 @@ describe('the jobs pipeline', () => {
     expect(result.board.jobs.map((j) => j.id)).toEqual([201, 102]);
   });
 
+  it('keeps a post the model account refused for the next run', async () => {
+    const { hn, layer } = setup();
+    hn.posts[200] = [
+      ...(hn.posts[200] ?? []),
+      post(205, 200, 'Data Engineer | out of credit', daysAgo(1)),
+    ];
+    const result = await Effect.runPromise(
+      Effect.gen(function* () {
+        const first = yield* run;
+        const again = yield* run;
+        const sql = yield* SqlClient.SqlClient;
+        const rows = yield* sql<{ parse_attempts: number }>`
+          SELECT parse_attempts FROM app.jobs WHERE id = 205`;
+        return { first, again, rows };
+      }).pipe(Effect.provide(layer))
+    );
+    expect(result.first).toMatchObject({ modelRefused: 1, parseFailed: 1 });
+    expect(result.again).toMatchObject({ modelRefused: 1 });
+    expect(result.rows[0]?.parse_attempts).toBe(0);
+  });
+
   it('serves a job in full, and none for an unknown id', async () => {
     const { layer } = setup();
     const [job, missing] = await Effect.runPromise(
