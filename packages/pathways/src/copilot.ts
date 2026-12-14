@@ -17,6 +17,12 @@ const unavailable: Stream.Stream<CopilotEvent> = Stream.make({
   message: 'Pathways is not set up on this server (OPENAI_API_KEY).',
 });
 
+/** A reply with no words: the model failed without saying so. */
+const silent: CopilotEvent = {
+  type: 'error',
+  message: 'Pathways couldn’t answer just now. Try again in a while.',
+};
+
 /**
  * Pathways' copilot: a conversation with an OpenAI model that has every MCP
  * tool, acting as the signed-in user. A reply streams as CopilotEvents: its
@@ -80,6 +86,9 @@ const replyWith = (model: Layer.Layer<LanguageModel.LanguageModel>) =>
             ...messages.slice(-HISTORY),
           ]);
           const usedTools = yield* Ref.make(false);
+          // Whether the reply said anything: a model out of credit ends the
+          // stream with nothing (2026-12-13), which showed an empty bubble.
+          const said = yield* Ref.make(false);
 
           const step = (
             n: number
@@ -89,10 +98,27 @@ const replyWith = (model: Layer.Layer<LanguageModel.LanguageModel>) =>
               Stream.flatMap((part): Stream.Stream<CopilotEvent> => {
                 switch (part.type) {
                   case 'text-delta':
-                    return Stream.make({ type: 'text', delta: part.delta });
+                    return Stream.fromEffect(
+                      Ref.set(said, true).pipe(
+                        Effect.as<CopilotEvent>({
+                          type: 'text',
+                          delta: part.delta,
+                        })
+                      )
+                    );
+                  case 'error':
+                    return Stream.fromEffect(
+                      Effect.logWarning('Pathways model error', {
+                        error: String(part.error),
+                      }).pipe(
+                        Effect.andThen(Ref.set(said, true)),
+                        Effect.as<CopilotEvent>(silent)
+                      )
+                    );
                   case 'tool-call':
                     return Stream.fromEffect(
                       Ref.set(usedTools, true).pipe(
+                        Effect.andThen(Ref.set(said, true)),
                         Effect.as<CopilotEvent>({
                           type: 'tool',
                           id: part.id,
@@ -124,7 +150,15 @@ const replyWith = (model: Layer.Layer<LanguageModel.LanguageModel>) =>
             );
 
           return step(1).pipe(
-            Stream.concat(Stream.make({ type: 'done' as const })),
+            Stream.concat(
+              Stream.unwrap(
+                Effect.map(Ref.get(said), (spoke) =>
+                  spoke
+                    ? Stream.make({ type: 'done' as const })
+                    : Stream.make(silent, { type: 'done' as const })
+                )
+              )
+            ),
             Stream.provideService(McpCaller, user),
             // Its saves show in the resume's history as Pathways'.
             Stream.provideService(McpActor, {
