@@ -312,10 +312,9 @@ describe('JobPage', () => {
     expect(
       screen.getByRole('link', { name: 'Write a cover letter' })
     ).toHaveAttribute('href', `/ask?do=cover-letter&job=${full.id}`);
-    expect(screen.getByRole('link', { name: 'Apply' })).toHaveAttribute(
-      'href',
-      'mailto:jobs@acme.com'
-    );
+    expect(
+      screen.getByRole('link', { name: 'Apply by email' })
+    ).toHaveAttribute('href', 'mailto:jobs@acme.com');
     expect(
       screen.getByRole('link', { name: 'https://acme.com/jobs' })
     ).toBeInTheDocument();
@@ -341,7 +340,7 @@ describe('JobPage', () => {
 
     // What visitors do there: the action and whether the post is closed.
     for (const name of [
-      'Apply',
+      'Apply by email',
       'Write a cover letter',
       'This job (job.json)',
       'Go',

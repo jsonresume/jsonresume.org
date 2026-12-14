@@ -68,6 +68,16 @@ export const actions = style({
   gap: space[2],
 });
 
+/** Apply by email: the button, the address and copying it, wrapping together. */
+export const applyEmail = style({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: space[2],
+});
+
+export const address = style({ overflowWrap: 'anywhere' });
+
 export const block = style({ display: 'grid', gap: space[3] });
 
 export const bullets = style({

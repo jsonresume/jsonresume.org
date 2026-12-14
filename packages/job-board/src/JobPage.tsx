@@ -24,6 +24,7 @@ import {
   skillText,
 } from './format';
 import * as s from './job.css';
+import { ApplyActions } from './ApplyActions';
 import { applyHref, Linkified } from './Linkified';
 import { JobLinks } from './JobLinks';
 import { Prepare } from './Prepare';
@@ -147,13 +148,7 @@ export function JobPage({
                 </Callout>
               )}
               <div className={s.actions}>
-                {apply && (
-                  <Button asChild variant="primary">
-                    <a href={apply} rel="nofollow noopener" data-action="apply">
-                      Apply
-                    </a>
-                  </Button>
-                )}
+                {apply && <ApplyActions href={apply} />}
                 <Button asChild variant="secondary">
                   <a href={hnUrl(job.id)} data-action="hacker-news">
                     View on Hacker News

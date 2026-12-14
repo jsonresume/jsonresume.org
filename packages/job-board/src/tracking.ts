@@ -4,6 +4,7 @@ import type { MouseEvent } from 'react';
 /** What a job page's links and buttons do, named on each as data-action. */
 export const JOB_ACTIONS = [
   'apply',
+  'copy-email',
   'hacker-news',
   'tailor',
   'cover-letter',
