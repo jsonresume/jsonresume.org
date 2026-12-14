@@ -103,3 +103,33 @@ export const skillText = (skill: {
   );
   return extra.length ? `${skill.name}: ${extra.join(', ')}` : skill.name;
 };
+
+/**
+ * A job page's description for search results: where, what kind and the
+ * pay first, which a searcher scans for, then the summary. Most job-page
+ * visitors arrive from ordinary Google results (about 160 a week, 12-14),
+ * and the summary alone said none of these.
+ */
+export const jobDescription = (
+  job: Pick<
+    JobSummary,
+    | 'title'
+    | 'company'
+    | 'remote'
+    | 'remoteRegions'
+    | 'location'
+    | 'employmentType'
+    | 'salary'
+    | 'salaryMin'
+    | 'salaryMax'
+  > & { summary: string }
+) => {
+  const where = [remoteText(job), job.location].filter(Boolean).join(' · ');
+  const facts = [where, employmentLabels[job.employmentType], salaryText(job)]
+    .filter(Boolean)
+    .join(' · ');
+  const title = job.company ? `${job.title} at ${job.company}` : job.title;
+  return [facts && `${facts}.`, job.summary || `${title}.`]
+    .filter(Boolean)
+    .join(' ');
+};
