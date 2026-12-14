@@ -1,37 +1,9 @@
 import type { Unsure } from './confidence';
-import { isoDate } from './dates';
 import { basicsOf, sectionsOf } from './rulesBasics';
+import { dates, tidy } from './rulesDates';
+import { educationOf, skillsOf } from './rulesSchools';
 
-const MONTH =
-  '(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?';
-const WHEN = `(${MONTH}\\s+)?(\\d{1,2}/)?(1[89]|20)\\d{2}(-\\d{2})?`;
-/** "Jan 2020 – Present", "2019 - 2021", "03/2018 to 06/2020". */
-const RANGE = new RegExp(
-  `(${WHEN})\\s*(–|—|-|to)\\s*(${WHEN}|present|current|now|today)`,
-  'i'
-);
 const BULLET = /^[•▪◦·*\-–]\s*/;
-const SCHOOL =
-  /universit|college|school|institut|academy|polytechnic|école|hochschule/i;
-const DEGREE =
-  /^(b\.?sc?|b\.?a|m\.?sc?|m\.?a|mba|ph\.?d|bachelor|master|associate|diploma|certificate|bs|ms|ba|ma|beng|meng|high school)\b[^,]*/i;
-
-const dates = (line: string) => {
-  const m = RANGE.exec(line);
-  if (!m) return undefined;
-  // Groups: 1 the start (2-6 inside it), 7 the dash, 8 the end.
-  const [start = '', end = ''] = [m[1], m[8]];
-  return {
-    rest: line
-      .replace(m[0], '')
-      .replace(/[()|,–—-]+\s*$/g, '')
-      .replace(/\(\s*\)/g, '')
-      .trim(),
-    startDate: isoDate(start),
-    endDate: /present|current|now|today/i.test(end) ? undefined : isoDate(end),
-  };
-};
-
 const COMPANY =
   /\b(ltd|inc|llc|gmbh|corp|co\.|company|group|labs|technologies|hospital|bank|university|council|agency|partners|studio|plc|sa|ag)\b/i;
 const TITLE =
@@ -52,87 +24,66 @@ const titleAndPlace = (text: string) => {
   return swap ? { position: b, name: a } : { position: a, name: b };
 };
 
-const tidy = <T extends Record<string, unknown>>(o: T) =>
-  Object.fromEntries(
-    Object.entries(o).filter(
-      ([, v]) =>
-        v !== undefined && v !== '' && !(Array.isArray(v) && v.length === 0)
-    )
-  );
+/** A line that can be a company's name: short, capitalised, not a sentence. */
+const VERB =
+  /^(led|lead|built|managed|developed|created|designed|worked|improved|drove|owned|ran|wrote|shipped|launched|delivered|increased|reduced|cut|grew|advise|supervise|trained|helped|taught|served|handled|prepared|maintained|supported)\b/i;
 
-/** Jobs: an entry starts at each line with a date range. */
+const companyLine = (line: string) =>
+  line.length <= 60 &&
+  line.split(' ').length <= 7 &&
+  /^[\p{Lu}\d]/u.test(line) &&
+  !/[.;:!?]$/.test(line) &&
+  !BULLET.test(line) &&
+  !VERB.test(line) &&
+  !dates(line);
+
+/**
+ * Jobs: an entry starts at each line with a date range; its title is before
+ * the dates (or the line above), its company after them, in the title, or
+ * on the next line. Lines that wrap (start lower case) join the one before.
+ */
 const workOf = (lines: ReadonlyArray<string>) => {
-  const jobs: Array<Record<string, unknown>> = [];
+  const jobs: Array<{ highlights: string[] } & Record<string, unknown>> = [];
+  let taken = -1;
   lines.forEach((line, i) => {
+    if (i === taken) return;
     const d = dates(line);
+    const next = lines[i + 1];
     if (d) {
-      const before = lines[i - 1];
+      const prev = lines[i - 1];
       const head =
-        d.rest ||
-        (before && !BULLET.test(before) && !dates(before) ? before : '');
+        d.before || (prev && !BULLET.test(prev) && !dates(prev) ? prev : '');
+      // The company: after the dates, on the next line, or in the title.
+      const below = !d.after && next !== undefined && companyLine(next);
+      const parsed = d.after
+        ? { position: head, name: d.after }
+        : below
+        ? { position: head, name: next }
+        : titleAndPlace(head);
+      const name = parsed.name;
+      if (below) taken = i + 1;
+      const { startDate, endDate } = d;
       jobs.push({
-        ...titleAndPlace(head),
-        startDate: d.startDate,
-        endDate: d.endDate,
-        highlights: [] as string[],
+        position: parsed.position,
+        name,
+        startDate,
+        endDate,
+        highlights: [],
       });
       return;
     }
     const job = jobs.at(-1);
-    const next = lines[i + 1];
-    // The line before a dated line is that entry's heading, not a highlight.
-    if (
-      !job ||
-      (next && dates(next) && !BULLET.test(line) && !dates(next)?.rest)
-    )
+    // The line above a dates-only line is that entry's heading.
+    if (!job || (next && dates(next)?.before === '' && !BULLET.test(line)))
       return;
-    (job.highlights as string[]).push(line.replace(BULLET, ''));
+    const text = line.replace(BULLET, '');
+    const last = job.highlights.length - 1;
+    if (!BULLET.test(line) && /^\p{Ll}/u.test(text) && last >= 0)
+      job.highlights[last] = `${job.highlights[last]} ${text}`;
+    else job.highlights.push(text);
   });
   return jobs.map(tidy);
 };
-
-/** "Bachelor of Science in Nursing", "BSc Computer Science", "MBA". */
-const degreeOf = (text: string) => {
-  const [kind = '', field] = text.split(/\s+in\s+/i);
-  if (field) return { studyType: kind.trim(), area: field.trim() };
-  const short =
-    /^(b\.?sc?\.?|m\.?sc?\.?|b\.?a\.?|m\.?a\.?|mba|ph\.?d\.?|beng|meng|bs|ms)\s+(.+)$/i.exec(
-      text.trim()
-    );
-  if (short) return { studyType: short[1], area: short[2] };
-  return DEGREE.test(text.trim())
-    ? { studyType: text.trim() }
-    : { area: text.trim() };
-};
-
-const educationOf = (lines: ReadonlyArray<string>) =>
-  lines
-    .filter((l) => SCHOOL.test(l))
-    .map((line) => {
-      const d = dates(line);
-      const parts = (d?.rest ?? line).split(/\s*,\s*|\s+[–—-]\s+/);
-      const institution = parts.find((p) => SCHOOL.test(p));
-      const degree = parts.find((p) => p !== institution && p.trim() !== '');
-      return tidy({
-        institution,
-        ...(degree ? degreeOf(degree) : {}),
-        startDate: d?.startDate,
-        endDate: d?.endDate,
-      });
-    });
-
-const skillsOf = (lines: ReadonlyArray<string>) =>
-  lines.flatMap((line) => {
-    const grouped = /^([^:]{2,40}):\s*(.+)$/.exec(line);
-    const words = (s: string) =>
-      s
-        .split(/\s*[,•|;·]\s*/)
-        .map((w) => w.replace(BULLET, '').trim())
-        .filter((w) => w.length > 0 && w.length <= 40);
-    return grouped
-      ? [{ name: grouped[1]?.trim(), keywords: words(grouped[2] ?? '') }]
-      : words(line).map((name) => ({ name }));
-  });
 
 /**
  * A resume read from its text by rules alone, for when the model can't be

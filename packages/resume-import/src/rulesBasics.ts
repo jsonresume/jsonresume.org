@@ -122,21 +122,20 @@ export const basicsOf = (top: ReadonlyArray<string>, all: string) => {
     const url = urls.find((u) => host.test(u));
     return url ? [{ network, url }] : [];
   };
-  // "London, UK" on a contact line: the first part that isn't a contact.
-  const place = top
-    .flatMap((l) => l.split(/\s*[|•·]\s*/))
-    .find(
-      (p) =>
-        p !== name &&
-        p !== label &&
-        !isContact(p) &&
-        /^[\p{L} .'-]+(, [\p{L} .'-]+)*$/u.test(p) &&
-        p.length <= 40
-    );
-  const city =
-    place && top.some((l) => l.includes(place) && isContact(l))
-      ? place.split(',')[0]?.trim()
-      : undefined;
+  // "London, UK" or "Madrid, ES tomas@…": what's left of a contact line.
+  const city = top
+    .filter(isContact)
+    .flatMap((l) =>
+      l
+        .replace(EMAIL, ' | ')
+        .replace(PHONE, ' | ')
+        .replace(URL, ' | ')
+        .split(/\s*[|•·]\s*/)
+    )
+    .map((p) => p.trim())
+    .find((p) => /^[\p{L} .'-]+(, [\p{L} .'-]+)*$/u.test(p) && p.length <= 40)
+    ?.split(',')[0]
+    ?.trim();
   return {
     ...(name && { name }),
     ...(city && { location: { city } }),

@@ -1,0 +1,62 @@
+import { isoDate } from './dates';
+
+const MONTH =
+  '(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?';
+const WHEN = `(${MONTH}\\s+)?(\\d{1,2}/)?(1[89]|20)\\d{2}(-\\d{2})?`;
+/** "Jan 2020 – Present", "2019 - 2021", "03/2018 to 06/2020". */
+const RANGE = new RegExp(
+  `(${WHEN})\\s*(–|—|-|to)\\s*(${WHEN}|present|current|now|today)`,
+  'i'
+);
+
+/**
+ * A date range in a line, with the text before it and after it (themes
+ * print "Engineer Feb 2022 – Present", sometimes run into the company:
+ * "…Jan 2022Banco Meridia").
+ */
+export const dates = (line: string) => {
+  const m = RANGE.exec(line);
+  if (!m) return undefined;
+  // Groups: 1 the start (2-6 inside it), 7 the dash, 8 the end.
+  const [start = '', end = ''] = [m[1], m[8]];
+  return {
+    before: line
+      .slice(0, m.index)
+      .replace(/[\s(|,–—-]+$/, '')
+      .trim(),
+    after: line
+      .slice(m.index + m[0].length)
+      .replace(/^[\s)|,–—-]+/, '')
+      .trim(),
+    startDate: isoDate(start),
+    endDate: /present|current|now|today/i.test(end) ? undefined : isoDate(end),
+  };
+};
+
+/** A single year closing a line: "Until 2019", "2019", "2019BSc …". */
+export const year = (line: string) => {
+  const m = /\s*(until\s+|to\s+|class of\s+)?((1[89]|20)\d{2})(?!\d)/i.exec(
+    line
+  );
+  return m
+    ? {
+        before: line
+          .slice(0, m.index)
+          .replace(/[\s(|,–—-]+$/, '')
+          .trim(),
+        after: line
+          .slice(m.index + m[0].length)
+          .replace(/^[\s)|,·–—-]+/, '')
+          .trim(),
+        endDate: isoDate(m[2] ?? ''),
+      }
+    : undefined;
+};
+
+export const tidy = <T extends Record<string, unknown>>(o: T) =>
+  Object.fromEntries(
+    Object.entries(o).filter(
+      ([, v]) =>
+        v !== undefined && v !== '' && !(Array.isArray(v) && v.length === 0)
+    )
+  );
