@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { jobDescription, salaryText } from './format';
+import { jobDescription, salaryText, whereText } from './format';
 
 const pay = (
   salary: string | null,
@@ -49,6 +49,13 @@ describe('jobDescription', () => {
     salaryMax: 50_000,
     summary: 'Habi Labs explores practical uses of AI.',
   };
+
+  it('says a country once, when the remote regions already name it', () => {
+    expect(whereText({ ...job, location: 'US' })).toBe('Remote (US, Canada)');
+    expect(whereText({ ...job, location: 'Austin, TX, US' })).toBe(
+      'Remote (US, Canada) · Austin, TX, US'
+    );
+  });
 
   it('puts where, the kind of job and the pay before the summary', () => {
     expect(jobDescription(job)).toBe(

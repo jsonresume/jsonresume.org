@@ -18,10 +18,10 @@ import {
   hnUrl,
   monthsText,
   postedText,
-  remoteText,
   salaryText,
   seniorityLabels,
   skillText,
+  whereText,
 } from './format';
 import * as s from './job.css';
 import { ApplyActions } from './ApplyActions';
@@ -51,7 +51,7 @@ function List({ title, items }: { title: string; items: readonly string[] }) {
 function Facts({ job }: { job: Job }) {
   const facts: Array<[string, string | null]> = [
     ['Pay', salaryText(job)],
-    ['Where', [remoteText(job), job.location].filter(Boolean).join(' · ')],
+    ['Where', whereText(job)],
     ['Time zones', job.timezones],
     ['Level', seniorityLabels[job.seniority]],
     ['Type', employmentLabels[job.employmentType]],
