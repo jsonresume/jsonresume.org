@@ -80,9 +80,9 @@ export function useEditorSession(username: string) {
     setText(serialize(opening));
     editorEvent('editor_opened', {
       hadResume: saved !== null,
-      fromStart: start !== undefined && start.mode !== 'found',
+      fromStart: asked && start !== undefined,
       // Opened a /start draft without ?start=1: how often that happens.
-      startDraft: start?.mode === 'found',
+      startDraft: !asked && start !== undefined,
       source: loaded.value.source,
       fromUpload: !!upload,
     });
@@ -96,10 +96,7 @@ export function useEditorSession(username: string) {
     if (start.mode === 'save') return setFromStart('save');
     setNotice({
       tone: 'info',
-      text:
-        start.mode === 'found'
-          ? 'The resume you made before signing up is open. Save it to put it on your page.'
-          : 'The resume you made is open. Save it to replace the one your page shows now.',
+      text: 'The resume you made is open. Save it to replace the one your page shows now.',
     });
   }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
 

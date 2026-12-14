@@ -50,24 +50,24 @@ export function clearStartDraft() {
 }
 
 /**
- * How the editor opens a draft from /start. `?start=1` (Save it, then
- * sign-up) saves it into an empty account, or opens it for review over
- * a saved resume. Without it the draft is still opened, unsaved, when the
- * account has nothing: one person who made a resume there left sign-up,
- * came back by Sign in, and found the editor empty.
+ * How the editor opens a draft from /start. Into an empty account it is
+ * saved at once, whether they came by Save it (`?start=1`) or by Sign in
+ * later: opened unsaved, 7 of 10 such sessions in 30 days to 2026-12-14
+ * never saved it. Over a saved resume `?start=1` opens it for review, and
+ * without it the draft is left alone.
  */
 export const startOpening = (
   asked: boolean,
   hasSaved: boolean,
   draft: StartDraft | undefined
-): { resume: Json; mode: 'save' | 'review' | 'found' } | undefined =>
+): { resume: Json; mode: 'save' | 'review' } | undefined =>
   draft === undefined
     ? undefined
+    : !hasSaved
+    ? { resume: draft.resume, mode: 'save' }
     : asked
-    ? { resume: draft.resume, mode: hasSaved ? 'review' : 'save' }
-    : hasSaved
-    ? undefined
-    : { resume: draft.resume, mode: 'found' };
+    ? { resume: draft.resume, mode: 'review' }
+    : undefined;
 
 /**
  * Opening the resume they uploaded on /start but never saved, kept by the
