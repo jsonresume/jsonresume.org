@@ -11,6 +11,7 @@ const job: PostingInput = {
   countryCode: 'DE',
   applicantCountries: ['DE', 'CA'],
   employmentType: 'full_time',
+  salary: '$120k–$160k + equity',
   salaryMin: 120000,
   salaryMax: 160000,
   postedAt: '2026-12-01T10:00:00.000Z',
@@ -44,6 +45,12 @@ describe('jobPosting', () => {
         value: { minValue: 120000, maxValue: 160000, unitText: 'YEAR' },
       },
     });
+  });
+
+  it('leaves out pay converted from hourly or another currency', () => {
+    for (const salary of ['€110k–€150k', '$60–80/hr', '₹45-65 LPA']) {
+      expect(jobPosting({ ...job, salary })).not.toHaveProperty('baseSalary');
+    }
   });
 
   it('leaves out what the post does not state', () => {

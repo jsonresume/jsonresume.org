@@ -1,3 +1,4 @@
+import { payInUsdPerYear } from '@repo/api/jobPay';
 import { external, paths, siteUrl } from './links';
 
 /**
@@ -92,6 +93,8 @@ export interface PostingInput {
   /** A remote post's countries; empty for anywhere or unplaced. */
   applicantCountries: ReadonlyArray<string>;
   employmentType: string;
+  /** The pay as the post words it. */
+  salary: string | null;
   salaryMin: number | null;
   salaryMax: number | null;
   postedAt: string;
@@ -125,8 +128,11 @@ export const jobPosting = (job: PostingInput): JsonLd | undefined => {
   if (!job.countryCode && applicants.length === 0) return undefined;
   const posted = new Date(job.postedAt);
   if (Number.isNaN(posted.getTime())) return undefined;
+  // Only pay the post states in US dollars a year: converted hourly or
+  // foreign pay would show Google a salary the post never offered.
   const pay =
-    job.salaryMin !== null || job.salaryMax !== null
+    (job.salaryMin !== null || job.salaryMax !== null) &&
+    payInUsdPerYear(job.salary)
       ? {
           '@type': 'MonetaryAmount',
           currency: 'USD',

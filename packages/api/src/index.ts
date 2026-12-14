@@ -21,6 +21,7 @@ import { JobsApi, MyJobsApi } from './JobsApi';
 import { CompaniesApi } from './CompaniesApi';
 export * from './JobDecisionsApi';
 export { JobDocument } from './jobDocument';
+export { payInUsdPerYear } from './jobPay';
 export * from './CompaniesApi';
 export { MarkSource, PassReason, passReasonLabels } from './jobMarks';
 import { JobDecisionsApi } from './JobDecisionsApi';
