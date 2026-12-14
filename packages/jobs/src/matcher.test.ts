@@ -2,6 +2,7 @@ import { TestDatabase } from '@repo/database/testing';
 import { Deferred, Effect, Layer } from 'effect';
 import { SqlClient } from 'effect/sql';
 import { expect, it } from 'vitest';
+import { EmbedFailed, Embedder } from './embedder';
 import { JobFitter } from './fitter';
 import { fitScore, JobMatcher } from './matcher';
 import { runPipeline } from './pipeline';
@@ -13,6 +14,7 @@ import {
   fakeHackerNews,
   FakeParser,
   post,
+  wordVector,
 } from './test/fixtures';
 
 const thread = {
@@ -205,4 +207,40 @@ it('answers with embeddings while the model is still judging, then with its fits
   expect(late.ranked.every((r) => r.why === 'Judged')).toBe(true);
   // One judging run, shared by both calls.
   expect(asked.sort()).toEqual([11, 12, 13]);
+});
+
+it('ranks by the skills shared when the resume cannot be embedded', async () => {
+  let down = false;
+  const flaky = Layer.succeed(
+    Embedder,
+    Embedder.of({
+      embed: (text) =>
+        down
+          ? Effect.fail(new EmbedFailed({ message: 'Quota exhausted.' }))
+          : Effect.succeed(wordVector(text)),
+      embedMany: (texts) => Effect.succeed(texts.map(wordVector)),
+    })
+  );
+  const outage = Layer.mergeAll(JobStore.layer, JobMatcher.layer).pipe(
+    Layer.provideMerge(
+      Layer.mergeAll(fakeHackerNews(hn), FakeParser, flaky, TestDatabase)
+    )
+  );
+  const ranked = await Effect.runPromise(
+    Effect.gen(function* () {
+      yield* runPipeline({
+        threads: 1,
+        parseLimit: 10,
+        days: 120,
+        concurrency: 1,
+      });
+      down = true;
+      const matcher = yield* JobMatcher;
+      return yield* matcher.rank(resume);
+    }).pipe(Effect.provide(outage))
+  );
+  // React, TypeScript and CSS: all of Webby's skills, none of the others'.
+  expect(ranked).toHaveLength(3);
+  expect(ranked[0]?.row.id).toBe(12);
+  expect(ranked[0]?.score).toBeGreaterThan(ranked[1]?.score ?? 0);
 });
