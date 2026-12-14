@@ -4,6 +4,7 @@ import type {
   RemoteScope,
   Seniority,
 } from '@repo/api';
+import { payInUsdPerYear } from '@repo/api/jobPay';
 
 export const remoteLabels: Record<RemoteScope, string> = {
   onsite: 'On-site',
@@ -41,16 +42,25 @@ export const remoteText = (job: Pick<JobSummary, 'remote' | 'remoteRegions'>) =>
 const thousands = (n: number) =>
   n >= 1000 ? `$${Math.round(n / 1000)}k` : `$${n}`;
 
-/** "$150k–$200k" from the stated numbers, else the post's own words. */
+const range = (min: number | null, max: number | null) =>
+  min !== null && max !== null && min !== max
+    ? `${thousands(min)}–${thousands(max)}`
+    : thousands(min ?? max ?? 0);
+
+/**
+ * "$150k–$200k" when the post pays US dollars a year. Pay by the hour or
+ * month, or in another currency, is shown in the post's own words ("£80k",
+ * "$27–34/hr"); when those are too long, the converted numbers are marked
+ * as approximate.
+ */
 export const salaryText = (
   job: Pick<JobSummary, 'salary' | 'salaryMin' | 'salaryMax'>
 ): string | null => {
   const { salaryMin: min, salaryMax: max } = job;
-  if (min !== null && max !== null && min !== max) {
-    return `${thousands(min)}–${thousands(max)}`;
-  }
-  if (min !== null || max !== null) return thousands(min ?? max ?? 0);
-  return job.salary && job.salary.length <= 40 ? job.salary : null;
+  const stated = min !== null || max !== null;
+  if (stated && payInUsdPerYear(job.salary)) return range(min, max);
+  if (job.salary && job.salary.length <= 40) return job.salary;
+  return stated ? `≈ ${range(min, max)} a year` : null;
 };
 
 const DAY = 86_400_000;
