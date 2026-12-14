@@ -1,4 +1,5 @@
 export { themeFont, themeFontPath } from './fonts';
+export { cdnAsset, cdnAssetPath, resumeAssetRoutes } from './cdn';
 export { resumeOutcome } from './host';
 export type { ResumeOutcome } from './outcome';
 export { describeProblem } from './problems';

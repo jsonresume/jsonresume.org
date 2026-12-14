@@ -10,7 +10,7 @@ import {
 } from '@repo/resume-themes';
 import { withTracking } from '@repo/analytics';
 import { Effect, Random, Schema } from 'effect';
-import { externalizeFonts } from './fonts';
+import { servedAssets } from './cdn';
 import { pageHeaders } from './indexable';
 import { withResumeLanguage } from './lang';
 import { headers, lookup, problem, redirect, respond } from './outcome';
@@ -160,7 +160,7 @@ export const resumeOutcome = Effect.fn('resumeOutcome')(function* (
             // Reports its views (@repo/analytics); says what it is (seo.ts).
             new Response(
               withTracking(
-                withProfileHead(externalizeFonts(html), username, doc.value),
+                withProfileHead(servedAssets(html), username, doc.value),
                 username,
                 theme
               ),

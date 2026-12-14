@@ -17,7 +17,7 @@ import { readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { registryRedirect, themeFont, themeFontPath } from '@repo/resume-host';
+import { registryRedirect, resumeAssetRoutes } from '@repo/resume-host';
 import {
   discoveryRoutes,
   isMcpRequest,
@@ -162,7 +162,7 @@ const main = Effect.gen(function* () {
       homeTestRoute(clientDir),
       { path: resumePath, fetch: resumes.fetch },
       { path: variantPath, fetch: resumes.fetch },
-      { path: themeFontPath, fetch: themeFont },
+      ...resumeAssetRoutes,
       { path: imageProxyPath, fetch: images },
       { path: cardPath, fetch: cards.fetch },
       ...trendsCardRoutes(trendsCard),

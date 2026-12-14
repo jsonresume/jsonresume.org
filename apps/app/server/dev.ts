@@ -16,6 +16,7 @@ import { discoveryRoutes, isMcpRequest, sessionless } from './agents';
 import { createExplorePage, explorePath } from './explorePage';
 import { companyPath, createJobPages, jobPath, jobsPath } from './jobPages';
 import { createTrendPages, trendRoutes } from './trendPages';
+import { resumeAssetRoutes } from '@repo/resume-host';
 import { createResumeHandler, variantPath } from './resumes';
 import { createSitemaps, liveSitemapPath, sitemapPath } from './sitemaps';
 import { cardPath, createCardHandler } from './cards';
@@ -87,6 +88,11 @@ app.get(
 );
 for (const route of trendsCardRoutes(trendsCard))
   app.get(route.path, (c) => route.fetch(c.req.raw));
+for (const route of resumeAssetRoutes)
+  app.get(
+    route.path,
+    async (c, next) => (await route.fetch(c.req.raw)) ?? next()
+  );
 app.get(cardPath, (c) => cards.fetch(c.req.raw));
 app.get(
   examplePreviewPath,
