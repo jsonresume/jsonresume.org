@@ -81,4 +81,63 @@ describe('reading a resume by rules', () => {
       {}
     );
   });
+
+  it('reads text as themes print it into a PDF', () => {
+    // Title and dates on one line, the company below, bullets without marks
+    // and wrapped; a school with its year, the degree below; grouped skills.
+    const got = resume([
+      'Ada Lovelace',
+      'Lead Programmer',
+      'London, UK ada@example.com',
+      'EXPERIENCE',
+      'Clinical Lead (Analytics), Engines Feb 2022 – Present',
+      'Analytical Engines Ltd',
+      'Computed Bernoulli numbers on the engine for the first time, then',
+      'wrote it up.',
+      'Programmer Sep 2019 – Jan 2022Difference Works',
+      'Built the tables.',
+      'Education',
+      'Somerville College Until 1835',
+      'BSc, Mathematics',
+      'Skills',
+      'Maths Analysis, Calculus',
+      'Writing Notes, Translation',
+    ]);
+    expect(got).toMatchObject({
+      basics: {
+        name: 'Ada Lovelace',
+        email: 'ada@example.com',
+        location: { city: 'London' },
+      },
+      work: [
+        {
+          position: 'Clinical Lead (Analytics), Engines',
+          name: 'Analytical Engines Ltd',
+          startDate: '2022-02',
+          highlights: [
+            'Computed Bernoulli numbers on the engine for the first time, then wrote it up.',
+          ],
+        },
+        {
+          position: 'Programmer',
+          name: 'Difference Works',
+          startDate: '2019-09',
+          endDate: '2022-01',
+          highlights: ['Built the tables.'],
+        },
+      ],
+      education: [
+        {
+          institution: 'Somerville College',
+          studyType: 'BSc',
+          area: 'Mathematics',
+          endDate: '1835',
+        },
+      ],
+      skills: [
+        { name: 'Maths', keywords: ['Analysis', 'Calculus'] },
+        { name: 'Writing', keywords: ['Notes', 'Translation'] },
+      ],
+    });
+  });
 });
