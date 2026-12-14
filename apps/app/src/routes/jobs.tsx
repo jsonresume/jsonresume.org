@@ -1,3 +1,4 @@
+import { jobDescription } from '@repo/job-board/format';
 import { jobPosting, pageHead, paths } from '@repo/site';
 import { createRoute, notFound, redirect } from '@tanstack/react-router';
 import { siteRoute } from './root';
@@ -50,7 +51,7 @@ export const jobRoute = createRoute({
     const posting = jobPosting(job);
     return pageHead({
       title,
-      description: job.summary || `${title}.`,
+      description: jobDescription(job),
       path: paths.job(job.id),
       parents: [{ name: 'Jobs', path: paths.jobs }],
       jsonLd: posting ? [posting] : [],

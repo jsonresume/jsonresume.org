@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./filters": "./src/filters.ts",
+    "./format": "./src/format.ts",
     "./stop-email": "./src/StopEmailPage.tsx"
   },
   "sideEffects": [
