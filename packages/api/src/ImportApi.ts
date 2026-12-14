@@ -33,6 +33,11 @@ export const ImportResult = Schema.Struct({
   /** The same input was read before, so this is the earlier result. */
   cached: Schema.Boolean,
   ms: Schema.Number,
+  /**
+   * Read by rules, without the model (out of credit or over its limit):
+   * every field is a guess to check. Absent when the model read it.
+   */
+  withoutAi: Schema.optional(Schema.Boolean),
 });
 export type ImportResult = typeof ImportResult.Type;
 
