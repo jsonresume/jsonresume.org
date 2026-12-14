@@ -1,5 +1,5 @@
 import { JobMark, NoResume, type JobMatch } from '@repo/api';
-import { Clock, Context, Effect, Layer, Schema } from 'effect';
+import { Clock, Context, Effect, Layer, Option, Schema } from 'effect';
 import { SqlClient } from 'effect/sql';
 import { resumeCountry } from './eligibility';
 import { FIT_WAIT, fitStore } from './fits';
@@ -10,6 +10,7 @@ import { matchData } from './matchData';
 import { finish, POOL, retrieve } from './ranking';
 import { resumeText } from './resumeText';
 import { toSummary } from './summary';
+import { retrieveByWords } from './wordsRank';
 import { centroid, fromBytes, normalize } from './vectors';
 
 export { fitScore, type Ranked } from './ranking';
@@ -82,7 +83,22 @@ const make = Effect.gen(function* () {
       );
     const liked = centroid(vectors(['interested', 'applied']));
     const passed = centroid(vectors(['not_interested']));
-    const base = yield* resumeVector(text);
+    const embedded = yield* Effect.option(resumeVector(text));
+    if (Option.isNone(embedded)) {
+      // No embedding (the model account down): rank by skills shared.
+      const retrieved = retrieveByWords(
+        yield* openJobRows,
+        resume,
+        resumeCountry(resume)
+      );
+      const level = resumeLevel(resume, yield* Clock.currentTimeMillis);
+      const markOf = new Map(marks.map((m) => [m.job_id, m.state]));
+      return {
+        ranked: finish(retrieved, new Map(), level, markOf),
+        judging: false,
+      };
+    }
+    const base = embedded.value;
     const query = normalize(
       base.map(
         (v, i) =>
@@ -92,7 +108,9 @@ const make = Effect.gen(function* () {
       )
     );
     const toward = options.toward?.trim()
-      ? yield* resumeVector(options.toward.trim())
+      ? Option.getOrNull(
+          yield* Effect.option(resumeVector(options.toward.trim()))
+        )
       : null;
     const retrieved = retrieve(
       yield* openJobRows,

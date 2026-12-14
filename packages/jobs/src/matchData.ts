@@ -72,7 +72,8 @@ export const matchData = Effect.gen(function* () {
       SELECT embedding FROM app.embeddings WHERE text_hash = ${hash}
     `.pipe(Effect.flatMap(rows(Cached)), Effect.orDie);
     if (cached) return fromBytes(cached.embedding);
-    const vector = yield* embedder.embed(text).pipe(Effect.orDie);
+    // An embedding that fails (out of credit) fails here, for a fallback.
+    const vector = yield* embedder.embed(text);
     yield* sql`
       INSERT INTO app.embeddings (text_hash, embedding) VALUES (${hash}, ${toBytes(
       vector
