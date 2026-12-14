@@ -1,4 +1,12 @@
 import { externalizeFonts, themeFont, themeFontPath } from './fonts';
+import {
+  GOOGLE_CSS_HOST,
+  GSTATIC_FILE,
+  googleFontsSheet,
+  isGooglePreconnect,
+  localizeGoogleFonts,
+} from './googleFonts';
+import { webFontLinks } from './webFontLoader';
 
 /**
  * A dozen themes (elegant, kendall, flat, jacrys, tan-responsive, ...) load
@@ -9,8 +17,9 @@ import { externalizeFonts, themeFont, themeFontPath } from './fonts';
  * for byte, from /_cdn/<host>/<path> instead; PDFs keep the original URLs.
  *
  * Only pinned versions of known libraries are served, so a copy never goes
- * stale. A file the CDN won't give us is answered with a redirect to it, so
- * a page is never worse off than before.
+ * stale. Google Fonts come the same way (googleFonts.ts). A file the CDN
+ * won't give us is answered with a redirect to it, so a page is never worse
+ * off than before.
  */
 export const cdnAssetPath = '/_cdn/*';
 
@@ -21,6 +30,7 @@ const ALLOWED: Readonly<Record<string, RegExp>> = {
   'ajax.googleapis.com': /^ajax\/libs\/jquery\/\d+\.\d+\.\d+\//,
   'unpkg.com': /^jsonresume-theme-elegant@\d+\.\d+\.\d+\/assets\//,
   'use.fontawesome.com': /^releases\/v\d+\.\d+\.\d+\//,
+  'fonts.gstatic.com': GSTATIC_FILE,
 };
 
 const TYPES: Readonly<Record<string, string>> = {
@@ -35,7 +45,8 @@ const TYPES: Readonly<Record<string, string>> = {
 
 const SAFE_PATH = /^[\w@.\-/]+$/;
 const MAX_BYTES = 2 * 1024 * 1024;
-const MAX_FILES = 256;
+/** What the kept files may add up to: fonts are many and small. */
+const MAX_KEPT_BYTES = 64 * 1024 * 1024;
 const TIMEOUT_MS = 10_000;
 
 /** The file's type when host and path are a pinned library file we serve. */
@@ -52,9 +63,13 @@ const HOSTS = Object.keys(ALLOWED)
 const CDN_URL = new RegExp(`(?:https?:)?//(${HOSTS})/([\\w@.\\-/]+)`, 'g');
 
 const local = (text: string) =>
-  text.replace(CDN_URL, (match, host: string, path: string) =>
-    allowed(host, path) ? `/_cdn/${host}/${path}` : match
-  );
+  isGooglePreconnect(text)
+    ? ''
+    : localizeGoogleFonts(
+        text.replace(CDN_URL, (match, host: string, path: string) =>
+          allowed(host, path) ? `/_cdn/${host}/${path}` : match
+        )
+      );
 
 /**
  * The page with its library files pointed at /_cdn. Only <link> and
@@ -68,9 +83,10 @@ export const localizeCdnAssets = (html: string) =>
 
 /** What a served page gets: its fonts and library files from this site. */
 export const servedAssets = (html: string) =>
-  localizeCdnAssets(externalizeFonts(html));
+  localizeCdnAssets(externalizeFonts(webFontLinks(html)));
 
 const files = new Map<string, Uint8Array<ArrayBuffer>>();
+let keptBytes = 0;
 const inFlight = new Map<
   string,
   Promise<Uint8Array<ArrayBuffer> | undefined>
@@ -98,7 +114,10 @@ const fileFor = (key: string, source: string) => {
   if (pending) return pending;
   const job = download(source)
     .then((body) => {
-      if (body && files.size < MAX_FILES) files.set(key, body);
+      if (body && keptBytes + body.byteLength <= MAX_KEPT_BYTES) {
+        files.set(key, body);
+        keptBytes += body.byteLength;
+      }
       return body;
     })
     .finally(() => inFlight.delete(key));
@@ -115,6 +134,7 @@ export const cdnAsset = async (
   const slash = rest.indexOf('/');
   const host = rest.slice(0, slash);
   const path = rest.slice(slash + 1);
+  if (host === GOOGLE_CSS_HOST) return googleFontsSheet(path, url.search);
   const type = slash > 0 ? allowed(host, path) : undefined;
   if (!type) return undefined;
   const source = `https://${host}/${path}`;
