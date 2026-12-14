@@ -46,7 +46,8 @@ const scriptedModel = Layer.effect(
   })
 );
 
-it('streams a reply that uses the tools as the user, then answers', async () => {
+/** The copilot's replies to "Who am I?" from a new account, with this model. */
+const replies = async (model: Layer.Layer<LanguageModel.LanguageModel>) => {
   const stack = accountsStack();
   const services = Layer.mergeAll(
     PgAnalyticsStore,
@@ -62,7 +63,7 @@ it('streams a reply that uses the tools as the user, then answers', async () => 
     plainCareers.pipe(Layer.provide(services)),
     HiringTrendsService.layer.pipe(Layer.provide(services))
   );
-  const events = await Effect.runPromise(
+  return Effect.runPromise(
     Effect.gen(function* () {
       const accounts = yield* Accounts;
       const { user } = yield* accounts.signUp({
@@ -76,11 +77,15 @@ it('streams a reply that uses the tools as the user, then answers', async () => 
       );
     }).pipe(
       Effect.provide(
-        Copilot.layerWith(scriptedModel).pipe(Layer.provideMerge(withCareers))
+        Copilot.layerWith(model).pipe(Layer.provideMerge(withCareers))
       ),
       Effect.scoped
     )
   );
+};
+
+it('streams a reply that uses the tools as the user, then answers', async () => {
+  const events = await replies(scriptedModel);
   expect(events).toEqual([
     { type: 'tool', id: 'call-1', name: 'get_account', status: 'running' },
     { type: 'tool', id: 'call-1', name: 'get_account', status: 'done' },
@@ -88,4 +93,29 @@ it('streams a reply that uses the tools as the user, then answers', async () => 
     { type: 'text', delta: '@ada.' },
     { type: 'done' },
   ]);
+});
+
+/** A model that streams these parts and nothing else. */
+const streaming = (parts: ReadonlyArray<Record<string, unknown>>) =>
+  Layer.effect(
+    LanguageModel.LanguageModel,
+    LanguageModel.make({
+      generateText: () => Effect.succeed([]),
+      streamText: () => Stream.fromIterable(parts as never),
+    })
+  );
+
+const couldNot = {
+  type: 'error',
+  message: 'Pathways couldn’t answer just now. Try again in a while.',
+};
+
+it('says it could not answer when the model fails or says nothing', async () => {
+  // Out of credit: an error part, once, not an empty bubble.
+  expect(
+    await replies(
+      streaming([{ type: 'error', error: new Error('Quota exhausted') }])
+    )
+  ).toEqual([couldNot, { type: 'done' }]);
+  expect(await replies(streaming([]))).toEqual([couldNot, { type: 'done' }]);
 });
