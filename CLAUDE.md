@@ -70,7 +70,7 @@ Then check:
 - **Built files:** theme `dist/` is committed and CI's `Theme dist sync` compares it with `src/`. Rebuild with `pnpm build` in the theme after editing; our workspace themes load from `dist/`.
   - 48 themes bundle `@jsonresume/core` into their `dist/`, so any change to `packages/resume-core` changes all of them: rebuild every theme that depends on `@jsonresume/core`, not just the one you touched.
 - **Console output:** themes render with the console muted (`quiet.ts`), so a theme can't write resume text into the server's logs.
-- **Fonts:** use absolute URLs (Google Fonts, or `https://jsonresume.org/fonts/...`) or embed them, so PDFs get them too.
+- **Fonts:** use absolute URLs (Google Fonts, or `https://jsonresume.org/fonts/...`) or embed them, so PDFs get them too. Served pages get Google Fonts (stylesheets, files and elegant's WebFont Loader) and pinned CDN libraries from our own `/_cdn/` (`@repo/resume-host` `cdn.ts`, `googleFonts.ts`), so Google isn't told who reads a resume; PDFs keep the original URLs.
 
 Don't remove or deprecate themes without the maintainer's approval. 27 legacy themes were removed on purpose (2025-10-31): don't restore them.
 

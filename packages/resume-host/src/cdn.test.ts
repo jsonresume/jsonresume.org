@@ -30,7 +30,7 @@ describe('localizeCdnAssets', () => {
       `<a href="${BOOTSTRAP}">Bootstrap</a>`,
       '<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/latest/css/all.css">',
       '<link href="https://unpkg.com/some-package@1.0.0/index.css">',
-      '<link href="https://fonts.googleapis.com/css?family=Lato">',
+      '<a href="https://fonts.googleapis.com/css?family=Lato">Lato</a>',
     ].join('');
     expect(localizeCdnAssets(html)).toBe(html);
   });
