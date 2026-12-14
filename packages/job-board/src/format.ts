@@ -39,6 +39,22 @@ export const remoteText = (job: Pick<JobSummary, 'remote' | 'remoteRegions'>) =>
     ? `Remote (${job.remoteRegions.join(', ')})`
     : remoteLabels[job.remote];
 
+/**
+ * Where a job is: "Remote (US) · Berlin", the place left out when the
+ * remote regions already say it ("Remote (US)", not "Remote (US) · US").
+ */
+export const whereText = (
+  job: Pick<JobSummary, 'remote' | 'remoteRegions' | 'location'>
+) =>
+  [
+    remoteText(job),
+    job.location && !job.remoteRegions.includes(job.location)
+      ? job.location
+      : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
 const thousands = (n: number) =>
   n >= 1000 ? `$${Math.round(n / 1000)}k` : `$${n}`;
 
@@ -124,8 +140,11 @@ export const jobDescription = (
     | 'salaryMax'
   > & { summary: string }
 ) => {
-  const where = [remoteText(job), job.location].filter(Boolean).join(' · ');
-  const facts = [where, employmentLabels[job.employmentType], salaryText(job)]
+  const facts = [
+    whereText(job),
+    employmentLabels[job.employmentType],
+    salaryText(job),
+  ]
     .filter(Boolean)
     .join(' · ');
   const title = job.company ? `${job.title} at ${job.company}` : job.title;

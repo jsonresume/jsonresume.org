@@ -7,9 +7,9 @@ import {
   employmentLabels,
   monthsText,
   postedText,
-  remoteText,
   salaryText,
   seniorityLabels,
+  whereText,
 } from './format';
 
 export interface JobCardProps {
@@ -34,14 +34,8 @@ export function JobCard({
 }: JobCardProps) {
   const salary = salaryText(job);
   const repost = monthsText(job.months);
-  // "Remote (US)" already says US.
-  const place =
-    job.location && !job.remoteRegions.includes(job.location)
-      ? job.location
-      : null;
   const facts = [
-    remoteText(job),
-    place,
+    whereText(job),
     seniorityLabels[job.seniority],
     employmentLabels[job.employmentType],
   ].filter((fact): fact is string => Boolean(fact));
