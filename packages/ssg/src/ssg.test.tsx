@@ -12,7 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { routerManifestFromVite } from './manifest';
-import { lazyRouteIds } from './vite';
+import { lazyRouteIds, lazyRouteMap } from './vite';
 import { createRenderer, fileForPath, prerender, staticPaths } from './server';
 
 const root = createRootRoute({
@@ -178,5 +178,40 @@ describe('lazyRouteIds', () => {
     const code = `export const A = createLazyRoute('/_site/signin')({});
 export const B = createLazyRoute("/dashboard/")({ component: X });`;
     expect(lazyRouteIds(code)).toEqual(['/_site/signin', '/dashboard/']);
+  });
+});
+
+describe('lazyRouteMap', () => {
+  it("keys a route to its chunk as Vite's manifest does, shared chunks too", () => {
+    const code: Record<string, string> = {
+      '/app/src/routes/home.lazy.tsx': `createLazyRoute('/_site/')({})`,
+      '/app/src/routes/editor.lazy.tsx': `createLazyRoute('/dashboard/editor')({})`,
+    };
+    const routes = lazyRouteMap(
+      [
+        {
+          fileName: 'assets/home.lazy-a1.js',
+          facadeModuleId: '/app/src/routes/home.lazy.tsx',
+          moduleIds: ['/app/src/routes/home.lazy.tsx'],
+        },
+        // The editor's modules are shared with another dynamic import.
+        {
+          fileName: 'assets/editor.lazy-b2.js',
+          facadeModuleId: null,
+          moduleIds: ['/app/src/routes/editor.lazy.tsx', '/pkg/Form.tsx'],
+        },
+        {
+          fileName: 'assets/vendor-c3.js',
+          facadeModuleId: null,
+          moduleIds: ['/pkg/react.js'],
+        },
+      ],
+      '/app',
+      (id) => code[id] ?? ''
+    );
+    expect(routes).toEqual({
+      '/_site/': 'src/routes/home.lazy.tsx',
+      '/dashboard/editor': '_editor.lazy-b2.js',
+    });
   });
 });
