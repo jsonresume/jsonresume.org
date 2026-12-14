@@ -87,6 +87,39 @@ describe('start helpers', () => {
 });
 
 describe('Review', () => {
+  it('says when rules read it without AI, and only then', () => {
+    const shown = (withoutAi?: boolean) => {
+      const view = render(
+        <RegistryProvider
+          initialValues={[
+            [startStepAtom, 'review'],
+            [startResumeAtom, { basics: { name: 'Ada' } }],
+            [
+              startImportAtom,
+              {
+                resume: {},
+                confidence: { '/basics/name': 'low' },
+                kind: 'text',
+                warnings: [],
+                fields: 1,
+                cached: false,
+                ms: 5,
+                ...(withoutAi !== undefined && { withoutAi }),
+              },
+            ],
+          ]}
+        >
+          <Review />
+        </RegistryProvider>
+      );
+      const has = screen.queryByText('Read without AI') !== null;
+      view.unmount();
+      return has;
+    };
+    expect(shown(true)).toBe(true);
+    expect(shown(undefined)).toBe(false);
+  });
+
   it('puts guesses first, and edits them in place', () => {
     render(
       <RegistryProvider
@@ -141,6 +174,7 @@ describe('Review', () => {
       low: 1,
       corrected: 1,
       warnings: 1,
+      without_ai: false,
       next: 'preview',
     });
   });

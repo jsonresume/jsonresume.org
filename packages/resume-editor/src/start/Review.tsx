@@ -49,6 +49,7 @@ export function Review() {
       low: unsure.filter(([, level]) => level === 'low').length,
       corrected: corrected.current.size,
       warnings: warnings.length,
+      without_ai: result?.withoutAi === true,
       next,
     });
     setStep(next);
@@ -60,6 +61,12 @@ export function Review() {
         Check what we found
       </Heading>
       <p className={s.summary}>{foundSummary(resume)}</p>
+      {result?.withoutAi && (
+        <Callout tone="info" title="Read without AI">
+          Our AI reader isn’t available right now, so simple rules read this.
+          Check each field below; you can change anything later.
+        </Callout>
+      )}
       {unsure.length === 0 ? (
         <Callout tone="success">
           Everything read cleanly. You can change any of it later.

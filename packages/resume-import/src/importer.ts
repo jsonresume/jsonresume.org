@@ -104,7 +104,12 @@ export class Importer extends Context.Service<
           Clock.currentTimeMillis,
           (now) => now - started
         );
-        const finish = (fields: number, cached: boolean, ok: boolean) =>
+        const finish = (
+          fields: number,
+          cached: boolean,
+          ok: boolean,
+          withoutAi = false
+        ) =>
           Effect.flatMap(elapsed, (ms) =>
             track(distinct, 'import_finished', {
               kind,
@@ -112,6 +117,7 @@ export class Importer extends Context.Service<
               fields_found: fields,
               cached,
               ok,
+              without_ai: withoutAi,
               ...anonymous,
             })
           );
@@ -130,6 +136,7 @@ export class Importer extends Context.Service<
                 resume: scored.resume,
                 confidence: scored.confidence,
                 warnings: [...got.warnings, ...scored.warnings],
+                ...(got.model === FALLBACK && { withoutAi: true }),
               };
               yield* store.record({
                 userId: userId ?? null,
@@ -164,7 +171,8 @@ export class Importer extends Context.Service<
             result: null,
           });
         }
-        yield* finish(fields, cached, true);
+        const withoutAi = 'withoutAi' in parsed && parsed.withoutAi === true;
+        yield* finish(fields, cached, true, withoutAi);
         return { ...parsed, kind, fields, cached, ms };
       });
 

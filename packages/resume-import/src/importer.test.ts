@@ -303,7 +303,11 @@ describe('Importer', () => {
         },
       ],
     });
-    expect(fallback?.warnings.join(' ')).toContain('Read without AI');
+    expect(fallback?.withoutAi).toBe(true);
+    expect(broken.events.at(-1)).toMatchObject({
+      event: 'import_finished',
+      properties: { ok: true, without_ai: true },
+    });
     expect(Object.values(fallback?.confidence ?? {})).not.toContain('high');
     // Text the rules find nothing in still fails as the model did.
     const nothingRead = await Effect.runPromiseExit(

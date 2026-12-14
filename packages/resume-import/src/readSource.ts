@@ -3,8 +3,6 @@ import { Effect } from 'effect';
 
 /** The model name kept with a read done by rules because the model failed. */
 export const FALLBACK = 'rules-fallback';
-const FALLBACK_NOTE =
-  'Read without AI (the reader was unavailable): check every field.';
 import type { Unsure } from './confidence';
 import type { Source } from './detect';
 import { modelText } from './extract';
@@ -49,7 +47,7 @@ export const readSource =
             return {
               resume,
               unsure,
-              warnings: [...warnings, FALLBACK_NOTE],
+              warnings,
               model: FALLBACK,
             };
           }
