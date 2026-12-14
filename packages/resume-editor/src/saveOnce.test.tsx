@@ -1,7 +1,8 @@
 import { RegistryProvider, useAtomSet } from '@effect/atom-react';
-import { act, render } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import { AsyncResult } from 'effect/reactivity';
-import { expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
+import { writeStartDraft } from './start/draft';
 import { draftAtom, editorResumeAtom } from './state';
 import { useEditorSession } from './useEditorSession';
 
@@ -18,6 +19,11 @@ vi.mock('@repo/api-client', async (importOriginal) => {
       return Effect.sleep('20 millis').pipe(Effect.as({}));
     }),
   };
+});
+
+beforeEach(() => {
+  saves.count = 0;
+  localStorage.clear();
 });
 
 let session: ReturnType<typeof useEditorSession> | undefined;
@@ -54,4 +60,44 @@ it('sends one save when Save and ⌘S come together', async () => {
   });
   expect(saves.count).toBe(1);
   expect(session?.notice?.tone).toBe('success');
+});
+
+const signedIn = (resume: unknown) =>
+  render(
+    <RegistryProvider
+      initialValues={[
+        [
+          editorResumeAtom,
+          AsyncResult.success({
+            resume,
+            source: 'stored',
+            github: null,
+            gistWrite: false,
+          }),
+        ],
+      ]}
+    >
+      <Session />
+    </RegistryProvider>
+  );
+
+it('saves a /start draft into an empty account, even without ?start=1', async () => {
+  writeStartDraft({ basics: { name: 'Grace' }, work: [{ name: 'Navy' }] });
+  await act(async () => {
+    signedIn(null);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  });
+  await waitFor(() => expect(session?.notice?.tone).toBe('success'));
+  expect(saves.count).toBe(1);
+  expect(localStorage.getItem('jr-start-draft')).toBeNull();
+});
+
+it('leaves a /start draft alone over a saved resume without ?start=1', async () => {
+  writeStartDraft({ basics: { name: 'Grace' } });
+  await act(async () => {
+    signedIn({ basics: { name: 'Ada' } });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  });
+  expect(saves.count).toBe(0);
+  expect(session?.notice).toBeUndefined();
 });

@@ -55,7 +55,7 @@ it('tracks opening the editor, then the first change only', () => {
   ).toEqual([['editor_edited', { hadResume: true }]]);
 });
 
-it('opens a resume made on /start in an empty account, unsaved', () => {
+it('opens a resume made on /start in an empty account', () => {
   writeStartDraft({ basics: { name: 'Grace' }, work: [] });
   render(
     <RegistryProvider
@@ -135,7 +135,7 @@ it('chooses how a /start draft opens', () => {
   const draft = { resume: { basics: {} }, at: 0 };
   expect(startOpening(true, false, draft)?.mode).toBe('save');
   expect(startOpening(true, true, draft)?.mode).toBe('review');
-  expect(startOpening(false, false, draft)?.mode).toBe('found');
+  expect(startOpening(false, false, draft)?.mode).toBe('save');
   expect(startOpening(false, true, draft)).toBeUndefined();
   expect(startOpening(true, false, undefined)).toBeUndefined();
 });
