@@ -117,4 +117,25 @@ describe('preparing the tree when resumes are saved', () => {
     );
     expect(reads.started).toEqual(['Ada v1', 'Ada v3']);
   });
+
+  it('prepares nothing for a resume with only its basics', async () => {
+    const { layer, reads, calls } = setup();
+    await Effect.runPromise(
+      Effect.gen(function* () {
+        const userId = yield* seed;
+        const careers = yield* CareerGraphs;
+        const basicsOnly = {
+          basics: { name: 'Link Spam', url: 'https://example.com' },
+        };
+        yield* careers.prepare(userId, basicsOnly, 'saved');
+        yield* careers.prepare(userId, basicsOnly, 'opened');
+        yield* pass(60);
+        // The same person adds a job: read as usual.
+        yield* careers.prepare(userId, version(1), 'saved');
+        yield* pass(120);
+      }).pipe(Effect.provide(layer))
+    );
+    expect(reads.started).toEqual(['Ada v1']);
+    expect(calls.fits).toBe(1);
+  });
 });

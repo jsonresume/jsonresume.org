@@ -1,5 +1,5 @@
 import { candidateText, type RunOptions } from '@repo/jobs';
-import { Clock, Duration, Effect, Fiber } from 'effect';
+import { Clock, Duration, Effect, Fiber, Predicate } from 'effect';
 import { createHash } from 'node:crypto';
 import { resumeKey } from './resumeEntries';
 
@@ -14,6 +14,20 @@ export const SETTLE = Duration.seconds(25);
  * read it then.
  */
 export const BACKGROUND_EVERY = Duration.hours(24);
+
+const SECTIONS = ['work', 'education', 'skills', 'projects', 'volunteer'];
+
+/**
+ * Whether a resume has anything to read beyond its basics: 72 of 550 saves
+ * in the week to 2026-12-14 had none (63 accounts, mostly link spam), and
+ * each would judge 150 jobs. Asked for on the Tree, it still reads them.
+ */
+export const hasEntries = (resume: unknown) =>
+  Predicate.isObject(resume) &&
+  SECTIONS.some((key) => {
+    const list = (resume as Record<string, unknown>)[key];
+    return Array.isArray(list) && list.length > 0;
+  });
 
 /** Why the work is wanted: a save (settles first) or the dashboard opening. */
 export type PrepareReason = 'saved' | 'opened';
@@ -53,6 +67,7 @@ export const preparer = (
     resume: unknown,
     reason: PrepareReason
   ) {
+    if (!hasEntries(resume)) return;
     const version = versionOf(resume);
     const held = slots.get(userId);
     if (held && (held.version === version || reason === 'opened')) return;
