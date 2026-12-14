@@ -35,6 +35,7 @@ export const THEME_CLASSIFICATION = {
   'field-researcher': ['editorial', 'dates', 'green'],
   flat: ['minimal', 'single', 'yellow'],
   'french-atelier': ['editorial', 'single', 'purple'],
+  geister: ['minimal', 'right', 'mono'],
   'government-standard': ['classic', 'single', 'mono'],
   'graph-paper-grid': ['technical', 'single', 'mono'],
   'harvard-classic': ['classic', 'single', 'mono'],
