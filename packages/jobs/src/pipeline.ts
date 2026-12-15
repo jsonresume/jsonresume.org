@@ -1,12 +1,11 @@
 import { Cause, Clock, Effect, Option } from 'effect';
-import { Embedder } from './embedder';
+import { embedPending } from './embedStep';
 import { repostFamilies } from './families';
 import { refreshFacts } from './factsRefresh';
 import { HackerNews } from './hackerNews';
 import { accountProblem, JobParser } from './parser';
-import { decodePosting, embeddingText, type Posting } from './posting';
 import { JobStore } from './store';
-import { fromBytes, toBytes } from './vectors';
+import { fromBytes } from './vectors';
 
 export interface PipelineOptions {
   /** How many of the newest threads to import (late posts reach last month's). */
@@ -29,7 +28,6 @@ export const defaults: PipelineOptions = {
 
 /** Repost families look this far back: a role reposted for months. */
 const FAMILY_DAYS = 365;
-const EMBED_BATCH = 50;
 /** A listing missing more posts than this is partial (a hiccup), not deletions. */
 const missingAllowed = (known: number) => Math.max(5, known * 0.1);
 
@@ -51,7 +49,6 @@ export const runPipeline = Effect.fn('Jobs.pipeline')(function* (
   const store = yield* JobStore;
   const hn = yield* HackerNews;
   const parser = yield* JobParser;
-  const embedder = yield* Embedder;
   const stats: Record<string, number> = {
     fetched: 0,
     added: 0,
@@ -120,40 +117,6 @@ export const runPipeline = Effect.fn('Jobs.pipeline')(function* (
     );
   });
 
-  const embedBatch = (since: Date) =>
-    Effect.gen(function* () {
-      const rows = yield* store.toEmbed(EMBED_BATCH, since);
-      const valid = rows.flatMap((row) =>
-        Option.match(decodePosting(row.parsed), {
-          onNone: () => [],
-          onSome: (posting: Posting) => [{ id: row.id, posting }],
-        })
-      );
-      const vectors = yield* embedder.embedMany(
-        valid.map((v) => embeddingText(v.posting))
-      );
-      yield* Effect.forEach(
-        valid,
-        (v, i) => {
-          const vector = vectors[i];
-          return vector
-            ? store.saveEmbedding(v.id, toBytes(vector))
-            : Effect.void;
-        },
-        { discard: true }
-      );
-      yield* count('embedded', valid.length);
-      // Rows that aren't Postings can't be embedded: stop rather than loop.
-      return rows.length === EMBED_BATCH && valid.length > 0;
-    });
-
-  const embed = Effect.gen(function* () {
-    const since = yield* daysAgo(options.days);
-    while (yield* embedBatch(since)) {
-      // until every parsed job has a vector
-    }
-  });
-
   const regroup = Effect.gen(function* () {
     const rows = yield* store.withVectors(yield* daysAgo(FAMILY_DAYS));
     const families = repostFamilies(
@@ -174,7 +137,11 @@ export const runPipeline = Effect.fn('Jobs.pipeline')(function* (
   const exit = yield* Effect.exit(
     importPosts.pipe(
       Effect.andThen(parse),
-      Effect.andThen(embed),
+      Effect.andThen(
+        daysAgo(options.days).pipe(
+          Effect.flatMap((since) => embedPending(since, count))
+        )
+      ),
       Effect.andThen(
         refreshFacts().pipe(Effect.flatMap(({ read }) => count('facts', read)))
       ),
