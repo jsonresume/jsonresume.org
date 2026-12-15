@@ -22,13 +22,23 @@ export interface SaveProps {
 }
 
 /** Whether there's anything to save, and Save. */
+const SAVED = 'All changes saved';
+
 function SaveControls({ saving, saveLabel, blocked, onSave }: SaveProps) {
   const dirty = useAtomValue(dirtyAtom);
   return (
     <>
-      <Text as="span" size="xs" tone="muted" aria-live="polite">
-        {saving ? 'Saving…' : dirty ? 'Unsaved changes' : 'All changes saved'}
-      </Text>
+      {/* As wide as its longest label whatever it says: "Saving…" growing to
+          "All changes saved" a second after Save (a gist save) widened the
+          header's actions and dropped them a row (CLS up to 0.63, 2026-12). */}
+      <span className={s.saveState}>
+        <Text as="span" size="xs" tone="muted" aria-live="polite">
+          {saving ? 'Saving…' : dirty ? 'Unsaved changes' : SAVED}
+        </Text>
+        <Text as="span" size="xs" aria-hidden className={s.saveStateRoom}>
+          {SAVED}
+        </Text>
+      </span>
       <Button
         size="sm"
         variant="primary"

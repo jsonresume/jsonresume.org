@@ -63,7 +63,17 @@ export const header = style({
   '@media': { [phone]: { flexDirection: 'column', alignItems: 'stretch' } },
 });
 
-export const titles = style({ display: 'grid', gap: space[1], minWidth: 0 });
+// The titles take the room the actions leave and wrap their description in
+// it, rather than pushing the actions to a row of their own: a description
+// that grew once the page's data came (the editor's, for a gist) dropped the
+// actions and everything under them by 48px (CLS up to 0.63, 2026-12).
+export const titles = style({
+  display: 'grid',
+  gap: space[1],
+  minWidth: 0,
+  flex: '1 1 20rem',
+  '@media': { [phone]: { flex: 'none' } },
+});
 
 export const title = style({
   margin: 0,
