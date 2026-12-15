@@ -6,13 +6,14 @@
  *
  *   vite build --ssr scripts/import-eval.ts --outDir <dir>
  *   (from apps/app) OPENAI_API_KEY=… node <dir>/import-eval.js gpt-6-luna [gpt-6.1-terra] [--limit 20]
+ *   node <dir>/import-eval.js rules   (the fallback without the model: no key, no cost)
  *
  * Standard tier, low reasoning: about $0.002 a resume on gpt-6-luna and
  * $0.02 on gpt-6.1-terra (2026-12-13 prices).
  */
 import { OpenAiClient, OpenAiLanguageModel } from '@effect/ai-openai';
 import { NodeRuntime } from '@effect/platform-node';
-import { ResumeReader } from '@repo/resume-import';
+import { readByRules, ResumeReader } from '@repo/resume-import';
 import { Config, Effect, Layer } from 'effect';
 import { FetchHttpClient } from 'effect/http';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -28,7 +29,9 @@ const DIR =
 const args = process.argv.slice(2);
 const at = args.indexOf('--limit');
 const limit = at >= 0 ? Number(args[at + 1]) : Infinity;
-const models = args.filter((a, i) => !a.startsWith('--') && i !== at + 1);
+const models = args.filter(
+  (a, i) => !a.startsWith('--') && (at < 0 || i !== at + 1)
+);
 
 const examples = readdirSync(DIR)
   .filter((f) => f.endsWith('.json'))
@@ -82,20 +85,49 @@ const asText = (resume: Obj) => {
   return out.filter((l) => l !== undefined).join('\n');
 };
 
+/** The model's import reader, with OPENAI_API_KEY. */
+const modelReader = (model: string) =>
+  ResumeReader.layer(model).pipe(
+    Layer.provide(
+      OpenAiLanguageModel.layer({
+        model,
+        config: { reasoning: { effort: 'low' } },
+      })
+    ),
+    Layer.provide(
+      Layer.unwrap(
+        Effect.map(Config.Redacted('OPENAI_API_KEY'), (apiKey) =>
+          OpenAiClient.layer({ apiKey })
+        )
+      )
+    ),
+    Layer.provide(FetchHttpClient.layer)
+  );
+
+/** Text into a resume: by a model, or "rules", the fallback (free, offline). */
+const readerFor = (model: string) =>
+  model === 'rules'
+    ? (text: string) => Effect.succeed<unknown>(readByRules(text).resume)
+    : (text: string) =>
+        Effect.gen(function* () {
+          const reader = yield* ResumeReader;
+          return (yield* reader.read(text)).resume;
+        }).pipe(Effect.provide(modelReader(model)));
+
 const evaluate = (model: string) =>
   Effect.gen(function* () {
-    const reader = yield* ResumeReader;
+    const read = readerFor(model);
     let total = 0;
     let found = 0;
     let failed = 0;
     for (const { slug, resume } of examples) {
-      const reply = yield* Effect.result(reader.read(asText(resume)));
+      const reply = yield* Effect.result(read(asText(resume)));
       if (reply._tag === 'Failure') {
         failed++;
         yield* Effect.logWarning(`${model} ${slug}: ${reply.failure.message}`);
         continue;
       }
-      const score = scoreImport(resume, reply.success.resume);
+      const score = scoreImport(resume, reply.success);
       total += score.expected;
       found += score.matched;
       if (score.matched < score.expected)
@@ -108,27 +140,7 @@ const evaluate = (model: string) =>
       matched: found,
       expected: total,
     });
-  }).pipe(
-    Effect.provide(
-      ResumeReader.layer(model).pipe(
-        Layer.provide(
-          OpenAiLanguageModel.layer({
-            model,
-            config: { reasoning: { effort: 'low' } },
-          })
-        ),
-        Layer.provide(
-          Layer.unwrap(
-            Effect.map(Config.Redacted('OPENAI_API_KEY'), (apiKey) =>
-              OpenAiClient.layer({ apiKey })
-            )
-          )
-        ),
-        Layer.provide(FetchHttpClient.layer)
-      )
-    ),
-    Effect.withSpan(`ImportEval.${model}`)
-  );
+  }).pipe(Effect.withSpan(`ImportEval.${model}`));
 
 NodeRuntime.runMain(
   Effect.forEach(models, evaluate, { discard: true }).pipe(

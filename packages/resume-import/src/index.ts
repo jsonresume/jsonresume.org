@@ -14,6 +14,7 @@ export {
 } from './importer';
 export { fromLinkedIn } from './linkedin';
 export { MODEL, ResumeReader, ResumeReaderFromEnv } from './reader';
+export { fromText as readByRules } from './rules';
 export { repair } from './repair';
 export { ModelReply } from './shape';
 export { ImportStore, type ImportRecord, type LastUpload } from './store';
