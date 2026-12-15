@@ -63,8 +63,9 @@ export function Review() {
       <p className={s.summary}>{foundSummary(resume)}</p>
       {result?.withoutAi && (
         <Callout tone="info" title="Read without AI">
-          Our AI reader isn’t available right now, so simple rules read this.
-          Check each field below; you can change anything later.
+          Our AI reader isn’t available right now, so simple rules read this. It
+          guessed the names, titles and places below: check those. The rest is
+          copied as written, and you can change anything later.
         </Callout>
       )}
       {unsure.length === 0 ? (

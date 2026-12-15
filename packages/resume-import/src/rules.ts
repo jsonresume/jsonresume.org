@@ -1,3 +1,4 @@
+import { leaves } from './clean';
 import type { Unsure } from './confidence';
 import { basicsOf, sectionsOf } from './rulesBasics';
 import { dates, tidy } from './rulesDates';
@@ -85,11 +86,26 @@ const workOf = (lines: ReadonlyArray<string>) => {
   return jobs.map(tidy);
 };
 
+/** The fields rules guess where one ends and the next begins. */
+const GUESSED =
+  /^\/(basics\/(name|label|location\/city)|work\/\d+\/(position|name)|education\/\d+\/(institution|area|studyType))$/;
+
+/**
+ * What review asks about: names, titles, companies and schools, which rules
+ * split from the lines around them. Emails, phones, links, dates, bullets
+ * and skills are copied as written and left out: marking every field (52 on
+ * average, 12-13..15) made review a form of the whole resume.
+ */
+const guessesOf = (resume: unknown): Unsure[] =>
+  leaves(resume)
+    .filter((path) => GUESSED.test(path))
+    .map((path) => ({ path, confidence: 'low' }));
+
 /**
  * A resume read from its text by rules alone, for when the model can't be
  * reached (out of credit or over its spending limit): name, contacts,
  * sections by their headings, jobs and schools by their dates, skills.
- * Every section is marked low, so the review step asks about all of it.
+ * The fields it guesses are marked low (guessesOf), for review to ask.
  */
 export const fromText = (text: string) => {
   const lines = text
@@ -112,9 +128,5 @@ export const fromText = (text: string) => {
   const found =
     b.name ?? b.email ?? (s.work.length + s.education.length > 0 || undefined);
   if (found === undefined) return { resume: {}, unsure: [] as Unsure[] };
-  const unsure: Unsure[] = Object.keys(resume).map((key) => ({
-    path: `/${key}`,
-    confidence: 'low',
-  }));
-  return { resume, unsure };
+  return { resume, unsure: guessesOf(resume) };
 };

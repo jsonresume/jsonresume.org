@@ -35,7 +35,8 @@ export const ImportResult = Schema.Struct({
   ms: Schema.Number,
   /**
    * Read by rules, without the model (out of credit or over its limit):
-   * every field is a guess to check. Absent when the model read it.
+   * names, titles, companies and schools are guesses (low) to check; the
+   * rest is copied as written. Absent when the model read it.
    */
   withoutAi: Schema.optional(Schema.Boolean),
 });
