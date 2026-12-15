@@ -81,6 +81,7 @@ export const preferenceSummary = (p: JobPreferences) => ({
   direction: p.direction.length > 0,
   priorities: p.priorities.join(',') || null,
   needs_visa: p.needsVisa,
+  weekly_email: p.weeklyEmail,
 });
 
 /** What each person wants from their next job, and every change to it. */
