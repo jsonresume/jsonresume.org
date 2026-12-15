@@ -3,6 +3,12 @@ import { Duration, Effect, Schema } from 'effect';
 import type { SqlClient } from 'effect/sql';
 import { rows, Row, toRow } from './boardRows';
 import { eligibility, type Placed } from './eligibility';
+import {
+  rankByWords,
+  skillWords,
+  titleWords,
+  type WordCandidate,
+} from './similarWords';
 import { toSummary } from './summary';
 import { dot, fromBytes, normalize } from './vectors';
 
@@ -99,20 +105,22 @@ export const mostSimilar = (
   target: Placed & { id: number; company: string; vector: Float32Array },
   candidates: ReadonlyArray<Candidate>,
   limit = SIMILAR_LIMIT
-): JobSummary[] => {
-  const company = target.company.trim().toLowerCase();
-  return candidates
-    .filter(
-      (c) =>
-        c.summary.id !== target.id &&
-        (company === '' || companyKey(c.summary) !== company) &&
-        sameReach(target, c.summary)
-    )
+): JobSummary[] =>
+  candidates
+    .filter(listable(target))
     .map((c) => ({ summary: c.summary, score: dot(target.vector, c.vector) }))
     .filter((c) => c.score >= SIMILAR_MIN)
     .sort((a, b) => b.score - a.score)
     .slice(0, limit)
     .map((c) => c.summary);
+
+/** Not the job itself, another post from its company, or out of its reach. */
+const listable = (target: Placed & { id: number; company: string }) => {
+  const company = target.company.trim().toLowerCase();
+  return (c: { summary: JobSummary }) =>
+    c.summary.id !== target.id &&
+    (company === '' || companyKey(c.summary) !== company) &&
+    sameReach(target, c.summary);
 };
 
 const WithVector = Schema.Struct({
@@ -139,9 +147,11 @@ export const similarJobs = (
         Effect.flatMap(rows(WithVector)),
         Effect.map((found) =>
           found.flatMap((r) =>
-            toRow(r).map((row) => ({
+            toRow(r).map((row): Candidate & WordCandidate => ({
               summary: toSummary(row),
               vector: normalize(fromBytes(r.embedding)),
+              skills: skillWords(row.posting.skills),
+              title: titleWords(row.posting.title),
             }))
           )
         ),
@@ -150,13 +160,34 @@ export const similarJobs = (
       Duration.minutes(5)
     );
 
-    /** For a job: its id, its company as the page shows it, and where it is open. */
-    return (job: Placed & { id: number; company: string }) =>
+    /**
+     * For a job: its id, title, skills, its company as the page shows it and
+     * where it is open. A job without a vector (posted while the model account
+     * refuses work) is matched by shared skills and title words instead.
+     */
+    return (
+      job: Placed & {
+        id: number;
+        company: string;
+        title: string;
+        skillDetails: ReadonlyArray<{
+          name: string;
+          keywords: ReadonlyArray<string>;
+        }>;
+      }
+    ) =>
       Effect.gen(function* () {
         const [target] = yield* sql`
           SELECT embedding FROM app.jobs WHERE id = ${job.id}
         `.pipe(Effect.flatMap(rows(Target)), Effect.orDie);
-        if (!target?.embedding) return [];
+        if (!target?.embedding)
+          return rankByWords(
+            {
+              skills: skillWords(job.skillDetails),
+              title: titleWords(job.title),
+            },
+            (yield* candidates).filter(listable(job))
+          ).slice(0, SIMILAR_LIMIT);
         return mostSimilar(
           { ...job, vector: normalize(fromBytes(target.embedding)) },
           yield* candidates
