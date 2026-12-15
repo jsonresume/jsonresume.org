@@ -2,7 +2,16 @@ import { OpenAiClient, OpenAiLanguageModel } from '@effect/ai-openai';
 import type { UserRecord } from '@repo/accounts';
 import type { CopilotEvent, CopilotMessage } from '@repo/api';
 import { AgentHandlers, AgentToolkit, McpActor, McpCaller } from '@repo/mcp';
-import { Config, Context, Effect, Layer, Option, Ref, Stream } from 'effect';
+import {
+  Config,
+  Context,
+  Effect,
+  Formatter,
+  Layer,
+  Option,
+  Ref,
+  Stream,
+} from 'effect';
 import { type AiError, Chat, type LanguageModel } from 'effect/ai';
 import { FetchHttpClient } from 'effect/http';
 import { system } from './prompt';
@@ -109,7 +118,7 @@ const replyWith = (model: Layer.Layer<LanguageModel.LanguageModel>) =>
                   case 'error':
                     return Stream.fromEffect(
                       Effect.logWarning('Pathways model error', {
-                        error: String(part.error),
+                        error: Formatter.format(part.error).slice(0, 500),
                       }).pipe(
                         Effect.andThen(Ref.set(said, true)),
                         Effect.as<CopilotEvent>(silent)
