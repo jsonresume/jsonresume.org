@@ -3,7 +3,6 @@ import {
   BreadcrumbItem,
   Breadcrumbs,
   Button,
-  Callout,
   Card,
   Container,
   Heading,
@@ -25,6 +24,7 @@ import {
 } from './format';
 import * as s from './job.css';
 import { ApplyActions } from './ApplyActions';
+import { ClosedNotice } from './ClosedNotice';
 import { applyHref, Linkified } from './Linkified';
 import { JobLinks } from './JobLinks';
 import { Prepare } from './Prepare';
@@ -142,10 +142,11 @@ export function JobPage({
                 })}
               </div>
               {job.closed && (
-                <Callout tone="warning" title="No longer on the board">
-                  This post is from an older thread, a newer post replaced it,
-                  or its author removed it. The company may still be hiring.
-                </Callout>
+                <ClosedNotice
+                  job={job}
+                  boardHref={boardHref}
+                  similar={job.similar?.length ?? 0}
+                />
               )}
               <div className={s.actions}>
                 {apply && <ApplyActions href={apply} />}
@@ -175,11 +176,12 @@ export function JobPage({
             </section>
           </article>
           <div className={s.aside}>
-            <Facts job={job} />
+            {!job.closed && <Facts job={job} />}
             <SimilarJobs
               jobs={job.similar ?? []}
               jobHref={(id) => `${boardHref}/${id}`}
             />
+            {job.closed && <Facts job={job} />}
             {ask ? <Prepare job={job} ask={ask} start={startThenAsk} /> : null}
             <JobLinks job={job} boardHref={boardHref} />
           </div>
