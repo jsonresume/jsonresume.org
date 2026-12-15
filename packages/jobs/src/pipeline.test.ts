@@ -3,6 +3,7 @@ import { Effect, Layer } from 'effect';
 import { SqlClient } from 'effect/sql';
 import { describe, expect, it } from 'vitest';
 import { JobBoard } from './board';
+import { EmbedFailed, Embedder } from './embedder';
 import { JobMatcher } from './matcher';
 import { runPipeline } from './pipeline';
 import { JobStore } from './store';
@@ -26,7 +27,10 @@ const september = {
 };
 
 /** `paperDays`: how old Paperco's only post is (over 62, it has closed). */
-const setup = (paperDays = 49) => {
+const setup = (
+  paperDays = 49,
+  embedder: Layer.Layer<Embedder> = FakeEmbedder
+) => {
   const hn = {
     threads: [october, september],
     posts: {
@@ -58,7 +62,7 @@ const setup = (paperDays = 49) => {
     JobMatcher.layer
   ).pipe(
     Layer.provideMerge(
-      Layer.mergeAll(fakeHackerNews(hn), FakeParser, FakeEmbedder, TestDatabase)
+      Layer.mergeAll(fakeHackerNews(hn), FakeParser, embedder, TestDatabase)
     )
   );
   return { hn, layer };
@@ -148,6 +152,33 @@ describe('the jobs pipeline', () => {
     expect(result.first).toMatchObject({ modelRefused: 1, parseFailed: 1 });
     expect(result.again).toMatchObject({ modelRefused: 1 });
     expect(result.rows[0]?.parse_attempts).toBe(0);
+  });
+
+  it('counts jobs the model account refused to embed and still finishes the run', async () => {
+    const quota = new EmbedFailed({
+      message: 'Quota exhausted. Check billing.',
+    });
+    const refusing = Layer.succeed(
+      Embedder,
+      Embedder.of({
+        embed: () => Effect.fail(quota),
+        embedMany: () => Effect.fail(quota),
+      })
+    );
+    const { layer } = setup(49, refusing);
+    const result = await Effect.runPromise(
+      Effect.gen(function* () {
+        const stats = yield* run;
+        const status = yield* (yield* JobBoard).status;
+        return { stats, status };
+      }).pipe(Effect.provide(layer))
+    );
+    expect(result.stats).toMatchObject({
+      embedded: 0,
+      parsed: 4,
+      modelRefused: 4,
+    });
+    expect(result.status.lastRun?.ok).toBe(true);
   });
 
   it('serves a job in full, and none for an unknown id', async () => {
