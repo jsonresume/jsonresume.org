@@ -308,7 +308,14 @@ describe('Importer', () => {
       event: 'import_finished',
       properties: { ok: true, without_ai: true },
     });
-    expect(Object.values(fallback?.confidence ?? {})).not.toContain('high');
+    // Only what rules guessed is marked for checking; contacts are copied.
+    expect(fallback?.confidence).toMatchObject({
+      '/basics/name': 'low',
+      '/work/0/position': 'low',
+      '/work/0/name': 'low',
+      '/basics/email': 'high',
+      '/work/0/startDate': 'high',
+    });
     // Text the rules find nothing in still fails as the model did.
     const nothingRead = await Effect.runPromiseExit(
       Effect.provide(

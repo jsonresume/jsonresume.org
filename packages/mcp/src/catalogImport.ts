@@ -6,7 +6,7 @@ export const importTools: ReadonlyArray<McpToolInfo> = [
     name: 'import_resume',
     group: 'resume',
     description:
-      'Turn a resume the user already has into JSON Resume: pasted text, or a public URL of a PDF (scans too), a Word document (.docx), a photo or screenshot (PNG, JPEG, WebP) or a LinkedIn data export (.zip). Returns the resume (schema-valid), how sure the import is of each field (by JSON pointer, e.g. /work/0/startDate: high, medium or low), and what was left out. withoutAi: true means the model was unavailable and simple rules read it: every field is a guess to check with the user. Nothing is saved: show the user the result, especially low-confidence fields, then save it with save_resume.',
+      'Turn a resume the user already has into JSON Resume: pasted text, or a public URL of a PDF (scans too), a Word document (.docx), a photo or screenshot (PNG, JPEG, WebP) or a LinkedIn data export (.zip). Returns the resume (schema-valid), how sure the import is of each field (by JSON pointer, e.g. /work/0/startDate: high, medium or low), and what was left out. withoutAi: true means the model was unavailable and simple rules read it: names, titles, companies and schools are guesses (low) to check with the user; the rest was copied as written. Nothing is saved: show the user the result, especially low-confidence fields, then save it with save_resume.',
     writes: false,
   },
   {

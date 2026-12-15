@@ -68,12 +68,27 @@ describe('reading a resume by rules', () => {
     ).toBeUndefined();
   });
 
-  it('marks every section it read as low, so review asks about all of it', () => {
-    const { unsure } = fromText('Ada Lovelace\nada@example.com\nSkills\nMaths');
-    expect(unsure).toEqual([
-      { path: '/basics', confidence: 'low' },
-      { path: '/skills', confidence: 'low' },
+  it('asks review about the names, titles and places it guessed, not what it copied', () => {
+    const { unsure } = fromText(
+      [
+        'Ada Lovelace',
+        'ada@example.com',
+        'Experience',
+        'Programmer, Analytical Engines Ltd 2019 - 2022',
+        '- Built the tables.',
+        'Education',
+        'University of London 1835',
+        'Skills',
+        'Maths',
+      ].join('\n')
+    );
+    expect(unsure.map((u) => u.path)).toEqual([
+      '/basics/name',
+      '/work/0/position',
+      '/work/0/name',
+      '/education/0/institution',
     ]);
+    expect(unsure.every((u) => u.confidence === 'low')).toBe(true);
   });
 
   it('reads nothing from text with no name, email, job or school', () => {
