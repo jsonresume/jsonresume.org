@@ -1,5 +1,5 @@
 import { vars } from '@jsonresume/ui/tokens';
-import { style } from '@vanilla-extract/css';
+import { globalStyle, style } from '@vanilla-extract/css';
 
 const { color, space, shadow } = vars;
 
@@ -22,6 +22,15 @@ export const saveBar = style({
 
 /** Room under the form for the bar, so it never covers the last field. */
 export const saveBarSpace = style({ height: '5rem' });
+
+/** The save state's labels share one cell, so it keeps the longest's width. */
+export const saveState = style({
+  display: 'inline-grid',
+  justifyItems: 'end',
+  alignItems: 'center',
+});
+globalStyle(`${saveState} > *`, { gridArea: '1 / 1' });
+export const saveStateRoom = style({ visibility: 'hidden' });
 
 /** Beside the editor: a switch for preview or check, then the one chosen. */
 export const side = style({
