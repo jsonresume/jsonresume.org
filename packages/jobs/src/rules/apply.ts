@@ -2,7 +2,7 @@ const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/;
 const URL = /https?:\/\/[^\s|<>"')]+/;
 /** Application forms and job boards, where a post's link is how to apply. */
 const FORM =
-  /https?:\/\/\S*(?:ashbyhq|lever\.co|greenhouse|grnh\.se|workable|recruitee|breezy|bamboohr|myworkday|workdayjobs|paylocity|smartrecruiters|jobvite|rippling|teamtailor|personio|join\.com|wellfound|forms\.gle|docs\.google\.com\/forms|tally\.so|typeform|airtable\.com|notion\.site|\/\/ats\.|jobs\.|careers?\.|\/jobs|\/careers?|\/join|\/positions?\b|\/roles?\b|apply)\S*/i;
+  /https?:\/\/\S*(?:ashbyhq|lever\.co|greenhouse|grnh\.se|workable|recruitee|breezy|bamboohr|myworkday|workdayjobs|paylocity|smartrecruiters|jobvite|rippling|teamtailor|personio|join\.com|wellfound|forms\.gle|docs\.google\.com\/forms|tally\.so|typeform|airtable\.com|notion\.site|\/\/ats\.|jobs\.|careers?\.|\/jobs|\/careers?|\/join|apply)\S*/i;
 /** A sentence that says how to apply. */
 const HOW =
   /\b(?:apply|application|send|e-?mail|reach out|contact|get in touch|interested|resume|cv|dm|register)\b/i;
@@ -14,31 +14,41 @@ const clean = (s: string): string => {
   return unopened ? clean(trimmed.slice(0, -1)) : trimmed;
 };
 
-const AT = new RegExp(
-  String.raw`([\w.+-])\s*[[({<]\s*(?:at|the-at-mark-thing)\s*[\])}>]\s*(?=[\w-])`,
-  'gi'
-);
-const SPACED_AT = /([\w.+-]) @ (?=[\w-]+\.[a-z]{2,})/gi;
+const AT =
+  /([\w.+-]+)(?:\s*[[({<]\s*(?:at|the-at-mark-thing)\s*[\])}>]\s*| @ )(?=[\w-])/gi;
 const DOT = new RegExp(
   String.raw`(@[\w.-]*[\w-])\s*[[({<]\s*(?:dot|the-period-thing)\s*[\])}>]\s*(?=[a-z])`,
   'gi'
 );
+/** "Apply @ acme.com", "say hi @ acme.io": words, not mailboxes. */
+const NOT_MAILBOX =
+  /^(?:apply|hi|hello|us|me|visit|find|join|reach|contact|email|see|here|look|check|ping|say|at|and|or)$/i;
 
 /**
  * Addresses written to dodge scrapers, as the model read them:
  * "jobs [at] acme.com", "jobs (at) acme (dot) co (dot) uk", "jobs @ acme.com".
+ * Never a word before a web address ("Apply @ jobs.acme.com/backend").
  * Each pass turns one "(dot)" after the "@" back into a dot.
  */
 const unhide = (text: string) => {
-  let out = text.replace(AT, '$1@').replace(SPACED_AT, '$1@');
+  let out = text.replace(
+    AT,
+    (whole: string, name: string, at: number, all: string) =>
+      NOT_MAILBOX.test(name) ||
+      /^[\w-]+(?:(?:\.|\s*[[({<]\s*(?:dot|the-period-thing)\s*[\])}>]\s*)[\w-]+)*\//i.test(
+        all.slice(at + whole.length)
+      )
+        ? whole
+        : `${name}@`
+  );
   for (let pass = 0; pass < 3; pass++) out = out.replace(DOT, '$1.');
   return out;
 };
 
 /**
- * Where to apply: an application form or job board link in a sentence
- * that says how to apply, else the first link or address in one, else a
- * form or job board link anywhere, else an address.
+ * Where to apply: the first form or job board link, else address, else
+ * link, in a sentence that says how to apply; else a form or job board
+ * link anywhere, else an address.
  */
 export const applyIn = (post: string): string | null => {
   const text = unhide(post);
@@ -46,10 +56,7 @@ export const applyIn = (post: string): string | null => {
     .split(/(?<=[.!?])\s+|\n+/)
     .filter((sentence) => HOW.test(sentence));
   const found =
-    first(how, FORM) ??
-    first(how, EMAIL, URL) ??
-    FORM.exec(text) ??
-    EMAIL.exec(text);
+    first(how, FORM, EMAIL, URL) ?? FORM.exec(text) ?? EMAIL.exec(text);
   return found ? clean(found[0]) : null;
 };
 
