@@ -99,17 +99,40 @@ describe('FeedbackGate', () => {
     window.history.replaceState(null, '', '/');
   });
 
-  it('stays away once a task put it away, though the browser forgets', async () => {
+  it('comes back once after a task put it away, though the browser forgets', async () => {
     ready();
     const { rerender } = render(<FeedbackGate path="/dashboard/resume" />);
     await wait(DWELL_MS);
     expect(screen.getByText(/card for/)).toBeInTheDocument();
     rerender(<FeedbackGate path="/dashboard/editor" />);
     expect(screen.queryByText(/card for/)).toBeNull();
+    await wait(DWELL_MS * 2);
+    expect(screen.queryByText(/card for/)).toBeNull();
+    // Back from the task: once, after time on the page.
+    rerender(<FeedbackGate path="/dashboard" />);
+    await wait(DWELL_MS - 1000);
+    expect(screen.queryByText(/card for/)).toBeNull();
+    await wait(1000);
+    expect(screen.getByText(/card for/)).toBeInTheDocument();
+    rerender(<FeedbackGate path="/dashboard/editor" />);
     // Storage cleared or off: the tab still remembers it asked.
     window.localStorage.clear();
     ready();
     rerender(<FeedbackGate path="/dashboard/resume" />);
+    await wait(DWELL_MS * 2);
+    expect(screen.queryByText(/card for/)).toBeNull();
+  });
+
+  it('does not come back for a question answered meanwhile', async () => {
+    ready();
+    const { rerender } = render(<FeedbackGate path="/dashboard/resume" />);
+    await wait(DWELL_MS);
+    rerender(<FeedbackGate path="/dashboard/editor" />);
+    window.localStorage.setItem(
+      'jr:feedback',
+      JSON.stringify({ views: PAGES_FIRST, done: ['2026-12-working'] })
+    );
+    rerender(<FeedbackGate path="/dashboard" />);
     await wait(DWELL_MS * 2);
     expect(screen.queryByText(/card for/)).toBeNull();
   });

@@ -26,6 +26,8 @@ interface Props {
   question: FeedbackQuestion;
   /** Opened from a Feedback link: closing it is no reason to stay quiet. */
   invited: boolean;
+  /** Asked again after a task put it away. */
+  again?: boolean;
   path: string;
   onDone: () => void;
 }
@@ -35,7 +37,7 @@ type Step =
   | { at: 'more'; score: FeedbackScore; id: string; busy: boolean }
   | { at: 'thanks' };
 
-function Card({ question, invited, path, onDone }: Props) {
+function Card({ question, invited, again = false, path, onDone }: Props) {
   const answer = useAtomSet(feedbackAnswerAtom, { mode: 'promiseExit' });
   const send = useAtomSet(feedbackCommentAtom, { mode: 'promiseExit' });
   const [step, setStep] = useState<Step>({
@@ -43,7 +45,7 @@ function Card({ question, invited, path, onDone }: Props) {
     busy: false,
     failed: false,
   });
-  const at = { question: question.id, path, invited };
+  const at = { question: question.id, path, invited, again };
   const settled = useLeft(at);
 
   useEffect(() => {
