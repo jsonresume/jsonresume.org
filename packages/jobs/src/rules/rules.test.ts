@@ -1,6 +1,7 @@
 import { Option } from 'effect';
 import { describe, expect, it } from 'vitest';
 import { readPost } from './index';
+import { applyIn } from './apply';
 import { annualPay, payInText } from './pay';
 import { seniorityOf } from './header';
 import { placeIn } from './place';
@@ -259,5 +260,32 @@ describe('found in review (12-16)', () => {
       'We stopped hiring junior engineers.',
     ])
       expect(roleInBody([text])).toBeUndefined();
+  });
+
+  it('reads addresses written to dodge scrapers, and links in brackets', () => {
+    expect(applyIn('Email me directly: dhanson [at] apexdp.com')).toBe(
+      'dhanson@apexdp.com'
+    );
+    expect(applyIn('Apply: jobs (at) acme (dot) co (dot) uk')).toBe(
+      'jobs@acme.co.uk'
+    );
+    expect(applyIn('Reach us at webapp @ ross94957.com')).toBe(
+      'webapp@ross94957.com'
+    );
+    expect(applyIn('We build systems (at) scale. Apply on our site.')).toBe(
+      null
+    );
+    expect(applyIn('See our roles (https://spade.com/careers/).')).toBe(
+      'https://spade.com/careers/'
+    );
+  });
+
+  it('prefers an application link to an address in the same sentence', () => {
+    expect(
+      applyIn('Apply at https://grnh.se/abc123 or email jobs@acme.com.')
+    ).toBe('https://grnh.se/abc123');
+    expect(applyIn('Senior SWE https://grnh.se/abc123')).toBe(
+      'https://grnh.se/abc123'
+    );
   });
 });
