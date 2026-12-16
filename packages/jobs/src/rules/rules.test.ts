@@ -236,6 +236,16 @@ describe('found in review (12-16)', () => {
     expect(seniorityOf('Summer Interns', '')).toBe('intern');
   });
 
+  it('reads leads as leads and senior product managers as senior', () => {
+    expect(seniorityOf('Lead Platform Engineer')).toBe('lead_management');
+    expect(seniorityOf('Senior/Lead C++ Engineer')).toBe('lead_management');
+    expect(seniorityOf('Senior Engineering Manager')).toBe('lead_management');
+    expect(seniorityOf('Engineering Manager (Rails)')).toBe('lead_management');
+    expect(seniorityOf('Senior Product Manager')).toBe('senior');
+    expect(seniorityOf('Product Manager')).toBe('lead_management');
+    expect(seniorityOf('Leading Edge Engineer')).toBe('unspecified');
+  });
+
   it('reads roles from sentences, not sentences as roles', () => {
     expect(
       roleInBody(['We are hiring a Head of Engineering to lead us.'])
