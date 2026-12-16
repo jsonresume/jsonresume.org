@@ -50,9 +50,16 @@ export const employmentOf = (header: string, text: string): EmploymentType => {
  * senior, fewer as mid, and a founding role as senior (as the model read
  * 52 of 78 founding titles to 2026-12-13).
  */
-export const seniorityOf = (title: string, text = ''): Seniority => {
+export const seniorityOf = (
+  title: string,
+  text = '',
+  header = ''
+): Seniority => {
   const named = levelIn(title);
   if (named !== 'unspecified') return named;
+  // "Acme | Senior Engineers | Remote": the level is in the header, not the role read.
+  const inHeader = ROLE.test(header) ? levelIn(header) : 'unspecified';
+  if (inHeader !== 'unspecified') return inHeader;
   const years = Number(/(\d{1,2})\+?\s*(?:years|yrs)/i.exec(text)?.[1] ?? 0);
   if (years >= 5 || /\bfounding\b/i.test(title)) return 'senior';
   return years > 0 ? 'mid' : 'unspecified';

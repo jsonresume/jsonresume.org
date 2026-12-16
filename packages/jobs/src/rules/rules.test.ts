@@ -2,9 +2,11 @@ import { Option } from 'effect';
 import { describe, expect, it } from 'vitest';
 import { readPost } from './index';
 import { annualPay, payInText } from './pay';
+import { seniorityOf } from './header';
 import { placeIn } from './place';
 import { remoteOf } from './remote';
 import { skillsIn } from './skills';
+import { roleInBody } from './title';
 
 const read = (html: string) => Option.getOrThrow(readPost(html));
 
@@ -143,5 +145,43 @@ describe('skills', () => {
         'We use Rust, tokio and React. Go to our site; build APIs and full stack features in windows of time.'
       ).map((s) => s.name)
     ).toEqual(['Rust', 'Tokio', 'React']);
+  });
+});
+
+describe('roles and levels', () => {
+  it('reads a role from a list inside a paragraph', () => {
+    expect(
+      roleInBody([
+        'Roles currently available:\n- Senior Full-Stack Engineer | Equity',
+      ])
+    ).toBe('Senior Full-Stack Engineer');
+    expect(
+      roleInBody(['>> Staff Platform Engineer | North America (Remote)'])
+    ).toBe('Staff Platform Engineer');
+    expect(
+      roleInBody(['3. Research Engineer - https://example.com/jobs'])
+    ).toBe('Research Engineer');
+  });
+
+  it('reads who a post is hiring, not a sentence', () => {
+    expect(
+      roleInBody(['My team is hiring senior engineers to work on it.'])
+    ).toBe('Senior Engineer');
+    expect(
+      roleInBody(['We are hiring for 2 Senior Full Stack Engineers and more.'])
+    ).toBe('Senior Full Stack Engineer');
+    expect(
+      roleInBody(['Hiring at Manager/Director level too.'])
+    ).toBeUndefined();
+    expect(roleInBody(['We are looking for a lead.'])).toBeUndefined();
+  });
+
+  it('takes a level from the header when the role read has none', () => {
+    expect(
+      seniorityOf('Open roles', '', 'Acme | Multiple Senior Engineers | Remote')
+    ).toBe('senior');
+    expect(seniorityOf('Open roles', '', 'Acme | Senior living | Remote')).toBe(
+      'unspecified'
+    );
   });
 });
