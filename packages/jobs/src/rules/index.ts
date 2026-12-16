@@ -47,7 +47,7 @@ export const readPost = (html: string): Option.Option<Posting> => {
     region: place?.region ?? null,
     countryCode,
     ...remote,
-    seniority: seniorityOf(role, text),
+    seniority: seniorityOf(role, text, header),
     employmentType: employmentOf(header, text),
     salary: pay,
     ...(pay ? annualPay(pay) : { salaryMin: null, salaryMax: null }),

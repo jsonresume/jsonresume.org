@@ -42,21 +42,34 @@ export const companyAndTitle = (segments: ReadonlyArray<string>) => {
 const NOUNS =
   'Engineer|Developer|Designer|Scientist|Manager|Architect|Researcher|Analyst|Director|Recruiter|Lead|Head of [A-Z][\\w&]+|Founding [A-Z][\\w]+';
 
-/** A body line that opens with a role: "- Senior Full-Stack Engineer (Las Vegas)", "Head of Engineering — Own…". */
+/** A body line that opens with a role: "- Senior Full-Stack Engineer (Las Vegas)", ">> Staff Engineer | Remote", "Head of Engineering — Own…". */
 const ROLE_LINE = new RegExp(
-  `^(?:[-*•–]\\s*)?((?:[A-Za-z][\\w+#/.&-]*\\s+){0,5}?(?:${NOUNS})s?(?:,\\s[A-Z][\\w+#/. -]{2,30}?)?)(?=\\s*(?:[:—(]|\\s-\\s|https?:|$))`,
+  `^(?:(?:[-*•–>]+|\\d{1,2}[.)])\\s*)?((?:[A-Za-z][\\w+#/.&-]*\\s+){0,5}?(?:${NOUNS})s?(?:,\\s[A-Z][\\w+#/. -]{2,30}?)?)(?=\\s*(?:[:—(|[]|\\s-\\s|https?:|$))`,
   'i'
 );
 
 const HIRING_FOR = new RegExp(
-  `\\b(?:hiring|looking for|seeking)\\s+(?:an?\\s+|our\\s+(?:first\\s+)?)?((?:[A-Z][\\w+#/.-]*\\s+){0,4}(?:${NOUNS})s?)\\b`
+  `\\b(?:hiring|looking for|seeking)\\s+(?:for\\s+)?(?:\\d+\\s+|an?\\s+|our\\s+(?:first\\s+)?)?((?:[A-Za-z][\\w+#/.-]*\\s+){0,4}?(?:${NOUNS})s?)\\b`,
+  'gi'
 );
+
+/** Words that make "hiring someone who is an engineer" a sentence, not a role; one word ("a lead") is too little. */
+const NOT_ROLE =
+  /\b(?:who|is|are|the|to|with|and|you|in|at|across|that|for|of|on)\b/i;
+
+/** "senior engineers" as a title: "Senior Engineer". */
+const asTitle = (phrase: string) =>
+  phrase.replace(/s$/, '').replace(/\b[a-z]/g, (c) => c.toUpperCase());
 
 /** A role the post's text names, when its header names none. */
 export const roleInBody = (body: ReadonlyArray<string>): string | undefined => {
-  for (const line of body) {
+  // A paragraph often lists roles one to a line.
+  for (const line of body.flatMap((p) => p.split('\n'))) {
     const role = ROLE_LINE.exec(line.trim())?.[1]?.trim();
     if (role && role.split(' ').length <= 8) return role;
   }
-  return HIRING_FOR.exec(body.join(' '))?.[1]?.trim();
+  for (const [, phrase = ''] of body.join(' ').matchAll(HIRING_FOR))
+    if (!NOT_ROLE.test(phrase) && phrase.trim().includes(' '))
+      return asTitle(phrase.trim());
+  return undefined;
 };
