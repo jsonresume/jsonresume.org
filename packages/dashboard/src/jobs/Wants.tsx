@@ -124,7 +124,7 @@ export function Wants({
 }) {
   const [open, setOpen] = useState(false);
   const edit = () => {
-    jobsEvent('job_preferences_opened', { stated });
+    jobsEvent('job_preferences_opened', { stated, from: 'band' });
     setOpen(true);
   };
   return (
