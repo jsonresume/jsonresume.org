@@ -9,7 +9,8 @@
     "./skills": "./src/skillNames.ts",
     "./place": "./src/place.ts",
     "./regions": "./src/regions.ts",
-    "./eligibility": "./src/eligibility.ts"
+    "./eligibility": "./src/eligibility.ts",
+    "./rules": "./src/rules/public.ts"
   },
   "scripts": {
     "test": "vitest run",

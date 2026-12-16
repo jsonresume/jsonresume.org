@@ -30,6 +30,7 @@ Follow AGENTS.md for all new code (stack, packages, conventions): @AGENTS.md
 
 - **Jobs:** Hacker News posts live in `app.jobs`. The pipeline is `@repo/jobs` on the box: `jsonresume-jobs.timer` runs every 2 hours, with status at `/api/jobs/status`.
   - The jobs CLI (`packages/job-search`) and the hunt skill call `/api/v1` with API keys.
+  - While the model account refuses work (credit, quota, key), the parse step reads new posts by rules (`packages/jobs/src/rules/`: the header line, places, pay, skill names) and stores them with `parsed_by = 'rules'`; the model reads them again once it works. Hand parses (`apps/app/scripts/apply-parses.ts`) are `parsed_by = 'hand'`. Score a rules change against the model's parses with `apps/app/scripts/job-parse-eval.ts` before shipping it.
   - The registry's old `gpt_content_full` text, and the embeddings made from it, were model filler for at least a year: don't reuse them.
 - **Job matching** (`JobMatcher.rank`):
   - Jobs the resume's country rules out are dropped (`eligibility.ts`).

@@ -1,9 +1,9 @@
-import { Cause, Clock, Effect, Option } from 'effect';
+import { Cause, Clock, Effect } from 'effect';
 import { embedPending } from './embedStep';
 import { repostFamilies } from './families';
 import { refreshFacts } from './factsRefresh';
 import { HackerNews } from './hackerNews';
-import { accountProblem, JobParser } from './parser';
+import { parsePosts } from './parseStep';
 import { JobStore } from './store';
 import { fromBytes } from './vectors';
 
@@ -41,14 +41,14 @@ const daysAgo = (days: number) =>
  * parse new ones into Postings, embed them, then regroup repost families.
  * Each run is recorded in app.job_runs with its counts, or its error;
  * modelRefused counts posts the model account refused (credit, quota, key),
- * left for the next run, which the uptime check alerts on.
+ * which the uptime check alerts on; parsedByRules, those read by rules
+ * meanwhile (parseStep.ts).
  */
 export const runPipeline = Effect.fn('Jobs.pipeline')(function* (
   options: PipelineOptions = defaults
 ) {
   const store = yield* JobStore;
   const hn = yield* HackerNews;
-  const parser = yield* JobParser;
   const stats: Record<string, number> = {
     fetched: 0,
     added: 0,
@@ -88,33 +88,7 @@ export const runPipeline = Effect.fn('Jobs.pipeline')(function* (
       options.reparseBefore
     );
     yield* Effect.logInfo(`parsing ${rows.length} posts`);
-    yield* Effect.forEach(
-      rows,
-      ({ id, html }) =>
-        parser.parse(html).pipe(
-          Effect.flatMap(
-            Option.match({
-              onSome: (posting) =>
-                store
-                  .saveParsed(id, posting)
-                  .pipe(Effect.andThen(count('parsed'))),
-              onNone: () =>
-                store.notAJob(id).pipe(Effect.andThen(count('notJobs'))),
-            })
-          ),
-          Effect.catchTag('ParseFailed', (e) =>
-            accountProblem(e.message)
-              ? count('modelRefused')
-              : store
-                  .parseFailed(id, e.message)
-                  .pipe(
-                    Effect.andThen(count('parseFailed')),
-                    Effect.andThen(Effect.logWarning(`job ${id}: ${e.message}`))
-                  )
-          )
-        ),
-      { concurrency: options.concurrency, discard: true }
-    );
+    yield* parsePosts(rows, options.concurrency, count);
   });
 
   const regroup = Effect.gen(function* () {

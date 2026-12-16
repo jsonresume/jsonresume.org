@@ -133,7 +133,7 @@ describe('the jobs pipeline', () => {
     expect(result.board.jobs.map((j) => j.id)).toEqual([201, 102]);
   });
 
-  it('keeps a post the model account refused for the next run', async () => {
+  it('reads posts by rules once the model account refuses, and keeps them for the model', async () => {
     const { hn, layer } = setup();
     hn.posts[200] = [
       ...(hn.posts[200] ?? []),
@@ -144,14 +144,26 @@ describe('the jobs pipeline', () => {
         const first = yield* run;
         const again = yield* run;
         const sql = yield* SqlClient.SqlClient;
-        const rows = yield* sql<{ parse_attempts: number }>`
-          SELECT parse_attempts FROM app.jobs WHERE id = 205`;
+        const rows = yield* sql<{
+          parse_attempts: number;
+          parsed_by: string | null;
+          title: string | null;
+        }>`
+          SELECT parse_attempts, parsed_by, parsed->>'title' AS title
+          FROM app.jobs WHERE id = 205`;
         return { first, again, rows };
       }).pipe(Effect.provide(layer))
     );
-    expect(result.first).toMatchObject({ modelRefused: 1, parseFailed: 1 });
-    expect(result.again).toMatchObject({ modelRefused: 1 });
-    expect(result.rows[0]?.parse_attempts).toBe(0);
+    expect(result.first.modelRefused).toBeGreaterThanOrEqual(1);
+    expect(result.first.parsedByRules).toBeGreaterThanOrEqual(1);
+    // Read by rules already: the next run asks the model again, and only that.
+    expect(result.again.parsedByRules ?? 0).toBe(0);
+    expect(result.again.modelRefused).toBeGreaterThanOrEqual(1);
+    expect(result.rows[0]).toEqual({
+      parse_attempts: 0,
+      parsed_by: 'rules',
+      title: 'Data Engineer',
+    });
   });
 
   it('counts jobs the model account refused to embed and still finishes the run', async () => {

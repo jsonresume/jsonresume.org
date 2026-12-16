@@ -1,0 +1,53 @@
+import { isMeta, ROLE, URL_ONLY } from './header';
+
+/** A site's name for a company: "lokker.com" is Lokker, "www.acme.io/jobs" Acme. */
+const siteName = (segment: string) => {
+  const host =
+    segment
+      .replace(/^https?:\/\//i, '')
+      .replace(/^www\./i, '')
+      .split(/[/?#]/)[0] ?? '';
+  const name = host.split('.')[0] ?? '';
+  return name ? name.charAt(0).toUpperCase() + name.slice(1) : '';
+};
+
+/**
+ * The company and the role, from the header segments that are neither a
+ * place, pay, terms nor a link. Without a plain segment for the company,
+ * a bare domain names it ("Lokker.com | Data Scientist").
+ */
+export const companyAndTitle = (segments: ReadonlyArray<string>) => {
+  const plain = segments.filter((s) => !isMeta(s));
+  const named = plain.find((s) => !ROLE.test(s));
+  const site = segments.find(
+    (s) =>
+      URL_ONLY.test(s) &&
+      !/\//.test(s.replace(/^https?:\/\//i, '').replace(/\/$/, ''))
+  );
+  const company = named ?? (site ? siteName(site) : plain[0] ?? '');
+  const title =
+    plain.filter((s) => ROLE.test(s)).find((s) => s !== company) ?? null;
+  return { company, title };
+};
+
+const NOUNS =
+  'Engineer|Developer|Designer|Scientist|Manager|Architect|Researcher|Analyst|Director|Recruiter|Lead|Head of [A-Z][\\w&]+|Founding [A-Z][\\w]+';
+
+/** A body line that opens with a role: "- Senior Full-Stack Engineer (Las Vegas)", "Head of Engineering — Own…". */
+const ROLE_LINE = new RegExp(
+  `^(?:[-*•–]\\s*)?((?:[A-Za-z][\\w+#/.&-]*\\s+){0,5}?(?:${NOUNS})s?(?:,\\s[A-Z][\\w+#/. -]{2,30}?)?)(?=\\s*(?:[:—(]|\\s-\\s|https?:|$))`,
+  'i'
+);
+
+const HIRING_FOR = new RegExp(
+  `\\b(?:hiring|looking for|seeking)\\s+(?:an?\\s+|our\\s+(?:first\\s+)?)?((?:[A-Z][\\w+#/.-]*\\s+){0,4}(?:${NOUNS})s?)\\b`
+);
+
+/** A role the post's text names, when its header names none. */
+export const roleInBody = (body: ReadonlyArray<string>): string | undefined => {
+  for (const line of body) {
+    const role = ROLE_LINE.exec(line.trim())?.[1]?.trim();
+    if (role && role.split(' ').length <= 8) return role;
+  }
+  return HIRING_FOR.exec(body.join(' '))?.[1]?.trim();
+};

@@ -1,0 +1,127 @@
+import { Option } from 'effect';
+import { describe, expect, it } from 'vitest';
+import { readPost } from './index';
+import { annualPay, payInText } from './pay';
+import { placeIn } from './place';
+import { remoteOf } from './remote';
+import { skillsIn } from './skills';
+
+const read = (html: string) => Option.getOrThrow(readPost(html));
+
+describe('a post read by rules', () => {
+  it('reads the header line, in any order', () => {
+    const post = read(
+      'Acme Robotics | Senior Backend Engineer | San Francisco, CA | ONSITE | Full-time | $180K–$220K + equity | https://acme.example<p>We build warehouse robots. Our stack is Go, PostgreSQL and Kubernetes.<p>Apply at https://jobs.ashbyhq.com/acme/123'
+    );
+    expect(post).toMatchObject({
+      company: 'Acme Robotics',
+      title: 'Senior Backend Engineer',
+      city: 'San Francisco',
+      region: 'CA',
+      countryCode: 'US',
+      remote: 'onsite',
+      employmentType: 'full_time',
+      seniority: 'senior',
+      salary: '$180K–$220K + equity',
+      salaryMin: 180_000,
+      salaryMax: 220_000,
+      equity: 'equity',
+      apply: 'https://jobs.ashbyhq.com/acme/123',
+      responsibilities: [],
+      qualifications: [],
+    });
+    expect(post.skills.map((s) => s.name)).toEqual([
+      'Go',
+      'PostgreSQL',
+      'Kubernetes',
+    ]);
+    expect(post.summary).toContain('We build warehouse robots.');
+  });
+
+  it('finds the role in the text when the header names none', () => {
+    const post = read(
+      'Widgetly | Berlin, Germany | HYBRID<p>Open roles:<p>- Staff Platform Engineer (Berlin): https://widgetly.example/jobs/1<p>Write to jobs@widgetly.example'
+    );
+    expect(post.title).toBe('Staff Platform Engineer');
+    expect(post.seniority).toBe('staff_plus');
+    expect(post.remote).toBe('hybrid');
+    expect(post.countryCode).toBe('DE');
+  });
+
+  it('names the company from its domain when that is all the header gives', () => {
+    expect(read('Lokker.com | Data Scientist | REMOTE (US)').company).toBe(
+      'Lokker'
+    );
+  });
+
+  it('is none for someone looking for work', () => {
+    expect(
+      Option.isNone(readPost('SEEKING WORK | Remote | Python, React'))
+    ).toBe(true);
+  });
+});
+
+describe('remote work', () => {
+  it('reads regions, worldwide and hybrid as the model does', () => {
+    expect(remoteOf('Acme | REMOTE (US/Canada) | Full-time')).toMatchObject({
+      remote: 'remote_region',
+      remoteRegions: ['US', 'CA'],
+    });
+    expect(remoteOf('Acme | Remote, worldwide').remote).toBe('remote_global');
+    expect(remoteOf('Acme | NYC | Hybrid or remote').remote).toBe('hybrid');
+    expect(remoteOf('Acme | US Remote').remoteRegions).toEqual(['US']);
+    expect(remoteOf('Acme | Remote', '', 'GB')).toMatchObject({
+      remote: 'remote_region',
+      remoteRegions: ['GB'],
+    });
+    expect(remoteOf('Acme | London', '', 'GB').remote).toBe('onsite');
+  });
+});
+
+describe('places', () => {
+  it('reads cities, states and countries, and not role words', () => {
+    expect(placeIn('Durham, NC')).toEqual({
+      city: 'Durham',
+      region: 'NC',
+      countryCode: 'US',
+    });
+    expect(placeIn('London UK, on-site')?.city).toBe('London');
+    expect(placeIn('New York (Flatiron)')?.countryCode).toBe('US');
+    expect(placeIn('Yerevan, Armenia')?.countryCode).toBe('AM');
+    expect(placeIn('AI/ML')).toBeUndefined();
+  });
+});
+
+describe('pay', () => {
+  it('as annual US dollars, approximately', () => {
+    expect(annualPay('$160–220K')).toEqual({
+      salaryMin: 160_000,
+      salaryMax: 220_000,
+    });
+    expect(annualPay('£50k–£100k')).toEqual({
+      salaryMin: 63_500,
+      salaryMax: 127_000,
+    });
+    expect(annualPay('up to $100/hr')).toEqual({
+      salaryMin: null,
+      salaryMax: 200_000,
+    });
+    expect(annualPay('0.5% equity')).toEqual({
+      salaryMin: null,
+      salaryMax: null,
+    });
+    expect(
+      payInText('Base pay is $150,000 to $190,000 USD, plus equity.')
+    ).toBe('$150,000 to $190,000 USD');
+  });
+});
+
+describe('skills', () => {
+  it('names tools, not kinds of work or common words', () => {
+    expect(
+      skillsIn(
+        'We use Rust, tokio and React. Go to our site; build APIs and full stack features in windows of time.'
+      ).map((s) => s.name)
+    ).toEqual(['Rust', 'Tokio', 'React']);
+  });
+});
