@@ -5,6 +5,7 @@ import { emailMigrations } from './emailMigrations';
 import { careerMigrations } from './careerMigrations';
 import { feedbackMigrations } from './feedbackMigrations';
 import { importMigrations } from './importMigrations';
+import { jobMigrations } from './jobMigrations';
 import { pageMigrations } from './pageMigrations';
 import { laterMigrations } from './laterMigrations';
 import { oauthMigrations } from './oauthMigrations';
@@ -446,4 +447,5 @@ export const migrations: Record<
   ...feedbackMigrations,
   ...oauthMigrations,
   ...careerMigrations,
+  ...jobMigrations,
 };

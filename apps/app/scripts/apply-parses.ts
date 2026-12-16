@@ -57,7 +57,7 @@ const main = Effect.gen(function* () {
   if (dry || bad.length > 0) return;
   const store = yield* JobStore;
   for (const { id, hiring, ...posting } of good) {
-    yield* hiring ? store.saveParsed(id, posting) : store.notAJob(id);
+    yield* hiring ? store.saveParsed(id, posting, 'hand') : store.notAJob(id);
   }
   yield* Effect.logInfo('parses saved', { saved: good.length });
 });

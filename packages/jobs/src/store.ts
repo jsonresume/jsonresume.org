@@ -22,8 +22,15 @@ export interface ParsedRow {
 
 const Ids = Schema.Array(Schema.Struct({ id: Schema.Number }));
 const ToParse = Schema.Array(
-  Schema.Struct({ id: Schema.Number, html: Schema.String })
+  Schema.Struct({
+    id: Schema.Number,
+    html: Schema.String,
+    parsed_by: Schema.NullOr(Schema.String),
+  })
 );
+
+/** Who read a post: the model, rules (while the model refuses), or by hand. */
+type ParsedBy = 'model' | 'rules' | 'hand';
 const Parsed = Schema.Array(
   Schema.Struct({
     id: Schema.Number,
@@ -101,26 +108,28 @@ const make = Effect.gen(function* () {
     );
 
   /**
-   * Posts to parse: new ones, or with `parsedBefore` (a prompt changed) also
-   * those parsed before that time, which stay on the board meanwhile.
+   * Posts to parse: new ones, those read by rules (for the model, once it
+   * works), or with `parsedBefore` (a prompt changed) also those parsed
+   * before that time, which stay on the board meanwhile.
    */
   const toParse = (limit: number, since: Date, parsedBefore?: Date) =>
     sql`
-      SELECT id::float8 AS id, html FROM app.jobs
+      SELECT id::float8 AS id, html, parsed_by FROM app.jobs
       WHERE removed_at IS NULL AND parse_attempts < ${MAX_PARSE_ATTEMPTS}
         AND posted_at >= ${since}
-        AND (parsed IS NULL OR parsed_at < ${parsedBefore ?? new Date(0)})
+        AND (parsed IS NULL OR parsed_by = 'rules'
+          OR parsed_at < ${parsedBefore ?? new Date(0)})
       ORDER BY posted_at DESC LIMIT ${limit}
     `.pipe(Effect.flatMap(decode(ToParse)), Effect.orDie);
 
-  const saveParsed = (id: number, posting: Posting) =>
+  const saveParsed = (id: number, posting: Posting, by: ParsedBy = 'model') =>
     sql`
       UPDATE app.jobs SET parsed = ${JSON.stringify(posting).replace(
         /\\u0000/g,
         ''
       )}::jsonb,
         parsed_at = now(), parse_attempts = 0, parse_error = NULL,
-        embedding = NULL
+        embedding = NULL, parsed_by = ${by}
       WHERE id = ${id}
     `.pipe(Effect.asVoid, Effect.orDie);
 
