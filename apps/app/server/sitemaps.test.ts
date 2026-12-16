@@ -204,8 +204,10 @@ describe('/robots.txt', () => {
     for (const path of DISALLOW)
       expect(robots).toContain(`Disallow: ${path}\n`);
     expect(DISALLOW).toEqual(
-      expect.arrayContaining(['/api/', '/dashboard', '/oauth/'])
+      expect.arrayContaining(['/api/', '/dashboard', '/oauth/', '/start?'])
     );
+    // /start itself stays crawlable: only its parameter variants are out.
+    expect(robots).not.toMatch(/^Disallow: \/start$/m);
     expect(robots).toContain('Sitemap: https://jsonresume.org/sitemap.xml');
     expect((await get('/robots.txt')).status).toBe(200);
   });
