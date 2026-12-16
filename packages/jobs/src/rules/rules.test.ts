@@ -213,6 +213,9 @@ describe('found in review (12-16)', () => {
     ])
       expect(placeIn(segment)?.city ?? null).toBeNull();
     expect(placeIn('Utrecht, NL')?.city).toBe('Utrecht');
+    expect(placeIn('Bangalore, IN')?.countryCode).toBe('IN');
+    expect(placeIn('Remote (IN)')?.countryCode).toBe('IN');
+    expect(placeIn('on-site in Bremen, Germany')?.city).toBe('Bremen');
   });
 
   it('takes a level from role segments only, and intern as a word', () => {

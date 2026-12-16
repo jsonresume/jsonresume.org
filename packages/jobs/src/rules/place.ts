@@ -102,11 +102,13 @@ const CITIES: ReadonlyMap<string, readonly [string, string, string?]> = new Map(
 
 /** Words around a place that say how it is worked, not where. */
 const NOT_PLACE =
-  /\b(remote|onsite|on-site|on site|in[- ]office|in[- ]person|hybrid|only|preferred|days?|metro area|area|greater|based in|located in|headquartered in|offices? in|in|\d+)\b|%/gi;
+  /\b(remote|onsite|on-site|on site|in[- ]office|in[- ]person|hybrid|only|preferred|days?|metro area|area|greater|based in|located in|headquartered in|offices? in|\d+)\b|%/gi;
 
 const parts = (segment: string) =>
   segment
     .replace(NOT_PLACE, ' ')
+    // "on-site in Bremen", but "IN" is India.
+    .replace(/\b(?:in|In)\b/g, ' ')
     .split(/,|\/|;|:|[()]|\band\b|\bor\b|\s-\s|\s–\s/i)
     .map((p) => p.replace(/\s+/g, ' ').trim())
     .filter(Boolean);
