@@ -13,6 +13,14 @@ const EXAMPLE = serialize(resume);
 export const isUntouchedExample = (draft: unknown) =>
   draft !== null && serialize(draft) === EXAMPLE;
 
+/** What Start blank opens. */
+export const blankResume = () => ({ basics: { name: '' } });
+const BLANK = serialize(blankResume());
+
+/** Blank or the example, as chosen: nothing of theirs to lose yet. */
+export const isUntouchedStart = (draft: unknown) =>
+  isUntouchedExample(draft) || serialize(draft) === BLANK;
+
 /** Where a resume is read from a file or pasted text (/start), coming back here to save. */
 export const IMPORT_PATH = '/start';
 
@@ -51,7 +59,7 @@ export function Start({ onStart }: { onStart: (resume: unknown) => void }) {
             variant="secondary"
             onClick={() => {
               chose('blank');
-              onStart({ basics: { name: '' } });
+              onStart(blankResume());
             }}
           >
             Start blank
