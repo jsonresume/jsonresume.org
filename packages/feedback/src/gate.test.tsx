@@ -1,13 +1,22 @@
 import { SIGNED_IN_HINT } from '@repo/api/cookies';
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FeedbackGate, newTab } from './Gate';
 import { openFeedback } from './open';
 import { DWELL_MS, PAGES_FIRST } from './remember';
 
 vi.mock('./ui/FeedbackCard', () => ({
-  default: ({ question }: { question: { id: string } }) => (
-    <p>card for {question.id}</p>
+  default: ({
+    question,
+    onDone,
+  }: {
+    question: { id: string };
+    onDone: () => void;
+  }) => (
+    <>
+      <p>card for {question.id}</p>
+      <button onClick={onDone}>done</button>
+    </>
   ),
 }));
 
@@ -132,6 +141,30 @@ describe('FeedbackGate', () => {
       'jr:feedback',
       JSON.stringify({ views: PAGES_FIRST, done: ['2026-12-working'] })
     );
+    rerender(<FeedbackGate path="/dashboard" />);
+    await wait(DWELL_MS * 2);
+    expect(screen.queryByText(/card for/)).toBeNull();
+  });
+
+  it('comes back only where it is the page’s question', async () => {
+    ready();
+    const { rerender } = render(<FeedbackGate path="/dashboard/jobs" />);
+    await wait(DWELL_MS);
+    expect(screen.getByText(/card for 2026-12-jobs-fit/)).toBeInTheDocument();
+    rerender(<FeedbackGate path="/dashboard/editor" />);
+    rerender(<FeedbackGate path="/dashboard" />);
+    await wait(DWELL_MS * 2);
+    expect(screen.queryByText(/card for/)).toBeNull();
+  });
+
+  it('does not come back after one opened from a Feedback link', async () => {
+    ready();
+    const { rerender } = render(<FeedbackGate path="/dashboard/resume" />);
+    await wait(DWELL_MS);
+    rerender(<FeedbackGate path="/dashboard/editor" />);
+    await act(async () => openFeedback());
+    await wait(0);
+    fireEvent.click(screen.getByRole('button', { name: 'done' }));
     rerender(<FeedbackGate path="/dashboard" />);
     await wait(DWELL_MS * 2);
     expect(screen.queryByText(/card for/)).toBeNull();

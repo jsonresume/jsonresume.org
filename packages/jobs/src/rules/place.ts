@@ -145,12 +145,18 @@ const placeOf = (piece: string, next: string): Place | undefined => {
   if (restCity && country(last) === restCity.countryCode) return restCity;
   const code = country(piece);
   if (code) return { city: null, region: null, countryCode: code };
-  // "Utrecht, Netherlands": a name the list lacks, then its country.
+  // "Utrecht, Netherlands": a name the list lacks, then its country, unless
+  // it is how the job is worked ("Fully Remote, US", "Contract, UK").
   const nextCode = country(next);
-  return nextCode && /^[A-Z][a-zà-ÿ]+( [A-Z][a-zà-ÿ]+)?$/.test(piece)
+  return nextCode &&
+    /^[A-Z][a-zà-ÿ]+( [A-Z][a-zà-ÿ]+)?$/.test(piece) &&
+    !NOT_CITY.test(piece)
     ? { city: piece, region: null, countryCode: nextCode }
     : undefined;
 };
+
+const NOT_CITY =
+  /\b(?:fully|mostly|partly|friendly|first|flexible|distributed|global|worldwide|anywhere|international|contract|contractor|freelance|permanent|temporary|part|full|time|intern|internship|relocation|visa|sponsorship|sponsor|office|offices|team|work|based|location|locations|hq|headquarters|equity|salary|benefits|async|europe|americas|emea|apac|latam)\b/i;
 
 /** A city as the list shows it ("NYC" → "New York"), else as written. */
 export const cityName = (name: string) => cityOf(name)?.city ?? name;

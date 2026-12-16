@@ -57,8 +57,14 @@ export const seniorityOf = (
 ): Seniority => {
   const named = levelIn(title);
   if (named !== 'unspecified') return named;
-  // "Acme | Senior Engineers | Remote": the level is in the header, not the role read.
-  const inHeader = ROLE.test(header) ? levelIn(header) : 'unspecified';
+  // "Acme | Senior Engineers | Remote": the level is in a role segment of
+  // the header, not the role read; never a company ("Principal Financial").
+  const inHeader = levelIn(
+    header
+      .split(/[|•\n]/)
+      .filter((s) => ROLE.test(s))
+      .join(' | ')
+  );
   if (inHeader !== 'unspecified') return inHeader;
   const years = Number(/(\d{1,2})\+?\s*(?:years|yrs)/i.exec(text)?.[1] ?? 0);
   if (years >= 5 || /\bfounding\b/i.test(title)) return 'senior';
@@ -66,7 +72,7 @@ export const seniorityOf = (
 };
 
 const levelIn = (title: string): Seniority =>
-  /\bintern/i.test(title)
+  /\bintern(?:s|ships?)?\b/i.test(title)
     ? 'intern'
     : /\b(?:junior|jr\.?|entry[- ]level|graduate|new grad)\b/i.test(title)
     ? 'junior'
