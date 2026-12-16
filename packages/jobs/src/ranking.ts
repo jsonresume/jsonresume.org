@@ -44,7 +44,8 @@ export interface Ranked {
 /** An open job as matching reads it. */
 export interface OpenJob {
   row: JobRow;
-  vector: Float32Array;
+  /** Null until the post is embedded (not while the model account is down). */
+  vector: Float32Array | null;
   text: string;
   facts: CompanyFacts;
 }
@@ -73,24 +74,30 @@ export const fitScore = (cosine: number) =>
 /**
  * Every job the candidate could take (none the post rules out for their
  * country), in retrieval order: the jobs worth asking the model about.
+ * A job not yet embedded is scored by `standIn` (on the cosine's scale),
+ * so new posts aren't left out while the model account is down.
  */
 export const retrieve = (
   open: ReadonlyArray<OpenJob>,
   base: Float32Array,
   query: Float32Array,
   country: string | undefined,
-  toward: Float32Array | null = null
+  toward: Float32Array | null = null,
+  standIn: (job: OpenJob) => number = () => FLOOR
 ) =>
   open
-    .map((job) => ({
-      job,
-      toward: toward ? dot(toward, job.vector) : null,
-      cosine: dot(base, job.vector),
-      order: dot(query, job.vector),
-      eligible: eligibility(job.row.posting, country),
-      // Without the candidate's country, nothing is capped for where it is.
-      placed: country !== undefined,
-    }))
+    .map((job) => {
+      const cosine = job.vector ? dot(base, job.vector) : standIn(job);
+      return {
+        job,
+        toward: toward && job.vector ? dot(toward, job.vector) : null,
+        cosine,
+        order: job.vector ? dot(query, job.vector) : cosine,
+        eligible: eligibility(job.row.posting, country),
+        // Without the candidate's country, nothing is capped for where it is.
+        placed: country !== undefined,
+      };
+    })
     .filter((r) => r.eligible !== 'no')
     .sort((a, b) => b.order - a.order);
 
