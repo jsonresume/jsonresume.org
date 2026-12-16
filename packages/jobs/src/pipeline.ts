@@ -118,13 +118,14 @@ export const runPipeline = Effect.fn('Jobs.pipeline')(function* (
   });
 
   const regroup = Effect.gen(function* () {
-    const rows = yield* store.withVectors(yield* daysAgo(FAMILY_DAYS));
+    const rows = yield* store.forFamilies(yield* daysAgo(FAMILY_DAYS));
     const families = repostFamilies(
       rows.map((r) => ({
         id: r.id,
         company: r.company,
+        title: r.title,
         postedAt: r.posted_at,
-        vector: fromBytes(r.embedding),
+        vector: r.embedding ? fromBytes(r.embedding) : null,
       }))
     );
     yield* store.saveFamilies(families);
@@ -145,13 +146,16 @@ export const runPipeline = Effect.fn('Jobs.pipeline')(function* (
       Effect.andThen(
         refreshFacts().pipe(Effect.flatMap(({ read }) => count('facts', read)))
       ),
-      // Families only change when jobs come or go.
+      // Families change when jobs come or go, or are parsed outside a run
+      // (apply-parses.ts, while the model account refuses work).
       Effect.andThen(
-        Effect.suspend(() =>
-          (stats.embedded ?? 0) + (stats.removed ?? 0) > 0
-            ? regroup
-            : Effect.void
-        )
+        Effect.gen(function* () {
+          const unplaced = yield* store.withoutFamily(
+            yield* daysAgo(FAMILY_DAYS)
+          );
+          if ((stats.embedded ?? 0) + (stats.removed ?? 0) + unplaced > 0)
+            yield* regroup;
+        })
       )
     )
   );
