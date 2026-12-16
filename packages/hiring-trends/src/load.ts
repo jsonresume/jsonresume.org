@@ -84,6 +84,10 @@ const toPost = (
  * Every parsed job post with its thread's month and day, and how long the
  * newest thread has been open. A thread's month and start are those of its
  * first post (whoishiring opens it on the 1st).
+ *
+ * Posts read by rules while the model refuses work are left out until the
+ * model reads them: rules find under half a post's skills, so a month of
+ * them would show every skill falling by half.
  */
 export const loadPosts = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
@@ -99,7 +103,8 @@ export const loadPosts = Effect.gen(function* () {
            j.removed_at IS NOT NULL AS removed
     FROM app.jobs j JOIN t USING (thread_id)
     LEFT JOIN app.job_facts f ON f.job_id = j.id
-    WHERE j.parsed IS NOT NULL AND j.parsed_at >= ${CURRENT_PARSER}`;
+    WHERE j.parsed IS NOT NULL AND j.parsed_at >= ${CURRENT_PARSER}
+      AND j.parsed_by IS DISTINCT FROM 'rules'`;
   const [newest] = yield* sql<{ age: number }>`
     SELECT floor(extract(epoch FROM now() - max(opened)) / 86400)::int AS age
     FROM (SELECT min(posted_at) AS opened FROM app.jobs GROUP BY thread_id) t`;
