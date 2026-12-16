@@ -1,4 +1,5 @@
 import { isMeta, ROLE, URL_ONLY } from './header';
+import { placeIn } from './place';
 
 /** A site's name for a company: "lokker.com" is Lokker, "www.acme.io/jobs" Acme. */
 const siteName = (segment: string) => {
@@ -10,6 +11,12 @@ const siteName = (segment: string) => {
   const name = host.split('.')[0] ?? '';
   return name ? name.charAt(0).toUpperCase() + name.slice(1) : '';
 };
+
+/** "Flowstate (London, UK)" is Flowstate: the brackets say where it is. */
+const withoutPlace = (name: string) =>
+  name.replace(/\s*\(([^)]*)\)/g, (all, inside: string) =>
+    placeIn(inside) ? '' : all
+  );
 
 /**
  * The company and the role, from the header segments that are neither a
@@ -24,7 +31,9 @@ export const companyAndTitle = (segments: ReadonlyArray<string>) => {
       URL_ONLY.test(s) &&
       !/\//.test(s.replace(/^https?:\/\//i, '').replace(/\/$/, ''))
   );
-  const company = named ?? (site ? siteName(site) : plain[0] ?? '');
+  const company = withoutPlace(
+    named ?? (site ? siteName(site) : plain[0] ?? '')
+  );
   const title =
     plain.filter((s) => ROLE.test(s)).find((s) => s !== company) ?? null;
   return { company, title };

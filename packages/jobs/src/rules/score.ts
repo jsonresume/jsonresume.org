@@ -1,6 +1,7 @@
 import { companyKey, titleKey } from '../families';
 import type { Posting } from '../posting';
 import { regionCountries } from '../regions';
+import { cityName } from './place';
 import { skillKey } from '../skillNames';
 
 /**
@@ -14,6 +15,16 @@ const same = (a: string | null, b: string | null) =>
   a === null && b === null
     ? null
     : (a ?? '').toLowerCase().trim() === (b ?? '').toLowerCase().trim();
+
+/** The model may list several offices ("NYC + Toronto"): naming one agrees. */
+const cityAgrees = (model: string | null, rules: string | null) => {
+  if (model === null) return rules === null ? null : false;
+  const listed = model
+    .replace(/\([^)]*\)/g, ' ')
+    .split(/[,;/&+]|\band\b/)
+    .map((c) => cityName(c.trim()).toLowerCase());
+  return rules !== null && listed.includes(rules.toLowerCase());
+};
 
 const words = (t: string) => new Set(titleKey(t).split(' ').filter(Boolean));
 
@@ -43,7 +54,7 @@ export const scoreParse = (model: Posting, rules: Posting): FieldScores => {
         ? countries(model) === countries(rules)
         : null,
     countryCode: same(model.countryCode, rules.countryCode),
-    city: same(model.city, rules.city),
+    city: cityAgrees(model.city, rules.city),
     employmentType: model.employmentType === rules.employmentType,
     seniority: model.seniority === rules.seniority,
     salaryStated: (model.salary !== null) === (rules.salary !== null),

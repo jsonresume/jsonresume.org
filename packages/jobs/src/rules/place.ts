@@ -22,7 +22,7 @@ const CITIES: ReadonlyMap<string, readonly [string, string, string?]> = new Map(
   (
     [
       [
-        'sf|san francisco|sf bay area|bay area|san francisco bay area',
+        'sf|san francisco|sf bay area|bay area|san francisco bay area|san francisco bay|sf bay',
         'San Francisco',
         'US',
         'CA',
@@ -102,12 +102,12 @@ const CITIES: ReadonlyMap<string, readonly [string, string, string?]> = new Map(
 
 /** Words around a place that say how it is worked, not where. */
 const NOT_PLACE =
-  /\([^)]*\)|\b(remote|onsite|on-site|on site|in[- ]office|in[- ]person|hybrid|only|preferred|days?|metro area|area|greater|\d+)\b|[()%]/gi;
+  /\b(remote|onsite|on-site|on site|in[- ]office|in[- ]person|hybrid|only|preferred|days?|metro area|area|greater|based in|located in|headquartered in|offices? in|in|\d+)\b|%/gi;
 
 const parts = (segment: string) =>
   segment
     .replace(NOT_PLACE, ' ')
-    .split(/,|\/|;|\band\b|\bor\b|\s-\s|\s–\s/i)
+    .split(/,|\/|;|:|[()]|\band\b|\bor\b|\s-\s|\s–\s/i)
     .map((p) => p.replace(/\s+/g, ' ').trim())
     .filter(Boolean);
 
@@ -144,15 +144,24 @@ const placeOf = (piece: string, next: string): Place | undefined => {
   const restCity = rest ? cityOf(rest) : undefined;
   if (restCity && country(last) === restCity.countryCode) return restCity;
   const code = country(piece);
-  return code ? { city: null, region: null, countryCode: code } : undefined;
+  if (code) return { city: null, region: null, countryCode: code };
+  // "Utrecht, Netherlands": a name the list lacks, then its country.
+  const nextCode = country(next);
+  return nextCode && /^[A-Z][a-zà-ÿ]+( [A-Z][a-zà-ÿ]+)?$/.test(piece)
+    ? { city: piece, region: null, countryCode: nextCode }
+    : undefined;
 };
+
+/** A city as the list shows it ("NYC" → "New York"), else as written. */
+export const cityName = (name: string) => cityOf(name)?.city ?? name;
 
 /** The first place a segment names, or none. */
 export const placeIn = (segment: string): Place | undefined => {
   const pieces = parts(segment);
-  for (let i = 0; i < pieces.length; i++) {
-    const found = placeOf(pieces[i] ?? '', pieces[i + 1] ?? '');
-    if (found) return found;
-  }
-  return undefined;
+  const found = pieces.flatMap((piece, i) => {
+    const place = placeOf(piece, pieces[i + 1] ?? '');
+    return place ? [place] : [];
+  });
+  // "On-site US, San Francisco": the city says more than the country.
+  return found.find((p) => p.city !== null) ?? found[0];
 };
