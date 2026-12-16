@@ -9,14 +9,25 @@ interface ParseRow {
   id: number;
   html: string;
   parsed_by: string | null;
+  parsed?: unknown;
 }
+
+/** JSON with object keys in order: Postgres keeps jsonb keys its own way. */
+const canonical = (value: unknown): string =>
+  JSON.stringify(value, (_key, v: unknown) =>
+    v !== null && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(
+          Object.entries(v).sort(([a], [b]) => a.localeCompare(b, 'en'))
+        )
+      : v
+  );
 
 /**
  * Parses posts with the model. Once the model account refuses (credit,
  * quota, key) the rest of the run reads new posts by rules (rules/index.ts:
  * the header, places, pay and skill names) instead of asking again, so
  * they reach the board and matching the same day; posts read by rules are
- * read again by the model once it works. Refused posts count as
+ * read again by the model once it works, and by newer rules meanwhile. Refused posts count as
  * modelRefused, which the uptime check alerts on.
  */
 export const parsePosts = (
@@ -29,14 +40,18 @@ export const parsePosts = (
     const parser = yield* JobParser;
     const refused = yield* Ref.make(false);
 
-    const byRules = ({ id, html, parsed_by }: ParseRow) =>
+    const byRules = ({ id, html, parsed_by, parsed }: ParseRow) =>
       Effect.gen(function* () {
         yield* count('modelRefused');
-        // Already read by rules: nothing new to read until the model works.
-        if (parsed_by === 'rules') return;
         const posting = readPost(html);
+        // Read by rules before: saved again only if the rules have changed
+        // since ("Face" from "a face and a voice" until #1194).
+        const same =
+          parsed_by === 'rules' &&
+          Option.isSome(posting) &&
+          canonical(posting.value) === canonical(parsed);
         // Rules don't mark a post "not a job": that is left to the model.
-        if (Option.isSome(posting)) {
+        if (Option.isSome(posting) && !same) {
           yield* store.saveParsed(id, posting.value, 'rules');
           yield* count('parsedByRules');
         }

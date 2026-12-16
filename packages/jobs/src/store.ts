@@ -26,6 +26,8 @@ const ToParse = Schema.Array(
     id: Schema.Number,
     html: Schema.String,
     parsed_by: Schema.NullOr(Schema.String),
+    /** What rules read last time, to read again only when rules changed. */
+    parsed: Schema.optional(Schema.NullOr(Schema.Unknown)),
   })
 );
 
@@ -114,7 +116,9 @@ const make = Effect.gen(function* () {
    */
   const toParse = (limit: number, since: Date, parsedBefore?: Date) =>
     sql`
-      SELECT id::float8 AS id, html, parsed_by FROM app.jobs
+      SELECT id::float8 AS id, html, parsed_by,
+             CASE WHEN parsed_by = 'rules' THEN parsed END AS parsed
+      FROM app.jobs
       WHERE removed_at IS NULL AND parse_attempts < ${MAX_PARSE_ATTEMPTS}
         AND posted_at >= ${since}
         AND (parsed IS NULL OR parsed_by = 'rules'
