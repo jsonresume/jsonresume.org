@@ -2,24 +2,66 @@ const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/;
 const URL = /https?:\/\/[^\s|<>"')]+/;
 /** Application forms and job boards, where a post's link is how to apply. */
 const FORM =
-  /https?:\/\/\S*(?:ashbyhq|lever\.co|greenhouse|workable|recruitee|breezy|bamboohr|myworkday|workdayjobs|paylocity|smartrecruiters|jobvite|rippling|teamtailor|personio|join\.com|wellfound|forms\.gle|docs\.google\.com\/forms|tally\.so|typeform|airtable\.com|notion\.site|jobs\.|careers?\.|\/jobs|\/careers?|\/join|apply)\S*/i;
+  /https?:\/\/\S*(?:ashbyhq|lever\.co|greenhouse|grnh\.se|workable|recruitee|breezy|bamboohr|myworkday|workdayjobs|paylocity|smartrecruiters|jobvite|rippling|teamtailor|personio|join\.com|wellfound|forms\.gle|docs\.google\.com\/forms|tally\.so|typeform|airtable\.com|notion\.site|\/\/ats\.|jobs\.|careers?\.|\/jobs|\/careers?|\/join|\/positions?\b|\/roles?\b|apply)\S*/i;
 /** A sentence that says how to apply. */
 const HOW =
-  /\b(?:apply|application|send|e-?mail|reach out|contact|get in touch|interested|resume|cv|dm)\b/i;
+  /\b(?:apply|application|send|e-?mail|reach out|contact|get in touch|interested|resume|cv|dm|register)\b/i;
 
-const clean = (s: string) => s.replace(/[.,;:!?]+$/, '');
+/** Without the sentence's end, or a bracket closing around the link. */
+const clean = (s: string): string => {
+  const trimmed = s.replace(/[.,;:!?'"]+$/, '');
+  const unopened = /[)\]]$/.test(trimmed) && !/[([]/.test(trimmed);
+  return unopened ? clean(trimmed.slice(0, -1)) : trimmed;
+};
+
+const AT = new RegExp(
+  String.raw`([\w.+-])\s*[[({<]\s*(?:at|the-at-mark-thing)\s*[\])}>]\s*(?=[\w-])`,
+  'gi'
+);
+const SPACED_AT = /([\w.+-]) @ (?=[\w-]+\.[a-z]{2,})/gi;
+const DOT = new RegExp(
+  String.raw`(@[\w.-]*[\w-])\s*[[({<]\s*(?:dot|the-period-thing)\s*[\])}>]\s*(?=[a-z])`,
+  'gi'
+);
 
 /**
- * Where to apply: the first link or address in a sentence that says how
- * to apply, else an application form or job board link, else an address.
+ * Addresses written to dodge scrapers, as the model read them:
+ * "jobs [at] acme.com", "jobs (at) acme (dot) co (dot) uk", "jobs @ acme.com".
+ * Each pass turns one "(dot)" after the "@" back into a dot.
  */
-export const applyIn = (text: string): string | null => {
-  for (const sentence of text.split(/(?<=[.!?])\s+|\n+/)) {
-    if (!HOW.test(sentence)) continue;
-    const found =
-      FORM.exec(sentence) ?? EMAIL.exec(sentence) ?? URL.exec(sentence);
-    if (found) return clean(found[0]);
-  }
-  const fallback = FORM.exec(text) ?? EMAIL.exec(text);
-  return fallback ? clean(fallback[0]) : null;
+const unhide = (text: string) => {
+  let out = text.replace(AT, '$1@').replace(SPACED_AT, '$1@');
+  for (let pass = 0; pass < 3; pass++) out = out.replace(DOT, '$1.');
+  return out;
+};
+
+/**
+ * Where to apply: an application form or job board link in a sentence
+ * that says how to apply, else the first link or address in one, else a
+ * form or job board link anywhere, else an address.
+ */
+export const applyIn = (post: string): string | null => {
+  const text = unhide(post);
+  const how = text
+    .split(/(?<=[.!?])\s+|\n+/)
+    .filter((sentence) => HOW.test(sentence));
+  const found =
+    first(how, FORM) ??
+    first(how, EMAIL, URL) ??
+    FORM.exec(text) ??
+    EMAIL.exec(text);
+  return found ? clean(found[0]) : null;
+};
+
+/** The first sentence's match of the first pattern that matches it. */
+const first = (
+  sentences: ReadonlyArray<string>,
+  ...patterns: ReadonlyArray<RegExp>
+): RegExpExecArray | null => {
+  for (const sentence of sentences)
+    for (const pattern of patterns) {
+      const found = pattern.exec(sentence);
+      if (found) return found;
+    }
+  return null;
 };
