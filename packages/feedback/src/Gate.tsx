@@ -24,6 +24,8 @@ interface Showing {
   question: FeedbackQuestion;
   /** Opened from a Feedback link or #feedback, not asked by us. */
   invited: boolean;
+  /** Back after a task put it away (it comes back once). */
+  again?: boolean;
 }
 
 /**
@@ -59,11 +61,27 @@ export function FeedbackGate({ path }: { path: string }) {
     };
   }, []);
 
-  // Moving into a task (the editor, signing in) puts an asked card away for
-  // good: it came back after each visit to the editor, counted as shown
-  // again (one browser, six times on 12-10). One asked for stays.
+  // Moving into a task (the editor, signing in) puts an asked card away. It
+  // comes back once, after time on a page past the task: 6 of 21 asked from
+  // 12-13 to 12-16 went into the editor or /start with it open, after 9 to
+  // 155s. Not more: it once came back after each visit to the editor (one
+  // browser, six times on 12-10). One asked for stays.
+  const putAway = useRef<FeedbackQuestion>(undefined);
   useEffect(() => {
-    if (showing && !showing.invited && quietOn(path)) setShowing(undefined);
+    if (!showing || showing.invited || !quietOn(path)) return;
+    if (!showing.again) putAway.current = showing.question;
+    setShowing(undefined);
+  }, [path, showing]);
+  useEffect(() => {
+    const question = putAway.current;
+    if (showing || !question || quietOn(path)) return;
+    const timer = window.setTimeout(() => {
+      if (document.visibilityState !== 'visible') return;
+      putAway.current = undefined;
+      if (recall().done.includes(question.id)) return;
+      setShowing({ question, invited: false, again: true });
+    }, DWELL_MS);
+    return () => window.clearTimeout(timer);
   }, [path, showing]);
 
   // Asked only of signed-in people: of those asked in the week to 12-13, 2
@@ -90,6 +108,7 @@ export function FeedbackGate({ path }: { path: string }) {
       <FeedbackCard
         question={showing.question}
         invited={showing.invited}
+        again={showing.again === true}
         path={path}
         onDone={() => setShowing(undefined)}
       />

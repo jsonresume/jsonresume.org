@@ -64,6 +64,7 @@ describe('a card left unanswered', () => {
           question: 'q1',
           area: 'jobs',
           via: 'asked',
+          again: false,
           seconds: 42,
           to: 'page',
         },
@@ -94,5 +95,19 @@ describe('a card left unanswered', () => {
     window.dispatchEvent(new Event('pagehide'));
     view.unmount();
     expect(left()).toEqual([]);
+  });
+
+  it('says when it was shown again after a task', () => {
+    render(
+      <FeedbackCard
+        question={question}
+        invited={false}
+        again
+        path="/dashboard"
+        onDone={() => {}}
+      />
+    );
+    const shown = calls.sent.find((c) => c.props['action'] === 'shown');
+    expect(shown?.props).toMatchObject({ again: true, area: 'dashboard' });
   });
 });

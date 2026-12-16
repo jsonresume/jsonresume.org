@@ -25,11 +25,13 @@ export interface CardContext {
   question: string;
   path: string;
   invited: boolean;
+  /** Shown again after a task put it away. */
+  again?: boolean;
 }
 
 export const cardEvent = (
   action: CardAction,
-  { question, path, invited }: CardContext,
+  { question, path, invited, again = false }: CardContext,
   extra: {
     score?: FeedbackScore;
     reply?: boolean;
@@ -45,5 +47,6 @@ export const cardEvent = (
     question,
     area: areaOf(path),
     via: invited ? 'link' : 'asked',
+    again,
     ...extra,
   });
