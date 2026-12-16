@@ -1,5 +1,6 @@
 import type { RemoteScope } from '@repo/api';
 import { EVERYWHERE, REGIONS, countryCodeOf } from '../regions';
+import { placeIn } from './place';
 
 export const REMOTE = /\bremote\b|\bwfh\b|\bdistributed\b/i;
 export const OFFICE = /\bon-?site\b|\bon site\b|\bin[- ](?:office|person)\b/i;
@@ -11,7 +12,7 @@ const TZ =
 
 /** Words around a remote region that aren't one. */
 const FILLER =
-  /\b(?:remote|only|based|preferred|friendly|time ?zones?|ok|possible|first|work|from|anywhere in|in|the)\b|\d+%|[()[\]]/gi;
+  /\b(?:remote|fully|full|only|based|preferred|friendly|time ?zones?|ok|possible|first|work|from|anywhere in|in|the|citizens?|citizenship|residents?|required)\b|\d+%|[()[\]]/gi;
 
 /** Regions a piece of text names: codes, or names posts use ("EU"). */
 const regionsIn = (text: string): string[] | 'everywhere' => {
@@ -30,9 +31,28 @@ const regionsIn = (text: string): string[] | 'everywhere' => {
   return found;
 };
 
-/** "must be based in the US", "US only": where a post's text limits remote work. */
+/**
+ * "NYC or Remote (US)", "ONSITE NYC / REMOTE": an office or remote work,
+ * read by the model as hybrid (55 of 1,197 posts to 2026-12-16 read
+ * remote_region by rules before this).
+ */
+const officeOr = (segment: string) => {
+  const rest = segment
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(REMOTE, ' ')
+    .replace(/\b(?:fully|only|or)\b/gi, ' ');
+  return (
+    /\bor\b|\//i.test(segment) &&
+    (OFFICE.test(rest) || placeIn(rest)?.city != null)
+  );
+};
+
+/**
+ * "must be based in the US", "US only", "(remote US)": where a post's text
+ * limits remote work.
+ */
 const LIMITED =
-  /\b(?:based in|located in|reside in|live in|within|eligible to work in)\s+(?:the\s+)?(US|USA|U\.S\.|United States|Canada|Europe|EU|UK|North America|the Americas)\b|\b(US|USA|EU|UK)[- ]only\b/i;
+  /\b(?:based in|located in|reside in|live in|within|eligible to work in)\s+(?:the\s+)?(US|USA|U\.S\.|United States|Canada|Europe|EU|UK|North America|the Americas)\b|\b(US|USA|EU|UK)[- ]only\b|\bremote[\s,(:–-]+(?:in\s+)?(US|USA|U\.S\.|EU|UK|Canada|Europe|LATAM|APAC|EMEA)\b/i;
 
 /**
  * How the job is worked, and where remote work is allowed, as the model
@@ -48,20 +68,28 @@ export const remoteOf = (
   const timezones =
     [...header.matchAll(TZ)].map((m) => m[0]).join(', ') || null;
   const remoteSegment = header.split('|').find((s) => REMOTE.test(s)) ?? '';
-  const scope: RemoteScope = HYBRID.test(header)
-    ? 'hybrid'
-    : remoteSegment
-    ? 'remote_region'
-    : OFFICE.test(header) || placed
-    ? 'onsite'
-    : 'unspecified';
+  const scope: RemoteScope =
+    HYBRID.test(header) || officeOr(remoteSegment)
+      ? 'hybrid'
+      : remoteSegment
+      ? 'remote_region'
+      : OFFICE.test(header) || placed
+      ? 'onsite'
+      : 'unspecified';
   if (scope !== 'remote_region')
     return { remote: scope, remoteRegions: [], timezones };
-  let regions = regionsIn(remoteSegment);
+  // "Remote | Data (Remote, Europe) | Product (Remote, EU/US)": every part.
+  const each = header
+    .split('|')
+    .filter((s) => REMOTE.test(s))
+    .map(regionsIn);
+  let regions: string[] | 'everywhere' = each.includes('everywhere')
+    ? 'everywhere'
+    : each.flatMap((r) => (r === 'everywhere' ? [] : r));
   if (regions !== 'everywhere' && regions.length === 0) {
     const limit = LIMITED.exec(text);
     regions = limit
-      ? regionsIn(limit[1] ?? limit[2] ?? '')
+      ? regionsIn(limit[1] ?? limit[2] ?? limit[3] ?? '')
       : placed
       ? [placed]
       : [];
