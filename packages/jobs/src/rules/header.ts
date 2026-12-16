@@ -71,6 +71,13 @@ export const seniorityOf = (
   return years > 0 ? 'mid' : 'unspecified';
 };
 
+// "Lead", "Director" or "Engineering Manager" lead people; a "Senior
+// Product Manager" is read as senior, as the model read 11 of 16 senior
+// manager titles to 2026-12-16 (and 32 of 66 lead titles as leads).
+const LEADS =
+  /\b(?:head of|director|vp|chief|cto|engineering manager|em|lead)\b/i;
+const SENIOR = /\b(?:senior|sr\.?)\b/i;
+
 const levelIn = (title: string): Seniority =>
   /\bintern(?:s|ships?)?\b/i.test(title)
     ? 'intern'
@@ -78,8 +85,10 @@ const levelIn = (title: string): Seniority =>
     ? 'junior'
     : /\b(?:staff|principal|distinguished)\b/i.test(title)
     ? 'staff_plus'
-    : /\b(?:head of|director|vp|chief|cto|manager|em)\b/i.test(title)
+    : LEADS.test(title)
     ? 'lead_management'
-    : /\b(?:senior|sr\.?)\b/i.test(title)
+    : SENIOR.test(title)
     ? 'senior'
+    : /\bmanager\b/i.test(title)
+    ? 'lead_management'
     : 'unspecified';
