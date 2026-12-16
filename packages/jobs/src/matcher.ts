@@ -10,7 +10,7 @@ import { matchData } from './matchData';
 import { finish, POOL, retrieve } from './ranking';
 import { resumeText } from './resumeText';
 import { toSummary } from './summary';
-import { retrieveByWords } from './wordsRank';
+import { retrieveByWords, wordStandIn } from './wordsRank';
 import { centroid, fromBytes, normalize } from './vectors';
 
 export { fitScore, type Ranked } from './ranking';
@@ -117,7 +117,8 @@ const make = Effect.gen(function* () {
       base,
       query,
       resumeCountry(resume),
-      toward
+      toward,
+      wordStandIn(resume)
     );
     const { fits, judging } = userId
       ? yield* fitsFor(
