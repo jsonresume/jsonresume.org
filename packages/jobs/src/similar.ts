@@ -2,7 +2,8 @@ import type { JobSummary } from '@repo/api';
 import { Duration, Effect, Schema } from 'effect';
 import type { SqlClient } from 'effect/sql';
 import { rows, Row, toRow } from './boardRows';
-import { eligibility, type Placed } from './eligibility';
+import type { Placed } from './eligibility';
+import { reachOf, sameReach } from './reach';
 import {
   rankByWords,
   skillWords,
@@ -10,6 +11,8 @@ import {
   type WordCandidate,
 } from './similarWords';
 import { toSummary } from './summary';
+
+export { reachOf };
 import { dot, fromBytes, normalize } from './vectors';
 
 /** How many similar jobs a job page lists, at most. */
@@ -22,79 +25,16 @@ export const SIMILAR_LIMIT = 5;
  */
 export const SIMILAR_MIN = 0.55;
 
-/** An open job as similarity reads it: its summary and its post's vector. */
+/**
+ * An open job as similarity reads it: its summary and its post's vector,
+ * null until embedded (posts while the model account refuses work).
+ */
 export interface Candidate {
   summary: JobSummary;
-  vector: Float32Array;
+  vector: Float32Array | null;
 }
 
 const companyKey = (s: JobSummary) => s.company.trim().toLowerCase();
-
-/**
- * Where most visitors to job pages are (Google landings 12-07..12-13: US
- * 120 of 227, India 46, then Pakistan, the UK, Canada, Nigeria, Germany),
- * plus the rest of the big markets: enough to tell whether two jobs can be
- * taken from the same country.
- */
-const PROBES = [
-  'US',
-  'IN',
-  'GB',
-  'CA',
-  'DE',
-  'FR',
-  'NL',
-  'ES',
-  'IT',
-  'IE',
-  'PL',
-  'PT',
-  'SE',
-  'UA',
-  'RO',
-  'TR',
-  'BR',
-  'MX',
-  'AR',
-  'CO',
-  'NG',
-  'KE',
-  'ZA',
-  'EG',
-  'PK',
-  'ID',
-  'PH',
-  'SG',
-  'JP',
-  'AU',
-];
-
-const reaches = new WeakMap<object, ReadonlySet<string> | 'anywhere'>();
-
-/**
- * The countries someone can take a job from, among the probes and its own;
- * "anywhere" when it is open worldwide or where can't be told.
- */
-export const reachOf = (job: Placed): ReadonlySet<string> | 'anywhere' => {
-  const known = reaches.get(job);
-  if (known) return known;
-  const probes = job.countryCode
-    ? [...PROBES, job.countryCode.toUpperCase()]
-    : PROBES;
-  const read = probes.map((c) => [c, eligibility(job, c)] as const);
-  const reach =
-    job.remote === 'remote_global' || read.every(([, e]) => e === 'unclear')
-      ? 'anywhere'
-      : new Set(read.filter(([, e]) => e === 'yes').map(([c]) => c));
-  reaches.set(job, reach);
-  return reach;
-};
-
-/** Whether someone could take both jobs from the same country. */
-const sameReach = (a: Placed, b: Placed) => {
-  const [x, y] = [reachOf(a), reachOf(b)];
-  return x === 'anywhere' || y === 'anywhere' || [...x].some((c) => y.has(c));
-};
 
 /**
  * The open jobs most like a post, by cosine: never the job itself, another
@@ -108,7 +48,11 @@ export const mostSimilar = (
 ): JobSummary[] =>
   candidates
     .filter(listable(target))
-    .map((c) => ({ summary: c.summary, score: dot(target.vector, c.vector) }))
+    .flatMap((c) =>
+      c.vector
+        ? [{ summary: c.summary, score: dot(target.vector, c.vector) }]
+        : []
+    )
     .filter((c) => c.score >= SIMILAR_MIN)
     .sort((a, b) => b.score - a.score)
     .slice(0, limit)
@@ -125,13 +69,13 @@ const listable = (target: Placed & { id: number; company: string }) => {
 
 const WithVector = Schema.Struct({
   ...Row.fields,
-  embedding: Schema.Uint8Array,
+  embedding: Schema.NullOr(Schema.Uint8Array),
 });
 const Target = Schema.Struct({ embedding: Schema.NullOr(Schema.Uint8Array) });
 
 /**
  * Similar open jobs for a job page. The open jobs' vectors (a few MB) are
- * read at most every 5 minutes; a job without a vector gets none.
+ * read at most every 5 minutes.
  */
 export const similarJobs = (
   sql: SqlClient.SqlClient,
@@ -142,14 +86,14 @@ export const similarJobs = (
       sql`
         SELECT j.id::float8 AS id, j.parsed, j.posted_at,
                j.family_months::float8 AS family_months, j.embedding
-        FROM app.jobs j WHERE ${open} AND j.embedding IS NOT NULL
+        FROM app.jobs j WHERE ${open}
       `.pipe(
         Effect.flatMap(rows(WithVector)),
         Effect.map((found) =>
           found.flatMap((r) =>
             toRow(r).map((row): Candidate & WordCandidate => ({
               summary: toSummary(row),
-              vector: normalize(fromBytes(r.embedding)),
+              vector: r.embedding ? normalize(fromBytes(r.embedding)) : null,
               skills: skillWords(row.posting.skills),
               title: titleWords(row.posting.title),
             }))
@@ -160,37 +104,52 @@ export const similarJobs = (
       Duration.minutes(5)
     );
 
-    /**
-     * For a job: its id, title, skills, its company as the page shows it and
-     * where it is open. A job without a vector (posted while the model account
-     * refuses work) is matched by shared skills and title words instead.
-     */
-    return (
-      job: Placed & {
-        id: number;
-        company: string;
-        title: string;
-        skillDetails: ReadonlyArray<{
-          name: string;
-          keywords: ReadonlyArray<string>;
-        }>;
-      }
-    ) =>
+    return (job: SimilarTarget) =>
       Effect.gen(function* () {
         const [target] = yield* sql`
           SELECT embedding FROM app.jobs WHERE id = ${job.id}
         `.pipe(Effect.flatMap(rows(Target)), Effect.orDie);
-        if (!target?.embedding)
-          return rankByWords(
-            {
-              skills: skillWords(job.skillDetails),
-              title: titleWords(job.title),
-            },
-            (yield* candidates).filter(listable(job))
-          ).slice(0, SIMILAR_LIMIT);
-        return mostSimilar(
-          { ...job, vector: normalize(fromBytes(target.embedding)) },
-          yield* candidates
-        );
+        const vector = target?.embedding
+          ? normalize(fromBytes(target.embedding))
+          : null;
+        return pickSimilar(job, vector, yield* candidates);
       });
   });
+
+/**
+ * A job: its id, title, skills, its company as the page shows it and where
+ * it is open.
+ */
+export type SimilarTarget = Placed & {
+  id: number;
+  company: string;
+  title: string;
+  skillDetails: ReadonlyArray<{
+    name: string;
+    keywords: ReadonlyArray<string>;
+  }>;
+};
+
+/**
+ * A job page's similar jobs. Jobs without a vector (posted while the model
+ * account refuses work) are matched by shared skills and title words: for a
+ * post with a vector, after those close by vector (77% of such word picks
+ * are close by vector too, similarWords.ts).
+ */
+export const pickSimilar = (
+  job: SimilarTarget,
+  vector: Float32Array | null,
+  all: ReadonlyArray<Candidate & WordCandidate>
+): JobSummary[] => {
+  const mine = {
+    skills: skillWords(job.skillDetails),
+    title: titleWords(job.title),
+  };
+  const byWords = (pool: ReadonlyArray<Candidate & WordCandidate>) =>
+    rankByWords(mine, pool.filter(listable(job)));
+  if (!vector) return byWords(all).slice(0, SIMILAR_LIMIT);
+  return [
+    ...mostSimilar({ ...job, vector }, all),
+    ...byWords(all.filter((c) => c.vector === null)),
+  ].slice(0, SIMILAR_LIMIT);
+};
