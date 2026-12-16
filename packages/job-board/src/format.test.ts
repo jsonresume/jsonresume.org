@@ -30,6 +30,34 @@ describe('salaryText', () => {
     ).toBe('≈ $150k–$200k a year');
   });
 
+  it('shows the first clause of long words when it holds the only amount', () => {
+    expect(
+      pay('$100K–$120K CAD base + 10–20% performance pay', 72_000, 86_000)
+    ).toBe('$100K–$120K CAD base');
+    expect(
+      pay('senior track up to ~$750k cash plus meaningful equity', null, null)
+    ).toBe('senior track up to ~$750k cash');
+    expect(
+      pay('Up to $100 USD/hour, depending on experience', 200_000, 200_000)
+    ).toBe('Up to $100 USD/hour');
+    expect(
+      pay(
+        'Health insurance, competitive equity, competitive salary',
+        null,
+        null
+      )
+    ).toBeNull();
+  });
+
+  it('keeps the approximation when a later clause names another amount', () => {
+    expect(
+      pay('US: $20/hr + equity; India: USD 1,500/month', 40_000, 40_000)
+    ).toBe('≈ $40k a year');
+    expect(
+      pay('€60k base with a yearly bonus; €5k to relocate', 65_000, 65_000)
+    ).toBe('≈ $65k a year');
+  });
+
   it('keeps short words without numbers, and drops long ones', () => {
     expect(pay('Competitive', null, null)).toBe('Competitive');
     expect(pay('x'.repeat(41), null, null)).toBeNull();
