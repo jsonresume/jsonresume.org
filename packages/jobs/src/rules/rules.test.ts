@@ -146,6 +146,22 @@ describe('skills', () => {
       ).map((s) => s.name)
     ).toEqual(['Rust', 'Tokio', 'React']);
   });
+
+  it('reads stacks joined by slashes, and not links, "next" or places', () => {
+    const names = skillsIn(
+      'Stack: React/TypeScript, Node and Postgres. What comes next is up to you. ' +
+        'Offices in Hong Kong. Send your GitHub to jobs@acme.example or see ' +
+        'https://github.com/acme/python-tools and acme.io/docker. We use Hugging Face and Claude Code.'
+    ).map((s) => s.name);
+    expect(names).toEqual(
+      expect.arrayContaining(['React', 'TypeScript', 'Node.js', 'PostgreSQL'])
+    );
+    for (const absent of ['Next.js', 'Kong', 'GitHub', 'Python', 'Docker'])
+      expect(names).not.toContain(absent);
+    expect(names).toContain('Claude Code');
+    expect(names.some((n) => /hugging face/i.test(n))).toBe(true);
+    expect(names.some((n) => /^face$/i.test(n))).toBe(false);
+  });
 });
 
 describe('roles and levels', () => {
