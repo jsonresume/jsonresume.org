@@ -23,7 +23,7 @@ const cityAgrees = (model: string | null, rules: string | null) => {
     .replace(/\([^)]*\)/g, ' ')
     .split(/[,;/&+]|\band\b/)
     .map((c) => cityName(c.trim()).toLowerCase());
-  return rules !== null && listed.includes(rules.toLowerCase());
+  return rules !== null && listed.includes(cityName(rules).toLowerCase());
 };
 
 const words = (t: string) => new Set(titleKey(t).split(' ').filter(Boolean));
