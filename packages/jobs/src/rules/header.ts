@@ -30,7 +30,8 @@ export const isMeta = (s: string) =>
   VISA.test(s) ||
   ((REMOTE.test(s) || OFFICE.test(s) || HYBRID.test(s) || TYPES.test(s)) &&
     !ROLE.test(s)) ||
-  (placeIn(s) !== undefined && !ROLE.test(s));
+  // A place in brackets doesn't make "Flowstate (London, UK)" less a company.
+  (placeIn(s.replace(/\([^)]*\)/g, ' ')) !== undefined && !ROLE.test(s));
 
 /** The job's terms, from the header first, then the post. */
 export const employmentOf = (header: string, text: string): EmploymentType => {

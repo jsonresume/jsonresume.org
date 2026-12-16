@@ -90,6 +90,26 @@ describe('places', () => {
     expect(placeIn('Yerevan, Armenia')?.countryCode).toBe('AM');
     expect(placeIn('AI/ML')).toBeUndefined();
   });
+
+  it('reads places in brackets, after "in", and cities the list lacks', () => {
+    expect(placeIn('ONSITE (SF)')?.city).toBe('San Francisco');
+    expect(placeIn('Remote (EU) / on-site in Bremen, Germany')).toEqual({
+      city: 'Bremen',
+      region: null,
+      countryCode: 'DE',
+    });
+    expect(placeIn('Utrecht, Hybrid (NL)')?.city).toBe('Utrecht');
+    expect(placeIn('HYBRID: Toronto, Canada')?.city).toBe('Toronto');
+    expect(placeIn('On-site US, San Francisco')?.city).toBe('San Francisco');
+    expect(placeIn('Full-time, Contract')).toBeUndefined();
+  });
+
+  it('keeps a company named with its place', () => {
+    const post = readPost(
+      '<p>Flowstate (London, UK) | Founding Engineer | Onsite</p><p>Email jobs@flowstate.example</p>'
+    );
+    expect(Option.getOrNull(post)?.company).toBe('Flowstate');
+  });
 });
 
 describe('pay', () => {
