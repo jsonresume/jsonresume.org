@@ -63,11 +63,31 @@ const range = (min: number | null, max: number | null) =>
     ? `${thousands(min)}–${thousands(max)}`
     : thousands(min ?? max ?? 0);
 
+const SHORT = 40;
+const MONEY = /[$€£¥₹]\s?\d|\d\s?[kK]\b|\b(?:USD|EUR|GBP|CAD|AUD|INR)\s?\d/;
+const CLAUSE = /,\s|;|\s\+\s|\s\(|\s(?:plus|with)\s/i;
+
+/**
+ * The pay's first clause when the whole is too long and nothing after it
+ * names another amount: "$100K–$120K CAD base" from "… + 10–20%
+ * performance pay". It must hold a number: "Health insurance, competitive
+ * salary" is no pay. 35 of 195 open posts with pay worded it in over 40
+ * characters (2026-12-16), so the page showed US dollars for pay posted
+ * in Canadian dollars or euros.
+ */
+const leadClause = (salary: string): string | null => {
+  const lead = salary.split(CLAUSE)[0]?.trim() ?? '';
+  const rest = salary.slice(lead.length);
+  return lead.length <= SHORT && /\d/.test(lead) && !MONEY.test(rest)
+    ? lead
+    : null;
+};
+
 /**
  * "$150k–$200k" when the post pays US dollars a year. Pay by the hour or
  * month, or in another currency, is shown in the post's own words ("£80k",
- * "$27–34/hr"); when those are too long, the converted numbers are marked
- * as approximate.
+ * "$27–34/hr"), or their first clause when that says it; otherwise the
+ * converted numbers are marked as approximate.
  */
 export const salaryText = (
   job: Pick<JobSummary, 'salary' | 'salaryMin' | 'salaryMax'>
@@ -75,7 +95,9 @@ export const salaryText = (
   const { salaryMin: min, salaryMax: max } = job;
   const stated = min !== null || max !== null;
   if (stated && payInUsdPerYear(job.salary)) return range(min, max);
-  if (job.salary && job.salary.length <= 40) return job.salary;
+  if (job.salary && job.salary.length <= SHORT) return job.salary;
+  const lead = job.salary ? leadClause(job.salary) : null;
+  if (lead) return lead;
   return stated ? `≈ ${range(min, max)} a year` : null;
 };
 
