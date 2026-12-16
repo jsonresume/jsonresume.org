@@ -47,6 +47,10 @@ export const EVERYWHERE: ReadonlySet<string> = new Set([
 const ALIASES: Readonly<Record<string, string>> = {
   uk: 'GB',
   usa: 'US',
+  'u.s.': 'US',
+  'u.s': 'US',
+  'u.s.a.': 'US',
+  aus: 'AU',
   'united states of america': 'US',
   'great britain': 'GB',
 };

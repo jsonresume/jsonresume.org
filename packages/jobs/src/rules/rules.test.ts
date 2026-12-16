@@ -288,4 +288,36 @@ describe('found in review (12-16)', () => {
       'https://grnh.se/abc123'
     );
   });
+
+  it('reads an office or remote as hybrid, and regions in every part', () => {
+    expect(remoteOf('Acme | Engineers | NYC or Remote').remote).toBe('hybrid');
+    expect(
+      remoteOf('Acme | Engineers | ONSITE NYC or REMOTE (US/Can)').remote
+    ).toBe('hybrid');
+    expect(remoteOf('Acme | Berlin | Remote', '', 'DE').remote).toBe(
+      'remote_region'
+    );
+    expect(remoteOf('Acme | Remote (US or Canada) | Full-time').remote).toBe(
+      'remote_region'
+    );
+    expect(
+      remoteOf('Acme | Remote | Data (Remote, Europe) | Product (Remote, US)')
+    ).toMatchObject({
+      remote: 'remote_region',
+      remoteRegions: ['Europe', 'US'],
+    });
+    expect(
+      remoteOf('Acme | US Fully Remote | Engineers').remoteRegions
+    ).toEqual(['US']);
+    expect(remoteOf('Acme | REMOTE (U.S.) | Engineers').remoteRegions).toEqual([
+      'US',
+    ]);
+    expect(remoteOf('Acme | REMOTE (AUS) | Engineers').remoteRegions).toEqual([
+      'AU',
+    ]);
+    expect(
+      remoteOf('Acme | Engineers | REMOTE', 'Director, Platform (remote US): x')
+        .remoteRegions
+    ).toEqual(['US']);
+  });
 });
