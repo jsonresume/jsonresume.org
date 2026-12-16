@@ -39,6 +39,8 @@ export function FeedbackGate({ path }: { path: string }) {
   const [showing, setShowing] = useState<Showing>();
   const here = useRef(path);
   here.current = path;
+  /** An asked card a task put away, to show once more after it. */
+  const putAway = useRef<FeedbackQuestion>(undefined);
 
   useEffect(() => {
     remember(seen);
@@ -47,6 +49,8 @@ export function FeedbackGate({ path }: { path: string }) {
   useEffect(() => {
     const open = () => {
       const question = questionOn(new Date(), here.current);
+      // Opened on purpose: closing it must not bring the asked one back.
+      putAway.current = undefined;
       if (question) setShowing({ question, invited: true });
     };
     const onHash = () => {
@@ -66,7 +70,6 @@ export function FeedbackGate({ path }: { path: string }) {
   // 12-13 to 12-16 went into the editor or /start with it open, after 9 to
   // 155s. Not more: it once came back after each visit to the editor (one
   // browser, six times on 12-10). One asked for stays.
-  const putAway = useRef<FeedbackQuestion>(undefined);
   useEffect(() => {
     if (!showing || showing.invited || !quietOn(path)) return;
     if (!showing.again) putAway.current = showing.question;
@@ -79,6 +82,8 @@ export function FeedbackGate({ path }: { path: string }) {
       if (document.visibilityState !== 'visible') return;
       putAway.current = undefined;
       if (recall().done.includes(question.id)) return;
+      // Only where it is the page's question: not the jobs one elsewhere.
+      if (questionOn(new Date(), here.current)?.id !== question.id) return;
       setShowing({ question, invited: false, again: true });
     }, DWELL_MS);
     return () => window.clearTimeout(timer);

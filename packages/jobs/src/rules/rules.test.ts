@@ -201,3 +201,50 @@ describe('roles and levels', () => {
     );
   });
 });
+
+describe('found in review (12-16)', () => {
+  it('does not read how a job is worked as a city', () => {
+    for (const segment of [
+      'Fully Remote, US',
+      'Remote Friendly, UK',
+      'Contract, UK',
+      'Anywhere, US',
+      'Visa Sponsorship, UK',
+    ])
+      expect(placeIn(segment)?.city ?? null).toBeNull();
+    expect(placeIn('Utrecht, NL')?.city).toBe('Utrecht');
+  });
+
+  it('takes a level from role segments only, and intern as a word', () => {
+    expect(
+      seniorityOf(
+        'Software Engineer',
+        '',
+        'Internet Archive | Software Engineer | SF'
+      )
+    ).toBe('unspecified');
+    expect(
+      seniorityOf(
+        'Open roles',
+        '',
+        'Principal Financial | Engineers | Remote (US)'
+      )
+    ).toBe('unspecified');
+    expect(seniorityOf('Summer Interns', '')).toBe('intern');
+  });
+
+  it('reads roles from sentences, not sentences as roles', () => {
+    expect(
+      roleInBody(['We are hiring a Head of Engineering to lead us.'])
+    ).toBe('Head of Engineering');
+    expect(roleInBody(['We are hiring senior iOS engineers.'])).toBe(
+      'Senior iOS Engineer'
+    );
+    for (const text of [
+      'We are hiring fast because every engineer we added paid off.',
+      'We are not looking for rockstar developers.',
+      'We stopped hiring junior engineers.',
+    ])
+      expect(roleInBody([text])).toBeUndefined();
+  });
+});

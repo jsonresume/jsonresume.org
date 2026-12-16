@@ -12,15 +12,20 @@ interface ParseRow {
   parsed?: unknown;
 }
 
-/** JSON with object keys in order: Postgres keeps jsonb keys its own way. */
+/**
+ * JSON with object keys in order (Postgres keeps jsonb keys its own way),
+ * without the NULs saveParsed drops.
+ */
 const canonical = (value: unknown): string =>
-  JSON.stringify(value, (_key, v: unknown) =>
-    v !== null && typeof v === 'object' && !Array.isArray(v)
-      ? Object.fromEntries(
-          Object.entries(v).sort(([a], [b]) => a.localeCompare(b, 'en'))
-        )
-      : v
-  );
+  (
+    JSON.stringify(value, (_key, v: unknown) =>
+      v !== null && typeof v === 'object' && !Array.isArray(v)
+        ? Object.fromEntries(
+            Object.entries(v).sort(([a], [b]) => a.localeCompare(b, 'en'))
+          )
+        : v
+    ) ?? ''
+  ).replace(/\\u0000/g, '');
 
 /**
  * Parses posts with the model. Once the model account refuses (credit,

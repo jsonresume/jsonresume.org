@@ -53,13 +53,53 @@ const HIRING_FOR = new RegExp(
   'gi'
 );
 
-/** Words that make "hiring someone who is an engineer" a sentence, not a role; one word ("a lead") is too little. */
+/** Words that make "hiring someone who is an engineer" a sentence, not a role. */
 const NOT_ROLE =
-  /\b(?:who|is|are|the|to|with|and|you|in|at|across|that|for|of|on)\b/i;
+  /\b(?:who|is|are|the|to|with|and|you|in|at|across|that|for|on)\b/i;
 
-/** "senior engineers" as a title: "Senior Engineer". */
+/** Lower-case words a role may carry ("hiring senior backend engineers"). */
+const MODIFIERS = new Set(
+  `senior staff principal junior lead founding first software backend back-end
+  frontend front-end full-stack fullstack full stack platform data ml ai machine
+  learning product mobile ios android infrastructure devops security site
+  reliability qa test cloud embedded systems research applied forward deployed
+  solutions sales marketing growth design ux ui web game graphics hardware
+  firmware robotics python go golang rust java typescript javascript react
+  ruby rails node experienced head of`.split(/\s+/)
+);
+const ONE_WORD_NOUNS = NOUNS.split('|')
+  .filter((n) => !n.includes(' '))
+  .join('|');
+const NOUN_WORD = new RegExp(`^(?:${ONE_WORD_NOUNS})s?$`, 'i');
+const PLURAL = new RegExp(`\\b(${ONE_WORD_NOUNS})s$`, 'i');
+
+/** Not "we are not hiring…", "we stopped hiring…". */
+const NEGATED = /(?:\bnot|n't|\bno longer|\bstopped|\bnever)\s+(?:\w+\s+)?$/i;
+
+/** A role, not a sentence: one word ("a lead") is too little. */
+const isRole = (phrase: string) => {
+  const words = phrase.split(/\s+/);
+  return (
+    words.length > 1 &&
+    !NOT_ROLE.test(phrase) &&
+    words.every(
+      (w) =>
+        /^[A-Z]/.test(w) || MODIFIERS.has(w.toLowerCase()) || NOUN_WORD.test(w)
+    )
+  );
+};
+
+/** Left lower-case inside a title ("Head of Engineering"). */
+const SMALL = new Set(['of', 'and', 'for']);
+
+/** "senior engineers" as a title: "Senior Engineer"; "iOS" stays. */
 const asTitle = (phrase: string) =>
-  phrase.replace(/s$/, '').replace(/\b[a-z]/g, (c) => c.toUpperCase());
+  phrase
+    .replace(PLURAL, '$1')
+    .replace(/\b[a-z]+\b/g, (w) =>
+      SMALL.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)
+    )
+    .replace(/^[a-z]/, (c) => c.toUpperCase());
 
 /** A role the post's text names, when its header names none. */
 export const roleInBody = (body: ReadonlyArray<string>): string | undefined => {
@@ -68,8 +108,11 @@ export const roleInBody = (body: ReadonlyArray<string>): string | undefined => {
     const role = ROLE_LINE.exec(line.trim())?.[1]?.trim();
     if (role && role.split(' ').length <= 8) return role;
   }
-  for (const [, phrase = ''] of body.join(' ').matchAll(HIRING_FOR))
-    if (!NOT_ROLE.test(phrase) && phrase.trim().includes(' '))
-      return asTitle(phrase.trim());
+  const text = body.join(' ');
+  for (const match of text.matchAll(HIRING_FOR)) {
+    const phrase = (match[1] ?? '').trim();
+    const before = text.slice(Math.max(0, match.index - 25), match.index);
+    if (isRole(phrase) && !NEGATED.test(before)) return asTitle(phrase);
+  }
   return undefined;
 };
