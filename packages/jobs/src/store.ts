@@ -1,5 +1,6 @@
 import { Context, Effect, Layer, Schema } from 'effect';
 import { SqlClient } from 'effect/sql';
+import { familyQueries } from './familyStore';
 import type { Posting } from './posting';
 import { runs } from './runs';
 
@@ -28,14 +29,6 @@ const Parsed = Schema.Array(
     id: Schema.Number,
     parsed: Schema.Unknown,
     posted_at: Schema.Date,
-  })
-);
-const WithVector = Schema.Array(
-  Schema.Struct({
-    id: Schema.Number,
-    company: Schema.String,
-    posted_at: Schema.Date,
-    embedding: Schema.Uint8Array,
   })
 );
 const decode = <S extends Schema.Constraint>(schema: S) =>
@@ -165,31 +158,6 @@ const make = Effect.gen(function* () {
       Effect.orDie
     );
 
-  /** Embedded jobs since a date, with their company, for repost families. */
-  const withVectors = (since: Date) =>
-    sql`
-      SELECT id::float8 AS id, parsed->>'company' AS company, posted_at, embedding
-      FROM app.jobs
-      WHERE embedding IS NOT NULL AND posted_at >= ${since}
-    `.pipe(Effect.flatMap(decode(WithVector)), Effect.orDie);
-
-  const saveFamilies = (
-    families: ReadonlyArray<{ id: number; familyId: number; months: number }>
-  ) =>
-    families.length === 0
-      ? Effect.void
-      : sql`
-          UPDATE app.jobs j SET family_id = f.family_id, family_months = f.months
-          FROM jsonb_to_recordset(${JSON.stringify(
-            families.map((f) => ({
-              id: f.id,
-              family_id: f.familyId,
-              months: f.months,
-            }))
-          )}::jsonb) AS f(id bigint, family_id bigint, months smallint)
-          WHERE j.id = f.id
-        `.pipe(Effect.asVoid, Effect.orDie);
-
   return {
     addPosts,
     markRemoved,
@@ -200,8 +168,7 @@ const make = Effect.gen(function* () {
     notAJob,
     toEmbed,
     saveEmbedding,
-    withVectors,
-    saveFamilies,
+    ...familyQueries(sql),
     ...runs(sql),
   };
 });

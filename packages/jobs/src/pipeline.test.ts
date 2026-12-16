@@ -170,15 +170,23 @@ describe('the jobs pipeline', () => {
       Effect.gen(function* () {
         const stats = yield* run;
         const status = yield* (yield* JobBoard).status;
-        return { stats, status };
+        const board = yield* (yield* JobBoard).board;
+        return { stats, status, board };
       }).pipe(Effect.provide(layer))
     );
     expect(result.stats).toMatchObject({
       embedded: 0,
       parsed: 4,
       modelRefused: 4,
+      families: 1,
     });
     expect(result.status.lastRun?.ok).toBe(true);
+    // Without vectors, Acme's repost is still one role, by its title.
+    expect(result.board.jobs.map((j) => [j.id, j.months])).toEqual([
+      [202, 1],
+      [201, 2],
+      [102, 1],
+    ]);
   });
 
   it('serves a job in full, and none for an unknown id', async () => {

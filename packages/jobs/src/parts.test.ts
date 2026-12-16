@@ -1,6 +1,6 @@
 import { Option } from 'effect';
 import { describe, expect, it } from 'vitest';
-import { companyKey, repostFamilies } from './families';
+import { companyKey, repostFamilies, titleKey } from './families';
 import { fromLegacy } from './legacy';
 import { embeddingText } from './posting';
 import { postParagraphs } from './postText';
@@ -66,18 +66,20 @@ describe('repostFamilies', () => {
   const at = (month: number) => new Date(Date.UTC(2026, month, 2));
   const same = wordVector('backend engineer go postgres');
   it('joins one company’s near-identical posts across months', () => {
-    const families = repostFamilies([
-      { id: 1, company: 'Acme Inc.', postedAt: at(7), vector: same },
-      { id: 2, company: 'ACME', postedAt: at(8), vector: same },
-      { id: 3, company: 'Acme', postedAt: at(9), vector: same },
-      {
-        id: 4,
-        company: 'Acme',
-        postedAt: at(9),
-        vector: wordVector('sales lead'),
-      },
-      { id: 5, company: 'Other', postedAt: at(9), vector: same },
-    ]);
+    const families = repostFamilies(
+      [
+        { id: 1, company: 'Acme Inc.', postedAt: at(7), vector: same },
+        { id: 2, company: 'ACME', postedAt: at(8), vector: same },
+        { id: 3, company: 'Acme', postedAt: at(9), vector: same },
+        {
+          id: 4,
+          company: 'Acme',
+          postedAt: at(9),
+          vector: wordVector('sales lead'),
+        },
+        { id: 5, company: 'Other', postedAt: at(9), vector: same },
+      ].map((p) => ({ ...p, title: 'Backend Engineer' }))
+    );
     expect(families.map((f) => [f.id, f.familyId, f.months])).toEqual([
       [1, 1, 3],
       [2, 1, 3],
@@ -85,6 +87,34 @@ describe('repostFamilies', () => {
       [4, 4, 1],
       [5, 5, 1],
     ]);
+  });
+
+  it('joins posts without a vector by title, and never by title alone otherwise', () => {
+    const post = (
+      id: number,
+      title: string,
+      month: number,
+      vector: Float32Array | null = null
+    ) => ({ id, company: 'Acme', title, postedAt: at(month), vector });
+    const families = repostFamilies([
+      post(1, 'Senior Backend Engineer', 10, same),
+      post(2, 'Backend Engineer (Remote)', 11),
+      post(3, 'Frontend Engineer', 11),
+      post(4, 'Backend Engineer', 11, wordVector('sales lead')),
+      post(5, 'Platform Engineer', 10),
+      post(6, '', 9),
+      post(7, '', 11),
+    ]);
+    expect(families.map((f) => [f.id, f.familyId, f.months])).toEqual([
+      [1, 1, 2],
+      [2, 1, 2],
+      [3, 3, 1],
+      [4, 4, 1],
+      [5, 5, 1],
+      [6, 6, 1],
+      [7, 7, 1],
+    ]);
+    expect(titleKey('Sr. Backend Engineer - Remote')).toBe('backend engineer');
   });
 
   it('normalizes company names', () => {
