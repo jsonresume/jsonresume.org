@@ -13,7 +13,7 @@ Erlang OCaml Zig Julia Lua Perl Solidity WebAssembly WASM Bash
 GCP Snowflake Databricks ClickHouse SQLite CockroachDB Neo4j Supabase Firebase
 Vercel Cloudflare Datadog Grafana Prometheus Kibana Splunk Sentry
 Playwright Cypress Selenium Jest Ansible Pulumi CloudFormation Jenkins GitLab
-GitHub Nix FreeBSD macOS Windows Svelte SvelteKit Remix Nuxt Vite Webpack
+Nix FreeBSD macOS Windows Svelte SvelteKit Remix Nuxt Vite Webpack
 Electron Expo Tauri Unity Unreal Godot Figma dbt Dagster Temporal Celery
 RabbitMQ NATS MQTT Kafka Flink Hadoop Spark Pandas NumPy scikit-learn XGBoost
 JAX CUDA Triton HPC Slurm FPGA Verilog VHDL ROS LangChain LangGraph LlamaIndex
@@ -21,22 +21,31 @@ OpenAI Anthropic Claude Gemini MCP WebRTC WebSockets OAuth Stripe Shopify
 Salesforce HubSpot Zapier n8n Airtable Notion Retool Tableau Looker PowerBI
 Excel Prisma Drizzle Sequelize Hibernate Spring Laravel Symfony Flask Phoenix
 Rails Gin Echo Fiber Actix Tokio Axum Deno Bun Redux Zustand Tailwind
-Bootstrap Sass Storybook Three.js Kubeflow MLflow Ray vLLM Hugging Face
+Bootstrap Sass Storybook Three.js Kubeflow MLflow Ray vLLM Hugging_Face
 Elasticsearch OpenSearch Pinecone Weaviate pgvector BigQuery Redshift
 Postgres DynamoDB Cassandra ScyllaDB Lambda EKS ECS Helm ArgoCD Istio Envoy
-Nginx Kong Vault Consul Okta Auth0 Keycloak WireGuard eBPF DPDK Go C++ C#`
+Nginx Vault Consul Node NestJS Claude_Code Trigger.dev Cloudflare_Workers Okta Auth0 Keycloak WireGuard eBPF DPDK Go C++ C#`
   .split(/\s+/)
-  .filter(Boolean);
+  .filter(Boolean)
+  .map((name) => name.replaceAll('_', ' '));
 
 /** Names that are also common words: counted only as the post capitalizes them. */
 const EXACT = new Set(
-  'Go Windows Swift Ray Expo Temporal Rails Spark Rust Ruby Bash Nix Echo Fiber Gin Bun Vault Consul Envoy Lambda Phoenix Flask Notion Excel Unity Spring Helm Celery Julia Dart Triton Gemini Claude Kong Remix Fiber'.split(
+  'Go Windows Swift Ray Expo Temporal Rails Spark Rust Ruby Bash Nix Echo Fiber Gin Bun Vault Consul Envoy Lambda Phoenix Flask Notion Excel Unity Spring Helm Celery Julia Dart Triton Gemini Claude Remix Node'.split(
     ' '
   )
 );
 
 /** Never a skill on its own, though aliases list them ("ts", "js", "node"). */
-const SKIP = new Set(['ts', 'js', 'node', 'go lang', 'c plus plus', 'cpp']);
+const SKIP = new Set([
+  'ts',
+  'js',
+  'node',
+  'next',
+  'go lang',
+  'c plus plus',
+  'cpp',
+]);
 
 /**
  * Kinds of work, not tools: the model lists them when a post dwells on
@@ -85,14 +94,20 @@ const FINDERS = (() => {
     .map((name) => ({
       key: skillKey(name),
       re: new RegExp(
-        `(?<![\\w.+#/-])${name === 'Go' ? GO : escape(name)}(?![\\w+#]|\\.\\w)`,
+        `(?<![\\w.+#-])${name === 'Go' ? GO : escape(name)}(?![\\w+#]|\\.\\w)`,
         EXACT.has(name) ? 'g' : 'gi'
       ),
     }));
 })();
 
 /** The skills a post names, each once, in the order first named. */
-export const skillsIn = (text: string): Posting['skills'] => {
+export const skillsIn = (post: string): Posting['skills'] => {
+  // Links and addresses name hosts and paths, not tools; without them a
+  // slash can join a stack ("React/TypeScript").
+  const text = post.replace(
+    /\bhttps?:\/\/\S+|\b[\w.+-]+@[\w-]+\.[\w.]+|\b[\w-]+\.(?:com|io|ai|co|org|dev|so|app)\/\S*/gi,
+    ' '
+  );
   const found = new Map<string, number>();
   for (const { key, re } of FINDERS) {
     re.lastIndex = 0;
