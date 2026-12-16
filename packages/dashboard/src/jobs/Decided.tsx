@@ -11,6 +11,7 @@ import { Suggestions } from './Suggestions';
 import { WeeklyEmailOffer } from './WeeklyEmailOffer';
 import { inView, isVerdict, VerdictTabs, type View } from './VerdictTabs';
 import { Wants } from './Wants';
+import { WantsOffer } from './WantsOffer';
 
 /** The first verdict with jobs in it, else apply. */
 const firstView = (jobs: ReadonlyArray<DecidedJob>): View =>
@@ -170,10 +171,17 @@ function Listed({
       {/* After the list, once they've seen what it holds: at the top, 30
           showings in three weeks got no answer either way (2026-12-09). */}
       {(view === 'apply' || view === 'stretch') && shown.length > 0 ? (
-        <WeeklyEmailOffer
-          preferences={result.preferences}
-          waiting={result.counts.apply + result.counts.stretch}
-        />
+        result.stated ? (
+          <WeeklyEmailOffer
+            preferences={result.preferences}
+            waiting={result.counts.apply + result.counts.stretch}
+          />
+        ) : (
+          <WantsOffer
+            preferences={result.preferences}
+            waiting={result.counts.apply + result.counts.stretch}
+          />
+        )
       ) : null}
     </>
   );

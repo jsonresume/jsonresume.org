@@ -177,7 +177,9 @@ describe('the decided jobs page', () => {
 
   it('has the weekly email, off until turned on', () => {
     show(decided());
-    fireEvent.click(screen.getByRole('button', { name: 'Set what you want' }));
+    fireEvent.click(
+      screen.getAllByRole('button', { name: 'Set what you want' })[0]
+    );
     const weekly = screen.getByRole('switch', {
       name: 'Email me new jobs that fit',
     });
@@ -189,24 +191,44 @@ describe('the decided jobs page', () => {
   it('offers the weekly email when there are jobs for it, until put off', () => {
     window.localStorage.clear();
     const { unmount } = show(
-      decided({ preferences: { ...none, weeklyEmail: true } })
+      decided({ stated: true, preferences: { ...none, weeklyEmail: true } })
     );
     expect(screen.queryByText('Want the next ones by email?')).toBeNull();
     unmount();
     const nothing = show(
-      decided({ counts: { apply: 0, stretch: 0, skip: 0, ruled_out: 1 } })
+      decided({
+        stated: true,
+        counts: { apply: 0, stretch: 0, skip: 0, ruled_out: 1 },
+      })
     );
     expect(screen.queryByText('Want the next ones by email?')).toBeNull();
     nothing.unmount();
-    const offered = show(decided());
+    const offered = show(decided({ stated: true }));
     expect(
       screen.getByText('Want the next ones by email?')
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
     expect(screen.queryByText('Want the next ones by email?')).toBeNull();
     offered.unmount();
-    show(decided());
+    show(decided({ stated: true }));
     expect(screen.queryByText('Want the next ones by email?')).toBeNull();
+  });
+
+  it('sends people who have not said what they want to the form for the email', () => {
+    window.localStorage.clear();
+    show(decided());
+    expect(screen.getByText('Want the next ones by email?')).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: 'Email me on Mondays' })
+    ).toBeNull();
+    const buttons = screen.getAllByRole('button', {
+      name: 'Set what you want',
+    });
+    expect(buttons).toHaveLength(2);
+    fireEvent.click(buttons[1] as HTMLElement);
+    expect(
+      screen.getByRole('switch', { name: 'Email me new jobs that fit' })
+    ).toBeInTheDocument();
   });
 
   it('offers suggestions from marks, and drops one once answered', () => {

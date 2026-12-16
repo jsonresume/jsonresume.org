@@ -4,7 +4,8 @@ import type { JobPreferences } from '@repo/api';
 import { keys, saveJobPreferencesAtom } from '@repo/api-client';
 import { track } from '@repo/posthog/browser';
 import { Exit } from 'effect';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useSeenOnce } from './useSeenOnce';
 
 const DISMISSED = 'jr:weekly-email-offer';
 
@@ -17,10 +18,11 @@ const dismissedHere = () => {
 };
 
 /**
- * Offers the weekly jobs email (@repo/job-digest) to someone who has jobs
- * to apply for and hasn't turned it on: one click turns it on, "Not now"
- * hides the offer in this browser. The preferences sheet can change it
- * either way later.
+ * Offers the weekly jobs email (@repo/job-digest) to someone who has said
+ * what they want, has jobs to apply for and hasn't turned it on: one click
+ * turns it on, "Not now" hides the offer in this browser. The preferences
+ * sheet can change it either way later. Those who haven't said get
+ * WantsOffer instead.
  */
 export function WeeklyEmailOffer({
   preferences,
@@ -39,23 +41,9 @@ export function WeeklyEmailOffer({
   // scrolled to, now that it sits after the list.
   const shown = !preferences.weeklyEmail && state === 'offer' && waiting > 0;
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const node = box.current;
-    if (!shown || !node) return;
-    if (typeof IntersectionObserver === 'undefined') {
-      track('weekly_email_offer', { action: 'shown', waiting });
-      return;
-    }
-    const seen = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      seen.disconnect();
-      track('weekly_email_offer', { action: 'shown', waiting });
-    });
-    seen.observe(node);
-    return () => seen.disconnect();
-    // Once per time it appears, not per change in the count.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shown]);
+  useSeenOnce(box, shown, () =>
+    track('weekly_email_offer', { action: 'shown', waiting })
+  );
   if (preferences.weeklyEmail && state !== 'on') return null;
   if (state === 'hidden' || waiting === 0) return null;
   if (state === 'on')
