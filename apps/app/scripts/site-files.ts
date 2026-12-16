@@ -13,8 +13,19 @@ const ORIGIN = 'https://jsonresume.org';
 /** Account pages, the dashboard and OAuth consent stay out of search. */
 const PRIVATE =
   /^\/(signin|signup|forgot-password|reset-password|dashboard|oauth|jobs\/email|emails)(\/|$)/;
-/** What crawlers skip: the signed-in app, the API, consent, analytics. */
-export const DISALLOW = ['/api/', '/dashboard', '/oauth/', '/ingest/'];
+/**
+ * What crawlers skip: the signed-in app, the API, consent, analytics, and
+ * /start with parameters. Every job page links /start?do=…&job=… three
+ * times, all canonical to /start: Googlebot fetched 3,405 of them in the
+ * week to 2026-12-16, against 4,135 job pages. /start itself stays open.
+ */
+export const DISALLOW = [
+  '/api/',
+  '/dashboard',
+  '/oauth/',
+  '/ingest/',
+  '/start?',
+];
 
 /** The prerendered and live pages search engines should find. */
 export const publicPaths = (paths: ReadonlyArray<string>) =>
