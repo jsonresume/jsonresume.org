@@ -34,26 +34,48 @@ export class Feedback extends Context.Service<
 const make = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
 
-  /** Keeps an answer; its id lets the same browser add a comment. */
-  const answer = (input: FeedbackInput) =>
-    sql`
-      INSERT INTO app.feedback
-        (question, score, path, user_id, source, comment, commented_at,
-         reply_ok)
-      VALUES (
-        ${input.question}, ${input.score}, ${input.path}, ${input.userId},
-        ${input.source}, ${input.comment ?? null},
-        CASE WHEN ${
-          input.comment ?? null
-        }::text IS NULL THEN NULL ELSE now() END,
-        ${input.reply === true && input.userId !== null}
+  /**
+   * Keeps an answer; its id lets the same browser add a comment. An
+   * account's answer without a comment replaces its own earlier one to the
+   * same question that has none, as a change of mind: one account sent 15
+   * in 50 minutes (2026-12-17), each a new row. Comments are never lost.
+   */
+  const answer = (input: FeedbackInput) => {
+    const comment = input.comment ?? null;
+    const reply = input.reply === true && input.userId !== null;
+    return sql`
+      WITH prior AS (
+        SELECT id FROM app.feedback
+        WHERE ${input.userId}::uuid IS NOT NULL AND ${comment}::text IS NULL
+          AND user_id = ${input.userId}::uuid AND question = ${input.question}
+          AND comment IS NULL
+        ORDER BY created_at DESC LIMIT 1
+        FOR UPDATE
+      ), changed AS (
+        UPDATE app.feedback f
+        SET score = ${input.score}, path = ${input.path},
+          source = ${input.source}, reply_ok = ${reply}, created_at = now()
+        FROM prior WHERE f.id = prior.id
+        RETURNING f.id
+      ), added AS (
+        INSERT INTO app.feedback
+          (question, score, path, user_id, source, comment, commented_at,
+           reply_ok)
+        SELECT ${input.question}, ${input.score}, ${input.path},
+          ${input.userId}::uuid, ${input.source}, ${comment},
+          CASE WHEN ${comment}::text IS NULL THEN NULL ELSE now() END,
+          ${reply}
+        WHERE NOT EXISTS (SELECT 1 FROM changed)
+        RETURNING id
       )
-      RETURNING id
+      SELECT id::text AS id FROM changed
+      UNION ALL SELECT id::text AS id FROM added
     `.pipe(
       Effect.flatMap(Schema.decodeUnknownEffect(Id)),
       Effect.map((rows) => rows[0]?.id ?? ''),
       Effect.orDie
     );
+  };
 
   /**
    * Adds the comment to a fresh answer without one; false otherwise. Leave

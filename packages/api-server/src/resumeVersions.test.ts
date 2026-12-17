@@ -45,6 +45,17 @@ describe('resume versions', () => {
     expect(await json('/api/resume/versions?limit=1')).toMatchObject({
       next: 2,
     });
+    // Not a whole number in range: a 400, not Postgres's 500.
+    for (const bad of [
+      'limit=1e30',
+      'before=01%2F01%2F2050',
+      'limit=-1',
+      'limit=1.5',
+    ])
+      expect((await server.fetch(`/api/resume/versions?${bad}`)).status).toBe(
+        400
+      );
+    expect((await server.fetch('/api/resume/versions/1e30')).status).toBe(400);
 
     const first = await json('/api/resume/versions/1');
     expect(first.resume).toEqual(completeResume);

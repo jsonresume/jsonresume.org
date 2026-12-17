@@ -1,4 +1,5 @@
 import { Schema } from 'effect';
+import { WholeFromString } from './whole';
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api';
 import { Authentication } from './Authentication';
 import {
@@ -72,23 +73,23 @@ export const RestoredVersion = Schema.Struct({
 });
 export type RestoredVersion = typeof RestoredVersion.Type;
 
-const version = { version: Schema.NumberFromString };
+const version = { version: WholeFromString };
 
 /** The signed-in user's resume history (VER-1): list, read, compare, restore. */
 export class ResumeVersionsApi extends HttpApiGroup.make('resumeVersions')
   .add(
     HttpApiEndpoint.get('list', '/', {
       query: {
-        before: Schema.optional(Schema.NumberFromString),
-        limit: Schema.optional(Schema.NumberFromString),
+        before: Schema.optional(WholeFromString),
+        limit: Schema.optional(WholeFromString),
       },
       success: ResumeVersionPage,
     }),
     /** From `from` (0: an empty resume; default the one before `to`) to `to`. */
     HttpApiEndpoint.get('diff', '/diff', {
       query: {
-        from: Schema.optional(Schema.NumberFromString),
-        to: Schema.NumberFromString,
+        from: Schema.optional(WholeFromString),
+        to: WholeFromString,
       },
       success: ResumeVersionDiff,
       error: VersionNotFound,

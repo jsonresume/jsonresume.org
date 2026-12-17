@@ -1,4 +1,5 @@
 import { Schema } from 'effect';
+import { WholeFromString } from './whole';
 import {
   HttpApiEndpoint,
   HttpApiGroup,
@@ -106,7 +107,7 @@ const JobQuery = {
   hyde: flag,
   include_unknown_salary: flag,
 };
-const id = { id: Schema.NumberFromString };
+const id = { id: WholeFromString };
 
 export class V1Api extends HttpApiGroup.make('v1')
   .add(

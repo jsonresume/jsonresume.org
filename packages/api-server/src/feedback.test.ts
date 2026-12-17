@@ -65,13 +65,11 @@ describe('feedback', () => {
       comment: 'Ask me anything',
       reply: true,
     });
+    // The second face replaced the first: one answer per account.
     const rows = await server.sql`
-      SELECT user_id, reply_ok FROM app.feedback ORDER BY created_at
+      SELECT user_id, score, reply_ok FROM app.feedback ORDER BY created_at
     `;
-    expect(rows).toEqual([
-      { user_id: user.id, reply_ok: false },
-      { user_id: user.id, reply_ok: true },
-    ]);
+    expect(rows).toEqual([{ user_id: user.id, score: 'okay', reply_ok: true }]);
   });
 
   it('lets go of questions never asked, and refuses other faces and long text', async () => {

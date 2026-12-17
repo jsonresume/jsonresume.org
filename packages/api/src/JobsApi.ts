@@ -1,4 +1,5 @@
 import { Schema } from 'effect';
+import { WholeFromString } from './whole';
 import { HttpApiEndpoint, HttpApiGroup } from 'effect/http-api';
 import { Authentication } from './Authentication';
 import { JobNotFound, NoResume } from './errors';
@@ -151,13 +152,13 @@ export class JobsApi extends HttpApiGroup.make('jobs')
     HttpApiEndpoint.get('board', '/', { success: JobBoard }),
     HttpApiEndpoint.get('status', '/status', { success: JobsStatus }),
     HttpApiEndpoint.get('job', '/:id', {
-      params: { id: Schema.NumberFromString },
+      params: { id: WholeFromString },
       success: Job,
       error: JobNotFound,
     }),
     /** The job as a job-schema v1 document. */
     HttpApiEndpoint.get('document', '/:id/document', {
-      params: { id: Schema.NumberFromString },
+      params: { id: WholeFromString },
       success: JobDocument,
       error: JobNotFound,
     })
@@ -176,7 +177,7 @@ export class MyJobsApi extends HttpApiGroup.make('myJobs')
       error: NoResume,
     }),
     HttpApiEndpoint.put('mark', '/:id', {
-      params: { id: Schema.NumberFromString },
+      params: { id: WholeFromString },
       payload: Schema.Struct({
         mark: Schema.NullOr(JobMark),
         reason: Schema.optionalKey(PassReason),
