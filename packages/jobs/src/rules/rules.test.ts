@@ -63,6 +63,9 @@ describe('a post read by rules', () => {
     expect(code('Acme | Engineer | Austin, TX & Chicago, IL | ONSITE')).toBe(
       'US'
     );
+    expect(code('Acme | Engineer | San Francisco, FT/PT | ONSITE')).toBe('US');
+    expect(code('Acme | Engineer | Atlanta, Georgia | ONSITE')).toBe('US');
+    expect(code('Acme | Engineer | IL (Chicago) | ONSITE')).toBe('US');
     expect(code('Acme | Engineer | REMOTE (EU)')).toBeNull();
     expect(code('Acme | Engineer | REMOTE (US)')).toBe('US');
   });

@@ -38,8 +38,12 @@ export const readPost = (html: string): Option.Option<Posting> => {
   const remote = remoteOf(header, text, place?.countryCode ?? null);
   // Offices in several countries ("SF, NYC or Toronto") have no one
   // country, as the model reads them: none, so nobody is told it's not open
-  // to them. Remote within one country (not "EU"): that is the job's country.
-  const several = new Set(places.map((p) => p.countryCode)).size > 1;
+  // to them. Only cities count: a bare "PT" (part-time) or "Georgia" after
+  // Atlanta isn't an office. Remote within one country (not "EU"): that is
+  // the job's country.
+  const several =
+    new Set(places.filter((p) => p.city !== null).map((p) => p.countryCode))
+      .size > 1;
   const [only] = remote.remoteRegions;
   const countryCode = several
     ? null
