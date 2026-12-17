@@ -125,8 +125,15 @@ export const AuthHandlers = HttpApiBuilder.group(
               Effect.mapError(() => new Unauthorized())
             );
             const record = yield* accounts.account(current.id);
-            if (record) yield* accounts.resendVerification(record.user);
-          }).pipe(Effect.catchTag('Unauthorized', () => Effect.void)),
+            const status = record
+              ? yield* accounts.resendVerification(record.user)
+              : 'sent';
+            return { status };
+          }).pipe(
+            Effect.catchTag('Unauthorized', () =>
+              Effect.succeed({ status: 'later' } as const)
+            )
+          ),
       });
     })
 );

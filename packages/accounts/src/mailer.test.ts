@@ -1,4 +1,4 @@
-import { Effect, Layer, Redacted } from 'effect';
+import { Effect, Layer, Logger, Redacted } from 'effect';
 import { HttpClient, HttpClientResponse } from 'effect/http';
 import { describe, expect, it } from 'vitest';
 import { resendMailer } from './mailer';
@@ -6,7 +6,7 @@ import { resendMailer } from './mailer';
 const mail = { to: 'ada@example.com', subject: 'Hi', text: 'Hello' };
 
 /** A Resend that answers each request with the next status in `statuses`. */
-const fakeResend = (statuses: Array<number>) => {
+const fakeResend = (statuses: Array<number>, body = '{}') => {
   const sent: Array<number> = [];
   const layer = Layer.succeed(
     HttpClient.HttpClient,
@@ -16,7 +16,7 @@ const fakeResend = (statuses: Array<number>) => {
         const status = statuses.shift() ?? 200;
         return HttpClientResponse.fromWeb(
           request,
-          new Response('{}', { status })
+          new Response(body, { status })
         );
       })
     )
@@ -54,5 +54,45 @@ describe('resendMailer', () => {
     const { sent, layer } = fakeResend([422]);
     await run(layer, 1);
     expect(sent).toHaveLength(1);
+  });
+
+  it('logs why Resend refused a send', async () => {
+    const body = JSON.stringify({
+      statusCode: 422,
+      name: 'invalid_parameter',
+      message: 'Invalid `to` field.',
+    });
+    const { layer } = fakeResend([422], body);
+    const logged: Array<unknown> = [];
+    const capture = Logger.layer([
+      Logger.make(({ message }) => {
+        logged.push(message);
+      }),
+    ]);
+    await Effect.runPromise(
+      Effect.gen(function* () {
+        const mailer = yield* resendMailer(Redacted.make('key'), 'from@x.y');
+        yield* mailer.send(mail);
+      }).pipe(Effect.provide(Layer.merge(layer, capture)))
+    );
+    expect(JSON.stringify(logged)).toContain('invalid_parameter');
+  });
+
+  it('tells a refused address from a failure worth retrying', async () => {
+    const outcome = async (status: number) => {
+      const { layer } = fakeResend([status, status, status, status, status]);
+      return Effect.runPromise(
+        Effect.gen(function* () {
+          const mailer = yield* resendMailer(Redacted.make('key'), 'f@x.y');
+          return yield* mailer.deliver(mail);
+        }).pipe(Effect.provide(layer))
+      );
+    };
+    expect(await outcome(200)).toBe('sent');
+    expect(await outcome(422)).toBe('refused');
+    expect(await outcome(400)).toBe('refused');
+    expect(await outcome(401)).toBe('failed');
+    expect(await outcome(403)).toBe('failed');
+    expect(await outcome(500)).toBe('failed');
   });
 });

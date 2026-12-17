@@ -38,6 +38,17 @@ export const PendingGithub = Schema.Struct({
  * Signing up, in and out. GitHub's OAuth redirects (/api/auth/github and its
  * callback) are plain routes on the server, not part of this contract.
  */
+/**
+ * What came of asking for the link again: sent; refused by the mail
+ * provider (it won't deliver to the address: one was, four times, on
+ * 2026-12-17 while the page said "Sent"); failed for another reason (an
+ * outage); or asked too often for now.
+ */
+export const ResendResult = Schema.Struct({
+  status: Schema.Literals(['sent', 'refused', 'failed', 'later']),
+});
+export type ResendResult = typeof ResendResult.Type;
+
 export class AuthApi extends HttpApiGroup.make('auth')
   .add(
     HttpApiEndpoint.get('session', '/session', {
@@ -77,9 +88,9 @@ export class AuthApi extends HttpApiGroup.make('auth')
       success: SessionUser,
       error: [UsernameUnavailable, NoPendingSignup, GithubUnreachable],
     }),
-    HttpApiEndpoint.post('resendVerification', '/verify/resend', {}).middleware(
-      Authentication
-    ),
+    HttpApiEndpoint.post('resendVerification', '/verify/resend', {
+      success: ResendResult,
+    }).middleware(Authentication),
     /** Emails a reset link if an account uses the address; 204 either way. */
     HttpApiEndpoint.post('forgotPassword', '/password/forgot', {
       payload: Schema.Struct({ email: Schema.String }),

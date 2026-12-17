@@ -33,4 +33,18 @@ describe('the email confirmation link', () => {
     const again = await server.fetch(`/api/auth/verify?token=${token}`);
     expect(again.headers.get('location')).toBe('/dashboard?verified=expired');
   });
+
+  it('says whether asking again sent it, was refused, or was too often', async () => {
+    server = testServer();
+    await server.post('/api/auth/signup', ada);
+    const again = async () =>
+      (await server.post('/api/auth/verify/resend', {})).json();
+    expect(await again()).toEqual({ status: 'sent' });
+    server.refuse.add(ada.email);
+    expect(await again()).toEqual({ status: 'refused' });
+    await again();
+    await again();
+    await again();
+    expect(await again()).toEqual({ status: 'later' });
+  });
 });
