@@ -218,6 +218,9 @@ describe('the jobs pipeline', () => {
       company: 'Acme',
       closed: true,
       author: 'user101',
+      // Acme, Inc.'s open post 201: the company page this one links.
+      companyOpen: 1,
+      companyPage: true,
     });
     expect(job.post).toEqual(['Backend Engineer | Acme | Go Postgres']);
     expect(missing._tag).toBe('JobNotFound');

@@ -85,15 +85,26 @@ const make = Effect.gen(function* () {
 
   const similar = yield* similarJobs(sql, open);
 
+  const companies = yield* companyLookup(sql, open);
+
   /**
-   * A job with the open jobs most like it (`similar`, see similar.ts) and
-   * how many its company has open (`companyOpen`).
+   * A job with the open jobs most like it (`similar`, see similar.ts), how
+   * many its company has open (`companyOpen`) and whether its company has a
+   * page (`companyPage`).
    */
   const job = (id: number) =>
     find(id).pipe(
       Effect.map(({ row, full }) => toJob(row, full)),
       Effect.flatMap((found) =>
-        Effect.map(similar(found), (more) => ({ ...found, ...more }))
+        Effect.map(
+          Effect.all([similar(found), companies.hasPage(found.companySlug)]),
+          // Open jobs prove a page the 10-minute index may not know yet.
+          ([more, listed]) => ({
+            ...found,
+            ...more,
+            companyPage: listed || more.companyOpen > 0,
+          })
+        )
       )
     );
 
@@ -105,7 +116,7 @@ const make = Effect.gen(function* () {
       )
     );
 
-  const company = yield* companyLookup(sql, open);
+  const company = companies.lookup;
 
   const status: Effect.Effect<JobsStatus> = Effect.gen(function* () {
     const [run] = yield* sql`

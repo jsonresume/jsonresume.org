@@ -78,6 +78,8 @@ export const Job = Schema.Struct({
   similar: Schema.optional(Schema.Array(JobSummary)),
   /** How many open jobs its company has on the board (an open post counts itself). */
   companyOpen: Schema.optional(Schema.Number),
+  /** Whether /jobs/companies/:companySlug has a page (a post still listed). */
+  companyPage: Schema.optional(Schema.Boolean),
 });
 export type Job = typeof Job.Type;
 
