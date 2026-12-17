@@ -31,7 +31,7 @@ describe('product events', () => {
       {
         id: user.id,
         event: 'email_verified',
-        properties: { to_editor: true },
+        properties: { to_editor: true, signed_in_by_link: false },
       },
       {
         id: user.id,

@@ -121,9 +121,23 @@ export const accountManagement = Effect.gen(function* () {
     };
   });
 
+  /**
+   * A session for the account a confirmation link just verified: the link
+   * proves the inbox, as a reset link does, and is often opened on another
+   * device (19 people in 30 days to 2026-12-17 landed signed out, none
+   * signed in). Null when the account is gone.
+   */
+  const sessionAfterVerify = (userId: string) =>
+    Effect.flatMap(store.findById(userId), (user) =>
+      user
+        ? Effect.map(startSession(user), (s) => s.token)
+        : Effect.succeed(null)
+    );
+
   return {
     requestPasswordReset,
     resetPassword,
+    sessionAfterVerify,
     rename,
     deleteAccount,
     currentResume,

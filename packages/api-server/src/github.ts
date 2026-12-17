@@ -164,10 +164,23 @@ export const GithubRoutes = HttpRouter.use((router) =>
           account !== undefined &&
           account.source === 'stored' &&
           !account.hasStoredResume;
-        yield* track(verified, 'email_verified', { to_editor: empty });
-        return go(
+        const to = go(
           empty ? '/dashboard/editor?verified=1' : '/dashboard?verified=1'
         );
+        // Opened where nobody is signed in (often a phone): sign them in. A
+        // different account signed in here keeps its session.
+        const current = request.cookies[sessionCookie.key];
+        const signedIn = current
+          ? Option.isSome(yield* Effect.option(accounts.session(current)))
+          : false;
+        const fresh = signedIn
+          ? null
+          : yield* accounts.sessionAfterVerify(verified);
+        yield* track(verified, 'email_verified', {
+          to_editor: empty,
+          signed_in_by_link: fresh !== null,
+        });
+        return fresh ? yield* withSession(to, fresh) : to;
       })
     );
   })

@@ -47,4 +47,29 @@ describe('the email confirmation link', () => {
     await again();
     expect(await again()).toEqual({ status: 'later' });
   });
+
+  it('signs in whoever opens it where nobody is signed in', async () => {
+    server = testServer();
+    await server.post('/api/auth/signup', ada);
+    const token = linkIn(server.mail[0]?.text);
+    server.jar.clear(); // another device: the phone's mail app
+    const verify = await server.fetch(`/api/auth/verify?token=${token}`);
+    expect(verify.headers.get('location')).toBe('/dashboard/editor?verified=1');
+    const me = await (await server.fetch('/api/auth/session')).json();
+    expect(me).toMatchObject({ username: 'ada' });
+  });
+
+  it('keeps another account signed in where it is opened', async () => {
+    server = testServer();
+    await server.post('/api/auth/signup', ada);
+    const token = linkIn(server.mail[0]?.text);
+    await server.post('/api/auth/signup', {
+      ...ada,
+      email: 'bea@example.com',
+      username: 'bea',
+    });
+    await server.fetch(`/api/auth/verify?token=${token}`);
+    const me = await (await server.fetch('/api/auth/session')).json();
+    expect(me).toMatchObject({ username: 'bea' });
+  });
 });
