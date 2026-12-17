@@ -60,6 +60,9 @@ describe('TrendsPage', () => {
     expect(
       screen.getByText(/Dec 2026 so far: 30 posts in 5 days/)
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Browse the jobs' })
+    ).toHaveAttribute('href', '/jobs');
     expect(screen.getAllByRole('link', { name: /Rust/ })[0]).toHaveAttribute(
       'href',
       '/jobs/trends/rust'
