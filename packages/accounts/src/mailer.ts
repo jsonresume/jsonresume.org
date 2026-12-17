@@ -27,6 +27,19 @@ const refused = (error: unknown) =>
   error instanceof HttpClientError.HttpClientError &&
   error.response?.status === 429;
 
+/**
+ * Resend's own words on a refused send (`{ name, message }`), cut short: a
+ * 422 alone said nothing of why one address was refused four times
+ * (2026-12-17) while every other sign-up's mail went out.
+ */
+const reasonOf = (error: unknown): Effect.Effect<string> =>
+  error instanceof HttpClientError.HttpClientError && error.response
+    ? error.response.text.pipe(
+        Effect.map((body) => body.slice(0, 300)),
+        Effect.catch(() => Effect.succeed(''))
+      )
+    : Effect.succeed('');
+
 export interface Mail {
   to: string;
   subject: string;
@@ -93,10 +106,13 @@ export const resendMailer = (key: Redacted.Redacted, from: string) =>
           turns.withPermits(1),
           // A failed send is logged; the person can ask for another link.
           Effect.catch((error) =>
-            Effect.logError('Email failed to send', {
-              to: mail.to,
-              error: String(error),
-            })
+            Effect.flatMap(reasonOf(error), (reason) =>
+              Effect.logError('Email failed to send', {
+                to: mail.to,
+                error: String(error),
+                reason,
+              })
+            )
           )
         ),
     });
