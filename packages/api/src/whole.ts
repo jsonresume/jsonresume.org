@@ -12,3 +12,11 @@ export const WholeFromString = Schema.NumberFromString.pipe(
     Schema.isBetween({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER })
   )
 );
+
+/** A resume version number: a Postgres integer, so at most 2^31 - 1. */
+export const VersionFromString = Schema.NumberFromString.pipe(
+  Schema.check(
+    Schema.isInt(),
+    Schema.isBetween({ minimum: 0, maximum: 2_147_483_647 })
+  )
+);

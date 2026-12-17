@@ -36,9 +36,10 @@ const make = Effect.gen(function* () {
 
   /**
    * Keeps an answer; its id lets the same browser add a comment. An
-   * account's answer without a comment replaces its own earlier one to the
-   * same question that has none, as a change of mind: one account sent 15
-   * in 50 minutes (2026-12-17), each a new row. Comments are never lost.
+   * account's answer without a comment replaces its own uncommented one to
+   * the same question from the same place (card or agent) within a day, as
+   * a change of mind: one account sent 15 in 50 minutes (2026-12-17), each
+   * a new row. Comments and answers on other days are never lost.
    */
   const answer = (input: FeedbackInput) => {
     const comment = input.comment ?? null;
@@ -48,7 +49,8 @@ const make = Effect.gen(function* () {
         SELECT id FROM app.feedback
         WHERE ${input.userId}::uuid IS NOT NULL AND ${comment}::text IS NULL
           AND user_id = ${input.userId}::uuid AND question = ${input.question}
-          AND comment IS NULL
+          AND source = ${input.source} AND comment IS NULL
+          AND created_at > now() - interval '1 day'
         ORDER BY created_at DESC LIMIT 1
         FOR UPDATE
       ), changed AS (

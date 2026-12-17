@@ -55,7 +55,10 @@ describe('resume versions', () => {
       expect((await server.fetch(`/api/resume/versions?${bad}`)).status).toBe(
         400
       );
-    expect((await server.fetch('/api/resume/versions/1e30')).status).toBe(400);
+    for (const bad of ['1e30', '3000000000', 'diff?to=3000000000'])
+      expect((await server.fetch(`/api/resume/versions/${bad}`)).status).toBe(
+        400
+      );
 
     const first = await json('/api/resume/versions/1');
     expect(first.resume).toEqual(completeResume);

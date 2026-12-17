@@ -145,6 +145,21 @@ describe('Feedback', () => {
           { question: 'q1', score: 'sad' },
           { question: 'q2', score: 'okay' },
         ]);
+        // A day later, or from an agent, it is a new answer.
+        yield* sql`UPDATE app.feedback SET created_at = now() - interval '2 days'
+          WHERE question = 'q2'`;
+        const old = yield* face('okay', 'q2');
+        const agent = yield* feedback.answer({
+          question: 'q2',
+          score: 'sad',
+          path: null,
+          userId,
+          source: 'mcp',
+        });
+        expect(agent).not.toBe(old);
+        const q2 =
+          yield* sql`SELECT count(*)::int AS n FROM app.feedback WHERE question = 'q2'`;
+        expect(q2).toEqual([{ n: 3 }]);
         // Signed out, each answer is its own.
         const anon = {
           question: 'q1',
