@@ -1,7 +1,7 @@
 import { OpenAiClient, OpenAiLanguageModel } from '@effect/ai-openai';
 import { ImportFailed } from '@repo/api';
 import { Config, Context, Effect, Layer, Option } from 'effect';
-import { LanguageModel, type Prompt } from 'effect/ai';
+import { AiError, LanguageModel, type Prompt } from 'effect/ai';
 import { FetchHttpClient } from 'effect/http';
 import { ModelReply } from './shape';
 
@@ -22,22 +22,18 @@ Rules:
 - unsure: every field you filled that you inferred rather than copied, or that may belong elsewhere, as a JSON pointer into resume (e.g. /work/0/startDate, /basics/location/city) with "medium" (likely right) or "low" (a guess). Leave out fields you copied plainly.`;
 
 /**
- * The model account itself refused (out of credit or quota, billing, the key
- * refused), as in jobs/src/parser.ts accountProblem but without rate limits,
- * which do clear in a minute. Credit ran out on 2026-12-13 and stayed out for
- * days, so "try again in a minute" sent agents (import_resume) round in a loop.
+ * Why a read failed. The model account's own refusal (out of credit or quota,
+ * the key refused) won't clear in a minute: credit ran out on 2026-12-13 and
+ * stayed out for days, and "try again in a minute" sent import_resume callers
+ * round in a loop. Rate limits and timeouts do clear.
  */
-const accountRefused = (message: string) =>
-  /quota|billing|credit|unauthori[sz]ed|invalid.?api.?key|\b401\b/i.test(
-    message
-  );
-
-/** Why a read failed, saying what still works when it won't soon. */
-export const readFailed = (message: string) =>
+export const readFailed = (error: AiError.AiError) =>
   new ImportFailed({
-    message: accountRefused(message)
-      ? 'Reading resumes with AI isn’t available here for now, so trying again won’t help yet. A resume.json or a LinkedIn export (.zip) still imports; or write the resume as JSON Resume (jsonresume.org/schema) and save that.'
-      : 'The resume couldn’t be read just now. Try again in a minute.',
+    message:
+      error.reason._tag === 'QuotaExhaustedError' ||
+      error.reason._tag === 'AuthenticationError'
+        ? 'Reading resumes with AI isn’t available here for now, so trying again won’t help yet. A LinkedIn export (.zip) still imports; or write the resume as JSON Resume yourself (jsonresume.org/schema) and save it with save_resume.'
+        : 'The resume couldn’t be read just now. Try again in a minute.',
   });
 
 /** A resume as a file for the model to look at. */
@@ -82,7 +78,7 @@ export class ResumeReader extends Context.Service<
                 error: e.message,
               })
             ),
-            Effect.mapError((e) => readFailed(e.message)),
+            Effect.mapError(readFailed),
             Effect.withSpan('ResumeReader.read')
           );
         return ResumeReader.of({

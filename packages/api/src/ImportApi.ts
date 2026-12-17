@@ -63,7 +63,7 @@ export class NothingToImport extends Schema.TaggedError<NothingToImport>()(
   { httpApiStatus: 422 }
 ) {}
 
-/** The model that reads resumes failed or isn't configured; try again. */
+/** The model that reads resumes failed or isn't configured; the message says whether to try again. */
 export class ImportFailed extends Schema.TaggedError<ImportFailed>()(
   'ImportFailed',
   { message: Schema.String },
