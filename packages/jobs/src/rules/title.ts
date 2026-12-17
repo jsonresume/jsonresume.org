@@ -45,7 +45,10 @@ export const companyAndTitle = (segments: ReadonlyArray<string>) => {
   // "Senior Engineer, Frontend | New York": the role is all the header
   // names, so it stood in for the company too. Used when the body names none.
   const sole = named === undefined && !site ? roles[0] : undefined;
-  const onlyRole = sole !== undefined && TITLE_LIKE(sole) ? sole : null;
+  const onlyRole =
+    sole !== undefined && TITLE_LIKE(sole) && ROLE_NOUN.test(sole)
+      ? sole
+      : null;
   return { company, title, onlyRole };
 };
 
@@ -57,6 +60,13 @@ const ROLE_LINE = new RegExp(
   `^(?:(?:[-*•–>]+|\\d{1,2}[.)])\\s*)?((?:(?:[A-Za-z][\\w+#/.&-]*|&)\\s+){0,5}?(?:${NOUNS})s?(?:,\\s[A-Z][\\w+#/. -]{2,30}?)?)(?=\\s*(?:[:—(|[]|\\s-\\s|https?:|$))`,
   'i'
 );
+
+/** Words that open a sentence, not a role: "No recruiters.", "Hiring engineers." */
+const OPENER =
+  /^(?:no|not|hiring|seeking|looking|we|our|any|all|only|please|thanks)\b/i;
+
+/** A role's own noun: the header's ROLE words also name companies ("Writer", "B2B support platform"). */
+const ROLE_NOUN = new RegExp(`\\b(?:${NOUNS})s?\\b`, 'i');
 
 /** A line that opens with a short role and a full stop: "Software engineer. Insurance space." */
 const ROLE_DOT = new RegExp(
@@ -125,10 +135,15 @@ export const roleInBody = (body: ReadonlyArray<string>): string | undefined => {
   for (const line of body.flatMap((p) => p.split('\n'))) {
     const role = ROLE_LINE.exec(line.trim())?.[1]?.trim();
     if (role && role.split(' ').length <= 8) return role;
-    const short = ROLE_DOT.exec(line.trim())?.[1]?.trim();
-    if (short && isRole(short)) return asTitle(short);
   }
-  return hiringIn(body.join(' '));
+  const hired = hiringIn(body.join(' '));
+  if (hired) return hired;
+  // Last, as a sign-off line ("No recruiters.") has the same shape.
+  for (const line of body.flatMap((p) => p.split('\n'))) {
+    const short = ROLE_DOT.exec(line.trim())?.[1]?.trim();
+    if (short && isRole(short) && !OPENER.test(short)) return asTitle(short);
+  }
+  return undefined;
 };
 
 /** "… is hiring senior backend engineers", "Hiring: Forward Deployed Engineer". */

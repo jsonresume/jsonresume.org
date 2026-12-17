@@ -217,6 +217,25 @@ describe('roles and levels', () => {
     ).toBe('Senior Software Engineer');
   });
 
+  it('reads no sign-off line or company as a role (review of #1204)', () => {
+    expect(
+      roleInBody([
+        'We are hiring senior backend engineers to build payments.',
+        'No recruiters.',
+      ])
+    ).toBe('Senior Backend Engineer');
+    expect(
+      roleInBody(['We build payments.', 'NO RECRUITERS.'])
+    ).toBeUndefined();
+    expect(roleInBody(['Hiring Senior Engineers.'])).toBe('Senior Engineer');
+    for (const header of [
+      'Pylon (YC W23) - B2B support platform | San Francisco | Onsite',
+      'Acme (ML infra startup) | NYC | Onsite',
+      'Writer | San Francisco | Hybrid',
+    ])
+      expect(read(`${header}<p>We build software.`).title).toBe('Open roles');
+  });
+
   it('takes the role when it is all the header names', () => {
     expect(
       read(
