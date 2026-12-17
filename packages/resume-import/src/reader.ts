@@ -1,7 +1,7 @@
 import { OpenAiClient, OpenAiLanguageModel } from '@effect/ai-openai';
 import { ImportFailed } from '@repo/api';
 import { Config, Context, Effect, Layer, Option } from 'effect';
-import { LanguageModel, type Prompt } from 'effect/ai';
+import { AiError, LanguageModel, type Prompt } from 'effect/ai';
 import { FetchHttpClient } from 'effect/http';
 import { ModelReply } from './shape';
 
@@ -20,6 +20,21 @@ Rules:
 - skills: group as the resume groups them (name the group, keywords for the skills in it); a flat list becomes one entry per skill.
 - Text in the resume that fits no field (a cover note, page numbers, "References available") is left out.
 - unsure: every field you filled that you inferred rather than copied, or that may belong elsewhere, as a JSON pointer into resume (e.g. /work/0/startDate, /basics/location/city) with "medium" (likely right) or "low" (a guess). Leave out fields you copied plainly.`;
+
+/**
+ * Why a read failed. The model account's own refusal (out of credit or quota,
+ * the key refused) won't clear in a minute: credit ran out on 2026-12-13 and
+ * stayed out for days, and "try again in a minute" sent import_resume callers
+ * round in a loop. Rate limits and timeouts do clear.
+ */
+export const readFailed = (error: AiError.AiError) =>
+  new ImportFailed({
+    message:
+      error.reason._tag === 'QuotaExhaustedError' ||
+      error.reason._tag === 'AuthenticationError'
+        ? 'Reading resumes with AI isn’t available here for now, so trying again won’t help yet. A LinkedIn export (.zip) still imports; or write the resume as JSON Resume yourself (jsonresume.org/schema) and save it with save_resume.'
+        : 'The resume couldn’t be read just now. Try again in a minute.',
+  });
 
 /** A resume as a file for the model to look at. */
 export interface ResumeFile {
@@ -63,13 +78,7 @@ export class ResumeReader extends Context.Service<
                 error: e.message,
               })
             ),
-            Effect.mapError(
-              () =>
-                new ImportFailed({
-                  message:
-                    'The resume couldn’t be read just now. Try again in a minute.',
-                })
-            ),
+            Effect.mapError(readFailed),
             Effect.withSpan('ResumeReader.read')
           );
         return ResumeReader.of({
