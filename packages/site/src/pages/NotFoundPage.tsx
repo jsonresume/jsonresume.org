@@ -13,6 +13,7 @@ import { useRouterState } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { paths, resumeUrl } from '../links';
 import { SiteLink } from '../SiteLink';
+import { LostTheme, themeIn } from './LostTheme';
 import * as l from './shared/layout.css';
 import * as s from './pages.css';
 
@@ -50,7 +51,11 @@ export function NotFoundPage() {
   // while rendering told every missing page "Looking for @404?" and broke
   // hydration where the real path differs (React #418).
   const [username, setUsername] = useState<string>();
-  useEffect(() => setUsername(usernameIn(pathname)), [pathname]);
+  const [theme, setTheme] = useState<string>();
+  useEffect(() => {
+    setUsername(usernameIn(pathname));
+    setTheme(themeIn(pathname));
+  }, [pathname]);
   // Which missing pages people reach, and from where: broken links to fix.
   useEffect(() => {
     let from = 'direct';
@@ -86,6 +91,7 @@ export function NotFoundPage() {
                 .
               </Callout>
             ) : null}
+            {theme ? <LostTheme name={theme} /> : null}
             <form action={paths.explore} method="get" role="search">
               <div className={s.lostSearch}>
                 <SearchField

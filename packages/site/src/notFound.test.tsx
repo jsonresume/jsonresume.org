@@ -41,4 +41,27 @@ describe('NotFoundPage', () => {
       screen.getByRole('searchbox', { name: 'Search resumes' })
     ).toHaveValue('thomasdavis');
   });
+
+  it('names a missing theme, with a gallery search and the npm package', async () => {
+    await renderWithRouter(<NotFoundPage />, '/themes/paper');
+    expect(
+      await screen.findByText('No theme called “paper” here')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Search the themes for “paper”' })
+    ).toHaveAttribute('href', '/themes?q=paper');
+    expect(
+      screen.getByText('npm install jsonresume-theme-paper')
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Looking for @/)).toBeNull();
+  });
+
+  it('reads a theme name lowercased, without the package prefix, and skips junk', async () => {
+    const { themeIn } = await import('./pages/LostTheme');
+    expect(themeIn('/themes/Even')).toBe('even');
+    expect(themeIn('/themes/jsonresume-theme-paper/')).toBe('paper');
+    expect(themeIn('/themes/null')).toBeUndefined();
+    expect(themeIn('/themes/a/b')).toBeUndefined();
+    expect(themeIn('/paper')).toBeUndefined();
+  });
 });
