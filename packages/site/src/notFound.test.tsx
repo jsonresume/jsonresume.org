@@ -55,4 +55,13 @@ describe('NotFoundPage', () => {
     ).toBeInTheDocument();
     expect(screen.queryByText(/Looking for @/)).toBeNull();
   });
+
+  it('reads a theme name lowercased, without the package prefix, and skips junk', async () => {
+    const { themeIn } = await import('./pages/LostTheme');
+    expect(themeIn('/themes/Even')).toBe('even');
+    expect(themeIn('/themes/jsonresume-theme-paper/')).toBe('paper');
+    expect(themeIn('/themes/null')).toBeUndefined();
+    expect(themeIn('/themes/a/b')).toBeUndefined();
+    expect(themeIn('/paper')).toBeUndefined();
+  });
 });
