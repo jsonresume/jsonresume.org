@@ -1,7 +1,7 @@
 import { useAtomValue } from '@effect/atom-react';
 import resume from '@jsonresume/sample-data/complete-resume.json';
 import { Button, Callout, EmptyState, Stack, Text } from '@jsonresume/ui';
-import { accountAtom } from '@repo/api-client';
+import { accountAtom, useRecheckAccountOnReturn } from '@repo/api-client';
 import { trackLeaving } from '@repo/posthog/browser';
 import { AsyncResult } from 'effect/reactivity';
 import { editorEvent } from './events';
@@ -107,6 +107,7 @@ Start.Welcome = function Welcome({ username }: { username: string }) {
     account.value.email !== null &&
     !account.value.emailVerified &&
     account.value.github === null;
+  useRecheckAccountOnReturn(unconfirmed);
   if (arrival() === 'verified')
     return (
       <Callout tone="success" title="Email confirmed">
