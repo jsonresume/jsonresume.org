@@ -1,6 +1,7 @@
 import {
   BreadcrumbItem,
   Breadcrumbs,
+  Button,
   Container,
   Heading,
   LineChart,
@@ -75,6 +76,14 @@ export function TrendsPage({
             {summary.length > 0 && (
               <p className={s.summary}>{summary.join(' ')}</p>
             )}
+            <div className={s.actions}>
+              <Button asChild variant="primary">
+                <a href={links.board}>Browse the jobs</a>
+              </Button>
+              <span className={s.actionNote}>
+                Every open post, filtered by remote, pay, skill or country.
+              </span>
+            </div>
           </header>
           {latest && (
             <section className={s.section} aria-labelledby="latest">
