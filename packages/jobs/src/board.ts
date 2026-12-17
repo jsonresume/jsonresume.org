@@ -98,7 +98,12 @@ const make = Effect.gen(function* () {
       Effect.flatMap((found) =>
         Effect.map(
           Effect.all([similar(found), companies.hasPage(found.companySlug)]),
-          ([more, companyPage]) => ({ ...found, ...more, companyPage })
+          // Open jobs prove a page the 10-minute index may not know yet.
+          ([more, listed]) => ({
+            ...found,
+            ...more,
+            companyPage: listed || more.companyOpen > 0,
+          })
         )
       )
     );
