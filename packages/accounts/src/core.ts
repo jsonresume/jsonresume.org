@@ -79,7 +79,8 @@ export const accountsCore = Effect.gen(function* () {
     user: UserRecord,
     template: VerifyTemplate = verificationEmail
   ) {
-    if (!user.email || user.emailVerified) return;
+    // Whether the mail went out: false when the provider refused it.
+    if (!user.email || user.emailVerified) return true;
     const token = newToken();
     yield* store.createEmailToken(
       user.id,
@@ -88,7 +89,9 @@ export const accountsCore = Effect.gen(function* () {
       yield* later(EMAIL_TOKEN_TTL),
       'verify'
     );
-    yield* mailer.send(template(user.email, user.username, siteUrl, token));
+    return yield* mailer.deliver(
+      template(user.email, user.username, siteUrl, token)
+    );
   });
 
   const claimable = Effect.fn('Accounts.claimable')(function* (

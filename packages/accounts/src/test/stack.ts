@@ -5,7 +5,7 @@ import { fakeGithub } from '@repo/profiles/testing';
 import { Proposals, ResumeVersions, Variants } from '@repo/resume-versions';
 import { ConfigProvider, Effect, Layer } from 'effect';
 import { Accounts } from '../accounts';
-import { Mailer, type Mail } from '../mailer';
+import { keepingMailer, Mailer, type Mail } from '../mailer';
 import { ResumeSaved } from '../resumes';
 import { PgAccountStore } from '../sql';
 import { fakeGists } from './fakeGists';
@@ -25,13 +25,7 @@ export function accountsStack() {
   });
   github.state.users.set('plain', { id: 6, gists: [] });
   const mail: Mail[] = [];
-  const mailer = Layer.succeed(
-    Mailer,
-    Mailer.of({
-      enabled: true,
-      send: (m) => Effect.sync(() => void mail.push(m)),
-    })
-  );
+  const mailer = Layer.succeed(Mailer, keepingMailer(mail));
   const stores = Layer.mergeAll(
     PgAccountStore,
     PgProfileStore,

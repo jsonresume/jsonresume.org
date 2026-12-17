@@ -1,6 +1,7 @@
 import { useAtomSet, useAtomValue } from '@effect/atom-react';
 import { Button, Callout, Stack, Text } from '@jsonresume/ui';
 import { accountAtom, resendVerificationAtom } from '@repo/api-client';
+import { Exit } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
 import { useState } from 'react';
 import { searchParam } from './session';
@@ -27,18 +28,31 @@ function Flash() {
   return null;
 }
 
+/** What each answer to "Send the link again" says. */
+const RESENT = {
+  sent: 'Sent. Check your inbox.',
+  later: 'Asked a few times already: try again in an hour.',
+  failed: 'That didn’t reach us. Try again in a moment.',
+  refused:
+    'Our mail service couldn’t deliver to this address. If it is mistyped, delete this account under Settings and sign up again, or continue with GitHub.',
+} as const;
+
 function Resend() {
   const resend = useAtomSet(resendVerificationAtom, { mode: 'promiseExit' });
-  const [sent, setSent] = useState(false);
-  return sent ? (
-    <Text as="span" size="sm" tone="muted">
-      Sent. Check your inbox.
+  const [status, setStatus] = useState<keyof typeof RESENT | null>(null);
+  return status ? (
+    <Text as="span" size="sm" tone={status === 'sent' ? 'muted' : undefined}>
+      {RESENT[status]}
     </Text>
   ) : (
     <Button
       size="sm"
       variant="secondary"
-      onClick={() => void resend({}).then(() => setSent(true))}
+      onClick={() =>
+        void resend({}).then((exit) =>
+          setStatus(Exit.isSuccess(exit) ? exit.value.status : 'failed')
+        )
+      }
     >
       Send the link again
     </Button>

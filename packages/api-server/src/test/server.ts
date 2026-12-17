@@ -3,6 +3,7 @@ import {
   ApiKeys,
   GithubOAuth,
   OAuth,
+  keepingMailer,
   Mailer,
   RateLimiter,
   type GithubIdentity,
@@ -52,6 +53,8 @@ export function testServer() {
   const identities = new Map<string, GithubIdentity>();
   const gists = fakeGists();
   const mail: Mail[] = [];
+  /** Addresses the mail provider refuses (an add here takes effect at once). */
+  const refuse = new Set<string>();
   const events: Array<{ id: string; event: string; properties?: unknown }> = [];
   const config = ConfigProvider.layer(
     ConfigProvider.fromEnvRecord({
@@ -120,13 +123,7 @@ export function testServer() {
         RateLimiter.layer,
         gists.layer,
         productEvents,
-        Layer.succeed(
-          Mailer,
-          Mailer.of({
-            enabled: true,
-            send: (m) => Effect.sync(() => void mail.push(m)),
-          })
-        ),
+        Layer.succeed(Mailer, keepingMailer(mail, refuse)),
         Layer.succeed(
           GithubOAuth,
           GithubOAuth.of({
@@ -238,6 +235,7 @@ export function testServer() {
     post,
     jar,
     mail,
+    refuse,
     events,
     modelCalls: reader.calls,
     prints,

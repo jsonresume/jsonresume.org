@@ -8,7 +8,7 @@ export { ResumeSaved } from './resumes';
 export { decrypt, encrypt, hashToken, newToken, sign, unsign } from './crypto';
 export { GithubOAuth, GithubOAuthFailed } from './githubOAuth';
 export { RateLimiter } from './limiter';
-export { Mailer, type Mail } from './mailer';
+export { keepingMailer, Mailer, type Mail } from './mailer';
 export {
   compose,
   type EmailContent,

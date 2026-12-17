@@ -36,6 +36,8 @@ const reasonOf = (error: unknown): Effect.Effect<string> =>
   error instanceof HttpClientError.HttpClientError && error.response
     ? error.response.text.pipe(
         Effect.map((body) => body.slice(0, 300)),
+        // The caller (a sign-up, a reset) waits on this: never long.
+        Effect.timeout(Duration.seconds(3)),
         Effect.catch(() => Effect.succeed(''))
       )
     : Effect.succeed('');
@@ -56,23 +58,14 @@ export interface Mail {
  */
 export class Mailer extends Context.Service<
   Mailer,
-  { readonly enabled: boolean; send(mail: Mail): Effect.Effect<void> }
+  {
+    readonly enabled: boolean;
+    send(mail: Mail): Effect.Effect<void>;
+    /** As send, saying whether the provider took the mail (false: refused). */
+    deliver(mail: Mail): Effect.Effect<boolean>;
+  }
 >()('@repo/accounts/Mailer') {
-  static readonly log = Layer.succeed(
-    Mailer,
-    Mailer.of({
-      enabled: false,
-      send: (mail) =>
-        Effect.logWarning(
-          'Email not sent: no provider configured (RESEND_API_KEY)',
-          {
-            to: mail.to,
-            subject: mail.subject,
-            text: mail.text,
-          }
-        ),
-    })
-  );
+  static readonly log = Layer.succeed(Mailer, Mailer.of(logMailer()));
 
   static readonly layer = Layer.unwrap(
     Effect.gen(function* () {
@@ -93,27 +86,75 @@ export const resendMailer = (key: Redacted.Redacted, from: string) =>
   Effect.gen(function* () {
     const client = HttpClient.filterStatusOk(yield* HttpClient.HttpClient);
     const turns = yield* Semaphore.make(1);
-    return Mailer.of({
-      enabled: true,
-      send: (mail) =>
-        HttpClientRequest.post('https://api.resend.com/emails').pipe(
-          HttpClientRequest.bearerToken(Redacted.value(key)),
-          HttpClientRequest.bodyJsonUnsafe({ from, ...mail }),
-          client.execute,
-          Effect.retry({ schedule: RETRY, times: 4, while: refused }),
-          Effect.asVoid,
-          Effect.ensuring(Effect.sleep(SEND_GAP)),
-          turns.withPermits(1),
-          // A failed send is logged; the person can ask for another link.
-          Effect.catch((error) =>
-            Effect.flatMap(reasonOf(error), (reason) =>
+    const deliver = (mail: Mail) =>
+      HttpClientRequest.post('https://api.resend.com/emails').pipe(
+        HttpClientRequest.bearerToken(Redacted.value(key)),
+        HttpClientRequest.bodyJsonUnsafe({ from, ...mail }),
+        client.execute,
+        Effect.retry({ schedule: RETRY, times: 4, while: refused }),
+        Effect.as(true),
+        Effect.ensuring(Effect.sleep(SEND_GAP)),
+        turns.withPermits(1),
+        // A failed send is logged; the person can ask for another link.
+        Effect.catch((error) =>
+          Effect.flatMap(reasonOf(error), (reason) =>
+            Effect.as(
               Effect.logError('Email failed to send', {
                 to: mail.to,
                 error: String(error),
                 reason,
-              })
+              }),
+              false
             )
           )
-        ),
+        )
+      );
+    return Mailer.of({
+      enabled: true,
+      deliver,
+      send: (mail) => Effect.asVoid(deliver(mail)),
     });
   });
+
+/** No provider: each mail logged (links included) and counted as handed on. */
+function logMailer() {
+  const deliver = (mail: Mail) =>
+    Effect.as(
+      Effect.logWarning(
+        'Email not sent: no provider configured (RESEND_API_KEY)',
+        {
+          to: mail.to,
+          subject: mail.subject,
+          text: mail.text,
+        }
+      ),
+      true
+    );
+  // A plain shape: Mailer itself isn't defined yet when its `log` is built.
+  return {
+    enabled: false,
+    deliver,
+    send: (mail: Mail) => Effect.asVoid(deliver(mail)),
+  };
+}
+
+/**
+ * A mailer that keeps what it is given, for tests; addresses in `refuse`
+ * are refused, as a provider refuses an address it won't deliver to.
+ */
+export const keepingMailer = (
+  mail: Array<Mail>,
+  refuse: ReadonlySet<string> = new Set()
+) => {
+  const deliver = (m: Mail) =>
+    Effect.sync(() => {
+      if (refuse.has(m.to)) return false;
+      mail.push(m);
+      return true;
+    });
+  return Mailer.of({
+    enabled: true,
+    deliver,
+    send: (m) => Effect.asVoid(deliver(m)),
+  });
+};
