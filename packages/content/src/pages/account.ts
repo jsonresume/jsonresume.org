@@ -16,8 +16,13 @@ export const signIn = {
   createWith: (email: string) => `Create an account with ${email}`,
   /** After a wrong password: the reset link for the email typed. */
   resetWith: 'Email me a link to set a new password',
-  /** Arriving from the email's confirm link, signed out on this device. */
-  confirmed: 'Your email is confirmed. Sign in to continue.',
+  /**
+   * Arriving from the email's confirm link, signed out on this device: most
+   * (12 of 19, 30 days to 2026-12-17) on a phone, having signed up elsewhere,
+   * where they are still signed in. None signed in here.
+   */
+  confirmed:
+    'Your email is confirmed. If you signed up on another device or browser, go back to it: you’re still signed in there. Or sign in here.',
   /** From an email to an account that only signs in with GitHub. */
   viaGithub: 'Your account signs in with GitHub: use Continue with GitHub.',
 };

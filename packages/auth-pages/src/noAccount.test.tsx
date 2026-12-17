@@ -114,7 +114,7 @@ describe('a wrong password', () => {
   it('says the email is confirmed when the confirm link brought them', () => {
     render(<SignInPage signUpLink={null} next="/dashboard?verified=1" />);
     expect(screen.getByRole('status')).toHaveTextContent(
-      'Your email is confirmed. Sign in to continue.'
+      'Your email is confirmed. If you signed up on another device or browser, go back to it: you’re still signed in there. Or sign in here.'
     );
   });
 });

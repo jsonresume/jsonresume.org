@@ -1,6 +1,12 @@
 import { useAtom, useAtomSet, useAtomValue } from '@effect/atom-react';
 import { useShortcut } from '@jsonresume/ui';
-import { accountAtom, errorTag, keys, saveResumeAtom } from '@repo/api-client';
+import {
+  accountAtom,
+  errorTag,
+  keys,
+  saveResumeAtom,
+  useRecheckAccountOnReturn,
+} from '@repo/api-client';
 import { AsyncResult } from 'effect/reactivity';
 import { useEffect, useRef, useState } from 'react';
 import { clearBackup, useBackup } from './backup';
@@ -57,6 +63,7 @@ export function useEditorSession(username: string) {
     account.value.email !== null &&
     !account.value.emailVerified &&
     account.value.github === null;
+  useRecheckAccountOnReturn(waitingForEmail);
   const source = ready ? loaded.value.source : 'stored';
   // Whether the page had a resume before this session's saves.
   const hadResume = useRef<boolean | undefined>(undefined);

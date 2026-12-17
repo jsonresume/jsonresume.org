@@ -1,9 +1,13 @@
 import { useAtomSet, useAtomValue } from '@effect/atom-react';
 import { Button, Callout, Stack, Text } from '@jsonresume/ui';
-import { accountAtom, resendVerificationAtom } from '@repo/api-client';
+import {
+  accountAtom,
+  resendVerificationAtom,
+  useRecheckAccountOnReturn,
+} from '@repo/api-client';
 import { Exit } from 'effect';
 import { AsyncResult } from 'effect/reactivity';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { searchParam } from './session';
 
 /** Links back from email and sign-up land with ?verified= or ?welcome=. */
@@ -69,13 +73,27 @@ function Resend() {
 /** What stands between the account and a live page, with what to do. */
 export function Notices() {
   const result = useAtomValue(accountAtom);
-  if (!AsyncResult.isSuccess(result)) return <Flash />;
-  const account = result.value;
+  const account = AsyncResult.isSuccess(result) ? result.value : undefined;
   const unverified =
-    account.email !== null && !account.emailVerified && account.github === null;
+    account !== undefined &&
+    account.email !== null &&
+    !account.emailVerified &&
+    account.github === null;
+  useRecheckAccountOnReturn(unverified);
+  // Confirmed elsewhere (a phone) while this tab waited: say so here.
+  const waited = useRef(false);
+  if (unverified) waited.current = true;
+  if (!account) return <Flash />;
   return (
     <>
       <Flash />
+      {waited.current && !unverified ? (
+        <Callout tone="success">
+          {account.public && !account.pagePrivate
+            ? 'Email confirmed. Your page is live.'
+            : 'Email confirmed.'}
+        </Callout>
+      ) : null}
       {unverified ? (
         <Callout tone="warning" title="Confirm your email to go live">
           <Stack direction="row" wrap align="center" gap={3}>
