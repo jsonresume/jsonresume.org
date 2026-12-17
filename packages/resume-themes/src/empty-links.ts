@@ -10,8 +10,29 @@ const LINK = /<a\b([^>]*)>([\s\S]*?)<\/a\s*>/gi;
 const EMPTY_HREF =
   /\shref=(?:(["'])\s*(?:mailto:|tel:|https?:\/\/)?\s*\1|(?=\s*\/?\s*$|\s+[\w-]+=))/i;
 
+/** An href's value, quoted or not. */
+const HREF = /\shref=(?:(["'])([^"']*)\1|([^\s"'>]+))/i;
+
 /**
- * Links to nothing, made plain text. Twelve themes link a resume's url,
+ * Text written where a url goes: a citation as a publication's url, "Website"
+ * or "[Your link]" as a profile's. It has spaces, commas or brackets, or is
+ * one word with no dot, slash, colon, # or ?, and no scheme. Relative to the
+ * page it is a 404 on jsonresume.org and nothing in a download. 27 of 4,175
+ * resumes have one; visitors followed them ~150 times a week (2026-12-17).
+ */
+const isText = (href: string) => {
+  const value = href.trim();
+  if (value === '' || /^(?:[a-z][\w+.-]*:|[/#?])/i.test(value)) return false;
+  return /[\s,[\]<>]/.test(value) || !/[./:#?]/.test(value);
+};
+
+const linksToText = (attributes: string) => {
+  const href = HREF.exec(` ${attributes}`);
+  return href !== null && isText(href[2] ?? href[3] ?? '');
+};
+
+/**
+ * Links to nothing, and links to text, made plain text. Twelve themes link a resume's url,
  * email or phone whether it holds one or not, so an empty field became a
  * link back to the same page, to a blank email, or (minyma, unquoted) to a
  * 404 at /target=%22_blank%22. 61 of 254 resumes on kendall alone have an
@@ -20,5 +41,5 @@ const EMPTY_HREF =
  */
 export const withoutEmptyLinks = (html: string) =>
   html.replace(LINK, (link: string, attributes: string, inner: string) =>
-    EMPTY_HREF.test(` ${attributes}`) ? inner : link
+    EMPTY_HREF.test(` ${attributes}`) || linksToText(attributes) ? inner : link
   );

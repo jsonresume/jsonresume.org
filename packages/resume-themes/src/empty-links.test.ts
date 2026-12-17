@@ -22,11 +22,29 @@ describe('withoutEmptyLinks', () => {
     ['<a href="mailto:ada@example.com">Site</a>'],
     ['<a href="#work">Site</a>'],
     ['<a href=/about>Site</a>'],
-    ['<a href=page=2 class="u">Site</a>'],
+    ['<a href=?page=2 class="u">Site</a>'],
+    ['<a href="cv.pdf">Site</a>'],
+    ['<a href="files/cv.pdf">Site</a>'],
+    ['<a href="ada.dev">Site</a>'],
+    ['<a href="https://ada.dev/my cv.pdf">Site</a>'],
+    ['<a href="javascript:void(0)">Site</a>'],
+    ['<a href="?tab=work">Site</a>'],
     ['<a id="top">Site</a>'],
     ['<a data-href="" href="/x">Site</a>'],
   ])('leaves %s as it is', (link) => {
     expect(withoutEmptyLinks(link)).toBe(link);
+  });
+
+  it.each([
+    ['<a href="IEEE Trans. 4.5, paper, code">Site</a>'],
+    ['<a href="Website">Site</a>'],
+    ['<a href="[Your link]">Site</a>'],
+    ['<a href="-">Site</a>'],
+    ['<a href="2019">Site</a>'],
+    ['<a href=LinkedIn target="_blank">Site</a>'],
+    ["<a class='x' href=' ada.dev, ada.io '>Site</a>"],
+  ])('makes %s, a link to text, plain text', (link) => {
+    expect(withoutEmptyLinks(`<p>${link}</p>`)).toBe('<p>Site</p>');
   });
 
   it('keeps what an empty link wraps, and the links around it', () => {
