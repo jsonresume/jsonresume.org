@@ -22,7 +22,7 @@ export const signIn = {
    * where they are still signed in. None signed in here.
    */
   confirmed:
-    'Your email is confirmed. If you signed up on another device, go back to it: you’re still signed in there. Or sign in here.',
+    'Your email is confirmed. If you signed up on another device or browser, go back to it: you’re still signed in there. Or sign in here.',
   /** From an email to an account that only signs in with GitHub. */
   viaGithub: 'Your account signs in with GitHub: use Continue with GitHub.',
 };

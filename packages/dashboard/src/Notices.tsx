@@ -89,7 +89,7 @@ export function Notices() {
       <Flash />
       {waited.current && !unverified ? (
         <Callout tone="success">
-          {account.public
+          {account.public && !account.pagePrivate
             ? 'Email confirmed. Your page is live.'
             : 'Email confirmed.'}
         </Callout>
