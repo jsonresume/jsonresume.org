@@ -320,4 +320,71 @@ describe('found in review (12-16)', () => {
         .remoteRegions
     ).toEqual(['US']);
   });
+
+  it('keeps fixes from the second 12-16 review', () => {
+    // Leads: roles only.
+    expect(
+      seniorityOf('Software Engineer', '', 'Lead Bank | Software Engineer')
+    ).toBe('unspecified');
+    expect(
+      seniorityOf(
+        'Backend Engineer',
+        '',
+        'Acme | Backend Engineer | We lead the market'
+      )
+    ).toBe('unspecified');
+    expect(seniorityOf('Lead Generation Specialist')).toBe('unspecified');
+    expect(seniorityOf('Sales Development Rep (Lead Gen)')).toBe('unspecified');
+    expect(seniorityOf('Lead SWE')).toBe('lead_management');
+    expect(seniorityOf('Customer Success Lead')).toBe('lead_management');
+    expect(seniorityOf('Senior/Lead Platform & DevOps Engineer')).toBe(
+      'lead_management'
+    );
+    // Addresses: never a word before a web address.
+    expect(applyIn('Apply @ jobs.acme.com/backend')).toBe(null);
+    expect(applyIn('Interested? Apply (at) acme.com/careers')).toBe(null);
+    expect(applyIn('Come say hi @ acme.io. We are a team of 5.')).toBe(null);
+    expect(
+      applyIn(
+        'Send your CV to hiring@acme.com. Interested? See how we apply ML: https://acme.com/blog/how-we-apply-ml'
+      )
+    ).toBe('hiring@acme.com');
+    expect(
+      applyIn(
+        'Email hiring@acme.com. Contact us about https://acme.com/docs/role-based-access too.'
+      )
+    ).toBe('hiring@acme.com');
+    // Office or remote: a city, not codes or "w/".
+    expect(remoteOf('Acme | Engineer | REMOTE US/CA')).toMatchObject({
+      remote: 'remote_region',
+      remoteRegions: ['US', 'CA'],
+    });
+    expect(remoteOf('Acme | Engineer | Remote: NY/NJ/CT').remote).not.toBe(
+      'hybrid'
+    );
+    expect(
+      remoteOf('Acme | Engineer | Remote w/ in-person offsites').remote
+    ).toBe('remote_global');
+    // Regions in the text: the whole list, and only about the job.
+    expect(
+      remoteOf(
+        'Acme | Engineer | Remote',
+        'We are fully remote (US or Canada).'
+      ).remoteRegions
+    ).toEqual(['US', 'CA']);
+    expect(
+      remoteOf('Acme | Engineer | Remote', 'We are remote, US/EU.')
+        .remoteRegions
+    ).toEqual(['US', 'EU']);
+    expect(
+      remoteOf(
+        'Acme | Engineer | Remote',
+        'Acme builds payroll for remote US teams.'
+      ).remote
+    ).toBe('remote_global');
+    expect(
+      remoteOf('Acme | Engineer | Remote', 'Fully remote, U.S. only.')
+        .remoteRegions
+    ).toEqual(['US']);
+  });
 });

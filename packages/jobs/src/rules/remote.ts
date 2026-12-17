@@ -37,13 +37,16 @@ const regionsIn = (text: string): string[] | 'everywhere' => {
  * remote_region by rules before this).
  */
 const officeOr = (segment: string) => {
-  const rest = segment
+  const parts = segment.replace(/\bw\//gi, ' ');
+  const rest = parts
     .replace(/\([^)]*\)/g, ' ')
     .replace(REMOTE, ' ')
     .replace(/\b(?:fully|only|or)\b/gi, ' ');
+  // A city, not a code read as one ("US/CA" isn't a city in California).
+  const city = placeIn(rest)?.city;
   return (
-    /\bor\b|\//i.test(segment) &&
-    (OFFICE.test(rest) || placeIn(rest)?.city != null)
+    /\bor\b|\//i.test(parts) &&
+    (OFFICE.test(rest) || (city != null && !/^[A-Z]{2}$/.test(city)))
   );
 };
 
@@ -51,8 +54,12 @@ const officeOr = (segment: string) => {
  * "must be based in the US", "US only", "(remote US)": where a post's text
  * limits remote work.
  */
-const LIMITED =
-  /\b(?:based in|located in|reside in|live in|within|eligible to work in)\s+(?:the\s+)?(US|USA|U\.S\.|United States|Canada|Europe|EU|UK|North America|the Americas)\b|\b(US|USA|EU|UK)[- ]only\b|\bremote[\s,(:–-]+(?:in\s+)?(US|USA|U\.S\.|EU|UK|Canada|Europe|LATAM|APAC|EMEA)\b/i;
+const AREA = String.raw`(?:US|USA|U\.S\.|United States|Canada|Europe|EU|UK|North America|the Americas|LATAM|APAC|EMEA)(?!\w)`;
+const AREAS = String.raw`${AREA}(?:\s*(?:/|,|or|and|&)\s*${AREA})*`;
+const LIMITED = new RegExp(
+  String.raw`\b(?:based in|located in|reside in|live in|within|eligible to work in)\s+(?:the\s+)?(${AREAS})|\b(US|USA|EU|UK)[- ]only\b|\bremote[\s,(:–-]+(?:in\s+)?(${AREAS})(?=\s*(?:[).,;:]|$|only\b|based\b))`,
+  'i'
+);
 
 /**
  * How the job is worked, and where remote work is allowed, as the model

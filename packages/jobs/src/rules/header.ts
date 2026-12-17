@@ -74,8 +74,12 @@ export const seniorityOf = (
 // "Lead", "Director" or "Engineering Manager" lead people; a "Senior
 // Product Manager" is read as senior, as the model read 11 of 16 senior
 // manager titles to 2026-12-16 (and 32 of 66 lead titles as leads).
-const LEADS =
-  /\b(?:head of|director|vp|chief|cto|engineering manager|em|lead)\b/i;
+const LEADS = /\b(?:head of|director|vp|chief|cto|engineering manager|em)\b/i;
+// "Lead Platform Engineer", "Tech Lead": a lead role, never "Lead Bank",
+// "Lead Generation" or "we lead the market".
+const LEAD =
+  /\blead\s+(?:[\w+#/&-]+\s+){0,3}(?:engineers?|developers?|designers?|scientists?|architects?|swes?|sres?|researchers?|analysts?|programmers?|consultants?|managers?)\b/i;
+const X_LEAD = /\b[A-Z][\w-]*\s+Lead\b(?!\s+(?:[a-z]|Gen))/;
 const SENIOR = /\b(?:senior|sr\.?)\b/i;
 
 const levelIn = (title: string): Seniority =>
@@ -85,7 +89,7 @@ const levelIn = (title: string): Seniority =>
     ? 'junior'
     : /\b(?:staff|principal|distinguished)\b/i.test(title)
     ? 'staff_plus'
-    : LEADS.test(title)
+    : LEADS.test(title) || LEAD.test(title) || X_LEAD.test(title)
     ? 'lead_management'
     : SENIOR.test(title)
     ? 'senior'
