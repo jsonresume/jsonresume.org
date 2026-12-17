@@ -109,7 +109,7 @@ const parts = (segment: string) =>
     .replace(NOT_PLACE, ' ')
     // "on-site in Bremen", but "IN" is India.
     .replace(/\b(?:in|In)\b/g, ' ')
-    .split(/,|\/|;|:|[()]|\band\b|\bor\b|\s-\s|\s–\s/i)
+    .split(/,|\/|;|:|[()]|\band\b|\bor\b|\s-\s|\s–\s|\s&\s/i)
     .map((p) => p.replace(/\s+/g, ' ').trim())
     .filter(Boolean);
 
@@ -163,13 +163,26 @@ const NOT_CITY =
 /** A city as the list shows it ("NYC" → "New York"), else as written. */
 export const cityName = (name: string) => cityOf(name)?.city ?? name;
 
-/** The first place a segment names, or none. */
-export const placeIn = (segment: string): Place | undefined => {
+/** Every place a segment names, in order. */
+export const placesIn = (segment: string): Place[] => {
   const pieces = parts(segment);
-  const found = pieces.flatMap((piece, i) => {
+  return pieces.flatMap((piece, i) => {
+    // "Chicago, IL": the state was read with its city, not as Israel.
+    const before = pieces[i - 1];
+    if (
+      before &&
+      US_STATES.has(piece) &&
+      placeOf(before, piece)?.region === piece
+    )
+      return [];
     const place = placeOf(piece, pieces[i + 1] ?? '');
     return place ? [place] : [];
   });
+};
+
+/** The first place a segment names, or none. */
+export const placeIn = (segment: string): Place | undefined => {
+  const found = placesIn(segment);
   // "On-site US, San Francisco": the city says more than the country.
   return found.find((p) => p.city !== null) ?? found[0];
 };
