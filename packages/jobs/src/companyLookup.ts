@@ -88,7 +88,20 @@ export const companyLookup = (
           .slice(0, PAST_ROLES);
       });
 
-    return (slug: string) =>
+    /**
+     * Whether a company has a page: a post still listed by its author. A
+     * company whose every post was removed has none (31 of the 38 company
+     * pages that answered 404 in the 7 days to 2026-12-17, linked from the
+     * removed posts' own pages).
+     */
+    const hasPage = (slug: string) => {
+      const key = companyKey(slug);
+      return key
+        ? Effect.map(listed(key).pipe(Effect.orDie), (own) => own.length > 0)
+        : Effect.succeed(false);
+    };
+
+    const lookup = (slug: string) =>
       Effect.gen(function* () {
         const key = companyKey(slug);
         if (!key) return yield* new CompanyNotFound();
@@ -119,4 +132,6 @@ export const companyLookup = (
           ...(current.length > 0 ? {} : { past: summaries }),
         };
       });
+
+    return { lookup, hasPage };
   });
