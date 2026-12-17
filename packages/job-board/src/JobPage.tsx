@@ -30,7 +30,7 @@ import { JobLinks } from './JobLinks';
 import { Prepare } from './Prepare';
 import { SimilarJobs } from './SimilarJobs';
 import { VariantForJob } from './VariantForJob';
-import { jobPageClicks } from './tracking';
+import { jobPageClicks, jobPageCopies } from './tracking';
 
 function List({ title, items }: { title: string; items: readonly string[] }) {
   if (items.length === 0) return null;
@@ -113,7 +113,11 @@ export function JobPage({
           <BreadcrumbItem href={boardHref}>Jobs</BreadcrumbItem>
           <BreadcrumbItem current>{companyText(job.company)}</BreadcrumbItem>
         </Breadcrumbs>
-        <div className={s.layout} onClickCapture={jobPageClicks(job.closed)}>
+        <div
+          className={s.layout}
+          onClickCapture={jobPageClicks(job.closed)}
+          onCopy={jobPageCopies(job.closed)}
+        >
           <article className={s.article}>
             <header className={s.header}>
               <Heading level={1} size="title">
