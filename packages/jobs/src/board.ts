@@ -85,12 +85,15 @@ const make = Effect.gen(function* () {
 
   const similar = yield* similarJobs(sql, open);
 
-  /** A job with the open jobs most like it (`similar`, see similar.ts). */
+  /**
+   * A job with the open jobs most like it (`similar`, see similar.ts) and
+   * how many its company has open (`companyOpen`).
+   */
   const job = (id: number) =>
     find(id).pipe(
       Effect.map(({ row, full }) => toJob(row, full)),
       Effect.flatMap((found) =>
-        Effect.map(similar(found), (more) => ({ ...found, similar: more }))
+        Effect.map(similar(found), (more) => ({ ...found, ...more }))
       )
     );
 

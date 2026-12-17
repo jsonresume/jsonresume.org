@@ -19,6 +19,7 @@ export const JOB_ACTIONS = [
   'similar',
   'notice-company',
   'notice-similar',
+  'notice-board',
 ] as const;
 export type JobAction = (typeof JOB_ACTIONS)[number];
 

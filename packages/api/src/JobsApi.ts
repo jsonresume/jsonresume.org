@@ -76,6 +76,8 @@ export const Job = Schema.Struct({
   applicantCountries: Schema.Array(Schema.String),
   /** Open jobs at other companies whose posts read most like this one. */
   similar: Schema.optional(Schema.Array(JobSummary)),
+  /** How many open jobs its company has on the board (an open post counts itself). */
+  companyOpen: Schema.optional(Schema.Number),
 });
 export type Job = typeof Job.Type;
 

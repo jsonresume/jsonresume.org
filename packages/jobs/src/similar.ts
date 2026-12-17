@@ -3,6 +3,7 @@ import { Duration, Effect, Schema } from 'effect';
 import type { SqlClient } from 'effect/sql';
 import { rows, Row, toRow } from './boardRows';
 import type { Placed } from './eligibility';
+import { companyKey as pageKey } from './families';
 import { reachOf, sameReach } from './reach';
 import {
   rankByWords,
@@ -10,7 +11,7 @@ import {
   titleWords,
   type WordCandidate,
 } from './similarWords';
-import { toSummary } from './summary';
+import { companySlug, toSummary } from './summary';
 
 export { reachOf };
 import { dot, fromBytes, normalize } from './vectors';
@@ -74,8 +75,9 @@ const WithVector = Schema.Struct({
 const Target = Schema.Struct({ embedding: Schema.NullOr(Schema.Uint8Array) });
 
 /**
- * Similar open jobs for a job page. The open jobs' vectors (a few MB) are
- * read at most every 5 minutes.
+ * Similar open jobs for a job page, and how many its company has open. The
+ * open jobs' vectors (a few MB) are read at most every 5 minutes, so the
+ * count can trail the company page by as much.
  */
 export const similarJobs = (
   sql: SqlClient.SqlClient,
@@ -112,17 +114,36 @@ export const similarJobs = (
         const vector = target?.embedding
           ? normalize(fromBytes(target.embedding))
           : null;
-        return pickSimilar(job, vector, yield* candidates);
+        const all = yield* candidates;
+        return {
+          similar: pickSimilar(job, vector, all),
+          companyOpen: openAt(job.companySlug, all),
+        };
       });
   });
 
 /**
- * A job: its id, title, skills, its company as the page shows it and where
- * it is open.
+ * How many open jobs its company page lists: matched by name as that page
+ * matches them (companyLookup.ts), 0 for a post that names no company.
+ */
+export const openAt = (
+  slug: string,
+  all: ReadonlyArray<{ summary: JobSummary }>
+): number => {
+  const key = pageKey(slug);
+  return key === ''
+    ? 0
+    : all.filter((c) => pageKey(companySlug(c.summary.company)) === key).length;
+};
+
+/**
+ * A job: its id, title, skills, its company as the page shows it (and as
+ * its company page's slug) and where it is open.
  */
 export type SimilarTarget = Placed & {
   id: number;
   company: string;
+  companySlug: string;
   title: string;
   skillDetails: ReadonlyArray<{
     name: string;
