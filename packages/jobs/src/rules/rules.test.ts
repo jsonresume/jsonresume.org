@@ -51,6 +51,25 @@ describe('a post read by rules', () => {
     expect(post.countryCode).toBe('DE');
   });
 
+  it('gives no one country to offices in several, but reads a city with its state', () => {
+    const code = (header: string) =>
+      read(`${header}<p>We build things.`).countryCode;
+    expect(
+      code('Acme | Engineer | San Francisco, New York, Toronto | ONSITE')
+    ).toBeNull();
+    expect(code('Acme | Engineer | Berlin / NYC | ONSITE')).toBeNull();
+    expect(code('Acme | Engineer | Chicago, IL | ONSITE')).toBe('US');
+    expect(code('Acme | Engineer | Wilmington, DE | ONSITE')).toBe('US');
+    expect(code('Acme | Engineer | Austin, TX & Chicago, IL | ONSITE')).toBe(
+      'US'
+    );
+    expect(code('Acme | Engineer | San Francisco, FT/PT | ONSITE')).toBe('US');
+    expect(code('Acme | Engineer | Atlanta, Georgia | ONSITE')).toBe('US');
+    expect(code('Acme | Engineer | IL (Chicago) | ONSITE')).toBe('US');
+    expect(code('Acme | Engineer | REMOTE (EU)')).toBeNull();
+    expect(code('Acme | Engineer | REMOTE (US)')).toBe('US');
+  });
+
   it('names the company from its domain when that is all the header gives', () => {
     expect(read('Lokker.com | Data Scientist | REMOTE (US)').company).toBe(
       'Lokker'

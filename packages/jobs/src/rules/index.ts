@@ -1,12 +1,13 @@
 import { Option } from 'effect';
 import type { Posting } from '../posting';
 import { postParagraphs } from '../postText';
+import { REGIONS } from '../regions';
 import { remoteOf } from './remote';
 import { companyAndTitle, hiringIn, roleInBody } from './title';
 import { employmentOf, ROLE, segmentsOf, seniorityOf } from './header';
 import { applyIn } from './apply';
 import { annualPay, isPay, payInText } from './pay';
-import { placeIn } from './place';
+import { placesIn } from './place';
 import { skillsIn } from './skills';
 
 /**
@@ -27,18 +28,32 @@ export const readPost = (html: string): Option.Option<Posting> => {
   const role =
     title ?? roleInBody(body) ?? hiringIn(header) ?? onlyRole ?? 'Open roles';
   // Roles ("AI/ML Developer") aren't places, though "ML" is Mali's code.
-  const place = segments
-    .filter((s) => !ROLE.test(s))
-    .map(placeIn)
-    .find((p) => p !== undefined);
+  const places =
+    segments
+      .filter((s) => !ROLE.test(s))
+      .map(placesIn)
+      .find((p) => p.length > 0) ?? [];
+  // "On-site US, San Francisco": the city says more than the country.
+  const place = places.find((p) => p.city !== null) ?? places[0];
   const remote = remoteOf(header, text, place?.countryCode ?? null);
-  // Remote within one country: that is the job's country, as the model reads it.
+  // Offices in several countries ("SF, NYC or Toronto") have no one
+  // country, as the model reads them: none, so nobody is told it's not open
+  // to them. Only cities count: a bare "PT" (part-time) or "Georgia" after
+  // Atlanta isn't an office. Remote within one country (not "EU"): that is
+  // the job's country.
+  const several =
+    new Set(places.filter((p) => p.city !== null).map((p) => p.countryCode))
+      .size > 1;
   const [only] = remote.remoteRegions;
-  const countryCode =
-    place?.countryCode ??
-    (remote.remoteRegions.length === 1 && only && /^[A-Z]{2}$/.test(only)
-      ? only
-      : null);
+  const countryCode = several
+    ? null
+    : place?.countryCode ??
+      (remote.remoteRegions.length === 1 &&
+      only &&
+      /^[A-Z]{2}$/.test(only) &&
+      !REGIONS.has(only.toLowerCase())
+        ? only
+        : null);
   const pay = segments.find(isPay) ?? payInText(body.join('\n'));
   return Option.some({
     title: role,
