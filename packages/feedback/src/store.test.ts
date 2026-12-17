@@ -105,4 +105,72 @@ describe('Feedback', () => {
         expect(rows).toEqual([{ reply_ok: false }]);
       })
     ));
+
+  it('keeps one answer per account and question, and every comment', () =>
+    run(
+      Effect.gen(function* () {
+        const feedback = yield* Feedback;
+        const sql = yield* SqlClient.SqlClient;
+        const [user] = yield* sql<{ id: string }>`
+          INSERT INTO app.users (email) VALUES ('ada@example.com') RETURNING id`;
+        const userId = user?.id ?? null;
+        const face = (score: 'sad' | 'okay', question = 'q1') =>
+          feedback.answer({
+            question,
+            score,
+            path: '/dashboard',
+            userId,
+            source: 'web',
+          });
+        const first = yield* face('sad');
+        expect(yield* face('okay')).toBe(first);
+        expect(yield* feedback.comment(first, 'Needs dark mode')).toBe(true);
+        // The commented answer stays; a later face is a new answer.
+        const after = yield* face('sad');
+        expect(after).not.toBe(first);
+        yield* face('okay', 'q2');
+        yield* feedback.answer({
+          question: 'q1',
+          score: 'okay',
+          path: null,
+          userId,
+          source: 'mcp',
+          comment: 'From Claude',
+        });
+        const rows = yield* sql<{ question: string; score: string }>`
+          SELECT question, score FROM app.feedback ORDER BY question, score`;
+        expect(rows).toEqual([
+          { question: 'q1', score: 'okay' },
+          { question: 'q1', score: 'okay' },
+          { question: 'q1', score: 'sad' },
+          { question: 'q2', score: 'okay' },
+        ]);
+        // A day later, or from an agent, it is a new answer.
+        yield* sql`UPDATE app.feedback SET created_at = now() - interval '2 days'
+          WHERE question = 'q2'`;
+        const old = yield* face('okay', 'q2');
+        const agent = yield* feedback.answer({
+          question: 'q2',
+          score: 'sad',
+          path: null,
+          userId,
+          source: 'mcp',
+        });
+        expect(agent).not.toBe(old);
+        const q2 =
+          yield* sql`SELECT count(*)::int AS n FROM app.feedback WHERE question = 'q2'`;
+        expect(q2).toEqual([{ n: 3 }]);
+        // Signed out, each answer is its own.
+        const anon = {
+          question: 'q1',
+          score: 'sad',
+          path: null,
+          userId: null,
+          source: 'web',
+        } as const;
+        expect(yield* feedback.answer(anon)).not.toBe(
+          yield* feedback.answer(anon)
+        );
+      })
+    ));
 });
