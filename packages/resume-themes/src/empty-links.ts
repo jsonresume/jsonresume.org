@@ -1,3 +1,5 @@
+import { BARE } from './bare-links.ts';
+
 /** A link and what it wraps. Links can't nest, so the next `</a>` is its own. */
 const LINK = /<a\b([^>]*)>([\s\S]*?)<\/a\s*>/gi;
 
@@ -16,13 +18,20 @@ const HREF = /\shref=(?:(["'])([^"']*)\1|([^\s"'>]+))/i;
 /**
  * Text written where a url goes: a citation as a publication's url, "Website"
  * or "[Your link]" as a profile's. It has spaces, commas or brackets, or is
- * one word with no dot, slash, colon, # or ?, and no scheme. Relative to the
+ * one word with no dot, slash, colon, # or ?, and no scheme. A site written
+ * without its scheme (`www.ada.dev/my cv.pdf`) is an address: withLinkSchemes
+ * gives it one. Relative to the
  * page it is a 404 on jsonresume.org and nothing in a download. 27 of 4,175
  * resumes have one; visitors followed them ~150 times a week (2026-12-17).
  */
 const isText = (href: string) => {
   const value = href.trim();
-  if (value === '' || /^(?:[a-z][\w+.-]*:|[/#?])/i.test(value)) return false;
+  if (
+    value === '' ||
+    /^(?:[a-z][\w+.-]*:|[/#?])/i.test(value) ||
+    BARE.test(value)
+  )
+    return false;
   return /[\s,[\]<>]/.test(value) || !/[./:#?]/.test(value);
 };
 

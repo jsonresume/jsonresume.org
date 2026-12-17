@@ -29,6 +29,8 @@ describe('withoutEmptyLinks', () => {
     ['<a href="https://ada.dev/my cv.pdf">Site</a>'],
     ['<a href="javascript:void(0)">Site</a>'],
     ['<a href="?tab=work">Site</a>'],
+    ['<a href="www.ada.dev/my cv.pdf">Site</a>'],
+    ['<a href="ada.dev/a,b">Site</a>'],
     ['<a id="top">Site</a>'],
     ['<a data-href="" href="/x">Site</a>'],
   ])('leaves %s as it is', (link) => {

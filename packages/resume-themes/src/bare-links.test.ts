@@ -51,12 +51,13 @@ describe('withLinkSchemes', () => {
     expect(withLinkSchemes(`${from}Ada</a>`)).toBe(`${to}Ada</a>`);
   });
 
-  it.each([['<a href="ada@example">'], ['<a href="mailto:ada@example.com">']])(
-    'leaves %s as it is',
-    (tag) => {
-      expect(withLinkSchemes(`${tag}Ada</a>`)).toBe(`${tag}Ada</a>`);
-    }
-  );
+  it.each([
+    ['<a href="ada@example">'],
+    ['<a href="mailto:ada@example.com">'],
+    ['<a href="logo@2x.png">'],
+  ])('leaves %s as it is', (tag) => {
+    expect(withLinkSchemes(`${tag}Ada</a>`)).toBe(`${tag}Ada</a>`);
+  });
 
   it('keeps the text shown as written', () => {
     expect(withLinkSchemes('<a href="ada.dev">ada.dev</a>')).toBe(

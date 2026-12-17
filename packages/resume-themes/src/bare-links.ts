@@ -2,7 +2,7 @@
 const HREF = /(<a\b[^>]*?\shref=)(?:(["'])([^"']*)\2|([^\s"'>]+))/gi;
 
 /** A web address written without its scheme: `www.ada.dev`, `github.com/ada`. */
-const BARE = /^(?:www\.)?(?:[a-z0-9-]+\.)+[a-z]{2,24}(?:[/?#:]|$)/i;
+export const BARE = /^(?:www\.)?(?:[a-z0-9-]+\.)+[a-z]{2,24}(?:[/?#:]|$)/i;
 
 /** An email address written without `mailto:`. */
 const EMAIL = /^[^\s@/:?#]+@[^\s@/:?#]+\.[a-z]{2,24}$/i;
@@ -25,7 +25,8 @@ export const withLinkSchemes = (html: string) =>
     HREF,
     (tag: string, start: string, quote = '', quoted = '', bare = '') => {
       const href = (quote ? quoted : bare).trim();
-      if (EMAIL.test(href)) return `${start}${quote}mailto:${href}${quote}`;
+      if (EMAIL.test(href) && !FILE.test(href))
+        return `${start}${quote}mailto:${href}${quote}`;
       return BARE.test(href) && !FILE.test(href)
         ? `${start}${quote}https://${href}${quote}`
         : tag;
