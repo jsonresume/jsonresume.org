@@ -28,7 +28,6 @@ describe('withLinkSchemes', () => {
     ['<a href="http://ada.dev">'],
     ['<a href="//ada.dev">'],
     ['<a href="mailto:ada@example.com">'],
-    ['<a href="ada@example.com">'],
     ['<a href="tel:+44.20.7946">'],
     ['<a href="#work">'],
     ['<a href="/about">'],
@@ -40,6 +39,22 @@ describe('withLinkSchemes', () => {
     ['<a data-href="ada.dev" href="/x">'],
     ['<link href="style.css">'],
     ['<area href="ada.dev">'],
+  ])('leaves %s as it is', (tag) => {
+    expect(withLinkSchemes(`${tag}Ada</a>`)).toBe(`${tag}Ada</a>`);
+  });
+
+  it.each([
+    ['<a href="ada@example.com">', '<a href="mailto:ada@example.com">'],
+    ["<a href=' a.l+cv@ex.co.uk '>", "<a href='mailto:a.l+cv@ex.co.uk'>"],
+    ['<a href=ada@example.com>', '<a href=mailto:ada@example.com>'],
+  ])('gives the email address %s mailto:', (from, to) => {
+    expect(withLinkSchemes(`${from}Ada</a>`)).toBe(`${to}Ada</a>`);
+  });
+
+  it.each([
+    ['<a href="ada@example">'],
+    ['<a href="mailto:ada@example.com">'],
+    ['<a href="logo@2x.png">'],
   ])('leaves %s as it is', (tag) => {
     expect(withLinkSchemes(`${tag}Ada</a>`)).toBe(`${tag}Ada</a>`);
   });
