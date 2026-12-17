@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Posting } from './posting';
-import { pickSimilar, SIMILAR_LIMIT, type Candidate } from './similar';
+import { openAt, pickSimilar, SIMILAR_LIMIT, type Candidate } from './similar';
 import { skillWords, titleWords, type WordCandidate } from './similarWords';
 import { toSummary } from './summary';
 import { posting } from './test/fixtures';
@@ -39,6 +39,7 @@ const candidate = (
 const job = {
   id: 1,
   company: 'Acme',
+  companySlug: 'acme',
   title: 'Senior Frontend Engineer',
   remote: 'remote_global' as const,
   remoteRegions: [],
@@ -104,5 +105,19 @@ describe('similar jobs with posts not yet embedded', () => {
         ])
       )
     ).toEqual([]);
+  });
+});
+
+describe('open jobs at a company', () => {
+  it('counts them as its company page matches them', () => {
+    const all = [
+      candidate(2, 0, [], { company: 'Acme, Inc.' }),
+      candidate(3, 0, [], { company: 'ACME' }),
+      candidate(4, 0, [], { company: 'Acme Labs' }),
+    ];
+    expect(openAt('acme', all)).toBe(2);
+    expect(openAt('acme-inc', all)).toBe(2);
+    expect(openAt('nobody', all)).toBe(0);
+    expect(openAt('', all)).toBe(0);
   });
 });
