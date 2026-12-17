@@ -42,6 +42,23 @@ const reasonOf = (error: unknown): Effect.Effect<string> =>
       )
     : Effect.succeed('');
 
+/**
+ * What came of a send: taken by the provider; refused, the provider saying
+ * no to this mail (a 4xx other than auth or rate limit: the address); or
+ * failed for any other reason (an outage, a bad key), worth another try.
+ */
+export type Delivery = 'sent' | 'refused' | 'failed';
+
+const deliveryOf = (error: unknown): Delivery => {
+  const status =
+    error instanceof HttpClientError.HttpClientError
+      ? error.response?.status ?? 0
+      : 0;
+  return status >= 400 && status < 500 && ![401, 403, 429].includes(status)
+    ? 'refused'
+    : 'failed';
+};
+
 export interface Mail {
   to: string;
   subject: string;
@@ -61,8 +78,8 @@ export class Mailer extends Context.Service<
   {
     readonly enabled: boolean;
     send(mail: Mail): Effect.Effect<void>;
-    /** As send, saying whether the provider took the mail (false: refused). */
-    deliver(mail: Mail): Effect.Effect<boolean>;
+    /** As send, saying what came of it (see Delivery). */
+    deliver(mail: Mail): Effect.Effect<Delivery>;
   }
 >()('@repo/accounts/Mailer') {
   static readonly log = Layer.succeed(Mailer, Mailer.of(logMailer()));
@@ -92,7 +109,7 @@ export const resendMailer = (key: Redacted.Redacted, from: string) =>
         HttpClientRequest.bodyJsonUnsafe({ from, ...mail }),
         client.execute,
         Effect.retry({ schedule: RETRY, times: 4, while: refused }),
-        Effect.as(true),
+        Effect.as<Delivery>('sent'),
         Effect.ensuring(Effect.sleep(SEND_GAP)),
         turns.withPermits(1),
         // A failed send is logged; the person can ask for another link.
@@ -104,7 +121,7 @@ export const resendMailer = (key: Redacted.Redacted, from: string) =>
                 error: String(error),
                 reason,
               }),
-              false
+              deliveryOf(error)
             )
           )
         )
@@ -128,9 +145,8 @@ function logMailer() {
           text: mail.text,
         }
       ),
-      true
+      'sent' as const
     );
-  // A plain shape: Mailer itself isn't defined yet when its `log` is built.
   return {
     enabled: false,
     deliver,
@@ -148,9 +164,9 @@ export const keepingMailer = (
 ) => {
   const deliver = (m: Mail) =>
     Effect.sync(() => {
-      if (refuse.has(m.to)) return false;
+      if (refuse.has(m.to)) return 'refused' as const;
       mail.push(m);
-      return true;
+      return 'sent' as const;
     });
   return Mailer.of({
     enabled: true,

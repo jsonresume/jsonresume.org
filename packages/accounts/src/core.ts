@@ -79,8 +79,8 @@ export const accountsCore = Effect.gen(function* () {
     user: UserRecord,
     template: VerifyTemplate = verificationEmail
   ) {
-    // Whether the mail went out: false when the provider refused it.
-    if (!user.email || user.emailVerified) return true;
+    // What came of it (Delivery); nothing to send counts as sent.
+    if (!user.email || user.emailVerified) return 'sent' as const;
     const token = newToken();
     yield* store.createEmailToken(
       user.id,

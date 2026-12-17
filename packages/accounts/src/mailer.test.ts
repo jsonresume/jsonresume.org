@@ -77,4 +77,22 @@ describe('resendMailer', () => {
     );
     expect(JSON.stringify(logged)).toContain('invalid_parameter');
   });
+
+  it('tells a refused address from a failure worth retrying', async () => {
+    const outcome = async (status: number) => {
+      const { layer } = fakeResend([status, status, status, status, status]);
+      return Effect.runPromise(
+        Effect.gen(function* () {
+          const mailer = yield* resendMailer(Redacted.make('key'), 'f@x.y');
+          return yield* mailer.deliver(mail);
+        }).pipe(Effect.provide(layer))
+      );
+    };
+    expect(await outcome(200)).toBe('sent');
+    expect(await outcome(422)).toBe('refused');
+    expect(await outcome(400)).toBe('refused');
+    expect(await outcome(401)).toBe('failed');
+    expect(await outcome(403)).toBe('failed');
+    expect(await outcome(500)).toBe('failed');
+  });
 });

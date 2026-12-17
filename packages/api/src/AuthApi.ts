@@ -40,11 +40,12 @@ export const PendingGithub = Schema.Struct({
  */
 /**
  * What came of asking for the link again: sent; refused by the mail
- * provider (the address won't take mail from us: one did, four times, on
- * 2026-12-17 while the page said "Sent"); or asked too often for now.
+ * provider (it won't deliver to the address: one was, four times, on
+ * 2026-12-17 while the page said "Sent"); failed for another reason (an
+ * outage); or asked too often for now.
  */
 export const ResendResult = Schema.Struct({
-  status: Schema.Literals(['sent', 'refused', 'later']),
+  status: Schema.Literals(['sent', 'refused', 'failed', 'later']),
 });
 export type ResendResult = typeof ResendResult.Type;
 
