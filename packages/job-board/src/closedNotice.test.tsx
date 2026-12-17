@@ -50,10 +50,9 @@ describe('ClosedNotice', () => {
     );
   });
 
-  it('searches for a company without a page', () => {
-    const box = notice(job('Beta Co', null, 1), 0);
-    expect(box.querySelector('a')?.getAttribute('href')).toBe(
-      '/jobs?q=Beta%20Co'
+  it('names no company without a page or a name', () => {
+    expect(notice(job('Beta Co', null, 1), 0).textContent).not.toContain(
+      'still hiring'
     );
     expect(notice(job('', null, 3), 0).textContent).not.toContain(
       'still hiring'

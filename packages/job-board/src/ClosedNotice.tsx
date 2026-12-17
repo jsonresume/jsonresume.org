@@ -26,10 +26,8 @@ export function ClosedNotice({
   similar: number;
 }) {
   const company = job.company.trim();
-  const open = company ? job.companyOpen ?? 0 : 0;
-  const companyHref = job.companySlug
-    ? `${boardHref}/companies/${job.companySlug}`
-    : `${boardHref}?q=${encodeURIComponent(company)}`;
+  // companyOpen is 0 for a post without a company page (no slug).
+  const open = company && job.companySlug ? job.companyOpen ?? 0 : 0;
   const board = (
     <a href={boardHref} data-action="notice-board">
       {similar > 0 ? 'every open job' : 'the open jobs'}
@@ -42,7 +40,10 @@ export function ClosedNotice({
       {open > 0 ? (
         <>
           {company} is still hiring: see{' '}
-          <a href={companyHref} data-action="notice-company">
+          <a
+            href={`${boardHref}/companies/${job.companySlug}`}
+            data-action="notice-company"
+          >
             {itsOpen(open)}
           </a>
           .{' '}

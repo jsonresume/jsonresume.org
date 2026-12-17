@@ -75,8 +75,9 @@ const WithVector = Schema.Struct({
 const Target = Schema.Struct({ embedding: Schema.NullOr(Schema.Uint8Array) });
 
 /**
- * Similar open jobs for a job page. The open jobs' vectors (a few MB) are
- * read at most every 5 minutes.
+ * Similar open jobs for a job page, and how many its company has open. The
+ * open jobs' vectors (a few MB) are read at most every 5 minutes, so the
+ * count can trail the company page by as much.
  */
 export const similarJobs = (
   sql: SqlClient.SqlClient,
