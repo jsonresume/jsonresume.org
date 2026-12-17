@@ -82,7 +82,7 @@ const toPost = (
 
 /**
  * Every parsed job post with its thread's month and day, and how long the
- * newest thread has been open. A thread's month and start are those of its
+ * newest thread with a post here has been open. A thread's month and start are those of its
  * first post (whoishiring opens it on the 1st).
  *
  * Posts read by rules while the model refuses work are left out until the
@@ -105,9 +105,15 @@ export const loadPosts = Effect.gen(function* () {
     LEFT JOIN app.job_facts f ON f.job_id = j.id
     WHERE j.parsed IS NOT NULL AND j.parsed_at >= ${CURRENT_PARSER}
       AND j.parsed_by IS DISTINCT FROM 'rules'`;
+  // The newest thread counted here, not the newest imported: a January
+  // thread read only by rules would otherwise mark December "day 3".
   const [newest] = yield* sql<{ age: number }>`
     SELECT floor(extract(epoch FROM now() - max(opened)) / 86400)::int AS age
-    FROM (SELECT min(posted_at) AS opened FROM app.jobs GROUP BY thread_id) t`;
+    FROM (
+      SELECT min(posted_at) AS opened FROM app.jobs GROUP BY thread_id
+      HAVING bool_or(parsed IS NOT NULL AND parsed_at >= ${CURRENT_PARSER}
+        AND parsed_by IS DISTINCT FROM 'rules')
+    ) t`;
   const spellings = spellingCounter();
   const posts = (yield* decodeRows(rows)).flatMap(
     (r) => toPost(r, spellings) ?? []
