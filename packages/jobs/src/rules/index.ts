@@ -2,7 +2,7 @@ import { Option } from 'effect';
 import type { Posting } from '../posting';
 import { postParagraphs } from '../postText';
 import { remoteOf } from './remote';
-import { companyAndTitle, roleInBody } from './title';
+import { companyAndTitle, hiringIn, roleInBody } from './title';
 import { employmentOf, ROLE, segmentsOf, seniorityOf } from './header';
 import { applyIn } from './apply';
 import { annualPay, isPay, payInText } from './pay';
@@ -23,8 +23,9 @@ export const readPost = (html: string): Option.Option<Posting> => {
   const segments = segmentsOf(header);
   if (!hiring(header, segments, text)) return Option.none();
 
-  const { company, title } = companyAndTitle(segments);
-  const role = title ?? roleInBody(body) ?? 'Open roles';
+  const { company, title, onlyRole } = companyAndTitle(segments);
+  const role =
+    title ?? roleInBody(body) ?? hiringIn(header) ?? onlyRole ?? 'Open roles';
   // Roles ("AI/ML Developer") aren't places, though "ML" is Mali's code.
   const place = segments
     .filter((s) => !ROLE.test(s))

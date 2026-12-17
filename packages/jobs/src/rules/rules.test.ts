@@ -193,6 +193,46 @@ describe('roles and levels', () => {
     expect(roleInBody(['We are looking for a lead.'])).toBeUndefined();
   });
 
+  it('reads roles from short lines, "Hiring:" and the header', () => {
+    expect(roleInBody(['Software engineer. Insurance space.'])).toBe(
+      'Software Engineer'
+    );
+    expect(roleInBody(['We need an engineer. Apply below.'])).toBeUndefined();
+    expect(
+      roleInBody(['Clinic Sales & Onboarding Lead | https://example.com'])
+    ).toBe('Clinic Sales & Onboarding Lead');
+    expect(roleInBody(['Staff SWE, Platform (SF) https://grnh.se/abc'])).toBe(
+      'Staff SWE, Platform'
+    );
+    expect(
+      roleInBody(['Hiring: Forward Deployed Engineer with pre-sale experience'])
+    ).toBe('Forward Deployed Engineer');
+    expect(
+      roleInBody(['Duranta is hiring a computer vision engineer and others.'])
+    ).toBe('Computer Vision Engineer');
+    expect(
+      read(
+        'Order Editing <> orderediting.com <> Hiring a Senior Software Engineer<p>We build a Shopify app.'
+      ).title
+    ).toBe('Senior Software Engineer');
+  });
+
+  it('takes the role when it is all the header names', () => {
+    expect(
+      read(
+        'Senior Software Engineer, Frontend | New York, NY (In-Office) | $160k-$210k<p>We are rebuilding our web experience.'
+      ).title
+    ).toBe('Senior Software Engineer, Frontend');
+    expect(
+      read('40GRID - Full-time Remote | Senior QA Engineer<p>Our mission is X.')
+        .title
+    ).toBe('Senior QA Engineer');
+    expect(
+      read('Open Roles (REMOTE, non US): | Berlin, Germany<p>We build things.')
+        .title
+    ).toBe('Open roles');
+  });
+
   it('takes a level from the header when the role read has none', () => {
     expect(
       seniorityOf('Open roles', '', 'Acme | Multiple Senior Engineers | Remote')

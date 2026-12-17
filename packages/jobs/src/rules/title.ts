@@ -18,6 +18,12 @@ const withoutPlace = (name: string) =>
     placeIn(inside) ? '' : all
   );
 
+/** A title, not "Open roles (remote):", a sentence or a run-on header. */
+const TITLE_LIKE = (s: string) =>
+  s.length <= 60 &&
+  s.split(/\s+/).length <= 8 &&
+  !/\b(?:roles|positions|openings|hiring|is|are|we)\b|[.:!?]$/i.test(s);
+
 /**
  * The company and the role, from the header segments that are neither a
  * place, pay, terms nor a link. Without a plain segment for the company,
@@ -34,22 +40,32 @@ export const companyAndTitle = (segments: ReadonlyArray<string>) => {
   const company = withoutPlace(
     named ?? (site ? siteName(site) : plain[0] ?? '')
   );
-  const title =
-    plain.filter((s) => ROLE.test(s)).find((s) => s !== company) ?? null;
-  return { company, title };
+  const roles = plain.filter((s) => ROLE.test(s));
+  const title = roles.find((s) => s !== company) ?? null;
+  // "Senior Engineer, Frontend | New York": the role is all the header
+  // names, so it stood in for the company too. Used when the body names none.
+  const sole = named === undefined && !site ? roles[0] : undefined;
+  const onlyRole = sole !== undefined && TITLE_LIKE(sole) ? sole : null;
+  return { company, title, onlyRole };
 };
 
 const NOUNS =
-  'Engineer|Developer|Designer|Scientist|Manager|Architect|Researcher|Analyst|Director|Recruiter|Lead|Head of [A-Z][\\w&]+|Founding [A-Z][\\w]+';
+  'Engineer|Developer|Designer|Scientist|Manager|Architect|Researcher|Analyst|Director|Recruiter|Lead|Tester|Specialist|Consultant|Technician|SWE|SRE|Head of [A-Z][\\w&]+|Founding [A-Z][\\w]+';
 
 /** A body line that opens with a role: "- Senior Full-Stack Engineer (Las Vegas)", ">> Staff Engineer | Remote", "Head of Engineering — Own…". */
 const ROLE_LINE = new RegExp(
-  `^(?:(?:[-*•–>]+|\\d{1,2}[.)])\\s*)?((?:[A-Za-z][\\w+#/.&-]*\\s+){0,5}?(?:${NOUNS})s?(?:,\\s[A-Z][\\w+#/. -]{2,30}?)?)(?=\\s*(?:[:—(|[]|\\s-\\s|https?:|$))`,
+  `^(?:(?:[-*•–>]+|\\d{1,2}[.)])\\s*)?((?:(?:[A-Za-z][\\w+#/.&-]*|&)\\s+){0,5}?(?:${NOUNS})s?(?:,\\s[A-Z][\\w+#/. -]{2,30}?)?)(?=\\s*(?:[:—(|[]|\\s-\\s|https?:|$))`,
+  'i'
+);
+
+/** A line that opens with a short role and a full stop: "Software engineer. Insurance space." */
+const ROLE_DOT = new RegExp(
+  `^((?:[A-Za-z][\\w+#/&-]*\\s+){0,4}?(?:${NOUNS})s?)\\.(?:\\s|$)`,
   'i'
 );
 
 const HIRING_FOR = new RegExp(
-  `\\b(?:hiring|looking for|seeking)\\s+(?:for\\s+)?(?:\\d+\\s+|an?\\s+|our\\s+(?:first\\s+)?)?((?:[A-Za-z][\\w+#/.-]*\\s+){0,4}?(?:${NOUNS})s?)\\b`,
+  `\\b(?:hiring:?|looking for|seeking)\\s+(?:for\\s+)?(?:\\d+\\s+|an?\\s+|our\\s+(?:first\\s+)?)?((?:[A-Za-z][\\w+#/.-]*\\s+){0,4}?(?:${NOUNS})s?)\\b`,
   'gi'
 );
 
@@ -65,7 +81,9 @@ const MODIFIERS = new Set(
   reliability qa test cloud embedded systems research applied forward deployed
   solutions sales marketing growth design ux ui web game graphics hardware
   firmware robotics python go golang rust java typescript javascript react
-  ruby rails node experienced head of`.split(/\s+/)
+  ruby rails node experienced head of part-time remote computer vision`.split(
+    /\s+/
+  )
 );
 const ONE_WORD_NOUNS = NOUNS.split('|')
   .filter((n) => !n.includes(' '))
@@ -107,8 +125,14 @@ export const roleInBody = (body: ReadonlyArray<string>): string | undefined => {
   for (const line of body.flatMap((p) => p.split('\n'))) {
     const role = ROLE_LINE.exec(line.trim())?.[1]?.trim();
     if (role && role.split(' ').length <= 8) return role;
+    const short = ROLE_DOT.exec(line.trim())?.[1]?.trim();
+    if (short && isRole(short)) return asTitle(short);
   }
-  const text = body.join(' ');
+  return hiringIn(body.join(' '));
+};
+
+/** "… is hiring senior backend engineers", "Hiring: Forward Deployed Engineer". */
+export const hiringIn = (text: string): string | undefined => {
   for (const match of text.matchAll(HIRING_FOR)) {
     const phrase = (match[1] ?? '').trim();
     const before = text.slice(Math.max(0, match.index - 25), match.index);
