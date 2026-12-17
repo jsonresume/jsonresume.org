@@ -4,8 +4,8 @@ import { copiedKind, jobPageCopies } from './tracking';
 
 const track = vi.fn();
 vi.mock('@repo/posthog/browser', () => ({
-  track: (...args: unknown[]) => track(...args),
-  trackLeaving: vi.fn(),
+  track: vi.fn(),
+  trackLeaving: (...args: unknown[]) => track(...args),
 }));
 
 describe('copiedKind', () => {
@@ -14,6 +14,11 @@ describe('copiedKind', () => {
     expect(copiedKind('Apply: https://acme.com/jobs/1')).toBe('link');
     expect(copiedKind('www.acme.com/careers')).toBe('link');
     expect(copiedKind('Senior Engineer, remote')).toBe('text');
+    expect(copiedKind('jobs [at] acme (dot) com')).toBe('email');
+    expect(copiedKind('https://medium.com/@acme/post')).toBe('link');
+    expect(copiedKind(`We are hiring. ${'x'.repeat(100)} jobs@acme.com`)).toBe(
+      'long'
+    );
   });
 });
 
