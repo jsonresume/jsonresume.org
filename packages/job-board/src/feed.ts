@@ -13,8 +13,20 @@ export const JOBS_FEED_PATH = '/jobs/feed.xml';
 /** The newest posts a feed carries: a month's thread is ~400, readers poll often. */
 const LIMIT = 100;
 
+/** A character XML 1.0 allows: tab, newlines, and no other control character. */
+const allowed = (char: string) => {
+  const code = char.codePointAt(0) ?? 0;
+  return code === 9 || code === 10 || code === 13
+    ? true
+    : code >= 32 && code !== 0xfffe && code !== 0xffff;
+};
+
+/** Text without the characters XML forbids, escaped or not. */
+const clean = (text: string) => [...text].filter(allowed).join('');
+
+/** Text as XML allows it: forbidden characters dropped, markup escaped. */
 const escape = (text: string) =>
-  text
+  clean(text)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -32,18 +44,32 @@ export const describeFilters = (f: JobFilters) =>
     f.query.trim() ? `“${f.query.trim()}”` : '',
     f.where ? whereWords[f.where] : '',
     f.seniority ? seniorityLabels[f.seniority] : '',
-    f.minSalary === null ? '' : `$${Math.round(f.minSalary / 1000)}k+`,
+    f.minSalary === null
+      ? ''
+      : f.minSalary >= 1000
+      ? `$${Math.round(f.minSalary / 1000)}k+`
+      : `$${f.minSalary}+`,
     f.openTo ? `open to ${f.openTo}` : '',
     f.industry ? sectorLabels[f.industry] : '',
   ]
     .filter(Boolean)
     .join(', ');
 
-/** The board's query string for these filters, '' when there are none. */
-const queryOf = (params: FilterParams) => {
+/**
+ * The board's query string for the filters it understood, '' when none:
+ * the same search always has the same feed id, whatever else the URL held.
+ */
+const queryOf = (f: JobFilters) => {
   const search = new URLSearchParams();
-  for (const [key, value] of Object.entries(params))
-    if (value) search.set(key, value);
+  const pairs: ReadonlyArray<[string, string | null]> = [
+    ['q', clean(f.query).trim() || null],
+    ['where', f.where],
+    ['level', f.seniority],
+    ['pay', f.minSalary === null ? null : String(f.minSalary)],
+    ['in', f.openTo],
+    ['industry', f.industry],
+  ];
+  for (const [key, value] of pairs) if (value) search.set(key, value);
   const text = search.toString();
   return text ? `?${text}` : '';
 };
@@ -81,7 +107,7 @@ export function jobsFeed(
     .sort((a, b) => toTime(b.postedAt).getTime() - toTime(a.postedAt).getTime())
     .slice(0, LIMIT);
   const words = describeFilters(filters);
-  const query = queryOf(params);
+  const query = queryOf(filters);
   const updated = toTime(newest[0]?.postedAt ?? '').toISOString();
   const entries = newest.map((job) => {
     const link = url(`/jobs/${job.id}`);

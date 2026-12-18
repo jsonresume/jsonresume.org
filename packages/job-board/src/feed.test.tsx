@@ -97,6 +97,16 @@ describe('jobsFeed', () => {
     );
   });
 
+  it('names a search by what it understood, and keeps XML valid', () => {
+    const params = { ...none, q: ' rust\u0001 ', level: 'bogus', pay: '500' };
+    const xml = jobsFeed('https://x.test', jobs, params);
+    expect(xml).toContain('<title>Hacker News jobs: “rust”, $500+</title>');
+    expect(xml).toContain(
+      '<id>https://x.test/jobs/feed.xml?q=rust&amp;pay=500</id>'
+    );
+    expect(xml.includes('\u0001')).toBe(false);
+  });
+
   it('ignores filters it does not know, as the board does', () => {
     const params = { ...none, where: 'moon', level: 'toString', in: 'x' };
     expect(readFilters(params)).toEqual(noFilters);
