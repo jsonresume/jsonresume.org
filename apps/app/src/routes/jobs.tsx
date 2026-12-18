@@ -31,6 +31,8 @@ export const jobsRoute = createRoute({
         loaderData?.board.jobs.length ?? 'Hundreds of'
       } open roles from Hacker News "Who is hiring?", searchable by skill, place, level and pay, and ranked against your resume.`,
       path: paths.jobs,
+      // Served by the server (jobPages.ts, @repo/job-board/feed).
+      feed: { title: 'Jobs from Hacker News', path: '/jobs/feed.xml' },
     }),
 }).lazy(() => import('./jobs.lazy').then((m) => m.JobsRoute));
 

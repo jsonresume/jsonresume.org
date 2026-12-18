@@ -29,13 +29,7 @@ import { homeTestRoute } from './homeTest';
 import { createTrendsCard, trendsCardRoutes } from './trendsCard';
 import { pruneCaches } from './prune';
 import { createExplorePage, explorePath } from './explorePage';
-import {
-  apiKeysRoute,
-  companyPath,
-  createJobPages,
-  jobPath,
-  jobsPath,
-} from './jobPages';
+import { apiKeysRoute, createJobPages, jobRoutes } from './jobPages';
 import {
   createResumeHandler,
   resumePath,
@@ -168,9 +162,7 @@ const main = Effect.gen(function* () {
       ...trendsCardRoutes(trendsCard),
       { path: timelinePath, fetch: timeline.fetch },
       { path: examplePreviewPath, fetch: examplePreview },
-      { path: jobsPath, fetch: jobs.board },
-      { path: jobPath, fetch: jobs.job },
-      { path: companyPath, fetch: jobs.company },
+      ...jobRoutes(jobs, site),
       ...trendRoutes(trends),
       { path: explorePath, fetch: explore.fetch },
       { path: sitemapPath, fetch: sitemaps.index },

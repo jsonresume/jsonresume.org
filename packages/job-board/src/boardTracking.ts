@@ -72,3 +72,7 @@ export function useBoardTracking(results: number) {
 /** The board's call to rank every job against your resume (a link: by beacon). */
 export const rankClicked = (signedIn: boolean) =>
   trackLeaving('jobs_board_action', { action: 'rank', signedIn });
+
+/** The board's feed link, with or without filters (a link: by beacon). */
+export const feedClicked = (filtered: boolean) =>
+  trackLeaving('jobs_board_action', { action: 'feed', filtered });
