@@ -4,7 +4,7 @@ import { readPost } from './index';
 import { applyIn } from './apply';
 import { annualPay, payInText } from './pay';
 import { seniorityOf } from './header';
-import { placeIn } from './place';
+import { placeIn, placesIn } from './place';
 import { remoteOf } from './remote';
 import { skillsIn } from './skills';
 import { roleInBody } from './title';
@@ -131,6 +131,30 @@ describe('places', () => {
       '<p>Flowstate (London, UK) | Founding Engineer | Onsite</p><p>Email jobs@flowstate.example</p>'
     );
     expect(Option.getOrNull(post)?.company).toBe('Flowstate');
+  });
+
+  it('reads Oregon as OR, and OR between cities as or', () => {
+    expect(placeIn('Beaverton, OR')).toEqual({
+      city: 'Beaverton',
+      region: 'OR',
+      countryCode: 'US',
+    });
+    expect(placesIn('Amsterdam OR London').map((p) => p.city)).toEqual([
+      'Amsterdam',
+      'London',
+    ]);
+  });
+
+  it('reads a listed place in a segment of roles, never a role as a city', () => {
+    const at = (header: string) => {
+      const post = read(`<p>Acme | ${header}</p>`);
+      return [post.city, post.countryCode, post.remote].join(' ');
+    };
+    expect(at('Dev | Interns, Zurich, Switzerland')).toBe('Zurich CH onsite');
+    expect(at('Dev | Tokyo, Japan (no visa support)')).toBe('Tokyo JP onsite');
+    expect(at('Sales (US), Designer | London')).toBe('London GB onsite');
+    // "(US only)" among roles is where, not an office or a city.
+    expect(at('4 roles - Cloud, Firmware (US only)')).toBe(' US unspecified');
   });
 });
 

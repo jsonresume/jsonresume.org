@@ -109,7 +109,10 @@ const parts = (segment: string) =>
     .replace(NOT_PLACE, ' ')
     // "on-site in Bremen", but "IN" is India.
     .replace(/\b(?:in|In)\b/g, ' ')
-    .split(/,|\/|;|:|[()]|\band\b|\bor\b|\s-\s|\s–\s|\s&\s/i)
+    // "SF or NYC", "Amsterdam OR London", but "Beaverton, OR" is Oregon.
+    .split(
+      /,|\/|;|:|[()]|\b[Aa](?:nd|ND)\b|\b[Oo]r\b|(?<!,)\s+OR\s+(?=\S)|\s-\s|\s–\s|\s&\s/
+    )
     .map((p) => p.replace(/\s+/g, ' ').trim())
     .filter(Boolean);
 
@@ -125,6 +128,9 @@ const country = (piece: string) =>
       : undefined
     : countryCodeOf(piece);
 
+const nowhere = (code: string | undefined): Place | undefined =>
+  code ? { city: null, region: null, countryCode: code } : undefined;
+
 const cityOf = (name: string): Place | undefined => {
   const city = CITIES.get(name.toLowerCase());
   if (!city) return undefined;
@@ -132,10 +138,12 @@ const cityOf = (name: string): Place | undefined => {
   return { city: shown, region: region ?? null, countryCode };
 };
 
-/** "Durham, NC", "Bethesda MD", "London UK", "Berlin", "Germany". */
-const placeOf = (piece: string, next: string): Place | undefined => {
+/** "Durham, NC", "London UK", "Germany"; without `guess`, listed cities and countries only. */
+const placeOf = (piece: string, next: string, guess = true) => {
   const city = cityOf(piece);
   if (city) return city;
+  // Roles: "Flash Firmware (US only)" is no city.
+  if (!guess) return nowhere(country(piece));
   if (US_STATES.has(next) && /^[A-Z][\w .'-]+$/.test(piece))
     return { city: piece, region: next, countryCode: 'US' };
   const words = piece.split(' ');
@@ -146,7 +154,7 @@ const placeOf = (piece: string, next: string): Place | undefined => {
   const restCity = rest ? cityOf(rest) : undefined;
   if (restCity && country(last) === restCity.countryCode) return restCity;
   const code = country(piece);
-  if (code) return { city: null, region: null, countryCode: code };
+  if (code) return nowhere(code);
   // "Utrecht, Netherlands": a name the list lacks, then its country, unless
   // it is how the job is worked ("Fully Remote, US", "Contract, UK").
   const nextCode = country(next);
@@ -163,8 +171,8 @@ const NOT_CITY =
 /** A city as the list shows it ("NYC" → "New York"), else as written. */
 export const cityName = (name: string) => cityOf(name)?.city ?? name;
 
-/** Every place a segment names, in order. */
-export const placesIn = (segment: string): Place[] => {
+/** Every place a segment names, in order; `guess` as placeOf. */
+export const placesIn = (segment: string, guess = true): Place[] => {
   const pieces = parts(segment);
   return pieces.flatMap((piece, i) => {
     // "Chicago, IL": the state was read with its city, not as Israel.
@@ -175,7 +183,7 @@ export const placesIn = (segment: string): Place[] => {
       placeOf(before, piece)?.region === piece
     )
       return [];
-    const place = placeOf(piece, pieces[i + 1] ?? '');
+    const place = placeOf(piece, pieces[i + 1] ?? '', guess);
     return place ? [place] : [];
   });
 };

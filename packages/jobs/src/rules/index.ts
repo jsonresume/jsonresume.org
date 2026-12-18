@@ -27,15 +27,32 @@ export const readPost = (html: string): Option.Option<Posting> => {
   const { company, title, onlyRole } = companyAndTitle(segments);
   const role =
     title ?? roleInBody(body) ?? hiringIn(header) ?? onlyRole ?? 'Open roles';
-  // Roles ("AI/ML Developer") aren't places, though "ML" is Mali's code.
+  // Roles ("AI/ML Developer") aren't places, though "ML" is Mali's code;
+  // else a segment that names a role and a listed place ("Interns, Zurich,
+  // Switzerland", "Tokyo, Japan (no visa support)"), a city first: it says
+  // more than "Account Executive (US)" in a list of roles.
+  const withRoles = segments
+    .slice(1)
+    .filter((s) => ROLE.test(s))
+    .map((s) => placesIn(s, false))
+    .filter((p) => p.length > 0);
+  const office = segments
+    .filter((s) => !ROLE.test(s))
+    .map((s) => placesIn(s))
+    .find((p) => p.length > 0);
   const places =
-    segments
-      .filter((s) => !ROLE.test(s))
-      .map(placesIn)
-      .find((p) => p.length > 0) ?? [];
+    office ??
+    withRoles.find((p) => p.some((x) => x.city !== null)) ??
+    withRoles[0] ??
+    [];
   // "On-site US, San Francisco": the city says more than the country.
   const place = places.find((p) => p.city !== null) ?? places[0];
-  const remote = remoteOf(header, text, place?.countryCode ?? null);
+  // "Flash Firmware (US only)" among roles is where, not an office.
+  const remote = remoteOf(
+    header,
+    text,
+    office || place?.city ? place?.countryCode ?? null : null
+  );
   // Offices in several countries ("SF, NYC or Toronto") have no one
   // country, as the model reads them: none, so nobody is told it's not open
   // to them. Only cities count: a bare "PT" (part-time) or "Georgia" after
