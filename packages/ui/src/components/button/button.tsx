@@ -4,6 +4,7 @@ import { cx } from '../../utils/cx';
 import {
   button,
   hiddenLabel,
+  label,
   spinner,
   spinnerSlot,
   type ButtonVariants,
@@ -62,15 +63,15 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
       >
         {loading ? (
-          <>
-            <span className={spinnerSlot} aria-hidden="true">
-              <span className={spinner} />
-            </span>
-            <span className={hiddenLabel}>{children}</span>
-          </>
-        ) : (
-          children
-        )}
+          <span className={spinnerSlot} aria-hidden="true">
+            <span className={spinner} />
+          </span>
+        ) : null}
+        {/* The label stays in one span whether loading or not: moving bare
+            text in and out of it crashed the page for people using a page
+            translator, which swaps text for its own elements (React's
+            removeChild threw on /themes "Use", 2026-12-14). */}
+        <span className={loading ? hiddenLabel : label}>{children}</span>
       </button>
     );
   }

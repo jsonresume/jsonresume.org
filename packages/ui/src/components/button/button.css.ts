@@ -175,6 +175,9 @@ export const spinner = style({
   animation: `${spin} 0.7s linear infinite`,
 });
 
+/** The label as if unwrapped: its icons and text lay out in the button. */
+export const label = style({ display: 'contents' });
+
 // Opacity, not visibility: the label must stay in the accessible name.
 export const hiddenLabel = style({ opacity: 0 });
 

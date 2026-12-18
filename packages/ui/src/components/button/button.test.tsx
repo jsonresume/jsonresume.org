@@ -45,6 +45,25 @@ describe('Button', () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
+  it('survives a page translator while it starts and stops loading', () => {
+    const { rerender } = render(<Button>Use {'Elegant'}</Button>);
+    // What Chrome's translator does: each text node becomes a <font>.
+    const btn = screen.getByRole('button');
+    const walker = document.createTreeWalker(btn, NodeFilter.SHOW_TEXT);
+    const texts: Array<Text> = [];
+    while (walker.nextNode()) texts.push(walker.currentNode as Text);
+    for (const text of texts) {
+      const font = document.createElement('font');
+      font.textContent = `${text.data}*`;
+      text.replaceWith(font);
+    }
+    expect(() => {
+      rerender(<Button loading>Use {'Elegant'}</Button>);
+      rerender(<Button>Use {'Elegant'}</Button>);
+    }).not.toThrow();
+    expect(screen.getByRole('button')).not.toHaveAttribute('aria-busy');
+  });
+
   it('renders its child with button styles when asChild', () => {
     render(
       <Button asChild variant="primary">
