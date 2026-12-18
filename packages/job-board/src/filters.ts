@@ -121,3 +121,28 @@ export const filterJobs = <J extends JobSummary>(
   }
   return [...whole, ...started];
 };
+
+/** A filter in use, and how many jobs come back without it alone. */
+export interface Loosening {
+  key: keyof JobFilters;
+  total: number;
+}
+
+/**
+ * When nothing matches: each filter in use whose removal alone brings jobs
+ * back, most jobs first. 37 of 210 settled searches on /jobs found none in
+ * the two weeks to 2026-12-18 (a level with a country, a word), and the
+ * empty list only said to try fewer filters.
+ */
+export const loosenings = (
+  jobs: ReadonlyArray<JobSummary>,
+  filters: JobFilters
+): Loosening[] =>
+  (Object.keys(noFilters) as Array<keyof JobFilters>)
+    .filter((key) => filters[key] !== noFilters[key])
+    .map((key) => ({
+      key,
+      total: filterJobs(jobs, { ...filters, [key]: noFilters[key] }).length,
+    }))
+    .filter((l) => l.total > 0)
+    .sort((a, b) => b.total - a.total);

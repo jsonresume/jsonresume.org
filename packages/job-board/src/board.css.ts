@@ -132,3 +132,11 @@ export const more = style({
 });
 
 export const empty = style({ marginBlockStart: space[6] });
+
+export const loosen = style({
+  display: 'flex',
+  flexWrap: 'wrap',
+  justifyContent: 'center',
+  gap: space[2],
+  marginBlockStart: space[3],
+});

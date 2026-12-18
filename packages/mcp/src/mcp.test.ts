@@ -267,6 +267,7 @@ describe('the MCP server', () => {
       jobs: [],
       board_url: 'https://jsonresume.org/jobs?q=rust',
       feed_url: 'https://jsonresume.org/jobs/feed.xml?q=rust',
+      without: [],
     });
     // Filters in the board's own words; none, no query string.
     expect(

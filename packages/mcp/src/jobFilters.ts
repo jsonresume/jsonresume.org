@@ -2,6 +2,7 @@ import { type JobSummary, Sector, Seniority } from '@repo/api';
 import { JOBS_FEED_PATH, searchQuery } from '@repo/job-board/feed';
 import {
   filterJobs,
+  loosenings,
   noFilters,
   type JobFilters,
 } from '@repo/job-board/filters';
@@ -60,10 +61,27 @@ export const filtersOf = (i: FilterInput): JobFilters => ({
 export const limitOf = (i: FilterInput) =>
   Math.min(Math.max(i.limit ?? 20, 1), 100);
 
-/** search_jobs's links: the same search on the board, and as an Atom feed. */
+/** Each filter as search_jobs names it. */
+const PARAM: Record<keyof JobFilters, string> = {
+  query: 'query',
+  where: 'where',
+  seniority: 'seniority',
+  minSalary: 'min_salary',
+  openTo: 'open_to',
+  industry: 'industry',
+};
+
+/**
+ * search_jobs's links (the same search on the board, and as an Atom feed),
+ * and when nothing matches, each filter whose removal alone finds jobs, as
+ * the board offers them.
+ */
 export const SearchLinks = {
   board_url: Schema.String,
   feed_url: Schema.String,
+  without: Schema.Array(
+    Schema.Struct({ filter: Schema.String, total: Schema.Number })
+  ),
 };
 
 /** The jobs a search finds, a page of them, and its links. */
@@ -79,5 +97,12 @@ export const searchResult = <J extends JobSummary>(
     jobs: found.slice(0, limitOf(input)),
     board_url: `https://jsonresume.org/jobs${query}`,
     feed_url: `https://jsonresume.org${JOBS_FEED_PATH}${query}`,
+    without:
+      found.length === 0
+        ? loosenings(jobs, filters).map((l) => ({
+            filter: PARAM[l.key],
+            total: l.total,
+          }))
+        : [],
   };
 };

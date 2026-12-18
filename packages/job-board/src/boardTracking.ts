@@ -76,3 +76,10 @@ export const rankClicked = (signedIn: boolean) =>
 /** The board's feed link, with or without filters (a link: by beacon). */
 export const feedClicked = (filtered: boolean) =>
   trackLeaving('jobs_board_action', { action: 'feed', filtered });
+
+/**
+ * A filter taken away from a search that found nothing, and how many jobs
+ * that brought back (NoMatches): which filters strand people.
+ */
+export const loosened = (filter: string, results: number) =>
+  track('jobs_board_action', { action: 'loosen', filter, results });
