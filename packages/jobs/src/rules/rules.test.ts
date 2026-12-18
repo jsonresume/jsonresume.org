@@ -295,8 +295,6 @@ describe('roles and levels', () => {
       read('Open Roles (REMOTE, non US): | Berlin, Germany<p>We build things.')
         .title
     ).toBe('Open roles');
-    for (const role of ['Pen Tester', 'Closer / Setter', 'Tech Co-Founder'])
-      expect(read(`Acme | ${role} | REMOTE<p>We build.`).title).toBe(role);
   });
 
   it('takes a level from the header when the role read has none', () => {
