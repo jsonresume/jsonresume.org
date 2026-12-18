@@ -20,5 +20,15 @@ describe('where to apply (rules)', () => {
       applyIn('Acme | https://acme.com/\nWrite to jobs@acme.com today')
     ).toBe('jobs@acme.com');
     expect(applyIn('We build tools for teams.')).toBe(null);
+    expect(applyIn('Acme | https://news.ycombinator.com/item?id=1')).toBe(null);
+    expect(applyIn('Interested? Logo: https://acme.com/logo.png')).toBe(null);
+  });
+
+  it('takes the next sentence only when it opens with a link (review of #1222)', () => {
+    expect(
+      applyIn(
+        'Apply below. Our blog: https://acme.com/blog. Write to hiring@acme.com'
+      )
+    ).toBe('hiring@acme.com');
   });
 });
