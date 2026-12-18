@@ -49,7 +49,9 @@ export const filtersOf = (i: FilterInput): JobFilters => ({
   query: i.query ?? '',
   where: i.where ?? null,
   seniority: i.seniority && i.seniority !== 'unspecified' ? i.seniority : null,
-  minSalary: i.min_salary ?? null,
+  // As the board reads ?pay=: none unless above 0, so the links agree.
+  minSalary:
+    i.min_salary !== undefined && i.min_salary > 0 ? i.min_salary : null,
   openTo: /^[a-z]{2}$/i.test(i.open_to?.trim() ?? '')
     ? (i.open_to ?? '').trim().toUpperCase()
     : null,

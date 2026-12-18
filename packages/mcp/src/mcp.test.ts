@@ -284,6 +284,10 @@ describe('the MCP server', () => {
     expect((await call('search_jobs')).value.board_url).toBe(
       'https://jsonresume.org/jobs'
     );
+    // No pay floor at 0, here and on the board (it ignores ?pay=0).
+    expect((await call('search_jobs', { min_salary: 0 })).value.board_url).toBe(
+      'https://jsonresume.org/jobs'
+    );
     expect((await call('match_jobs')).value).toEqual({ total: 0, jobs: [] });
     expect((await call('mark_job', { id: 1, mark: 'applied' })).isError).toBe(
       true
