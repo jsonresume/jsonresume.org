@@ -47,16 +47,22 @@ const unhide = (text: string) => {
 
 /**
  * Where to apply: the first form or job board link, else address, else
- * link, in a sentence that says how to apply; else a form or job board
- * link anywhere, else an address.
+ * link, in a sentence that says how to apply (or the one after it); else a
+ * form or job board link anywhere, else an address, else any link (the
+ * company's site, as the model reads a post that gives nothing more).
  */
 export const applyIn = (post: string): string | null => {
   const text = unhide(post);
-  const how = text
-    .split(/(?<=[.!?])\s+|\n+/)
-    .filter((sentence) => HOW.test(sentence));
+  const sentences = text.split(/(?<=[.!?])\s+|\n+/);
+  // "Apply here! https://…": the link after the sentence counts too.
+  const how = sentences.filter(
+    (sentence, i) => HOW.test(sentence) || HOW.test(sentences[i - 1] ?? '')
+  );
   const found =
-    first(how, FORM, EMAIL, URL) ?? FORM.exec(text) ?? EMAIL.exec(text);
+    first(how, FORM, EMAIL, URL) ??
+    FORM.exec(text) ??
+    EMAIL.exec(text) ??
+    URL.exec(text);
   return found ? clean(found[0]) : null;
 };
 
