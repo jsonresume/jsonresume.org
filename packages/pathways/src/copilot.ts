@@ -1,8 +1,13 @@
 import { OpenAiClient, OpenAiLanguageModel } from '@effect/ai-openai';
 import type { UserRecord } from '@repo/accounts';
-import type { CopilotEvent, CopilotMessage } from '@repo/api';
+import {
+  accountProblem,
+  type CopilotEvent,
+  type CopilotMessage,
+} from '@repo/api';
 import { AgentHandlers, AgentToolkit, McpActor, McpCaller } from '@repo/mcp';
 import {
+  Cause,
   Config,
   Context,
   Effect,
@@ -14,23 +19,13 @@ import {
 } from 'effect';
 import { type AiError, Chat, type LanguageModel } from 'effect/ai';
 import { FetchHttpClient } from 'effect/http';
+import { refused, silent, unavailable } from './replies';
 import { system } from './prompt';
 
 /** Tool rounds in one reply, at most: enough to look things up and act. */
 const MAX_STEPS = 8;
 /** Earlier messages kept, so long conversations stay within the model's reach. */
 const HISTORY = 30;
-
-const unavailable: Stream.Stream<CopilotEvent> = Stream.make({
-  type: 'error',
-  message: 'Pathways is not set up on this server (OPENAI_API_KEY).',
-});
-
-/** A reply with no words: the model failed without saying so. */
-const silent: CopilotEvent = {
-  type: 'error',
-  message: 'Pathways couldn’t answer just now. Try again in a while.',
-};
 
 /**
  * Pathways' copilot: a conversation with an OpenAI model that has every MCP
@@ -121,7 +116,11 @@ const replyWith = (model: Layer.Layer<LanguageModel.LanguageModel>) =>
                         error: Formatter.format(part.error).slice(0, 500),
                       }).pipe(
                         Effect.andThen(Ref.set(said, true)),
-                        Effect.as<CopilotEvent>(silent)
+                        Effect.as<CopilotEvent>(
+                          accountProblem(Formatter.format(part.error))
+                            ? refused
+                            : silent
+                        )
                       )
                     );
                   case 'tool-call':
@@ -180,12 +179,16 @@ const replyWith = (model: Layer.Layer<LanguageModel.LanguageModel>) =>
       ).pipe(
         Stream.catchCause((cause) =>
           Stream.fromEffect(
-            Effect.logError('Pathways reply failed', cause).pipe(
-              Effect.as<CopilotEvent>({
-                type: 'error',
-                message: 'Something went wrong. Try again in a moment.',
-              })
-            )
+            accountProblem(Cause.pretty(cause))
+              ? Effect.logWarning('Pathways model account refused').pipe(
+                  Effect.as(refused)
+                )
+              : Effect.logError('Pathways reply failed', cause).pipe(
+                  Effect.as<CopilotEvent>({
+                    type: 'error',
+                    message: 'Something went wrong. Try again in a moment.',
+                  })
+                )
           )
         )
       );

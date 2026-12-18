@@ -110,12 +110,36 @@ const couldNot = {
   message: 'Pathways couldn’t answer just now. Try again in a while.',
 };
 
+const refused = {
+  type: 'error',
+  message:
+    'Pathways’ AI is unavailable for now, so it can’t answer. Everything else still works: your resume, themes, PDFs and the job board.',
+};
+
 it('says it could not answer when the model fails or says nothing', async () => {
+  expect(
+    await replies(streaming([{ type: 'error', error: new Error('boom') }]))
+  ).toEqual([couldNot, { type: 'done' }]);
+  expect(await replies(streaming([]))).toEqual([couldNot, { type: 'done' }]);
+});
+
+it('says the AI is unavailable when the model account refuses, not to try again', async () => {
   // Out of credit: an error part, once, not an empty bubble.
   expect(
     await replies(
       streaming([{ type: 'error', error: new Error('Quota exhausted') }])
     )
-  ).toEqual([couldNot, { type: 'done' }]);
-  expect(await replies(streaming([]))).toEqual([couldNot, { type: 'done' }]);
+  ).toEqual([refused, { type: 'done' }]);
+  // The request itself refused (429): the whole reply fails.
+  const failing = Layer.effect(
+    LanguageModel.LanguageModel,
+    LanguageModel.make({
+      generateText: () => Effect.succeed([]),
+      streamText: () =>
+        Stream.die(
+          new Error('OpenAiClient.createResponse: 429 Quota exhausted')
+        ),
+    })
+  );
+  expect(await replies(failing)).toEqual([refused]);
 });
