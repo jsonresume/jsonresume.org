@@ -93,9 +93,9 @@ const toTime = (postedAt: string) => {
 /**
  * The open jobs as an Atom feed (RFC 4287), newest post first, narrowed by
  * the board's filters, so a feed reader (or Slack, or an agent) can follow
- * a search. Nothing let people follow new posts, while other "Who is
- * hiring?" boards offer it. Return visits can't be counted (analytics ids
- * rotate daily), so readers are counted from the server log.
+ * a search: before it, nothing let people follow new posts. Its readers
+ * show only as polls in Caddy's access log (analytics ids rotate daily,
+ * so return visits can't be counted there).
  */
 export function jobsFeed(
   site: string,
