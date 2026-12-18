@@ -44,4 +44,22 @@ describe('when no theme matches', () => {
       results: filterThemes(themes, { ...filter, style: null }).length,
     });
   });
+
+  it('names an unknown value as written, never a built-in (review)', () => {
+    const clear = {
+      query: vi.fn(),
+      style: vi.fn(),
+      layout: vi.fn(),
+      color: vi.fn(),
+    };
+    render(
+      <NoThemes
+        filter={{ query: '', tag: null, style: 'constructor' }}
+        clear={clear}
+      />
+    );
+    expect(
+      screen.getByRole('button', { name: /^Without constructor: \d+ themes$/ })
+    ).toBeInTheDocument();
+  });
 });

@@ -158,7 +158,8 @@ export function ThemeGallery({ details, ...links }: ThemeGalleryProps) {
           onOpen={openTheme}
           {...links}
         />
-      ) : (
+      ) : visible.length ? null : (
+        // Not while the grid catches up with a filter just taken away.
         <NoThemes
           filter={{ query, tag: null, style: tag, layout, color }}
           clear={{

@@ -14,16 +14,23 @@ import {
 import * as s from './gallery.css';
 import { loosened } from './tracking';
 
+/** A value's name, from the facet's own entries only (?style=constructor). */
+const named = (
+  names: Record<string, string>,
+  value: string | null | undefined
+) =>
+  value && Object.hasOwn(names, value) ? names[value] ?? value : value ?? '';
+
 const labelOf = (key: LooseKey, f: ThemeFilter): string => {
   switch (key) {
     case 'query':
       return `“${f.query}”`;
     case 'style':
-      return THEME_STYLES[f.style ?? ''] ?? f.style ?? '';
+      return named(THEME_STYLES, f.style);
     case 'layout':
-      return THEME_LAYOUTS[f.layout ?? ''] ?? f.layout ?? '';
+      return named(THEME_LAYOUTS, f.layout);
     case 'color':
-      return THEME_COLORS[f.color ?? ''] ?? f.color ?? '';
+      return named(THEME_COLORS, f.color);
   }
 };
 
