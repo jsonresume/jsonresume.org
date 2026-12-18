@@ -41,6 +41,8 @@ export function JobFilterBar({ resultCount }: { resultCount: number }) {
   const [pay, setPay] = useAtom(jobPayAtom);
   const [openTo, setOpenTo] = useAtom(jobOpenToAtom);
   const [industry, setIndustry] = useAtom(jobIndustryAtom);
+  // Named from the filters as read (?in=us is US), as NoMatches names them.
+  const read = useAtomValue(jobFiltersAtom);
   const chip = (
     key: string,
     value: string | null,
@@ -60,11 +62,16 @@ export function JobFilterBar({ resultCount }: { resultCount: number }) {
           setWhere(null)
         ),
         ...chip('level', level, labelOf(levels, level), () => setLevel(null)),
-        ...chip('pay', pay, labelOf(payOptions, pay), () => setPay(null)),
+        ...chip(
+          'pay',
+          pay,
+          labelOf(payOptions, read.minSalary?.toString() ?? pay),
+          () => setPay(null)
+        ),
         ...chip(
           'in',
           openTo,
-          `Open to ${labelOf(countryOptions, openTo)}`,
+          `Open to ${labelOf(countryOptions, read.openTo ?? openTo)}`,
           () => setOpenTo(null)
         ),
         ...chip('industry', industry, labelOf(industryOptions, industry), () =>

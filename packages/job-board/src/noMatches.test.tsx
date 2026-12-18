@@ -81,4 +81,18 @@ describe('when nothing matches', () => {
     expect(screen.getByRole('link', { name: 'Rust Engineer' })).toBeVisible();
     window.history.replaceState(null, '', '/');
   });
+
+  it('names a country the same on its chip and its button (review)', async () => {
+    window.history.replaceState(null, '', '/?in=us&q=cobol');
+    render(
+      <RegistryProvider>
+        <JobBoardPage
+          board={{ jobs, thread: null }}
+          links={{ job: (id) => `/jobs/${id}`, matches: '/dashboard/jobs' }}
+        />
+      </RegistryProvider>
+    );
+    expect(screen.getAllByText(/Open to United States/).length).toBe(2);
+    window.history.replaceState(null, '', '/');
+  });
 });
