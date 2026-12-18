@@ -10,7 +10,13 @@ import {
   Seniority,
 } from '@repo/api';
 import { filterJobs } from '@repo/job-board/filters';
-import { Filters, filtersOf, limitOf } from './jobFilters';
+import {
+  Filters,
+  filtersOf,
+  limitOf,
+  SearchLinks,
+  searchResult,
+} from './jobFilters';
 import { careerDirections, JobBoard, JobMatcher, toSummary } from '@repo/jobs';
 import { track } from '@repo/posthog';
 import { Effect, Schema } from 'effect';
@@ -34,6 +40,7 @@ export const JobToolkit = Toolkit.make(
     success: Schema.Struct({
       total: Schema.Number,
       jobs: Schema.Array(JobSummary),
+      ...SearchLinks,
     }),
     ...failing,
   }).annotateMerge(hints('search_jobs')),
@@ -100,10 +107,7 @@ export const JobHandlers = JobToolkit.toLayer(
     const matcher = yield* JobMatcher;
     return {
       search_jobs: (input) =>
-        Effect.map(board.board, ({ jobs }) => {
-          const found = filterJobs(jobs, filtersOf(input));
-          return { total: found.length, jobs: found.slice(0, limitOf(input)) };
-        }),
+        Effect.map(board.board, ({ jobs }) => searchResult(jobs, input)),
       match_jobs: (input) =>
         Effect.gen(function* () {
           const user = yield* caller;

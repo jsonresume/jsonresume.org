@@ -1,5 +1,10 @@
-import { Sector, Seniority } from '@repo/api';
-import { noFilters, type JobFilters } from '@repo/job-board/filters';
+import { type JobSummary, Sector, Seniority } from '@repo/api';
+import { JOBS_FEED_PATH, searchQuery } from '@repo/job-board/feed';
+import {
+  filterJobs,
+  noFilters,
+  type JobFilters,
+} from '@repo/job-board/filters';
 import { Schema } from 'effect';
 import { Count, optional } from './params';
 
@@ -44,7 +49,9 @@ export const filtersOf = (i: FilterInput): JobFilters => ({
   query: i.query ?? '',
   where: i.where ?? null,
   seniority: i.seniority && i.seniority !== 'unspecified' ? i.seniority : null,
-  minSalary: i.min_salary ?? null,
+  // As the board reads ?pay=: none unless above 0, so the links agree.
+  minSalary:
+    i.min_salary !== undefined && i.min_salary > 0 ? i.min_salary : null,
   openTo: /^[a-z]{2}$/i.test(i.open_to?.trim() ?? '')
     ? (i.open_to ?? '').trim().toUpperCase()
     : null,
@@ -52,3 +59,25 @@ export const filtersOf = (i: FilterInput): JobFilters => ({
 });
 export const limitOf = (i: FilterInput) =>
   Math.min(Math.max(i.limit ?? 20, 1), 100);
+
+/** search_jobs's links: the same search on the board, and as an Atom feed. */
+export const SearchLinks = {
+  board_url: Schema.String,
+  feed_url: Schema.String,
+};
+
+/** The jobs a search finds, a page of them, and its links. */
+export const searchResult = <J extends JobSummary>(
+  jobs: ReadonlyArray<J>,
+  input: FilterInput
+) => {
+  const filters = filtersOf(input);
+  const found = filterJobs(jobs, filters);
+  const query = searchQuery(filters);
+  return {
+    total: found.length,
+    jobs: found.slice(0, limitOf(input)),
+    board_url: `https://jsonresume.org/jobs${query}`,
+    feed_url: `https://jsonresume.org${JOBS_FEED_PATH}${query}`,
+  };
+};

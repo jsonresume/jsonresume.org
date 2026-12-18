@@ -58,8 +58,9 @@ export const describeFilters = (f: JobFilters) =>
 /**
  * The board's query string for the filters it understood, '' when none:
  * the same search always has the same feed id, whatever else the URL held.
+ * search_jobs links its results with it, on the board and as this feed.
  */
-const queryOf = (f: JobFilters) => {
+export const searchQuery = (f: JobFilters) => {
   const search = new URLSearchParams();
   const pairs: ReadonlyArray<[string, string | null]> = [
     ['q', clean(f.query).trim() || null],
@@ -108,7 +109,7 @@ export function jobsFeed(
     .sort((a, b) => toTime(b.postedAt).getTime() - toTime(a.postedAt).getTime())
     .slice(0, LIMIT);
   const words = describeFilters(filters);
-  const query = queryOf(filters);
+  const query = searchQuery(filters);
   const updated = toTime(newest[0]?.postedAt ?? '').toISOString();
   const entries = newest.map((job) => {
     const link = url(`/jobs/${job.id}`);
