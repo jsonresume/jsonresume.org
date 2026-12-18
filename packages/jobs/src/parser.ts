@@ -9,15 +9,9 @@ export class ParseFailed extends Schema.TaggedError<ParseFailed>()(
   { message: Schema.String }
 ) {}
 
-/**
- * Whether a failure is the model account's, not the post's: out of credit
- * or quota (2026-12-13), rate limited, or the key refused. Such a post is
- * tried again next run instead of using up one of its attempts.
- */
-export const accountProblem = (message: string) =>
-  /quota|billing|credit|rate.?limit|too many requests|unauthori[sz]ed|invalid.?api.?key|\b(401|429)\b/i.test(
-    message
-  );
+// A post failed by the model account (credit, quota, key) is tried again
+// next run instead of using up one of its attempts.
+export { accountProblem } from '@repo/api';
 
 const MODEL = 'gpt-6-luna';
 
