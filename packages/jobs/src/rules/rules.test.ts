@@ -153,6 +153,8 @@ describe('places', () => {
     expect(at('Dev | Interns, Zurich, Switzerland')).toBe('Zurich CH onsite');
     expect(at('Dev | Tokyo, Japan (no visa support)')).toBe('Tokyo JP onsite');
     expect(at('Sales (US), Designer | London')).toBe('London GB onsite');
+    expect(at('Engineer, Berlin | Designer, London')).toBe('Berlin  onsite');
+    expect(at('Engineer (US) | Designer (UK)')).toBe('  unspecified');
     // "(US only)" among roles is where, not an office or a city.
     expect(at('4 roles - Cloud, Firmware (US only)')).toBe(' US unspecified');
   });

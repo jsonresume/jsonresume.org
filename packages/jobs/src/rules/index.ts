@@ -28,23 +28,22 @@ export const readPost = (html: string): Option.Option<Posting> => {
   const role =
     title ?? roleInBody(body) ?? hiringIn(header) ?? onlyRole ?? 'Open roles';
   // Roles ("AI/ML Developer") aren't places, though "ML" is Mali's code;
-  // else a segment that names a role and a listed place ("Interns, Zurich,
-  // Switzerland", "Tokyo, Japan (no visa support)"), a city first: it says
-  // more than "Account Executive (US)" in a list of roles.
-  const withRoles = segments
-    .slice(1)
-    .filter((s) => ROLE.test(s))
-    .map((s) => placesIn(s, false))
-    .filter((p) => p.length > 0);
+  // else each segment that names a role and a listed place ("Interns,
+  // Zurich, Switzerland", "Tokyo, Japan (no visa support)") gives its first
+  // city, or its first country.
   const office = segments
     .filter((s) => !ROLE.test(s))
     .map((s) => placesIn(s))
     .find((p) => p.length > 0);
-  const places =
-    office ??
-    withRoles.find((p) => p.some((x) => x.city !== null)) ??
-    withRoles[0] ??
-    [];
+  const withRoles = segments
+    .slice(1)
+    .filter((s) => ROLE.test(s))
+    .flatMap((s) => {
+      const p = placesIn(s, false);
+      const first = p.find((x) => x.city !== null) ?? p[0];
+      return first ? [first] : [];
+    });
+  const places = office ?? withRoles;
   // "On-site US, San Francisco": the city says more than the country.
   const place = places.find((p) => p.city !== null) ?? places[0];
   // "Flash Firmware (US only)" among roles is where, not an office.
@@ -55,12 +54,14 @@ export const readPost = (html: string): Option.Option<Posting> => {
   );
   // Offices in several countries ("SF, NYC or Toronto") have no one
   // country, as the model reads them: none, so nobody is told it's not open
-  // to them. Only cities count: a bare "PT" (part-time) or "Georgia" after
-  // Atlanta isn't an office. Remote within one country (not "EU"): that is
-  // the job's country.
+  // to them. Only cities count (a bare "PT" (part-time) or "Georgia" after
+  // Atlanta isn't an office), or roles in several ("Engineer (US) |
+  // Designer (UK)"). Remote within one country (not "EU"): that is the
+  // job's country.
   const several =
-    new Set(places.filter((p) => p.city !== null).map((p) => p.countryCode))
-      .size > 1;
+    new Set(
+      places.filter((p) => p.city !== null || !office).map((p) => p.countryCode)
+    ).size > 1;
   const [only] = remote.remoteRegions;
   const countryCode = several
     ? null
