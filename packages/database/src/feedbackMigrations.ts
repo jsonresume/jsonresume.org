@@ -38,7 +38,9 @@ export const feedbackMigrations: Record<
   // Answers stored before an account's later face replaced its earlier one
   // (#1210): uncommented, same account, question and source, superseded
   // within a day. One account's 15 sad and 2 okay faces in 71 minutes
-  // (2026-12-17) become its last one. Comments are never touched.
+  // (2026-12-17) become its last one. Comments are never touched; a run
+  // whose last answer was commented later keeps its last uncommented one
+  // too (none on production).
   '43_feedback_one_answer': Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient;
     yield* sql`
@@ -49,7 +51,7 @@ export const feedbackMigrations: Record<
           WHERE newer.comment IS NULL AND newer.user_id = old.user_id
             AND newer.question = old.question AND newer.source = old.source
             AND newer.created_at > old.created_at
-            AND newer.created_at <= old.created_at + interval '1 day'
+            AND newer.created_at < old.created_at + interval '1 day'
         )
     `;
   }),
