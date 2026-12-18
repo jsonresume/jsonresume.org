@@ -179,7 +179,8 @@ const replyWith = (model: Layer.Layer<LanguageModel.LanguageModel>) =>
       ).pipe(
         Stream.catchCause((cause) =>
           Stream.fromEffect(
-            accountProblem(Cause.pretty(cause))
+            // Each error's message, never its stack (a frame at :429:).
+            Cause.prettyErrors(cause).some((e) => accountProblem(e.message))
               ? Effect.logWarning('Pathways model account refused').pipe(
                   Effect.as(refused)
                 )

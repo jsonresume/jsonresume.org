@@ -142,4 +142,17 @@ it('says the AI is unavailable when the model account refuses, not to try again'
     })
   );
   expect(await replies(failing)).toEqual([refused]);
+  // A bug whose stack passes a line 429 is a bug, not the account (review).
+  const bug = new Error('cannot read properties of undefined');
+  bug.stack = `${bug.message}\n    at reply (server.js:429:13)`;
+  const broken = Layer.effect(
+    LanguageModel.LanguageModel,
+    LanguageModel.make({
+      generateText: () => Effect.succeed([]),
+      streamText: () => Stream.die(bug),
+    })
+  );
+  expect(await replies(broken)).toEqual([
+    { type: 'error', message: 'Something went wrong. Try again in a moment.' },
+  ]);
 });
