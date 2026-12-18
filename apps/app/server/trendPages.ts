@@ -1,4 +1,4 @@
-import { HiringTrendsService, skillSlug, slugName } from '@repo/hiring-trends';
+import { HiringTrendsService, skillSlug } from '@repo/hiring-trends';
 import { Effect, type Layer, ManagedRuntime } from 'effect';
 import type { RouterContext } from '../src/routes/root';
 import type { Render } from './resumes';
@@ -68,13 +68,15 @@ export function createTrendPages<E>(
     };
 
   // One page a skill: "/jobs/trends/gpus", "/Python" or "/golang" moves
-  // to the skill's own slug, as the sitemap and links give it.
+  // to the skill's own slug, as the sitemap and links give it. Compared as
+  // slugs: a key with a hyphen ("ci-cd") never equals its name read back
+  // from the slug ("ci cd"), and /jobs/trends/ci-cd redirected to itself.
   const skill = one(
     3,
     (t, slug) => t.skill(slug),
     (skillTrend) => ({ skillTrend }),
     (trend, slug) =>
-      slugName(slug) === trend.key ? undefined : skillSlug(trend.key)
+      slug === skillSlug(trend.key) ? undefined : skillSlug(trend.key)
   );
   const industry = one(
     4,
