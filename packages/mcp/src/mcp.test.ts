@@ -265,7 +265,25 @@ describe('the MCP server', () => {
     expect((await call('search_jobs', { query: 'rust' })).value).toEqual({
       total: 0,
       jobs: [],
+      board_url: 'https://jsonresume.org/jobs?q=rust',
+      feed_url: 'https://jsonresume.org/jobs/feed.xml?q=rust',
     });
+    // Filters in the board's own words; none, no query string.
+    expect(
+      (
+        await call('search_jobs', {
+          where: 'remote',
+          seniority: 'senior',
+          min_salary: 150000,
+          open_to: 'de',
+        })
+      ).value.feed_url
+    ).toBe(
+      'https://jsonresume.org/jobs/feed.xml?where=remote&level=senior&pay=150000&in=DE'
+    );
+    expect((await call('search_jobs')).value.board_url).toBe(
+      'https://jsonresume.org/jobs'
+    );
     expect((await call('match_jobs')).value).toEqual({ total: 0, jobs: [] });
     expect((await call('mark_job', { id: 1, mark: 'applied' })).isError).toBe(
       true
