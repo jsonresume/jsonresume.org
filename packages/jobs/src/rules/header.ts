@@ -22,7 +22,7 @@ const VISA = /\bvisa\b|\bsponsor/i;
 
 /** Nouns that make a segment a role, not a company. */
 export const ROLE =
-  /\b(?:engineers?|developers?|designers?|scientists?|managers?|architects?|directors?|analysts?|researchers?|sre|devops|cto|cfo|coo|vp|head of|recruiters?|specialists?|consultants?|administrators?|technicians?|interns?|mts|programmers?|writers?|account executives?|ae|leads?|founding|sales|marketing|operations|support|associates?|officers?|coordinators?|strategists?|advocates?|editors?|accountants?|counsel|tutors?|assistants?|representatives?|generalists?|hackers?|members? of technical staff|staff|roles|positions|swe|sde|ml|full[- ]?stack|front[- ]?end|back[- ]?end)\b/i;
+  /\b(?:engineers?|developers?|designers?|scientists?|managers?|architects?|directors?|analysts?|researchers?|sre|devops|cto|cfo|coo|vp|head of|recruiters?|specialists?|consultants?|administrators?|technicians?|interns?|mts|programmers?|writers?|account executives?|ae|leads?|founding|sales|marketing|operations|support|associates?|officers?|coordinators?|strategists?|advocates?|editors?|accountants?|counsel|tutors?|assistants?|representatives?|generalists?|hackers?|testers?|setters?|closers?|sysadmins?|phd|co-?founders?|members? of technical staff|staff|roles|positions|swe|sde|ml|full[- ]?stack|front[- ]?end|back[- ]?end)\b/i;
 
 export const isMeta = (s: string) =>
   URL_ONLY.test(s) ||
