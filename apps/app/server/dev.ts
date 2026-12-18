@@ -14,7 +14,7 @@ import { Layer } from 'effect';
 import { render } from '../src/entry-server';
 import { discoveryRoutes, isMcpRequest, sessionless } from './agents';
 import { createExplorePage, explorePath } from './explorePage';
-import { companyPath, createJobPages, jobPath, jobsPath } from './jobPages';
+import { createJobPages, jobRoutes } from './jobPages';
 import { createTrendPages, trendRoutes } from './trendPages';
 import { resumeAssetRoutes } from '@repo/resume-host';
 import { createResumeHandler, variantPath } from './resumes';
@@ -102,9 +102,9 @@ app.get(
   timelinePath,
   async (c, next) => (await timeline.fetch(c.req.raw)) ?? next()
 );
-app.get(jobsPath, (c) => jobs.board(c.req.raw));
-app.get(jobPath, (c) => jobs.job(c.req.raw));
-app.get(companyPath, (c) => jobs.company(c.req.raw));
+for (const route of jobRoutes(jobs, process.env.SITE_URL ?? '')) {
+  app.get(route.path, (c) => route.fetch(c.req.raw));
+}
 for (const route of trendRoutes(trends))
   app.get(route.path, (c) => route.fetch(c.req.raw));
 app.get(explorePath, (c) => explore.fetch(c.req.raw));

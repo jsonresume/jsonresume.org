@@ -4,6 +4,7 @@ import type { JobBoard } from '@repo/api';
 import { useSignedInHint } from '@repo/api-client';
 import { hnUrl } from './format';
 import { CountryHint } from './CountryHint';
+import { FeedLink } from './FeedLink';
 import { JobCard } from './JobCard';
 import { JobFilterBar, useFilteredJobs } from './JobFilters';
 import { JobList } from './JobList';
@@ -136,6 +137,7 @@ export function JobBoardPage({
           {/* Filter atoms load Effect's runtime on this page only. */}
           <RegistryProvider>
             <Board board={board} links={links} country={country} />
+            <FeedLink />
           </RegistryProvider>
           <Text tone="muted" size="sm">
             Posts belong to their authors on Hacker News; apply the way each

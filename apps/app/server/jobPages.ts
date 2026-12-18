@@ -1,5 +1,6 @@
 import { HiringTrendsService } from '@repo/hiring-trends';
 import { skillSlug } from '@repo/hiring-trends/slug';
+import { JOBS_FEED_PATH, jobsFeed } from '@repo/job-board/feed';
 import { JobBoard, skillKey } from '@repo/jobs';
 import { Effect, type Layer, ManagedRuntime } from 'effect';
 import type { Render } from './resumes';
@@ -90,8 +91,44 @@ export function createJobPages<E>(
       : new Response(page.body, { status: 404, headers: page.headers });
   };
 
-  return { board, job, company, dispose: () => runtime.dispose() };
+  /** /jobs/feed.xml: the board's newest posts as Atom, with its filters. */
+  const feed = (site: string) => async (request: Request) => {
+    const params = new URL(request.url).searchParams;
+    const { jobs } = await read((b) => b.board);
+    const xml = jobsFeed(
+      site.replace(/\/$/, '') || 'https://jsonresume.org',
+      jobs,
+      {
+        q: params.get('q'),
+        where: params.get('where'),
+        level: params.get('level'),
+        pay: params.get('pay'),
+        in: params.get('in'),
+        industry: params.get('industry'),
+      }
+    );
+    return new Response(xml, {
+      headers: {
+        'content-type': 'application/atom+xml; charset=utf-8',
+        'access-control-allow-origin': '*',
+        'cache-control': 'public, max-age=900',
+      },
+    });
+  };
+
+  return { board, job, company, feed, dispose: () => runtime.dispose() };
 }
+
+/** The board, its feed, a job and a company, as the site app mounts them. */
+export const jobRoutes = (
+  pages: ReturnType<typeof createJobPages>,
+  site: string
+) => [
+  { path: jobsPath, fetch: pages.board },
+  { path: JOBS_FEED_PATH, fetch: pages.feed(site) },
+  { path: jobPath, fetch: pages.job },
+  { path: companyPath, fetch: pages.company },
+];
 
 /** /api-keys: where the jobs CLI and its docs send people for a key. */
 export const apiKeysRoute = {

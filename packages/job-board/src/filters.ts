@@ -1,5 +1,11 @@
-import type { JobSummary, Sector, Seniority } from '@repo/api';
+import {
+  type JobSummary,
+  type Sector,
+  type Seniority,
+  sectorLabels,
+} from '@repo/api';
 import { eligibility } from '@repo/jobs/eligibility';
+import { seniorityLabels } from './format';
 
 /** Where the work happens, as the filter offers it. */
 export type WhereFilter = 'remote' | 'anywhere' | 'onsite';
@@ -26,6 +32,38 @@ export const noFilters: JobFilters = {
   minSalary: null,
   openTo: null,
   industry: null,
+};
+
+/** The filters as the URL keeps them (?q=, ?where=, ?level=, ?pay=, ?in=, ?industry=). */
+export interface FilterParams {
+  q: string | null;
+  where: string | null;
+  level: string | null;
+  pay: string | null;
+  in: string | null;
+  industry: string | null;
+}
+
+const wheres: ReadonlyArray<string> = ['remote', 'anywhere', 'onsite'];
+const isWhere = (v: string | null): v is WhereFilter =>
+  v !== null && wheres.includes(v);
+const isSector = (v: string | null): v is Sector =>
+  v !== null && Object.hasOwn(sectorLabels, v);
+const isSeniority = (v: string | null): v is Seniority =>
+  v !== null && v !== 'unspecified' && Object.hasOwn(seniorityLabels, v);
+
+/** The filters, read from the URL's strings; anything unknown is ignored. */
+export const readFilters = (params: FilterParams): JobFilters => {
+  const pay = Number(params.pay);
+  const openTo = params.in?.toUpperCase() ?? null;
+  return {
+    query: params.q ?? '',
+    where: isWhere(params.where) ? params.where : null,
+    seniority: isSeniority(params.level) ? params.level : null,
+    minSalary: Number.isFinite(pay) && pay > 0 ? pay : null,
+    openTo: openTo && /^[A-Z]{2}$/.test(openTo) ? openTo : null,
+    industry: isSector(params.industry) ? params.industry : null,
+  };
 };
 
 const matchesWhere = (job: JobSummary, where: WhereFilter | null) => {
