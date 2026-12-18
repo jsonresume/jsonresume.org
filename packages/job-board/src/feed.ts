@@ -93,8 +93,9 @@ const toTime = (postedAt: string) => {
 /**
  * The open jobs as an Atom feed (RFC 4287), newest post first, narrowed by
  * the board's filters, so a feed reader (or Slack, or an agent) can follow
- * a search: of 1,551 people on job pages in 35 days to 2026-12-18, 7 came
- * back in a later week, and nothing let them follow new posts.
+ * a search: before it, nothing let people follow new posts. Its readers
+ * show only as polls in Caddy's access log (analytics ids rotate daily,
+ * so return visits can't be counted there).
  */
 export function jobsFeed(
   site: string,
