@@ -6,7 +6,7 @@ export const jobTools: ReadonlyArray<McpToolInfo> = [
     name: 'search_jobs',
     group: 'jobs',
     description:
-      'Search the open jobs from Hacker News “Who is hiring?” (the last two monthly threads) by words, where (remote, anywhere, onsite), level, least yearly pay in USD, the country someone lives in (open_to: only jobs they can take from there), and the company’s industry (industry). Also returns board_url, the same search on the site, and feed_url, an Atom feed of it (newest first) that a feed reader, Slack or a scheduled agent can poll to follow new posts.',
+      'Search the open jobs from Hacker News “Who is hiring?” (the last two monthly threads) by words, where (remote, anywhere, onsite), level, least yearly pay in USD, the country someone lives in (open_to: only jobs they can take from there), and the company’s industry (industry). Also returns board_url, the same search on the site, and feed_url, an Atom feed of it (newest first) that a feed reader, Slack or a scheduled agent can poll to follow new posts. When nothing matches, without lists each filter whose removal alone finds jobs, with how many.',
     writes: false,
   },
   {

@@ -8,6 +8,7 @@ import { FeedLink } from './FeedLink';
 import { JobCard } from './JobCard';
 import { JobFilterBar, useFilteredJobs } from './JobFilters';
 import { JobList } from './JobList';
+import { NoMatches } from './NoMatches';
 import { rankClicked, useBoardTracking } from './boardTracking';
 
 export interface JobLinks {
@@ -66,6 +67,7 @@ function Board({
         <JobList
           jobs={jobs}
           renderJob={(job) => <JobCard job={job} href={links.job(job.id)} />}
+          empty={<NoMatches jobs={board.jobs} />}
         />
       </div>
     </>

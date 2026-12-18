@@ -14,25 +14,15 @@ import {
   jobWhereAtom,
 } from './atoms';
 import * as s from './board.css';
-import { countryOptions, industryOptions } from './options';
+import {
+  countryOptions,
+  industryOptions,
+  labelOf,
+  levelOptions as levels,
+  payOptions,
+  whereOptions,
+} from './options';
 import { filterJobs } from './filters';
-import { seniorityLabels } from './format';
-
-const whereOptions = [
-  { value: 'remote', label: 'Remote' },
-  { value: 'anywhere', label: 'Remote, anywhere' },
-  { value: 'onsite', label: 'On-site or hybrid' },
-];
-const levelOptions = Object.entries(seniorityLabels).filter(([, l]) => l);
-const payOptions = [80, 100, 150, 200, 250].map((k) => ({
-  value: String(k * 1000),
-  label: `$${k}k+`,
-}));
-
-const labelOf = (
-  options: ReadonlyArray<{ value: string; label: string }>,
-  value: string | null
-) => options.find((o) => o.value === value)?.label ?? value ?? '';
 
 /** Jobs narrowed by the filters (which live in the URL). */
 export function useFilteredJobs<J extends JobSummary>(
@@ -51,7 +41,6 @@ export function JobFilterBar({ resultCount }: { resultCount: number }) {
   const [pay, setPay] = useAtom(jobPayAtom);
   const [openTo, setOpenTo] = useAtom(jobOpenToAtom);
   const [industry, setIndustry] = useAtom(jobIndustryAtom);
-  const levels = levelOptions.map(([value, label]) => ({ value, label }));
   const chip = (
     key: string,
     value: string | null,
