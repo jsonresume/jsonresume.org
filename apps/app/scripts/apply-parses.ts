@@ -8,7 +8,8 @@
  *   vite build --ssr scripts/apply-parses.ts --outDir <dir>
  *   node --env-file=<env with DATABASE_URL> <dir>/apply-parses.js a.jsonl …
  *
- * APPLY_DRY_RUN=1 decodes and counts, and writes nothing.
+ * APPLY_DRY_RUN=1 decodes and counts, and writes nothing: it needs no
+ * DATABASE_URL, so agents' files can be checked before any write.
  */
 import { NodeRuntime } from '@effect/platform-node';
 import { PgLive } from '@repo/database';
@@ -55,13 +56,20 @@ const main = Effect.gen(function* () {
     notJobs: good.filter((l) => !l.hiring).length,
   });
   if (dry || bad.length > 0) return;
-  const store = yield* JobStore;
-  for (const { id, hiring, ...posting } of good) {
-    yield* hiring ? store.saveParsed(id, posting, 'hand') : store.notAJob(id);
-  }
-  yield* Effect.logInfo('parses saved', { saved: good.length });
+  // The database only now: a dry run checks agents' files without one.
+  yield* save(good).pipe(
+    Effect.provide(JobStore.layer),
+    Effect.provide(PgLive)
+  );
 });
 
-NodeRuntime.runMain(
-  main.pipe(Effect.provide(JobStore.layer), Effect.provide(PgLive))
-);
+const save = (good: ReadonlyArray<typeof Line.Type>) =>
+  Effect.gen(function* () {
+    const store = yield* JobStore;
+    for (const { id, hiring, ...posting } of good) {
+      yield* hiring ? store.saveParsed(id, posting, 'hand') : store.notAJob(id);
+    }
+    yield* Effect.logInfo('parses saved', { saved: good.length });
+  });
+
+NodeRuntime.runMain(main);
