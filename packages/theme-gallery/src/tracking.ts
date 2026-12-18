@@ -46,3 +46,10 @@ export function useGalleryTracking(state: GalleryState) {
     return () => clearTimeout(timer);
   }, [query, searched, style, layout, color, sort, results]);
 }
+
+/**
+ * A filter taken away from a gallery that showed no theme, and how many
+ * that brought back (NoThemes): which filters strand people.
+ */
+export const loosened = (filter: string, results: number) =>
+  track('themes_loosened', { filter, results });

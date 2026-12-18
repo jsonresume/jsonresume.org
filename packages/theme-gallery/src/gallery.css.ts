@@ -112,3 +112,11 @@ globalStyle(`${PENDING} ${gallery}`, {
   visibility: 'hidden',
   animation: `${reveal} 0s 3s forwards`,
 });
+
+export const loosen = style({
+  display: 'flex',
+  flexWrap: 'wrap',
+  justifyContent: 'center',
+  gap: space[2],
+  marginBlockStart: space[3],
+});
