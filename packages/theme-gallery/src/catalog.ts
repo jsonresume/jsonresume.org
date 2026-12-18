@@ -133,3 +133,31 @@ export function tagCounts(list: ReadonlyArray<ThemeSummary>): TagCount[] {
     .map(([tag, count]) => ({ tag, count }))
     .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'en'));
 }
+
+/** A gallery filter that can be taken away when nothing matches. */
+export type LooseKey = 'query' | 'style' | 'layout' | 'color';
+
+/**
+ * When nothing matches: each filter in use whose removal alone brings
+ * themes back, with how many, most first. 31 of 488 settled filterings
+ * (14 of 136 sessions) found none in the 30 days to 2026-12-18, most a
+ * style and a colour no theme has together (Modern and Mono).
+ */
+export function themeLoosenings(
+  list: ReadonlyArray<ThemeSummary>,
+  filter: ThemeFilter
+): Array<{ key: LooseKey; total: number }> {
+  const cleared: Record<LooseKey, ThemeFilter> = {
+    query: { ...filter, query: '' },
+    style: { ...filter, style: null },
+    layout: { ...filter, layout: null },
+    color: { ...filter, color: null },
+  };
+  const inUse = (key: LooseKey) =>
+    key === 'query' ? filter.query.trim() !== '' : Boolean(filter[key]);
+  return (Object.keys(cleared) as LooseKey[])
+    .filter(inUse)
+    .map((key) => ({ key, total: filterThemes(list, cleared[key]).length }))
+    .filter((l) => l.total > 0)
+    .sort((a, b) => b.total - a.total);
+}

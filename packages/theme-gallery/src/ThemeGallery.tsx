@@ -1,11 +1,5 @@
 import { useAtom, useAtomSet, useAtomValue } from '@effect/atom-react';
-import {
-  ChipGroup,
-  EmptyState,
-  Field,
-  FilterBar,
-  SearchField,
-} from '@jsonresume/ui';
+import { ChipGroup, Field, FilterBar, SearchField } from '@jsonresume/ui';
 import { optionParam, textParam, useAtomsInUrl } from '@repo/url-state';
 import { useCallback, useDeferredValue } from 'react';
 import {
@@ -23,6 +17,7 @@ import {
   visibleThemesAtom,
 } from './atoms';
 import { facetCounts, themes } from './catalog';
+import { NoThemes } from './NoThemes';
 import { ThemeControls } from './ThemeControls';
 import * as s from './gallery.css';
 import { ThemeGrid, type ThemeLinks } from './ThemeGrid';
@@ -163,10 +158,17 @@ export function ThemeGallery({ details, ...links }: ThemeGalleryProps) {
           onOpen={openTheme}
           {...links}
         />
-      ) : (
-        <EmptyState className={s.empty} title="No themes match">
-          Try another word, or clear the filters.
-        </EmptyState>
+      ) : visible.length ? null : (
+        // Not while the grid catches up with a filter just taken away.
+        <NoThemes
+          filter={{ query, tag: null, style: tag, layout, color }}
+          clear={{
+            query: () => setQuery(''),
+            style: () => setTag(null),
+            layout: () => setLayout(null),
+            color: () => setColor(null),
+          }}
+        />
       )}
       <GalleryPreview themes={visible} details={details} {...links} />
     </div>
