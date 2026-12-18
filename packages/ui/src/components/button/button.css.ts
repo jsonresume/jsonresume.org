@@ -176,6 +176,9 @@ export const spinner = style({
 });
 
 // Opacity, not visibility: the label must stay in the accessible name.
+/** The label as if unwrapped: its icons and text lay out in the button. */
+export const label = style({ display: 'contents' });
+
 export const hiddenLabel = style({ opacity: 0 });
 
 export const spinnerSlot = style({
