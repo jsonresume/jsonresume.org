@@ -2,7 +2,7 @@ import { isoDate } from './dates';
 
 const MONTH =
   '(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?';
-const WHEN = `(${MONTH}\\s+)?(\\d{1,2}/)?(1[89]|20)\\d{2}(-\\d{2})?`;
+const WHEN = `(${MONTH}\\s+)?(\\d{1,2}[/.]){0,2}(1[89]|20)\\d{2}(-\\d{2})?`;
 /** Still there: "Present", "Ongoing", "Till Date" (common in India). */
 const OPEN =
   'present|current|now|today|ongoing|(?:till|until|to)\\s+(?:date|now)|date\\b';

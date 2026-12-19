@@ -36,7 +36,7 @@ const HEADINGS: ReadonlyArray<[SectionKey, RegExp]> = [
   ['projects', /^(projects|selected projects|personal projects)$/i],
   [
     'other',
-    /^(certifications?|certificates|licen[cs]es|languages|interests|hobbies|awards|achievements|honou?rs|volunteer( experience|ing)?|publications|references|activities|courses|training)$/i,
+    /^(certifications?|certificates|licen[cs]es|languages|language skills|interests|hobbies|awards|achievements|honou?rs|volunteer( experience|ing)?|publications|references|activities|courses|training)$/i,
   ],
 ];
 
@@ -85,7 +85,7 @@ export const sectionsOf = (lines: ReadonlyArray<string>) => {
 };
 
 const EMAIL = /[\w.+-]+@[\w-]+(\.[\w-]+)+/;
-const PHONE = /\+?\d[\d ().-]{6,}\d/;
+const PHONE = /\+?\(?\d[\d ().-]{6,}\d/;
 const URL =
   /\b(https?:\/\/)?(www\.)?[\w-]+(\.[\w-]+)+\/[^\s|,;]*|\bhttps?:\/\/[^\s|,;]+/gi;
 
@@ -113,6 +113,8 @@ const PARTICLES = new Set([
 
 /** A person's name: two to five capitalised words (particles aside), nothing else. */
 const looksLikeName = (line: string) => {
+  // A document's own title, above the name.
+  if (/^(curriculum vitae|r[eé]sum[eé]|cv)$/i.test(line)) return false;
   if (
     line.length > 50 ||
     !/^[\p{L}][\p{L}'’.-]*( [\p{L}][\p{L}'’.-]*){1,4}$/u.test(line)

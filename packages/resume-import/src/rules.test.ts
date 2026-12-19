@@ -281,4 +281,85 @@ describe('reading a resume by rules', () => {
     });
     expect(got['education']).toBeUndefined();
   });
+
+  // Shapes common in PDFs and Word files (12-19): a template, two columns,
+  // Europass.
+  it('reads a Word template: a phone in brackets, the company and its city', () => {
+    const got = resume([
+      'SARAH JOHNSON',
+      'New York, NY • (555) 123-4567 • sarah@example.com',
+      'EXPERIENCE',
+      'MARKETING MANAGER',
+      'Bright Media Inc., New York, NY',
+      '2019 – Present',
+      '• Led a team of 6.',
+    ]);
+    expect(got).toMatchObject({
+      basics: { name: 'SARAH JOHNSON', phone: '(555) 123-4567' },
+      work: [
+        {
+          position: 'MARKETING MANAGER',
+          name: 'Bright Media Inc.',
+          location: 'New York, NY',
+          startDate: '2019',
+          highlights: ['Led a team of 6.'],
+        },
+      ],
+    });
+  });
+
+  it('reads "Company | dates" under its title', () => {
+    const got = resume([
+      'Alex Kim',
+      'Experience',
+      'Senior Software Engineer',
+      'Stripe | 2021 - Present',
+      'Built billing infrastructure.',
+      'Software Engineer',
+      'Amazon | 2018 - 2021',
+    ]);
+    expect(got['work']).toEqual([
+      {
+        position: 'Senior Software Engineer',
+        name: 'Stripe',
+        startDate: '2021',
+        highlights: ['Built billing infrastructure.'],
+      },
+      {
+        position: 'Software Engineer',
+        name: 'Amazon',
+        startDate: '2018',
+        endDate: '2021',
+      },
+    ]);
+  });
+
+  it('reads a Europass CV: its title line, day-first dates, the place', () => {
+    const got = resume([
+      'Curriculum Vitae',
+      'Anna Müller',
+      'WORK EXPERIENCE',
+      '01/03/2019 – CURRENT Berlin, Germany',
+      'PRODUCT DESIGNER ACME GMBH',
+      '15/09/2016 – 28/02/2019 Munich, Germany',
+      'UX DESIGNER WIDGETS AG',
+    ]);
+    expect(got).toMatchObject({
+      basics: { name: 'Anna Müller' },
+      work: [
+        {
+          position: 'PRODUCT DESIGNER ACME GMBH',
+          location: 'Berlin, Germany',
+          // 01/03: either could be the month, so only the year.
+          startDate: '2019',
+        },
+        {
+          position: 'UX DESIGNER WIDGETS AG',
+          location: 'Munich, Germany',
+          startDate: '2016-09',
+          endDate: '2019-02',
+        },
+      ],
+    });
+  });
 });
