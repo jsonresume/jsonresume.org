@@ -45,6 +45,18 @@ export const QUESTIONS: ReadonlyArray<FeedbackQuestion> = [
     },
     where: ['/jobs', '/dashboard/jobs'],
   },
+  {
+    // Everyone who wants a resume leaves with one live (goals L1, M1): nearly
+    // half of email sign-ups had no job on their page after a week (12-19).
+    id: '2026-12-making',
+    from: '2026-12-21',
+    text: 'How easy is it to make your resume here?',
+    ask: {
+      sad: 'Where did you get stuck?',
+      okay: 'What would make it easier?',
+      happy: 'What helped most?',
+    },
+  },
 ];
 
 const under = (path: string, prefix: string) =>
