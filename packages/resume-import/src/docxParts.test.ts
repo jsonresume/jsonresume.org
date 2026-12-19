@@ -169,13 +169,14 @@ describe('Word documents: headers, footers and text boxes', () => {
   });
 
   it('reads hostile parts quickly and without overflowing', () => {
-    const breaks = `<w:p><w:r><w:t>a</w:t>${'<w:br/>'.repeat(
-      300_000
-    )}</w:r></w:p>`;
+    const breaking = (n: number) =>
+      `<w:p><w:r><w:t>a</w:t>${'<w:br/>'.repeat(n)}</w:r></w:p>`;
     const unclosed = '<!--<w:txbxContent>-->'.repeat(70_000);
     const started = Date.now();
-    expect(paragraphs(breaks)).toEqual(['a']);
-    const bytes = word(BODY.join('') + unclosed, { header: [breaks] });
+    expect(paragraphs(breaking(300_000))).toEqual(['a']);
+    const bytes = word(BODY.join('') + unclosed, {
+      header: [breaking(250_000)], // under the 2 MB part limit
+    });
     expect(withHeadersAndBoxes(bytes, 'body').split('\n')).toEqual([
       'a',
       'body',
