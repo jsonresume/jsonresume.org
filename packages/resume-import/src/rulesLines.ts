@@ -4,6 +4,7 @@
  */
 import { TITLE } from './rulesBasics';
 import { dates } from './rulesDates';
+import { trailingPlace } from './rulesPlaces';
 
 export const BULLET = /^[•▪◦·*\-–]\s*/;
 const COMPANY =
@@ -57,8 +58,12 @@ export const stacked = (above: string | undefined, prev: string | undefined) =>
       above.split(' ').length <= 6 &&
       !TITLE.test(prev) &&
       companyLine(prev) &&
-      // "Widgets Ltd", "Blue Cafe": not a highlight with no bullet.
-      (COMPANY.test(prev) || /^(\p{Lu}[\p{L}\d&.'’-]*\s?)+$/u.test(prev))));
+      // "Widgets Ltd", "Blue Cafe", "Globex, USA": not a highlight with
+      // no bullet.
+      (COMPANY.test(prev) ||
+        /^(\p{Lu}[\p{L}\d&.'’-]*\s?)+$/u.test(
+          trailingPlace(prev, COMPANY)?.name ?? prev
+        ))));
 
 /** A company with no title words under a short title line. */
 /** Title Case or CAPITALS, small words aside: "Head of Marketing", "CTO". */
@@ -103,9 +108,12 @@ export const placed = (job: {
   const m = /^(.+?),\s*([^,]+),\s*([A-Z]{2})$/.exec(job.name ?? '');
   // Not "Acme, Inc., NY": "Inc." is the company's, not a city.
   const city = m?.[2] && !COMPANY.test(m[2]) ? m[2] : undefined;
+  // "Acme, USA", "Acme, Berlin, Germany", "Acme, Remote".
+  const country = m ? undefined : trailingPlace(job.name ?? '', COMPANY);
   return {
     ...job,
     ...(m && city && { name: m[1], location: `${city}, ${m[3]}` }),
+    ...country,
     highlights: [] as string[],
   };
 };
