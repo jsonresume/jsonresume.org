@@ -1,64 +1,18 @@
 import { leaves } from './clean';
 import type { Unsure } from './confidence';
-import { basicsOf, sectionsOf, TITLE } from './rulesBasics';
+import { basicsOf, sectionsOf } from './rulesBasics';
 import { dates, tidy } from './rulesDates';
+import {
+  BULLET,
+  companyLine,
+  europass,
+  KIND,
+  placed,
+  stacked,
+  titleAbove,
+  titleAndPlace,
+} from './rulesLines';
 import { educationOf, skillsOf } from './rulesSchools';
-
-const BULLET = /^[•▪◦·*\-–]\s*/;
-const COMPANY =
-  /\b(ltd|inc|llc|gmbh|corp|co\.|company|group|labs|technologies|hospital|bank|university|council|agency|partners|studio|plc|sa|ag)\b/i;
-
-/** "Engineer, Acme", "Engineer at Acme", "Acme | Engineer": the title by its words. */
-const titleAndPlace = (text: string) => {
-  const parts = text
-    .split(/\s+at\s+|\s*[,|@]\s+|\s+[–—-]\s+/i)
-    .map((p) => p.trim())
-    .filter(Boolean);
-  const [a, ...rest] = parts;
-  const b = rest.join(', ') || undefined;
-  const swap =
-    a !== undefined &&
-    b !== undefined &&
-    (COMPANY.test(a) || (!TITLE.test(a) && TITLE.test(b)));
-  return swap ? { position: b, name: a } : { position: a, name: b };
-};
-
-/** A line that can be a company's name: short, capitalised, not a sentence. */
-const VERB =
-  /^(led|lead|built|managed|developed|created|designed|worked|improved|drove|owned|ran|wrote|shipped|launched|delivered|increased|reduced|cut|grew|advise|supervise|trained|helped|taught|served|handled|prepared|maintained|supported)\b/i;
-
-const companyLine = (line: string) =>
-  line.length <= 60 &&
-  line.split(' ').length <= 7 &&
-  /^[\p{Lu}\d]/u.test(line) &&
-  !/[.;:!?]$/.test(line) &&
-  !BULLET.test(line) &&
-  !VERB.test(line) &&
-  !dates(line);
-
-/** LinkedIn's "Acme Corp · Full-time": the company, and how they worked there. */
-const KIND =
-  /\s*·\s*(full-time|part-time|contract|self-employed|freelance|internship|apprenticeship|seasonal|temporary)$/i;
-
-/**
- * "Title / Company / dates", as LinkedIn and many documents stack them: the
- * title two lines up when it reads as one and the line between is a company.
- */
-const stacked = (above: string | undefined, prev: string | undefined) =>
-  above !== undefined &&
-  prev !== undefined &&
-  !BULLET.test(above) &&
-  !dates(above) &&
-  above.length <= 80 &&
-  !/[.;:!?]$/.test(above) &&
-  (KIND.test(prev) ||
-    (TITLE.test(above) &&
-      above.split(' ').length <= 6 &&
-      !TITLE.test(prev) &&
-      companyLine(prev) &&
-      // "Widgets Ltd", "Blue Cafe": not a highlight with no bullet.
-      (COMPANY.test(prev) || /^(\p{Lu}[\p{L}\d&.'’-]*\s?)+$/u.test(prev))));
-
 /**
  * Jobs: an entry starts at each line with a date range; its title is before
  * the dates (or the line above), its company after them, in the title, or
@@ -80,12 +34,26 @@ const workOf = (lines: ReadonlyArray<string>) => {
         const last = jobs.at(-1);
         if (last?.highlights.at(-1) === above) last.highlights.pop();
         const name = prev.replace(KIND, '');
+        jobs.push(placed({ position: above, name, startDate, endDate }));
+        return;
+      }
+      // "Stripe | 2021 - Present" under its title: the title is the line above.
+      if (d.before && !d.after && prev && titleAbove(d.before, prev)) {
+        const last = jobs.at(-1);
+        if (last?.highlights.at(-1) === prev) last.highlights.pop();
+        jobs.push(
+          placed({ position: prev, name: d.before, startDate, endDate })
+        );
+        return;
+      }
+      // Europass: "01/03/2019 – CURRENT Berlin, Germany", then the role in
+      // capitals on the next line ("PRODUCT DESIGNER ACME GMBH").
+      if (!d.before && europass(line, d.after, prev, next)) {
+        taken = i + 1;
+        const role = titleAndPlace(next ?? '');
         jobs.push({
-          position: above,
-          name,
-          startDate,
-          endDate,
-          highlights: [],
+          ...placed({ ...role, startDate, endDate }),
+          location: d.after,
         });
         return;
       }
@@ -105,13 +73,9 @@ const workOf = (lines: ReadonlyArray<string>) => {
         : titleAndPlace(head);
       const name = parsed.name;
       if (below) taken = i + 1;
-      jobs.push({
-        position: parsed.position,
-        name,
-        startDate,
-        endDate,
-        highlights: [],
-      });
+      jobs.push(
+        placed({ position: parsed.position, name, startDate, endDate })
+      );
       return;
     }
     const job = jobs.at(-1);

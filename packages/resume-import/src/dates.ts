@@ -31,7 +31,7 @@ const daysIn = (y: number, m: number) =>
 /**
  * A date as JSON Resume writes it (2024-06-30, 2024-06 or 2024), from the
  * ways resumes and LinkedIn write them: "Jan 2020", "January 2020",
- * "01/2020", "2020/01", "15 Jan 2020", "2020". Undefined when it isn't one
+ * "01/2020", "2020/01", "15 Jan 2020", "15/03/2020", "2020". Undefined when it isn't one
  * ("Present", "Summer"), so the field is left out.
  */
 export const isoDate = (raw: string): string | undefined => {
@@ -60,6 +60,15 @@ export const isoDate = (raw: string): string | undefined => {
     const month = monthOf(named[1] ?? '');
     const year = Number(named[2]);
     if (month && validYear(year)) return `${year}-${pad(month)}`;
+  }
+  // 15/03/2020 or 03/15/2020: the month when one number can't be a month,
+  // else the year alone (Europe writes day first, the US month first).
+  const dmy = /^(\d{1,2})[/.](\d{1,2})[/.](\d{4})$/.exec(text);
+  if (dmy) {
+    const [a, b, y] = [Number(dmy[1]), Number(dmy[2]), Number(dmy[3])];
+    if (!validYear(y)) return undefined;
+    const month = a > 12 && b <= 12 ? b : b > 12 && a <= 12 ? a : undefined;
+    return month && month >= 1 ? `${y}-${pad(month)}` : `${y}`;
   }
   const numeric =
     /^(\d{1,2})[/.-](\d{4})$/.exec(text) ?? /^(\d{4})[/.](\d{1,2})$/.exec(text);
