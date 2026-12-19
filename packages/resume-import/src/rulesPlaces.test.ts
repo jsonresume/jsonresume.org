@@ -29,6 +29,28 @@ describe('a place at the end of the company line', () => {
     });
   });
 
+  it('reads state names, legal suffixes and a place with no company (review)', () => {
+    expect(trailingPlace('Acme, Austin, Texas, USA', COMPANY)).toEqual({
+      name: 'Acme',
+      location: 'Austin, Texas, USA',
+    });
+    expect(trailingPlace('Acme, New York, USA', COMPANY)).toEqual({
+      name: 'Acme',
+      location: 'New York, USA',
+    });
+    expect(trailingPlace('Austin, TX, USA', COMPANY)).toEqual({
+      name: undefined,
+      location: 'Austin, TX, USA',
+    });
+    for (const legal of ['Co.', 'LLP', 'BV', 'SAS', 'Pty'])
+      expect(trailingPlace(`Acme, ${legal}, Australia`, COMPANY)).toEqual({
+        name: `Acme, ${legal}`,
+        location: 'Australia',
+      });
+    expect(trailingPlace('Acme, U.S', COMPANY)?.location).toBe('U.S');
+    expect(trailingPlace('Acme, U.K', COMPANY)?.location).toBe('U.K');
+  });
+
   it('keeps what belongs to the company', () => {
     expect(trailingPlace('Acme, Inc., USA', COMPANY)).toEqual({
       name: 'Acme, Inc.',
@@ -71,5 +93,15 @@ describe('a place at the end of the company line', () => {
       },
       { position: 'Engineer', name: 'Initech', location: 'Pune, India' },
     ]);
+    const placeOnly = resume([
+      'Dana Lee',
+      'Experience',
+      'Senior Engineer, Austin, TX, USA',
+      '2019 – Present',
+    ]);
+    expect(placeOnly['work']).toMatchObject([
+      { position: 'Senior Engineer', location: 'Austin, TX, USA' },
+    ]);
+    expect(JSON.stringify(placeOnly['work'])).not.toContain('"name"');
   });
 });
