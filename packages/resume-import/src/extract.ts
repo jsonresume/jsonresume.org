@@ -3,6 +3,7 @@ import { Effect } from 'effect';
 import mammoth from 'mammoth';
 import { extractText, getDocumentProxy } from 'unpdf';
 import type { Source } from './detect';
+import { withHeadersAndBoxes } from './docxParts';
 
 /** Shorter than this, there is no resume to read. */
 const MIN_CHARS = 40;
@@ -52,7 +53,10 @@ export const pdfText = (bytes: Uint8Array) =>
     Effect.withSpan('pdfText')
   );
 
-/** A Word document's text, paragraph by paragraph. */
+/**
+ * A Word document's text, paragraph by paragraph: headers first, then the
+ * body, then text boxes and footers mammoth skipped.
+ */
 export const docxText = (bytes: Uint8Array) =>
   Effect.tryPromise({
     try: () => mammoth.extractRawText({ buffer: Buffer.from(bytes) }),
@@ -62,7 +66,10 @@ export const docxText = (bytes: Uint8Array) =>
       }),
   }).pipe(
     Effect.flatMap(({ value }) =>
-      enough(tidy(value), 'This Word document has no text in it.')
+      enough(
+        tidy(withHeadersAndBoxes(bytes, tidy(value))),
+        'This Word document has no text in it.'
+      )
     ),
     Effect.withSpan('docxText')
   );

@@ -1,0 +1,151 @@
+import { Effect } from 'effect';
+import { strToU8, zipSync } from 'fflate';
+import { describe, expect, it } from 'vitest';
+import { paragraphs, withHeadersAndBoxes } from './docxParts';
+import { docxText } from './extract';
+import { fromText } from './rules';
+
+const NS =
+  'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:v="urn:schemas-microsoft-com:vml"';
+const p = (text: string) =>
+  `<w:p><w:pPr><w:pStyle w:val="Normal"/></w:pPr><w:r><w:t xml:space="preserve">${text}</w:t></w:r></w:p>`;
+const wps = (inner: string) =>
+  `<w:p><w:r><w:drawing><wps:wsp><wps:txbx><w:txbxContent>${inner}</w:txbxContent></wps:txbx></wps:wsp></w:drawing></w:r></w:p>`;
+const vml = (inner: string) =>
+  `<w:p><w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:drawing><wps:wsp><wps:txbx><w:txbxContent>${inner}</w:txbxContent></wps:txbx></wps:wsp></w:drawing></mc:Choice><mc:Fallback><w:pict><v:shape><v:textbox><w:txbxContent>${inner}</w:txbxContent></v:textbox></v:shape></w:pict></mc:Fallback></mc:AlternateContent></w:r></w:p>`;
+
+const REL =
+  'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+const CT = 'application/vnd.openxmlformats-officedocument.wordprocessingml';
+
+/** A Word document built by hand, with optional headers and footers. */
+const word = (
+  body: string,
+  parts: { header?: string[]; footer?: string[] } = {}
+) => {
+  const extra = [
+    ...(parts.header ?? []).map((xml, i) => ({ kind: 'header', i, xml })),
+    ...(parts.footer ?? []).map((xml, i) => ({ kind: 'footer', i, xml })),
+  ];
+  const files: Record<string, string> = {
+    '[Content_Types].xml': `<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${CT}.document.main+xml"/>${extra
+      .map(
+        (e) =>
+          `<Override PartName="/word/${e.kind}${
+            e.i + 1
+          }.xml" ContentType="${CT}.${e.kind}+xml"/>`
+      )
+      .join('')}</Types>`,
+    '_rels/.rels': `<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="word/document.xml"/></Relationships>`,
+    'word/_rels/document.xml.rels': `<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${extra
+      .map(
+        (e) =>
+          `<Relationship Id="${e.kind}${e.i}" Type="${REL}/${e.kind}" Target="${
+            e.kind
+          }${e.i + 1}.xml"/>`
+      )
+      .join('')}</Relationships>`,
+    'word/document.xml': `<?xml version="1.0"?><w:document ${NS}><w:body>${body}<w:sectPr>${extra
+      .map(
+        (e) =>
+          `<w:${e.kind}Reference w:type="${
+            e.i === 0 ? 'default' : 'first'
+          }" r:id="${e.kind}${e.i}"/>`
+      )
+      .join('')}</w:sectPr></w:body></w:document>`,
+  };
+  for (const e of extra) {
+    const root = e.kind === 'header' ? 'hdr' : 'ftr';
+    files[
+      `word/${e.kind}${e.i + 1}.xml`
+    ] = `<?xml version="1.0"?><w:${root} ${NS}>${e.xml}</w:${root}>`;
+  }
+  return zipSync(
+    Object.fromEntries(
+      Object.entries(files).map(([name, xml]) => [name, strToU8(xml)])
+    )
+  );
+};
+
+const BODY = [
+  'Experience',
+  'Software Engineer, Acme Corp',
+  'Jan 2020 - Present',
+  'Built the billing system',
+].map(p);
+
+const read = (bytes: Uint8Array) => Effect.runPromise(docxText(bytes));
+
+describe('paragraphs', () => {
+  it('reads runs, tabs, breaks and entities as a paragraph’s line', () => {
+    const xml =
+      '<w:p><w:r><w:t>R&amp;D</w:t><w:tab/><w:t xml:space="preserve">lead </w:t></w:r><w:r><w:t>&#8211; &lt;team&gt;</w:t><w:br/><w:t>next</w:t></w:r></w:p><w:p/>';
+    expect(paragraphs(xml)).toEqual(['R&D lead – <team>', 'next']);
+    expect(paragraphs('<w:p><w:t>&#99999999;</w:t></w:p>')).toEqual([
+      '&#99999999;',
+    ]);
+  });
+});
+
+describe('Word documents: headers, footers and text boxes', () => {
+  it('puts header lines before the body and footer lines after it', async () => {
+    const text = await read(
+      word(BODY.join(''), {
+        header: [p('Ada Lovelace') + p('ada@example.com | +44 20 7946 0000')],
+        footer: [p('linkedin.com/in/ada-example') + p('Page 1 of 2')],
+      })
+    );
+    const lines = text.split('\n');
+    expect(lines[0]).toBe('Ada Lovelace');
+    expect(lines.at(-1)).toBe('linkedin.com/in/ada-example');
+    expect(text).not.toContain('Page 1');
+    const { resume } = fromText(text);
+    expect(resume).toMatchObject({
+      basics: { name: 'Ada Lovelace', email: 'ada@example.com' },
+      work: [{ name: 'Acme Corp' }],
+    });
+  });
+
+  it('reads a first-page header and a default one, without repeats', async () => {
+    const text = await read(
+      word(BODY.join(''), {
+        header: [p('Ada Lovelace'), p('Ada Lovelace') + p('ada@example.com')],
+      })
+    );
+    expect(text.split('\n').slice(0, 2)).toEqual([
+      'Ada Lovelace',
+      'ada@example.com',
+    ]);
+  });
+
+  it('reads a text box saved without the VML copy', async () => {
+    const text = await read(
+      word(BODY.join('') + wps(p('Skills') + p('TypeScript, Postgres')))
+    );
+    expect(text.split('\n').slice(-2)).toEqual([
+      'Skills',
+      'TypeScript, Postgres',
+    ]);
+  });
+
+  it('does not repeat a text box mammoth already read', async () => {
+    const text = await read(
+      word(BODY.join('') + vml(p('Skills') + p('TypeScript, Postgres')))
+    );
+    expect(text.match(/TypeScript, Postgres/g)).toHaveLength(1);
+  });
+
+  it('leaves a document with nothing extra as mammoth read it', async () => {
+    const text = await read(word(BODY.join('')));
+    expect(text.split('\n').filter(Boolean)).toEqual([
+      'Experience',
+      'Software Engineer, Acme Corp',
+      'Jan 2020 - Present',
+      'Built the billing system',
+    ]);
+  });
+
+  it('returns the body when the bytes are not a zip', () => {
+    expect(withHeadersAndBoxes(strToU8('not a zip'), 'body')).toBe('body');
+  });
+});
