@@ -273,6 +273,13 @@ describe('the jobs pipeline', () => {
     expect(paperco.slug).toBe('paperco');
     expect(paperco.jobs).toEqual([]);
     expect(paperco.past?.map((j) => j.id)).toEqual([102]);
+    // Open jobs elsewhere like its newest past role, never its own.
+    const open = new Set([201, 202]);
+    expect(paperco.similar?.length).toBeGreaterThan(0);
+    for (const j of paperco.similar ?? []) {
+      expect(open.has(j.id)).toBe(true);
+      expect(j.company).not.toBe('Paperco');
+    }
   });
 
   it('says which months a company posted in', async () => {

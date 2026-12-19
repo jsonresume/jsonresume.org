@@ -5,21 +5,24 @@ import * as s from './job.css';
 
 /**
  * Open jobs at other companies whose posts read most like this one: for a
- * visitor who came for one post and finds it isn't theirs. Nothing shows
- * when none is close enough (see @repo/jobs similar.ts).
+ * visitor who came for one post and finds it isn't theirs, or for a company
+ * that isn't hiring (like its newest past role). Nothing shows when none is
+ * close enough (see @repo/jobs similar.ts).
  */
 export function SimilarJobs({
   jobs,
   jobHref,
+  title = 'Similar jobs',
 }: {
   jobs: ReadonlyArray<JobSummary>;
   jobHref: (id: number) => string;
+  title?: string;
 }) {
   if (jobs.length === 0) return null;
   return (
     <Card tone="raised" className={s.prepare}>
       <Heading level={2} size="group" id="similar-jobs">
-        Similar jobs
+        {title}
       </Heading>
       <ul className={s.similar} aria-labelledby="similar-jobs">
         {jobs.map((job) => (

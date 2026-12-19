@@ -44,6 +44,11 @@ export const CompanyProfile = Schema.Struct({
   company: CompanyDocument,
   jobs: Schema.Array(JobSummary),
   past: Schema.optionalKey(Schema.Array(JobSummary)),
+  /**
+   * With none open: open jobs at other companies most like its newest past
+   * role, for a visitor who came to apply there.
+   */
+  similar: Schema.optionalKey(Schema.Array(JobSummary)),
   /** The "Who is hiring?" months it posted in (YYYY-MM), newest first. */
   months: Schema.optionalKey(Schema.Array(Text)),
 });
