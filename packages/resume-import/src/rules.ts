@@ -38,6 +38,24 @@ const companyLine = (line: string) =>
   !VERB.test(line) &&
   !dates(line);
 
+/** LinkedIn's "Acme Corp · Full-time": the company, and how they worked there. */
+const KIND =
+  /\s*·\s*(full-time|part-time|contract|self-employed|freelance|internship|apprenticeship|seasonal|temporary)$/i;
+
+/**
+ * "Title / Company / dates", as LinkedIn and many documents stack them: the
+ * title two lines up when it reads as one and the line between is a company.
+ */
+const stacked = (above: string | undefined, prev: string | undefined) =>
+  above !== undefined &&
+  prev !== undefined &&
+  !BULLET.test(above) &&
+  !dates(above) &&
+  above.length <= 80 &&
+  !/[.;:!?]$/.test(above) &&
+  (KIND.test(prev) ||
+    (TITLE.test(above) && !TITLE.test(prev) && companyLine(prev)));
+
 /**
  * Jobs: an entry starts at each line with a date range; its title is before
  * the dates (or the line above), its company after them, in the title, or
@@ -52,10 +70,31 @@ const workOf = (lines: ReadonlyArray<string>) => {
     const next = lines[i + 1];
     if (d) {
       const prev = lines[i - 1];
+      const above = lines[i - 2];
+      const { startDate, endDate } = d;
+      if (!d.before && !d.after && prev && above && stacked(above, prev)) {
+        // The title was read as the last job's line: it is this one's.
+        const last = jobs.at(-1);
+        if (last?.highlights.at(-1) === above) last.highlights.pop();
+        const name = prev.replace(KIND, '');
+        jobs.push({
+          position: above,
+          name,
+          startDate,
+          endDate,
+          highlights: [],
+        });
+        return;
+      }
       const head =
         d.before || (prev && !BULLET.test(prev) && !dates(prev) ? prev : '');
       // The company: after the dates, on the next line, or in the title.
-      const below = !d.after && next !== undefined && companyLine(next);
+      // Not when it heads the next entry (a dates-only line under it).
+      const below =
+        !d.after &&
+        next !== undefined &&
+        companyLine(next) &&
+        dates(lines[i + 2] ?? '')?.before !== '';
       const parsed = d.after
         ? { position: head, name: d.after }
         : below
@@ -63,7 +102,6 @@ const workOf = (lines: ReadonlyArray<string>) => {
         : titleAndPlace(head);
       const name = parsed.name;
       if (below) taken = i + 1;
-      const { startDate, endDate } = d;
       jobs.push({
         position: parsed.position,
         name,
@@ -84,6 +122,20 @@ const workOf = (lines: ReadonlyArray<string>) => {
     else job.highlights.push(text);
   });
   return jobs.map(tidy);
+};
+
+/**
+ * No headings it knows ("Where I've worked", or none at all): the jobs
+ * start at the first line with a date range, or the line above it, rather
+ * than every line being read as the top's name and contacts.
+ */
+const withoutHeadings = (s: ReturnType<typeof sectionsOf>) => {
+  if (s.work.length + s.education.length > 0) return s;
+  const at = s.top.findIndex((line) => dates(line));
+  const first = s.top[at];
+  const from = first === undefined ? -1 : dates(first)?.before ? at : at - 1;
+  if (from < 1) return s;
+  return { ...s, top: s.top.slice(0, from), work: s.top.slice(from) };
 };
 
 /** The fields rules guess where one ends and the next begins. */
@@ -112,7 +164,7 @@ export const fromText = (text: string) => {
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter(Boolean);
-  const s = sectionsOf(lines);
+  const s = withoutHeadings(sectionsOf(lines));
   const basics = tidy({
     ...basicsOf(s.top, text),
     summary: s.summary.join(' ') || undefined,

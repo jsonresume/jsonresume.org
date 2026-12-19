@@ -155,4 +155,102 @@ describe('reading a resume by rules', () => {
       ],
     });
   });
+
+  // Pasted text read by rules while the model was out (12-13..19): a median
+  // of 7 fields, most only a name and contacts. These are the shapes found.
+  it('reads a profile copied from LinkedIn', () => {
+    const got = resume([
+      'Jane Doe',
+      'Experience',
+      'Senior Software Engineer',
+      'Acme Corp · Full-time',
+      'Jan 2020 - Present · 4 yrs 11 mos',
+      'Built the payments API.',
+      'Software Engineer',
+      'Widgets Ltd',
+      'Mar 2016 - Dec 2019 · 3 yrs 10 mos',
+    ]);
+    expect(got['work']).toEqual([
+      {
+        position: 'Senior Software Engineer',
+        name: 'Acme Corp',
+        startDate: '2020-01',
+        highlights: ['Built the payments API.'],
+      },
+      {
+        position: 'Software Engineer',
+        name: 'Widgets Ltd',
+        startDate: '2016-03',
+        endDate: '2019-12',
+      },
+    ]);
+  });
+
+  it('knows headings that are decorated, spaced out or two in one', () => {
+    const got = resume([
+      'Maria Lopez',
+      'Career Objective',
+      'To care for patients.',
+      '— EXPERIENCE —',
+      'Nurse, City Hospital',
+      '2018 - Present',
+      'Educational Qualification',
+      'BSN, State University, 2017',
+      'S K I L L S & T O O L S',
+      'Triage, Epic',
+      'Training & Development',
+    ]);
+    expect(got).toMatchObject({
+      basics: { name: 'Maria Lopez', summary: 'To care for patients.' },
+      work: [{ position: 'Nurse', name: 'City Hospital', startDate: '2018' }],
+      education: [{ institution: 'State University', area: 'BSN' }],
+    });
+    // A line in a list that starts like a heading stays in its section.
+    expect(got['skills']).toEqual([
+      { name: 'Triage' },
+      { name: 'Epic' },
+      { name: 'Training & Development' },
+    ]);
+  });
+
+  it('reads "Till Date" as a job still held', () => {
+    const got = resume([
+      'Rahul Kumar',
+      'Professional Experience',
+      'Software Developer, Infosys Ltd',
+      'June 2019 – Till Date',
+      'Trainee, TCS',
+      'Jan 2018 to date',
+    ]);
+    expect(got['work']).toEqual([
+      {
+        position: 'Software Developer',
+        name: 'Infosys Ltd',
+        startDate: '2019-06',
+      },
+      { position: 'Trainee', name: 'TCS', startDate: '2018-01' },
+    ]);
+  });
+
+  it('finds jobs by their dates when there are no headings', () => {
+    const got = resume([
+      'Tom Smith',
+      'tom@example.com',
+      'Barista, Blue Cafe',
+      '2021 - 2023',
+      'Made coffee.',
+    ]);
+    expect(got).toEqual({
+      basics: { name: 'Tom Smith', email: 'tom@example.com' },
+      work: [
+        {
+          position: 'Barista',
+          name: 'Blue Cafe',
+          startDate: '2021',
+          endDate: '2023',
+          highlights: ['Made coffee.'],
+        },
+      ],
+    });
+  });
 });

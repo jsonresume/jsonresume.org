@@ -15,35 +15,49 @@ export type SectionKey =
 const HEADINGS: ReadonlyArray<[SectionKey, RegExp]> = [
   [
     'summary',
-    /^(summary|profile|about( me)?|professional summary|objective)$/i,
+    /^((professional|career|personal) )?(summary|profile|objective)$|^(about( me)?|personal statement|profile summary|summary of qualifications)$/i,
   ],
   [
     'work',
-    /^((work|professional|relevant) )?(experience|employment( history)?|work history|career( history)?)$/i,
+    /^((work|professional|relevant|relevant work|career) )?(experiences?|employment( history)?|work history|career( history)?|internships?)$|^professional background$/i,
   ],
   [
     'education',
-    /^(education|academic background|qualifications|education and training)$/i,
+    /^(education( history)?|(academic|educational) (background|qualifications?)|academics|qualifications|education and training)$/i,
   ],
   [
     'skills',
-    /^((technical|key|core) )?(skills|competencies|expertise|technologies)$/i,
+    /^((technical|key|core|professional) )?(skills|competencies|expertise|technologies|skill ?set|proficiencies)$/i,
   ],
   ['projects', /^(projects|selected projects|personal projects)$/i],
   [
     'other',
-    /^(certifications?|licen[cs]es|languages|interests|awards|honou?rs|volunteer(ing)?|publications|references|activities)$/i,
+    /^(certifications?|certificates|licen[cs]es|languages|interests|hobbies|awards|achievements|honou?rs|volunteer( experience|ing)?|publications|references|activities|courses|training)$/i,
   ],
 ];
 
-/** A line that is a section heading, and which section. */
+const match = (text: string) => HEADINGS.find(([, re]) => re.test(text))?.[0];
+
+/**
+ * A line that is a section heading, and which section: decorated ("— SKILLS
+ * —", "■ Education:"), letter-spaced ("E X P E R I E N C E") or two in one
+ * ("Skills & Tools", "Education and Certifications": the first names it,
+ * unless it is one of the other sections).
+ */
 export const headingOf = (line: string): SectionKey | undefined => {
+  // A list item ("• Languages") is content, even when it is one word.
+  if (/^[•▪◦·]\s/.test(line)) return undefined;
   const plain = line
-    .replace(/[:#*_=-]+/g, ' ')
+    .replace(/[^\p{L}\p{N}\s&/]+/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  if (plain.length === 0 || plain.length > 40) return undefined;
-  return HEADINGS.find(([, re]) => re.test(plain))?.[0];
+  const text = /^(\S ){3,}\S$/u.test(plain) ? plain.replace(/ /g, '') : plain;
+  if (text.length === 0 || text.length > 40) return undefined;
+  const whole = match(text);
+  if (whole) return whole;
+  // Not "Training & Development" or "Languages & Frameworks": lines in a list.
+  const first = match(text.split(/\s*(?:&|\/|\band\b)\s*/i)[0] ?? '');
+  return first === 'other' ? undefined : first;
 };
 
 /** The text's lines under each heading; `top` is everything before the first. */

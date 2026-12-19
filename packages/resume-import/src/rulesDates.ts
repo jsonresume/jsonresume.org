@@ -3,11 +3,13 @@ import { isoDate } from './dates';
 const MONTH =
   '(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?';
 const WHEN = `(${MONTH}\\s+)?(\\d{1,2}/)?(1[89]|20)\\d{2}(-\\d{2})?`;
+/** Still there: "Present", "Ongoing", "Till Date" (common in India). */
+const OPEN =
+  'present|current|now|today|ongoing|(?:till|until|to)\\s+(?:date|now)|date\\b';
 /** "Jan 2020 – Present", "2019 - 2021", "03/2018 to 06/2020". */
-const RANGE = new RegExp(
-  `(${WHEN})\\s*(–|—|-|to)\\s*(${WHEN}|present|current|now|today)`,
-  'i'
-);
+const RANGE = new RegExp(`(${WHEN})\\s*(–|—|-|to)\\s*(${WHEN}|${OPEN})`, 'i');
+/** LinkedIn's length after the dates: "· 4 yrs 11 mos", "· 1 yr". */
+const LENGTH = /^[·•]?\s*(\d+\s*(yrs?|mos?|years?|months?)\s*)+$/i;
 
 /**
  * A date range in a line, with the text before it and after it (themes
@@ -26,10 +28,13 @@ export const dates = (line: string) => {
       .trim(),
     after: line
       .slice(m.index + m[0].length)
-      .replace(/^[\s)|,–—-]+/, '')
+      .replace(/^[\s)|,·–—-]+/, '')
+      .replace(LENGTH, '')
       .trim(),
     startDate: isoDate(start),
-    endDate: /present|current|now|today/i.test(end) ? undefined : isoDate(end),
+    endDate: new RegExp(`^(${OPEN})$`, 'i').test(end)
+      ? undefined
+      : isoDate(end),
   };
 };
 
