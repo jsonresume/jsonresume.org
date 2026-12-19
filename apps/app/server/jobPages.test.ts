@@ -3,19 +3,25 @@ import { JobNotFound, type JobsStatus } from '@repo/api';
 import { HiringTrendsService } from '@repo/hiring-trends';
 import { JobBoard } from '@repo/jobs';
 import { Effect, Layer } from 'effect';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { RouterContext } from '../src/routes/root';
 import { createJobPages } from './jobPages';
 
 const unused = Effect.die('not used by a job page');
 type Found = Effect.Success<ReturnType<JobBoard['Service']['job']>>;
 
-const run = (modelRefused: number | undefined): JobsStatus => ({
+/** A run that refused `modelRefused` posts; 'running' has no counts yet. */
+type Refused = number | undefined | 'running';
+
+const run = (modelRefused: Refused): JobsStatus => ({
   lastRun: {
     startedAt: '2026-12-19T02:18:43.536Z',
-    finishedAt: '2026-12-19T02:18:46.945Z',
+    finishedAt: modelRefused === 'running' ? null : '2026-12-19T02:18:46.945Z',
     ok: true,
-    stats: modelRefused === undefined ? { fetched: 462 } : { modelRefused },
+    stats:
+      modelRefused === undefined || modelRefused === 'running'
+        ? { fetched: 462 }
+        : { modelRefused },
     error: null,
   },
   lastSuccessAt: '2026-12-19T02:18:46.945Z',
@@ -23,8 +29,9 @@ const run = (modelRefused: number | undefined): JobsStatus => ({
   pending: 15,
 });
 
-/** Job pages over a board whose last run refused `modelRefused` posts. */
-const pages = (modelRefused: number | undefined, found = true) => {
+/** Job pages over a board whose runs refused these, one per read. */
+const pages = (refusals: Refused | ReadonlyArray<Refused>, found = true) => {
+  const runs = Array.isArray(refusals) ? refusals : [refusals];
   const seen: RouterContext[] = [];
   let reads = 0;
   const services = Layer.mergeAll(
@@ -58,7 +65,7 @@ const pages = (modelRefused: number | undefined, found = true) => {
         find: () => unused,
         status: Effect.sync(() => {
           reads += 1;
-          return run(modelRefused);
+          return run(runs[Math.min(reads, runs.length) - 1]);
         }),
       })
     )
@@ -74,6 +81,7 @@ const pages = (modelRefused: number | undefined, found = true) => {
 
 let dispose: (() => Promise<void>) | undefined;
 afterEach(async () => {
+  vi.useRealTimers();
   await dispose?.();
   dispose = undefined;
 });
@@ -103,6 +111,30 @@ describe('job pages while the model account refuses work', () => {
     await p.open(43);
     expect(p.reads()).toBe(1);
     expect(p.seen.map((c) => c.jobModelOut)).toEqual([true, true, true]);
+  });
+
+  it('read it again after ten minutes', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const p = pages([17, 0]);
+    dispose = p.made.dispose;
+    await p.open();
+    vi.advanceTimersByTime(9 * 60_000);
+    await p.open();
+    vi.advanceTimersByTime(2 * 60_000);
+    await p.open();
+    expect(p.reads()).toBe(2);
+    expect(p.seen.map((c) => c.jobModelOut)).toEqual([true, true, false]);
+  });
+
+  it('keep the last answer while a run is still going', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const p = pages([17, 'running']);
+    dispose = p.made.dispose;
+    await p.open();
+    vi.advanceTimersByTime(11 * 60_000);
+    await p.open();
+    expect(p.reads()).toBe(2);
+    expect(p.seen.map((c) => c.jobModelOut)).toEqual([true, true]);
   });
 
   it("don't read it for a job that isn't there", async () => {
