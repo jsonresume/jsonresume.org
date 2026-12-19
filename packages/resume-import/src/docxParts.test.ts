@@ -145,6 +145,44 @@ describe('Word documents: headers, footers and text boxes', () => {
     ]);
   });
 
+  it('reads nested text boxes whole, in order', async () => {
+    const inner = wps(p('Inner'));
+    const text = await read(
+      word(BODY.join('') + wps(p('Outer one') + inner + p('Outer two')))
+    );
+    expect(text.split('\n').slice(-3)).toEqual([
+      'Outer one',
+      'Inner',
+      'Outer two',
+    ]);
+  });
+
+  it('drops dashed page numbers and lone icon glyphs', async () => {
+    const text = await read(
+      word(BODY.join(''), {
+        header: [p('\uf0a7') + p('Ada Lovelace')],
+        footer: [p('- 2 -') + p('— 3 —')],
+      })
+    );
+    expect(text.split('\n')[0]).toBe('Ada Lovelace');
+    expect(text).not.toMatch(/\uf0a7|- 2 -|3 —/);
+  });
+
+  it('reads hostile parts quickly and without overflowing', () => {
+    const breaks = `<w:p><w:r><w:t>a</w:t>${'<w:br/>'.repeat(
+      300_000
+    )}</w:r></w:p>`;
+    const unclosed = '<!--<w:txbxContent>-->'.repeat(70_000);
+    const started = Date.now();
+    expect(paragraphs(breaks)).toEqual(['a']);
+    const bytes = word(BODY.join('') + unclosed, { header: [breaks] });
+    expect(withHeadersAndBoxes(bytes, 'body').split('\n')).toEqual([
+      'a',
+      'body',
+    ]);
+    expect(Date.now() - started).toBeLessThan(5_000);
+  });
+
   it('returns the body when the bytes are not a zip', () => {
     expect(withHeadersAndBoxes(strToU8('not a zip'), 'body')).toBe('body');
   });
