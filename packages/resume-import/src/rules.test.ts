@@ -388,4 +388,61 @@ describe('reading a resume by rules', () => {
       'Designer tools adopted by five teams'
     );
   });
+
+  it('reads degrees above, below or beside their school, and their dates', () => {
+    const got = resume([
+      'Jake Ryan',
+      'Education',
+      'Southwestern University Georgetown, TX',
+      'Bachelor of Arts in Computer Science Aug. 2018 – May 2021',
+      'Stanford University',
+      'MS in Computer Science',
+      '2016 - 2018',
+      'Skills',
+      'Go',
+    ]);
+    expect(got['education']).toEqual([
+      {
+        institution: 'Southwestern University Georgetown',
+        studyType: 'Bachelor of Arts',
+        area: 'Computer Science',
+        startDate: '2018-08',
+        endDate: '2021-05',
+      },
+      {
+        institution: 'Stanford University',
+        studyType: 'MS',
+        area: 'Computer Science',
+        startDate: '2016',
+        endDate: '2018',
+      },
+    ]);
+  });
+
+  it('pairs each school with its own degree when degrees come first', () => {
+    const got = resume([
+      'Sarah Johnson',
+      'Education',
+      'Master of Arts in History',
+      'New York University, 2017',
+      'Bachelor of Arts in English',
+      'Boston University, 2015',
+      '2010 - 2011',
+      'MBA',
+    ]);
+    expect(got['education']).toEqual([
+      {
+        institution: 'New York University',
+        studyType: 'Master of Arts',
+        area: 'History',
+        endDate: '2017',
+      },
+      {
+        institution: 'Boston University',
+        studyType: 'Bachelor of Arts',
+        area: 'English',
+        endDate: '2015',
+      },
+    ]);
+  });
 });

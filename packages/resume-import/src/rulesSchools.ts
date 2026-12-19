@@ -24,12 +24,24 @@ const degreeOf = (raw: string) => {
   return DEGREE.test(text) ? { studyType: text } : { area: text };
 };
 
-/** Schools: each line naming one, its dates, and its degree on it or next. */
-export const educationOf = (lines: ReadonlyArray<string>) =>
-  lines.flatMap((line, i) => {
-    // A school without "University" in its name: a dated line over a degree.
+const isDegree = (line: string | undefined): line is string =>
+  line !== undefined && DEGREE.test(line) && !SCHOOL.test(line);
+
+/**
+ * Schools: each line naming one, its dates, and its degree on it, on the
+ * next line, or on the line above when the section lists degrees first
+ * ("Bachelor of Science in Marketing" over "Boston University, 2015").
+ * A state after the school ("Georgetown, TX") is where, not the degree.
+ */
+export const educationOf = (lines: ReadonlyArray<string>) => {
+  const degreeFirst = isDegree(lines[0]);
+  return lines.flatMap((line, i) => {
+    // A school without "University" in its name: a dated line over a
+    // degree, with more on it than the dates.
+    const dated = dates(line) ?? year(line);
     const unnamed =
-      (dates(line) ?? year(line)) !== undefined &&
+      dated !== undefined &&
+      (dated.before !== '' || dated.after !== '') &&
       DEGREE.test(lines[i + 1] ?? '');
     if (!SCHOOL.test(line) && !unnamed) return [];
     const range = dates(line);
@@ -37,22 +49,37 @@ export const educationOf = (lines: ReadonlyArray<string>) =>
     const text = range
       ? `${range.before}, ${range.after}`
       : single?.before ?? line;
-    const parts = text.split(SEP).filter(Boolean);
+    const parts = text
+      .split(SEP)
+      .filter((p) => p.length > 0 && !/^[A-Z]{2}$/.test(p));
     const institution = parts.find((p) => SCHOOL.test(p)) ?? text;
-    const next = lines[i + 1];
+    const [prev, next] = [lines[i - 1], lines[i + 1]];
+    const nextDates = next ? dates(next) ?? year(next) : undefined;
+    // The degree's own line may carry the dates: "BA in History Aug. 2018 – May 2021".
+    const below = !degreeFirst && isDegree(next) ? nextDates : undefined;
     const degree =
       single?.after ||
       parts.find((p) => p !== institution) ||
-      (next && !SCHOOL.test(next) && next.length <= 80 ? next : undefined);
+      (degreeFirst && isDegree(prev) ? prev : undefined) ||
+      (below ? below.before : undefined) ||
+      (!degreeFirst && next && !SCHOOL.test(next) && next.length <= 80
+        ? next
+        : undefined);
+    // Or a line of dates alone under the school or its degree.
+    const alone = [next, lines[i + 2]]
+      .map((l) => (l ? dates(l) : undefined))
+      .find((d) => d !== undefined && !d.before && !d.after);
+    const when = range ?? single ?? below ?? alone;
     return [
       tidy({
         institution,
         ...(degree ? degreeOf(degree) : {}),
-        startDate: range?.startDate,
-        endDate: range?.endDate ?? single?.endDate,
+        startDate: when && 'startDate' in when ? when.startDate : undefined,
+        endDate: when?.endDate,
       }),
     ];
   });
+};
 
 /**
  * Skills: "Group: a, b", "Group a · b · c" (themes drop the colon), a
