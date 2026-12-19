@@ -12,6 +12,10 @@ export type SectionKey =
   | 'projects'
   | 'other';
 
+/** Words that make a line a job title ("Education & Outreach Manager"). */
+export const TITLE =
+  /\b(engineer|developer|manager|programmer|designer|analyst|nurse|teacher|director|lead|head|specialist|consultant|assistant|intern|officer|scientist|architect|accountant|associate|representative|coordinator|administrator|technician|writer|editor|chef|electrician|therapist|pharmacist|lawyer|paralegal|recruiter|advocate|founder|owner|president|vp)\b/i;
+
 const HEADINGS: ReadonlyArray<[SectionKey, RegExp]> = [
   [
     'summary',
@@ -45,8 +49,8 @@ const match = (text: string) => HEADINGS.find(([, re]) => re.test(text))?.[0];
  * unless it is one of the other sections).
  */
 export const headingOf = (line: string): SectionKey | undefined => {
-  // A list item ("• Languages") is content, even when it is one word.
-  if (/^[•▪◦·]\s/.test(line)) return undefined;
+  // A list item ("• Languages", "- Skills") is content, even as one word.
+  if (/^[•▪◦·*–-]\s/.test(line) && !/[*–—=_#-]$/.test(line)) return undefined;
   const plain = line
     .replace(/[^\p{L}\p{N}\s&/]+/gu, ' ')
     .replace(/\s+/g, ' ')
@@ -54,7 +58,7 @@ export const headingOf = (line: string): SectionKey | undefined => {
   const text = /^(\S ){3,}\S$/u.test(plain) ? plain.replace(/ /g, '') : plain;
   if (text.length === 0 || text.length > 40) return undefined;
   const whole = match(text);
-  if (whole) return whole;
+  if (whole || TITLE.test(text)) return whole;
   // Not "Training & Development" or "Languages & Frameworks": lines in a list.
   const first = match(text.split(/\s*(?:&|\/|\band\b)\s*/i)[0] ?? '');
   return first === 'other' ? undefined : first;

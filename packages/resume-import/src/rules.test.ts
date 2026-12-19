@@ -253,4 +253,32 @@ describe('reading a resume by rules', () => {
       ],
     });
   });
+
+  it('keeps job titles, highlights and words that only look like headings or dates', () => {
+    const got = resume([
+      'Jane Doe',
+      'Experience',
+      'Acme Corp',
+      'Education & Outreach Manager',
+      'Jan 2019 – Present',
+      'Built the Developer portal',
+      'Migrated reporting to Postgres',
+      'Jan 2017 – Dec 2018',
+      'Initech Ltd',
+      '- Skills',
+      'Analyst 2015 – Presentation Lead',
+    ]);
+    const work = got['work'] as Array<Record<string, unknown>>;
+    expect(work[0]).toMatchObject({
+      position: 'Education & Outreach Manager',
+      startDate: '2019-01',
+      highlights: ['Built the Developer portal'],
+    });
+    // An unbulleted line above the dates stays a guess (review asks about it).
+    expect(work[1]).toMatchObject({
+      name: 'Initech Ltd',
+      highlights: ['Skills', 'Analyst 2015 – Presentation Lead'],
+    });
+    expect(got['education']).toBeUndefined();
+  });
 });

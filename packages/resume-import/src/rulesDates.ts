@@ -21,6 +21,9 @@ export const dates = (line: string) => {
   if (!m) return undefined;
   // Groups: 1 the start (2-6 inside it), 7 the dash, 8 the end.
   const [start = '', end = ''] = [m[1], m[8]];
+  // A word, not the start of one: "2019 – Presentation Lead", "– Nowak".
+  const rest = line.charAt(m.index + m[0].length);
+  if (/^[a-z]/i.test(end) && /[a-z]/.test(rest)) return undefined;
   return {
     before: line
       .slice(0, m.index)

@@ -1,14 +1,12 @@
 import { leaves } from './clean';
 import type { Unsure } from './confidence';
-import { basicsOf, sectionsOf } from './rulesBasics';
+import { basicsOf, sectionsOf, TITLE } from './rulesBasics';
 import { dates, tidy } from './rulesDates';
 import { educationOf, skillsOf } from './rulesSchools';
 
 const BULLET = /^[•▪◦·*\-–]\s*/;
 const COMPANY =
   /\b(ltd|inc|llc|gmbh|corp|co\.|company|group|labs|technologies|hospital|bank|university|council|agency|partners|studio|plc|sa|ag)\b/i;
-const TITLE =
-  /\b(engineer|developer|manager|programmer|designer|analyst|nurse|teacher|director|lead|head|specialist|consultant|assistant|intern|officer|scientist|architect|accountant|associate|representative|coordinator|administrator|technician|writer|editor|chef|electrician|therapist|pharmacist|lawyer|paralegal|recruiter|advocate|founder|owner|president|vp)\b/i;
 
 /** "Engineer, Acme", "Engineer at Acme", "Acme | Engineer": the title by its words. */
 const titleAndPlace = (text: string) => {
@@ -54,7 +52,12 @@ const stacked = (above: string | undefined, prev: string | undefined) =>
   above.length <= 80 &&
   !/[.;:!?]$/.test(above) &&
   (KIND.test(prev) ||
-    (TITLE.test(above) && !TITLE.test(prev) && companyLine(prev)));
+    (TITLE.test(above) &&
+      above.split(' ').length <= 6 &&
+      !TITLE.test(prev) &&
+      companyLine(prev) &&
+      // "Widgets Ltd", "Blue Cafe": not a highlight with no bullet.
+      (COMPANY.test(prev) || /^(\p{Lu}[\p{L}\d&.'’-]*\s?)+$/u.test(prev))));
 
 /**
  * Jobs: an entry starts at each line with a date range; its title is before
