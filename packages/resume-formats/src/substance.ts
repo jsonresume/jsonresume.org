@@ -22,6 +22,9 @@ const field = (value: unknown, key: string): unknown =>
 const list = (value: unknown): ReadonlyArray<unknown> =>
   Array.isArray(value) ? value.filter(Predicate.isObject) : [];
 
+const rawList = (value: unknown): ReadonlyArray<unknown> =>
+  Array.isArray(value) ? value : [];
+
 const linked = (project: unknown): boolean => {
   const url = field(project, 'url');
   return Predicate.isString(url) && /^https?:\/\//i.test(url.trim());
@@ -46,6 +49,7 @@ export const hasSubstance = (resume: unknown): boolean => {
   return !(
     shown.length === 1 &&
     shown[0] === 'projects' &&
-    list(field(resume, 'projects')).every(linked)
+    // Every entry as written: a stray string or null is not a link.
+    rawList(field(resume, 'projects')).every(linked)
   );
 };

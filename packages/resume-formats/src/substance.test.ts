@@ -30,6 +30,9 @@ describe('hasSubstance', () => {
     ).toBe(true);
     expect(hasSubstance({ projects: [site('a.example')] })).toBe(true);
     expect(
+      hasSubstance({ projects: [site('https://a.example'), 'Tool'] })
+    ).toBe(true);
+    expect(
       hasSubstance({
         projects: [site('https://a.example')],
         education: [{ institution: 'Uni' }],
