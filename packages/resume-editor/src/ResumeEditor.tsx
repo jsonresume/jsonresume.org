@@ -10,10 +10,8 @@ import { FormProvider } from './form/FormProvider';
 import { ResumeForm } from './form/ResumeForm';
 import { formSections } from './model';
 import { PreviewPane } from './PreviewPane';
-import { Live } from './Live';
+import { AfterSave } from './AfterSave';
 import { AllowGist, arrival, Start } from './Start';
-import { StartAskNext } from './start/AskNext';
-import { NextSection } from './NextSection';
 import { CheckPane } from './CheckPane';
 
 // CodeMirror (most of the editor's JavaScript) loads only for the JSON view.
@@ -143,13 +141,7 @@ export function ResumeEditor({ username }: { username: string }) {
         {draft === null && arrival() !== null ? (
           <Start.Welcome username={username} />
         ) : null}
-        {notice?.live ? (
-          <Live username={username} />
-        ) : notice ? (
-          <Callout tone={notice.tone}>{notice.text}</Callout>
-        ) : null}
-        <StartAskNext saved={notice?.tone === 'success'} />
-        <NextSection saved={notice?.tone === 'success'} />
+        <AfterSave notice={notice} username={username} />
         {mode !== 'json' ? <OldNames /> : null}
         {example ? (
           <Callout tone="info">
