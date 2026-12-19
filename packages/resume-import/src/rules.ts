@@ -48,7 +48,7 @@ const workOf = (lines: ReadonlyArray<string>) => {
       }
       // Europass: "01/03/2019 – CURRENT Berlin, Germany", then the role in
       // capitals on the next line ("PRODUCT DESIGNER ACME GMBH").
-      if (!d.before && europass(d.after, next)) {
+      if (!d.before && europass(line, d.after, prev, next)) {
         taken = i + 1;
         const role = titleAndPlace(next ?? '');
         jobs.push({

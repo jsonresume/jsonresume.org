@@ -61,7 +61,12 @@ export const stacked = (above: string | undefined, prev: string | undefined) =>
       (COMPANY.test(prev) || /^(\p{Lu}[\p{L}\d&.'’-]*\s?)+$/u.test(prev))));
 
 /** A company with no title words under a short title line. */
+/** Title Case or CAPITALS, small words aside: "Head of Marketing", "CTO". */
+const TITLE_CASE =
+  /^\p{Lu}[\p{L}\d&.'’-]*( (\p{Lu}[\p{L}\d&.'’-]*|of|and|&|the|for|in|at|to))*$/u;
+
 export const titleAbove = (company: string, title: string) =>
+  TITLE_CASE.test(title) &&
   !TITLE.test(company) &&
   !/[|,@]/.test(company) &&
   TITLE.test(title) &&
@@ -71,7 +76,16 @@ export const titleAbove = (company: string, title: string) =>
   !/[.;:!?]$/.test(title) &&
   !dates(title);
 
-export const europass = (after: string, next: string | undefined) =>
+export const europass = (
+  line: string,
+  after: string,
+  prev: string | undefined,
+  next: string | undefined
+) =>
+  // Europass writes dates as numbers and has no title above them
+  /^\d/.test(line) &&
+  // (the last role, in capitals, is fine).
+  (prev === undefined || !TITLE.test(prev) || prev === prev.toUpperCase()) &&
   /^\p{Lu}[\p{L} .'-]*, \p{Lu}[\p{L} .'-]*$/u.test(after) &&
   !COMPANY.test(after) &&
   next !== undefined &&
@@ -86,10 +100,12 @@ export const placed = (job: {
   startDate: string | undefined;
   endDate: string | undefined;
 }) => {
-  const m = /^(.+?),\s*([^,]+,\s*[A-Z]{2})$/.exec(job.name ?? '');
+  const m = /^(.+?),\s*([^,]+),\s*([A-Z]{2})$/.exec(job.name ?? '');
+  // Not "Acme, Inc., NY": "Inc." is the company's, not a city.
+  const city = m?.[2] && !COMPANY.test(m[2]) ? m[2] : undefined;
   return {
     ...job,
-    ...(m && { name: m[1], location: m[2] }),
+    ...(m && city && { name: m[1], location: `${city}, ${m[3]}` }),
     highlights: [] as string[],
   };
 };

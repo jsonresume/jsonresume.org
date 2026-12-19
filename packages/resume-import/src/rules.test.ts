@@ -362,4 +362,30 @@ describe('reading a resume by rules', () => {
       ],
     });
   });
+
+  it('keeps a company with "Inc.", a title over a dated place, a highlight', () => {
+    const got = resume([
+      'Jane Doe',
+      'Experience',
+      'Senior Engineer',
+      'Mar 2019 – Present, Austin, TX',
+      'ACME CORP',
+      '• Built things',
+      'Engineer',
+      'Acme, Inc., NY',
+      '2016 – 2019',
+      'Designer tools adopted by five teams',
+      'Globex | Jan 2014 – Dec 2015',
+    ]);
+    const work = got['work'] as Array<Record<string, unknown>>;
+    expect(work[0]).toMatchObject({ position: 'Senior Engineer' });
+    expect(work[1]).toMatchObject({
+      position: 'Engineer',
+      name: 'Acme, Inc., NY',
+      highlights: ['Designer tools adopted by five teams'],
+    });
+    expect(work[2]?.['position']).not.toBe(
+      'Designer tools adopted by five teams'
+    );
+  });
 });
