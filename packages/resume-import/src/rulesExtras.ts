@@ -8,11 +8,13 @@ import { dates, tidy, year } from './rulesDates';
 
 const BULLET = /^[•▪◦·*\-–]\s*/;
 /** Items of a list on one line, not commas inside brackets. */
-const ITEMS = /\s*[,;•|·](?![^()]*\))\s*/;
-const URL = /\b(?:https?:\/\/|www\.)\S+|\b[\w-]+(?:\.[\w-]+)+\/\S*/i;
+export const ITEMS = /\s*[,;•|·](?![^()]*\))\s*/;
+/** A link: with its scheme or www., or a lower-case host on a known TLD. */
+const URL =
+  /\b(?:https?:\/\/|www\.)[^\s()<>]+|(?<![\w.])[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|org|net|io|dev|app|co|ai|me|sh|so|xyz|edu|gov|info|page|site|tech|uk|de|fr|ca|au|in|nl|es|it|eu|ch|se|br|jp)\/[^\s()<>]*/;
 
 /** Lines without bullets, a line starting lower case joined to the one before. */
-const entries = (lines: ReadonlyArray<string>) =>
+export const entries = (lines: ReadonlyArray<string>) =>
   lines.reduce<string[]>((out, line) => {
     const text = line.replace(BULLET, '').trim();
     const last = out.length - 1;
@@ -33,9 +35,18 @@ const dated = (text: string) => {
     };
   const single = year(text);
   return single && !single.after
-    ? { text: single.before, date: single.endDate }
+    ? { text: undated(single.before), date: single.endDate }
     : { text, date: undefined };
 };
+
+/** What a year leaves behind: "…, Mar", "… (03/", "… ·". */
+const undated = (text: string) =>
+  text
+    .replace(
+      /[\s,(·–—-]*(?:\d{1,2}[/.]|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?)?[\s,(·–—-]*$/i,
+      ''
+    )
+    .trim();
 
 export const certificatesOf = (lines: ReadonlyArray<string>) =>
   entries(lines)
@@ -51,66 +62,41 @@ export const awardsOf = (lines: ReadonlyArray<string>) =>
 
 export const interestsOf = (lines: ReadonlyArray<string>) =>
   entries(lines)
-    .flatMap((l) => l.split(ITEMS))
+    // "I enjoy hiking, reading and photography." is one, not a list.
+    .flatMap((l) => (/^(i|my)\b/i.test(l) ? [l] : l.split(ITEMS)))
     .map((name) => name.replace(/\.$/, '').trim())
     .filter(Boolean)
     .map((name) => ({ name }));
 
-/** Spoken languages, so a "Languages" list of Java and Python stays skills. */
-const SPOKEN = new Set(
-  `english spanish french german italian portuguese chinese mandarin cantonese japanese korean hindi arabic russian dutch swedish norwegian danish finnish polish czech slovak hungarian romanian bulgarian greek turkish hebrew persian farsi urdu bengali bangla punjabi tamil telugu marathi gujarati kannada malayalam vietnamese thai indonesian malay tagalog filipino swahili ukrainian serbian croatian bosnian slovenian lithuanian latvian estonian catalan basque galician irish welsh afrikaans amharic yoruba hausa igbo zulu nepali sinhala burmese khmer mongolian kazakh uzbek azerbaijani georgian armenian albanian macedonian icelandic maltese luxembourgish latin español espanol français francais deutsch italiano português portugues nederlands`.split(
-    ' '
-  )
-);
-
-/**
- * "English (Native)", "Spanish – B2", "German: fluent", "French, Italian".
- * Undefined when the list isn't spoken languages.
- */
-export const languagesOf = (lines: ReadonlyArray<string>) => {
-  const read = entries(lines)
-    .flatMap((l) => l.split(ITEMS))
-    .map((item) => {
-      const m =
-        /^([\p{L}]+(?: [\p{L}]+)?)\s*(?:\(([^)]+)\)|[:–—-]\s*(.+))?$/u.exec(
-          item.trim()
-        );
-      return m?.[1]
-        ? tidy({ language: m[1], fluency: (m[2] ?? m[3])?.trim() })
-        : undefined;
-    });
-  const spoken = read.filter(
-    (l): l is { language: string } =>
-      typeof l?.['language'] === 'string' &&
-      SPOKEN.has(l['language'].toLowerCase().split(' ')[0] ?? '')
-  );
-  return spoken.length > 0 && spoken.length * 2 >= read.length
-    ? spoken
-    : undefined;
-};
-
 /** "Gitlytics | Python, Flask, React | June 2020 – Present". */
 const projectOf = (line: string) => {
-  const url = URL.exec(line)?.[0];
+  const url = URL.exec(line)?.[0]?.replace(/[).,;]+$/, '');
   const range = dates(line);
   const text = (
     range ? [range.before, range.after].filter(Boolean).join(' | ') : line
   )
     .replace(URL, '')
+    .replace(/\(\s*\)/g, '')
     .replace(/[\s|–—:(-]+$/, '')
     .trim();
-  const [name = '', ...rest] = text.split(/\s+[|–—]\s+|\s+-\s+|:\s+/);
-  const more = rest.join(' – ').trim();
-  // A stack: short comma-separated names, not a sentence.
+  const [head = '', ...rest] = text.split(/\s+\|\s+/);
+  const piped = rest.join(', ').trim();
+  const [named = '', ...said] = head.split(/\s+[–—]\s+|\s+-\s+|:\s+/);
+  const more = said.join(' – ').trim();
+  // "Weather Bot (2021)": the year goes to the dates.
+  const single = range ? undefined : year(named);
+  const name = single && !single.after ? single.before : named;
+  // A stack: after "|", or short comma-separated names, not a sentence.
+  const list = (s: string) => s.split(/\s*,\s*/).filter(Boolean);
   const stack =
-    more.includes(',') &&
-    more.split(/\s*,\s*/).every((k) => k.split(' ').length <= 3);
+    more.includes(',') && list(more).every((k) => k.split(' ').length <= 3);
   return {
     name: name.trim(),
     url: url && !/^https?:/i.test(url) ? `https://${url}` : url,
-    startDate: range?.startDate,
+    startDate:
+      range?.startDate ?? (name === named ? undefined : single?.endDate),
     endDate: range?.endDate,
-    keywords: stack ? more.split(/\s*,\s*/) : undefined,
+    keywords: [...list(piped), ...(stack ? list(more) : [])],
     description: stack ? undefined : more || undefined,
     highlights: [] as string[],
   };
@@ -123,7 +109,12 @@ export const projectsOf = (lines: ReadonlyArray<string>) => {
     const project = projects.at(-1);
     if (!text) continue;
     const last = (project?.highlights.length ?? 0) - 1;
-    if (project && BULLET.test(line)) project.highlights.push(text);
+    const when = dates(text);
+    // The dates on the line under the name.
+    if (project && when && !when.before && !when.after && !project.startDate) {
+      project.startDate = when.startDate;
+      project.endDate = when.endDate;
+    } else if (project && BULLET.test(line)) project.highlights.push(text);
     else if (project && /^\p{Ll}/u.test(text) && last >= 0)
       project.highlights[last] = `${project.highlights[last]} ${text}`;
     else if (

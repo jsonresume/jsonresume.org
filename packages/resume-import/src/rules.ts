@@ -5,10 +5,12 @@ import { dates, tidy } from './rulesDates';
 import {
   awardsOf,
   certificatesOf,
+  entries,
   interestsOf,
-  languagesOf,
+  ITEMS,
   projectsOf,
 } from './rulesExtras';
+import { languagesOf } from './rulesLanguages';
 import {
   BULLET,
   companyLine,
@@ -146,15 +148,19 @@ export const fromText = (text: string) => {
     ...basicsOf(s.top, text),
     summary: s.summary.join(' ') || undefined,
   });
-  // A "Languages" list of Java and Python is skills.
-  const languages = languagesOf(s.languages);
+  // A "Languages" list's Java and Python are skills.
+  const spoken = languagesOf(
+    entries(s.languages).flatMap((l) => l.split(ITEMS))
+  );
   const resume = tidy({
     basics,
     work: workOf(s.work),
     education: educationOf(s.education),
-    skills: skillsOf(languages ? s.skills : [...s.skills, ...s.languages]),
+    skills: skillsOf(
+      spoken.rest.length > 0 ? [...s.skills, spoken.rest.join(', ')] : s.skills
+    ),
     projects: projectsOf(s.projects),
-    languages,
+    languages: spoken.languages,
     certificates: certificatesOf(s.certificates),
     awards: awardsOf(s.awards),
     volunteer: workOf(s.volunteer).map(({ name, ...v }) =>

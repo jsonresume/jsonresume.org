@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { fromText } from './rules';
 import { headingOf } from './rulesBasics';
-import { languagesOf, projectsOf } from './rulesExtras';
+import { projectsOf } from './rulesExtras';
+import { languagesOf } from './rulesLanguages';
 
 const read = (lines: string[]) => fromText(lines.join('\n')).resume;
 
@@ -77,7 +78,7 @@ describe('sections after the main ones', () => {
   });
 
   it('keeps a Languages list of programming languages as skills', () => {
-    expect(languagesOf(['Java, Python, TypeScript'])).toBeUndefined();
+    expect(languagesOf(['Java', 'Python', 'TypeScript']).languages).toEqual([]);
     const resume = read([
       'Grace Hopper',
       'grace@example.com',
@@ -112,5 +113,70 @@ describe('sections after the main ones', () => {
         description: 'Posts the forecast to Slack every morning.',
       },
     ]);
+  });
+
+  it('reads the shapes people write languages in', () => {
+    expect(
+      languagesOf([
+        'Native English',
+        'Spanish (B2).',
+        'Brazilian Portuguese (native)',
+        'Python',
+      ])
+    ).toEqual({
+      languages: [
+        { language: 'English', fluency: 'Native' },
+        { language: 'Spanish', fluency: 'B2' },
+        { language: 'Brazilian Portuguese', fluency: 'native' },
+      ],
+      rest: ['Python'],
+    });
+    expect(languagesOf(['Fluent in English and Spanish']).languages).toEqual([
+      { language: 'English', fluency: 'Fluent' },
+      { language: 'Spanish', fluency: 'Fluent' },
+    ]);
+  });
+
+  it('reads project links, stacks, years and dates on the next line', () => {
+    expect(
+      projectsOf([
+        'Dashboard | Node.js/Express, React',
+        'Notes App (github.com/ada/notes)',
+        'Weather Bot (2021) | Go',
+        'Gitlytics | Python, Flask',
+        'June 2020 – Present',
+      ])
+    ).toEqual([
+      { name: 'Dashboard', keywords: ['Node.js/Express', 'React'] },
+      { name: 'Notes App', url: 'https://github.com/ada/notes' },
+      { name: 'Weather Bot', startDate: '2021', keywords: ['Go'] },
+      {
+        name: 'Gitlytics',
+        keywords: ['Python', 'Flask'],
+        startDate: '2020-06',
+      },
+    ]);
+  });
+
+  it('keeps certificate names without the month, interests as a sentence', () => {
+    const resume = read([
+      'Ada Lovelace',
+      'ada@example.com',
+      'Certifications',
+      'AWS Certified Solutions Architect – Amazon Web Services, Mar 2023',
+      'AWS Certified Developer – Associate (03/2023)',
+      'Interests',
+      'I enjoy hiking, reading and photography.',
+    ]);
+    expect(resume).toMatchObject({
+      certificates: [
+        {
+          name: 'AWS Certified Solutions Architect – Amazon Web Services',
+          date: '2023',
+        },
+        { name: 'AWS Certified Developer – Associate', date: '2023' },
+      ],
+      interests: [{ name: 'I enjoy hiking, reading and photography' }],
+    });
   });
 });
