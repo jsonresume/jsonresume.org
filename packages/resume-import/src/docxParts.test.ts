@@ -60,9 +60,13 @@ const word = (
       `word/${e.kind}${e.i + 1}.xml`
     ] = `<?xml version="1.0"?><w:${root} ${NS}>${e.xml}</w:${root}>`;
   }
+  // The body goes last: the hardest order for the parts' byte budget.
+  const last = (name: string) => Number(name === 'word/document.xml');
   return zipSync(
     Object.fromEntries(
-      Object.entries(files).map(([name, xml]) => [name, strToU8(xml)])
+      Object.entries(files)
+        .sort(([a], [b]) => last(a) - last(b))
+        .map(([name, xml]) => [name, strToU8(xml)])
     )
   );
 };
@@ -182,6 +186,18 @@ describe('Word documents: headers, footers and text boxes', () => {
       'body',
     ]);
     expect(Date.now() - started).toBeLessThan(5_000);
+  });
+
+  it('reads boxes after a commented-out one, and the body before big headers', () => {
+    const commented = word(
+      BODY.join('') + '<!--<w:txbxContent>-->' + wps(p('Real box'))
+    );
+    expect(withHeadersAndBoxes(commented, 'body')).toBe('body\nReal box');
+    const pad = `<w:p><w:r><w:t>${'x'.repeat(1_900_000)}</w:t></w:r></w:p>`;
+    const big = word(wps(p('Real box')), {
+      header: [p('One') + pad, p('Two') + pad, p('Three') + pad],
+    });
+    expect(withHeadersAndBoxes(big, 'body')).toContain('Real box');
   });
 
   it('returns the body when the bytes are not a zip', () => {

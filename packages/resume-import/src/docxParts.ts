@@ -62,6 +62,19 @@ export const paragraphs = (xml: string): string[] => {
   return lines;
 };
 
+/** The XML without comments, in one pass: an unclosed one ends it. */
+const uncommented = (xml: string) => {
+  let out = '';
+  let from = 0;
+  for (let at = xml.indexOf('<!--'); at >= 0; at = xml.indexOf('<!--', from)) {
+    out += xml.slice(from, at);
+    const end = xml.indexOf('-->', at + 4);
+    if (end < 0) return out;
+    from = end + 3;
+  }
+  return out + xml.slice(from);
+};
+
 const OPEN = '<w:txbxContent';
 const CLOSE = '</w:txbxContent>';
 
@@ -70,7 +83,8 @@ const CLOSE = '</w:txbxContent>';
  * read whole, nested boxes with it. One pass: no regex backtracking over
  * unclosed boxes.
  */
-const textBoxes = (xml: string) => {
+const textBoxes = (raw: string) => {
+  const xml = uncommented(raw);
   const lines: string[] = [];
   let open = xml.indexOf(OPEN);
   let close = xml.indexOf(CLOSE);
@@ -111,6 +125,8 @@ export const withHeadersAndBoxes = (bytes: Uint8Array, body: string) => {
         if (!PART.test(f.name) || f.originalSize >= MAX_PART_BYTES) {
           return false;
         }
+        // The body is always read; the budget is for headers and footers.
+        if (f.name === 'word/document.xml') return true;
         total += f.originalSize;
         return total <= MAX_TOTAL_BYTES;
       },
@@ -133,7 +149,7 @@ export const withHeadersAndBoxes = (bytes: Uint8Array, body: string) => {
       .filter((n) => n.startsWith(`word/${kind}`))
       .flatMap((n) => {
         const file = files[n];
-        return file ? paragraphs(strFromU8(file)) : [];
+        return file ? paragraphs(uncommented(strFromU8(file))) : [];
       });
   const document = files['word/document.xml'];
   const headers = fresh(read('header'));
