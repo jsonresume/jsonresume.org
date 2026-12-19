@@ -181,4 +181,87 @@ describe('LinkedIn PDF profiles', () => {
     );
     expect(resume).not.toHaveProperty('certificates');
   });
+
+  const profile = (head: string[], experience: string[]) =>
+    fromText(
+      [
+        'Contact',
+        'www.linkedin.com/in/jane-example-1a2b (LinkedIn)',
+        ...head,
+        'Experience',
+        ...experience,
+      ].join('\n')
+    ).resume;
+
+  it('finds the name by the profile link, not a wrapped headline or a certificate', () => {
+    expect(
+      profile(
+        [
+          'Certifications',
+          'Jordan Lee',
+          'Jane Example',
+          'Staff Engineer',
+          'Cloud Platform Team',
+          'Berlin, Germany',
+        ],
+        ['Acme', 'Staff Engineer', 'January 2021 - Present (4 years)']
+      )
+    ).toMatchObject({
+      basics: {
+        name: 'Jane Example',
+        label: 'Staff Engineer Cloud Platform Team',
+      },
+      certificates: [{ name: 'Jordan Lee' }],
+    });
+  });
+
+  it('gives no company a role whose line above is the last role’s text or place', () => {
+    const resume = profile(
+      ['Jane Example', 'Engineer'],
+      [
+        'Acme Inc.',
+        'Staff Engineer',
+        'January 2021 - Present (4 years)',
+        'Built things.',
+        'Senior Engineer',
+        'June 2019 - December 2020 (1 year 7 months)',
+        'Berlin, Germany',
+        'Engineer',
+        'January 2018 - May 2019 (1 year 5 months)',
+      ]
+    );
+    expect(resume).toMatchObject({
+      work: [
+        {
+          name: 'Acme Inc.',
+          position: 'Staff Engineer',
+          summary: 'Built things.',
+        },
+        { position: 'Senior Engineer', location: 'Berlin, Germany' },
+        { position: 'Engineer' },
+      ],
+    });
+    const work = (resume as { work: Array<Record<string, unknown>> }).work;
+    expect(work[1]).not.toHaveProperty('name');
+    expect(work[2]).not.toHaveProperty('name');
+  });
+
+  it('leaves a normal resume that starts with Contact and links LinkedIn alone', () => {
+    const lines = [
+      'Contact',
+      'jane@example.com',
+      'linkedin.com/in/jane',
+      'Jane Example',
+      'Software Engineer',
+      'Experience',
+      'Acme Corp',
+      'Senior Engineer',
+      'June 2019 - December 2020',
+      'Built things.',
+    ];
+    expect(isLinkedInPdf(lines)).toBe(false);
+    expect(fromText(lines.join('\n')).resume).toMatchObject({
+      work: [{ startDate: '2019-06', endDate: '2020-12' }],
+    });
+  });
 });
