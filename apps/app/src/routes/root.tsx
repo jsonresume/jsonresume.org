@@ -68,6 +68,8 @@ export interface RouterContext {
   visitorCountry?: string | undefined;
   /** The job's skills that have a trend page, to their slugs. */
   jobSkillTrends?: Readonly<Record<string, string>>;
+  /** The model account refuses work: the job page offers no Pathways asks. */
+  jobModelOut?: boolean;
   /** /jobs/companies/:slug, or null when no such company is hiring. */
   company?: CompanyProfile | null;
   /** /jobs/trends, read for this request (see ./trends.tsx). */
