@@ -10,7 +10,22 @@ export type SectionKey =
   | 'education'
   | 'skills'
   | 'projects'
+  | 'languages'
+  | 'certificates'
+  | 'awards'
+  | 'volunteer'
+  | 'interests'
   | 'other';
+
+/** Sections a heading names but that hold lists, not a resume's core. */
+const EXTRA: ReadonlyArray<SectionKey> = [
+  'languages',
+  'certificates',
+  'awards',
+  'volunteer',
+  'interests',
+  'other',
+];
 
 /** Words that make a line a job title ("Education & Outreach Manager"). */
 export const TITLE =
@@ -34,9 +49,14 @@ const HEADINGS: ReadonlyArray<[SectionKey, RegExp]> = [
     /^((technical|key|core|professional) )?(skills|competencies|expertise|technologies|skill ?set|proficiencies)$/i,
   ],
   ['projects', /^(projects|selected projects|personal projects)$/i],
+  ['languages', /^(languages|language skills|language proficiency)$/i],
+  ['certificates', /^(certifications?|certificates|licen[cs]es)$/i],
+  ['awards', /^(awards|achievements|honou?rs)$/i],
+  ['volunteer', /^(volunteer( experience|ing|work)?|volunteering)$/i],
+  ['interests', /^(interests|hobbies)$/i],
   [
     'other',
-    /^(certifications?|certificates|licen[cs]es|languages|language skills|interests|hobbies|awards|achievements|honou?rs|volunteer( experience|ing)?|publications|references|activities|courses|training)$/i,
+    /^(publications|references|activities|courses|training|extracurricular activities)$/i,
   ],
 ];
 
@@ -59,9 +79,14 @@ export const headingOf = (line: string): SectionKey | undefined => {
   if (text.length === 0 || text.length > 40) return undefined;
   const whole = match(text);
   if (whole || TITLE.test(text)) return whole;
-  // Not "Training & Development" or "Languages & Frameworks": lines in a list.
-  const first = match(text.split(/\s*(?:&|\/|\band\b)\s*/i)[0] ?? '');
-  return first === 'other' ? undefined : first;
+  // Not "Training & Development" or "Languages & Frameworks": lines in a
+  // list. "Honors & Awards", "Licenses and Certifications": both name one.
+  const parts = text.split(/\s*(?:&|\/|\band\b)\s*/i).map(match);
+  const first = parts[0];
+  if (first === undefined || !EXTRA.includes(first)) return first;
+  return parts.every((p) => p !== undefined && EXTRA.includes(p))
+    ? first
+    : undefined;
 };
 
 /** The text's lines under each heading; `top` is everything before the first. */
@@ -73,6 +98,11 @@ export const sectionsOf = (lines: ReadonlyArray<string>) => {
     education: [],
     skills: [],
     projects: [],
+    languages: [],
+    certificates: [],
+    awards: [],
+    volunteer: [],
+    interests: [],
     other: [],
   };
   let at: SectionKey | 'top' = 'top';
@@ -94,22 +124,9 @@ const isContact = (line: string) =>
   PHONE.test(line) ||
   /https?:\/\/|www\.|linkedin|github/i.test(line);
 
-const PARTICLES = new Set([
-  'de',
-  'da',
-  'del',
-  'della',
-  'der',
-  'van',
-  'von',
-  'la',
-  'le',
-  'bin',
-  'al',
-  'dos',
-  'du',
-  'y',
-]);
+const PARTICLES = new Set(
+  'de da del della der van von la le bin al dos du y'.split(' ')
+);
 
 /** A person's name: two to five capitalised words (particles aside), nothing else. */
 export const looksLikeName = (line: string) => {
