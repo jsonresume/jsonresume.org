@@ -17,7 +17,8 @@ const month = (v: unknown) => (typeof v === 'string' ? v.slice(0, 7) : '');
 /**
  * How much of an example a model's import got right: each field the
  * example has (basics, each job's company, title and dates, each school,
- * each skill, and the job highlights in all) counts once, matched when the
+ * each skill, project, certificate and its issuer, language and its
+ * fluency, and the job highlights in all) counts once, matched when the
  * import has the same value, read loosely (case, spacing, punctuation).
  */
 export const scoreImport = (expected: unknown, got: unknown) => {
@@ -82,6 +83,22 @@ export const scoreImport = (expected: unknown, got: unknown) => {
     if (gotSkills.has(norm(skill.name))) matched++;
     else misses.push(`skill ${String(skill.name)}`);
   }
+  const named = (section: string, key: string, also?: string) => {
+    const got = list(g[section]);
+    for (const want of list(e[section])) {
+      const twin = got.find((x) => norm(x[key]) === norm(want[key]));
+      check(`${section} ${String(want[key])}`, want[key], twin?.[key]);
+      if (also)
+        check(
+          `${section} ${String(want[key])} ${also}`,
+          want[also],
+          twin?.[also]
+        );
+    }
+  };
+  named('projects', 'name');
+  named('certificates', 'name', 'issuer');
+  named('languages', 'language', 'fluency');
   // Highlights count once each, kept or not (their wording may change).
   expectedCount += highlightsWanted;
   matched += Math.min(highlightsGot, highlightsWanted);

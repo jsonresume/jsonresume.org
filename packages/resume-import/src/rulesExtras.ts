@@ -48,11 +48,36 @@ const undated = (text: string) =>
     )
     .trim();
 
+/** A certificate's level, not who issued it: "– Associate", "| Level II". */
+const LEVEL =
+  /^(associate|professional|foundation(al)?( level)?|practitioner|specialty|expert|advanced|(level|part) [ivx\d]+|[ivx]+)$/i;
+
+/** "CompTIA A+, CompTIA" or "Safe Pass – SOLAS": the name and its issuer. */
+const issued = (text: string) => {
+  for (const sep of [/,\s+/, /\s+[–—|]\s+/]) {
+    const parts = text.split(sep);
+    const issuer = parts.at(-1)?.trim() ?? '';
+    if (
+      parts.length > 1 &&
+      /^\p{Lu}/u.test(issuer) &&
+      issuer.split(' ').length <= 8 &&
+      !LEVEL.test(issuer) &&
+      // "First Aid, CPR & AED Certified": still the name.
+      !/certif|licen[cs]/i.test(issuer)
+    )
+      return {
+        name: text.slice(0, text.lastIndexOf(issuer)).replace(/[\s,–—|]+$/, ''),
+        issuer,
+      };
+  }
+  return { name: text };
+};
+
 export const certificatesOf = (lines: ReadonlyArray<string>) =>
   entries(lines)
     .map(dated)
     .filter((c) => c.text)
-    .map((c) => tidy({ name: c.text, date: c.date }));
+    .map((c) => tidy({ ...issued(c.text), date: c.date }));
 
 export const awardsOf = (lines: ReadonlyArray<string>) =>
   entries(lines)
