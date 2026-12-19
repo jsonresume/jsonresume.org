@@ -3,6 +3,13 @@ import type { Unsure } from './confidence';
 import { basicsOf, sectionsOf } from './rulesBasics';
 import { dates, tidy } from './rulesDates';
 import {
+  awardsOf,
+  certificatesOf,
+  interestsOf,
+  languagesOf,
+  projectsOf,
+} from './rulesExtras';
+import {
   BULLET,
   companyLine,
   europass,
@@ -139,11 +146,21 @@ export const fromText = (text: string) => {
     ...basicsOf(s.top, text),
     summary: s.summary.join(' ') || undefined,
   });
+  // A "Languages" list of Java and Python is skills.
+  const languages = languagesOf(s.languages);
   const resume = tidy({
     basics,
     work: workOf(s.work),
     education: educationOf(s.education),
-    skills: skillsOf(s.skills),
+    skills: skillsOf(languages ? s.skills : [...s.skills, ...s.languages]),
+    projects: projectsOf(s.projects),
+    languages,
+    certificates: certificatesOf(s.certificates),
+    awards: awardsOf(s.awards),
+    volunteer: workOf(s.volunteer).map(({ name, ...v }) =>
+      tidy({ organization: name, ...v })
+    ),
+    interests: interestsOf(s.interests),
   });
   // Not a resume unless it found who it is or what they did.
   const b = basics as { name?: unknown; email?: unknown };
