@@ -9,7 +9,8 @@
     "./read": "./src/read.ts",
     "./names": "./src/names.ts",
     "./testing": "./src/testing.ts",
-    "./reactive": "./src/reactive.ts"
+    "./reactive": "./src/reactive.ts",
+    "./substance": "./src/substance.ts"
   },
   "scripts": {
     "test": "vitest run",

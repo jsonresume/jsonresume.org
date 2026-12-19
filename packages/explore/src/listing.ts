@@ -3,6 +3,7 @@ import { placeText } from '@repo/jobs/place';
 import { skillKey } from '@repo/jobs/skills';
 import { withCurrentNames } from '@repo/resume-formats/names';
 import { asJsonResume } from '@repo/resume-formats/reactive';
+import { hasSubstance } from '@repo/resume-formats/substance';
 import {
   employer,
   entries,
@@ -77,19 +78,6 @@ const skillsOf = (resume: Readonly<Record<string, unknown>>) => {
   });
 };
 
-/** The sections that make a resume more than a name and a headline. */
-const SECTIONS = [
-  'work',
-  'volunteer',
-  'education',
-  'awards',
-  'certificates',
-  'publications',
-  'skills',
-  'languages',
-  'projects',
-];
-
 /** A row as Explore lists it, or undefined when there is nothing to show. */
 export const toEntry = (row: Row): Entry | undefined => {
   // Written in another shape (Reactive Resume, "experience", { data }): read
@@ -103,12 +91,12 @@ export const toEntry = (row: Row): Entry | undefined => {
   const label = text(basics['label']) ?? null;
   const skills = skillsOf(resume);
   const work = entries(resume['work']);
-  // A name and at least one section, or it is an empty template or an
-  // advert: on 2026-12-03, 17 of the 22 accounts made in 30 days for a
-  // product or site (a quiz, a directory, an SEO agency) were listed here
-  // and in the sitemap with only a name, a tagline and a link.
-  if (!name || !SECTIONS.some((key) => entries(resume[key]).length > 0))
-    return undefined;
+  // A name and more than links, or it is an empty template or an advert:
+  // on 2026-12-03, 17 of the 22 accounts made in 30 days for a product or
+  // site (a quiz, a directory, an SEO agency) were listed here and in the
+  // sitemap with only a name, a tagline and a link; later ones added
+  // projects that are each a link (hasSubstance).
+  if (!name || !hasSubstance(resume)) return undefined;
   const location = town(basics['location']);
   const image = httpsImage(basics);
   const listing: ResumeListing = {
