@@ -37,39 +37,57 @@ export const educationOf = (lines: ReadonlyArray<string>) => {
   const degreeFirst = isDegree(lines[0]);
   return lines.flatMap((line, i) => {
     // A school without "University" in its name: a dated line over a
-    // degree, with more on it than the dates.
+    // degree, with more on it than the dates, and not a degree itself.
     const dated = dates(line) ?? year(line);
     const unnamed =
       dated !== undefined &&
       (dated.before !== '' || dated.after !== '') &&
+      !isDegree(line) &&
       DEGREE.test(lines[i + 1] ?? '');
     if (!SCHOOL.test(line) && !unnamed) return [];
     const range = dates(line);
     const single = range ? undefined : year(line);
     const text = range
-      ? `${range.before}, ${range.after}`
+      ? [range.before, range.after].filter(Boolean).join(', ')
       : single?.before ?? line;
+    // "TX" is a state; "BA" and "MS" are degrees.
     const parts = text
       .split(SEP)
-      .filter((p) => p.length > 0 && !/^[A-Z]{2}$/.test(p));
+      .filter((p) => p.length > 0 && (!/^[A-Z]{2}$/.test(p) || DEGREE.test(p)));
     const institution = parts.find((p) => SCHOOL.test(p)) ?? text;
-    const [prev, next] = [lines[i - 1], lines[i + 1]];
-    const nextDates = next ? dates(next) ?? year(next) : undefined;
+    const [prev, next, after] = [lines[i - 1], lines[i + 1], lines[i + 2]];
+    // Degrees first: the line above. Else (or none there) the line below,
+    // unless in such a section it heads the next school.
+    const above = degreeFirst && isDegree(prev) ? prev : undefined;
+    // "Master of Science 2016": its year too.
+    const aboveWhen = above ? dates(above) ?? year(above) : undefined;
+    const nextIsOwn =
+      !above && !(degreeFirst && after !== undefined && SCHOOL.test(after));
     // The degree's own line may carry the dates: "BA in History Aug. 2018 – May 2021".
-    const below = !degreeFirst && isDegree(next) ? nextDates : undefined;
+    const below =
+      nextIsOwn && isDegree(next) ? dates(next) ?? year(next) : undefined;
+    const plain =
+      nextIsOwn &&
+      next !== undefined &&
+      !SCHOOL.test(next) &&
+      !dates(next) &&
+      year(next)?.before !== '' &&
+      next.length <= 80
+        ? next
+        : undefined;
     const degree =
       single?.after ||
       parts.find((p) => p !== institution) ||
-      (degreeFirst && isDegree(prev) ? prev : undefined) ||
+      aboveWhen?.before ||
+      above ||
       (below ? below.before : undefined) ||
-      (!degreeFirst && next && !SCHOOL.test(next) && next.length <= 80
-        ? next
-        : undefined);
-    // Or a line of dates alone under the school or its degree.
-    const alone = [next, lines[i + 2]]
-      .map((l) => (l ? dates(l) : undefined))
+      plain;
+    // Or a line of dates alone under the school or its degree, not past
+    // the next school.
+    const alone = (SCHOOL.test(next ?? '') ? [next] : [next, after])
+      .map((l) => (l && !SCHOOL.test(l) ? dates(l) : undefined))
       .find((d) => d !== undefined && !d.before && !d.after);
-    const when = range ?? single ?? below ?? alone;
+    const when = range ?? single ?? aboveWhen ?? below ?? alone;
     return [
       tidy({
         institution,

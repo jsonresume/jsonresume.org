@@ -445,4 +445,51 @@ describe('reading a resume by rules', () => {
       },
     ]);
   });
+
+  it('keeps two-letter degrees, a degree below in a degrees-first list, dates to one school', () => {
+    const edu = (lines: string[]) =>
+      resume(['Ann Lee', 'Education', ...lines])['education'];
+    expect(edu(['University of X, BA, 2015'])).toEqual([
+      { institution: 'University of X', studyType: 'BA', endDate: '2015' },
+    ]);
+    expect(
+      edu([
+        'Bachelor of Science in Marketing',
+        'Boston University, 2015',
+        'Harvard University',
+        'MBA',
+      ])
+    ).toEqual([
+      {
+        institution: 'Boston University',
+        studyType: 'Bachelor of Science',
+        area: 'Marketing',
+        endDate: '2015',
+      },
+      { institution: 'Harvard University', studyType: 'MBA' },
+    ]);
+    expect(
+      edu(['Boston University', 'Harvard University', 'Aug 2015 – May 2019'])
+    ).toEqual([
+      { institution: 'Boston University' },
+      {
+        institution: 'Harvard University',
+        startDate: '2015-08',
+        endDate: '2019-05',
+      },
+    ]);
+    expect(
+      edu([
+        'Bachelor of Arts 2014',
+        'Master of Science 2016',
+        'Boston University',
+      ])
+    ).toEqual([
+      {
+        institution: 'Boston University',
+        studyType: 'Master of Science',
+        endDate: '2016',
+      },
+    ]);
+  });
 });
