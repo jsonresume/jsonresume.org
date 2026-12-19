@@ -91,5 +91,6 @@ export const themeLoaders: Readonly<Record<string, () => Promise<unknown>>> = {
   'elegant-pink': () => import('jsonresume-theme-elegant-pink'),
   'two-column': () => import('jsonresume-theme-two-column'),
   editorial: () => import('jsonresume-theme-editorial'),
+  geister: () => import('jsonresume-theme-geister'),
   pro: () => import('jsonresume-theme-pro'),
 };

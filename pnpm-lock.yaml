@@ -3678,6 +3678,9 @@ importers:
       jsonresume-theme-gallery-catalogue:
         specifier: workspace:*
         version: link:../themes/jsonresume-theme-gallery-catalogue
+      jsonresume-theme-geister:
+        specifier: 1.0.2
+        version: 1.0.2
       jsonresume-theme-german-business:
         specifier: workspace:*
         version: link:../themes/jsonresume-theme-german-business
@@ -29714,6 +29717,10 @@ packages:
       striptags: 3.2.0
     transitivePeerDependencies:
       - supports-color
+    dev: false
+
+  /jsonresume-theme-geister@1.0.2:
+    resolution: {integrity: sha512-/N3tGLQ1iYhFkyR2EOE4142bMw9nf/Axghx7oxSctAcEkjbMogAvYWZvg0iGy5dgvRnUiaGC9bEMVK7gtmwVGQ==}
     dev: false
 
   /jsonresume-theme-jacrys@1.0.4:

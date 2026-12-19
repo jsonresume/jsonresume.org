@@ -279,6 +279,13 @@ const METADATA = {
     author: 'Phillip Chaffee',
     tags: ['editorial', 'serif', 'print', 'single-column', 'community'],
   },
+  geister: {
+    name: 'Geister',
+    description:
+      'A grayscale layout with Geist Serif headings, experience on the left and skills on the right. It supports light and dark modes and prints on A4.',
+    author: 'Ricardo Casares',
+    tags: ['minimal', 'two-column', 'sidebar', 'serif', 'print', 'community'],
+  },
   'university-first': {
     name: 'University First',
     description:
