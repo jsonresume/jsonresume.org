@@ -215,11 +215,12 @@ describe('LinkedIn PDF profiles', () => {
     });
   });
 
-  it('gives no company a role whose line above is the last role’s text or place', () => {
+  it('keeps a group’s roles under its company, then the next company', () => {
     const resume = profile(
       ['Jane Example', 'Engineer'],
       [
-        'Acme Inc.',
+        'Globex',
+        '3 years 2 months',
         'Staff Engineer',
         'January 2021 - Present (4 years)',
         'Built things.',
@@ -228,22 +229,54 @@ describe('LinkedIn PDF profiles', () => {
         'Berlin, Germany',
         'Engineer',
         'January 2018 - May 2019 (1 year 5 months)',
+        'and cut deploy time',
+        'Lead',
+        'January 2017 - December 2017 (1 year)',
+        'eBay',
+        'Engineer',
+        'June 2015 - December 2016 (1 year 7 months)',
+        'Acme Inc.',
+        'Intern',
+        'June 2014 - August 2014 (3 months)',
       ]
     );
-    expect(resume).toMatchObject({
-      work: [
-        {
-          name: 'Acme Inc.',
-          position: 'Staff Engineer',
-          summary: 'Built things.',
-        },
-        { position: 'Senior Engineer', location: 'Berlin, Germany' },
-        { position: 'Engineer' },
-      ],
-    });
     const work = (resume as { work: Array<Record<string, unknown>> }).work;
-    expect(work[1]).not.toHaveProperty('name');
-    expect(work[2]).not.toHaveProperty('name');
+    expect(work.map((w) => [w['name'], w['position']])).toEqual([
+      ['Globex', 'Staff Engineer'],
+      ['Globex', 'Senior Engineer'],
+      ['Globex', 'Engineer'],
+      ['Globex', 'Lead'],
+      ['eBay', 'Engineer'],
+      ['Acme Inc.', 'Intern'],
+    ]);
+    expect(work[0]).toMatchObject({ summary: 'Built things.' });
+    expect(work[1]).toMatchObject({ location: 'Berlin, Germany' });
+  });
+
+  it('prefers the name over a headline or certificate sharing a word with the link', () => {
+    const named = (link: string, head: string[]) =>
+      (
+        fromText(
+          ['Contact', link, ...head, 'Experience', 'Acme', 'Engineer']
+            .concat(['January 2021 - Present (4 years)'])
+            .join('\n')
+        ).resume as { basics?: { name?: string } }
+      ).basics?.name;
+    expect(
+      named('www.linkedin.com/in/jane-engineer-1a2b', [
+        'Jane Example',
+        'Staff Engineer',
+      ])
+    ).toBe('Jane Example');
+    expect(
+      named('www.linkedin.com/in/analima-architect-22', [
+        'Certifications',
+        'Solutions Architect',
+        'Ana Lima',
+        'Cloud Lead',
+        'Lisbon, Portugal',
+      ])
+    ).toBe('Ana Lima');
   });
 
   it('leaves a normal resume that starts with Contact and links LinkedIn alone', () => {

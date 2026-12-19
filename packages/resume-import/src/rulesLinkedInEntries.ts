@@ -35,26 +35,29 @@ const described = (lines: ReadonlyArray<string>) => {
   return { highlights };
 };
 
-/** Not a company: the last role's text or place, read as the line above a title. */
+/**
+ * Whether the line above a title is not its company. LinkedIn prints a
+ * company over every role outside a group, so there it always is. In a
+ * group ("Acme" over "3 years 2 months", then its roles) it is the last
+ * role's text or place unless it reads as a name: a company after the
+ * group.
+ */
 const notCompany = (
   lines: ReadonlyArray<string>,
   r: number,
   group: boolean
 ) => {
   const above = lines[r - 2];
-  if (above === undefined) return true;
-  const sentence = /[.:;!]$/.test(above) && !SUFFIX.test(above);
-  // The last role's place, straight under its dates.
-  const place = PLACE.test(above) && roleDates(lines[r - 3]) !== undefined;
+  if (above === undefined || roleDates(above)) return true;
+  if (!group) return false;
   return (
-    sentence ||
-    place ||
-    /^\p{Ll}/u.test(above) ||
+    (/[.:;!]$/.test(above) && !SUFFIX.test(above)) ||
+    // "and cut costs": a sentence going on, not "eBay" or "iRobot".
+    /^\p{Ll}+(\s|$)/u.test(above) ||
     BULLET.test(above) ||
     above.length > 60 ||
-    // In a company's group, the line above a title is the last role's
-    // text unless it reads as a name.
-    (group && (above.split(' ').length >= 5 || PLACE.test(above)))
+    above.split(' ').length >= 5 ||
+    PLACE.test(above)
   );
 };
 

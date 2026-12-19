@@ -29,25 +29,37 @@ export const isLinkedInPdf = (lines: ReadonlyArray<string>) =>
 const plain = (s: string) =>
   s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
+/** How well a line matches the profile link: "Ana Lima" and analima-22. */
+const linkScore = (line: string, slug: ReadonlyArray<string>) => {
+  const words = plain(line)
+    .split(/[^a-z]+/)
+    .filter((w) => w.length >= 2);
+  if (slug.some((t) => t.length >= 4 && t === words.join(''))) return 3;
+  return words.filter((w) => slug.includes(w)).length;
+};
+
 /**
- * The name, a few lines above the location: the line whose words are in
- * the profile link ("linkedin.com/in/jane-example"), else the one two
- * lines up (the headline is between), else the nearest name-like line.
+ * The name, a few lines above the location: the name-like line that best
+ * matches the profile link ("linkedin.com/in/jane-example"), the earliest
+ * on a tie (the headline is below it); with no match, the one two lines
+ * up (a headline between), else the nearest.
  */
 const nameIndex = (lines: ReadonlyArray<string>, placeAt: number) => {
   const link = lines.find((l) => /linkedin\.com\/in\//i.test(l)) ?? '';
-  const slug = new Set(
-    plain(link.split(/linkedin\.com\/in\//i)[1] ?? '').split(/[^a-z]+/)
+  const slug = plain(link.split(/linkedin\.com\/in\//i)[1] ?? '').split(
+    /[^a-z]+/
   );
   const names: number[] = [];
   for (let j = placeAt - 1; j >= Math.max(1, placeAt - 5); j -= 1)
     if (looksLikeName(lines[j] ?? '')) names.push(j);
-  const inSlug = names.find((j) =>
-    plain(lines[j] ?? '')
-      .split(/[ .'’-]+/)
-      .some((w) => w.length >= 2 && slug.has(w))
-  );
-  return inSlug ?? names.find((j) => j <= placeAt - 2) ?? names[0] ?? -1;
+  let best = -1;
+  let top = 0;
+  for (const j of names) {
+    const score = linkScore(lines[j] ?? '', slug);
+    if (score >= top && score > 0) [best, top] = [j, score];
+  }
+  if (best >= 0) return best;
+  return names.find((j) => j <= placeAt - 2) ?? names[0] ?? -1;
 };
 
 /** Sidebar sections by heading, contact lines with their labels joined. */
