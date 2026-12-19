@@ -1,3 +1,4 @@
+import { TITLE } from './rulesBasics';
 import { dates, tidy, year } from './rulesDates';
 
 /**
@@ -54,7 +55,10 @@ const LEVEL =
 
 /** "CompTIA A+, CompTIA" or "Safe Pass – SOLAS": the name and its issuer. */
 const issued = (text: string) => {
-  for (const sep of [/,\s+/, /\s+[–—|]\s+/]) {
+  // "Scrum Alliance, Inc." is one issuer; "PMP, CSM, ITIL v4" a list.
+  const suffixed = /,\s*(Inc|Ltd|LLC|LLP|PLC|GmbH|Corp|Co)\.?$/i.test(text);
+  const comma = !suffixed && text.split(/,\s+/).length === 2;
+  for (const sep of [...(comma ? [/,\s+/] : []), /\s+[–—|]\s+/]) {
     const parts = text.split(sep);
     const issuer = parts.at(-1)?.trim() ?? '';
     if (
@@ -63,7 +67,9 @@ const issued = (text: string) => {
       issuer.split(' ').length <= 8 &&
       !LEVEL.test(issuer) &&
       // "First Aid, CPR & AED Certified": still the name.
-      !/certif|licen[cs]/i.test(issuer)
+      !/certif|licen[cs]/i.test(issuer) &&
+      // "Oracle Certified Professional, Java SE 11 Developer": a role.
+      !TITLE.test(issuer)
     )
       return {
         name: text.slice(0, text.lastIndexOf(issuer)).replace(/[\s,–—|]+$/, ''),

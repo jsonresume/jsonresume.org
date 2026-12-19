@@ -93,16 +93,25 @@ const asText = (resume: Obj) => {
   if (certificates.length > 0) out.push('', 'Certifications');
   for (const c of certificates)
     out.push(
-      `${[str(c.name), str(c.issuer)].filter(Boolean).join(', ')} (${str(
-        c.date
-      ).slice(0, 4)})`
+      [
+        [str(c.name), str(c.issuer)].filter(Boolean).join(', '),
+        str(c.date) && `(${str(c.date).slice(0, 4)})`,
+      ]
+        .filter(Boolean)
+        .join(' ')
     );
   const languages = items(resume.languages);
   if (languages.length > 0)
     out.push(
       '',
       'Languages',
-      languages.map((l) => `${str(l.language)} (${str(l.fluency)})`).join(', ')
+      languages
+        .map((l) =>
+          str(l.fluency)
+            ? `${str(l.language)} (${str(l.fluency)})`
+            : str(l.language)
+        )
+        .join(', ')
     );
   return out.filter((l) => l !== undefined).join('\n');
 };

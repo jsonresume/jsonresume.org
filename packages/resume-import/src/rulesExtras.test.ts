@@ -167,6 +167,9 @@ describe('sections after the main ones', () => {
       'AWS Certified Developer – Associate (03/2023)',
       'CompTIA Security+, CompTIA, 2019',
       'Lean Six Sigma Green Belt | ASQ',
+      'PMP, CSM, ITIL v4',
+      'Certified Scrum Master – Scrum Alliance, Inc.',
+      'Oracle Certified Professional, Java SE 11 Developer',
       'Interests',
       'I enjoy hiking, reading and photography.',
     ]);
@@ -180,6 +183,9 @@ describe('sections after the main ones', () => {
         { name: 'AWS Certified Developer – Associate', date: '2023' },
         { name: 'CompTIA Security+', issuer: 'CompTIA', date: '2019' },
         { name: 'Lean Six Sigma Green Belt', issuer: 'ASQ' },
+        { name: 'PMP, CSM, ITIL v4' },
+        { name: 'Certified Scrum Master', issuer: 'Scrum Alliance, Inc.' },
+        { name: 'Oracle Certified Professional, Java SE 11 Developer' },
       ],
       interests: [{ name: 'I enjoy hiking, reading and photography' }],
     });

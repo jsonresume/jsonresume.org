@@ -4,13 +4,15 @@ type Obj = Record<string, unknown>;
 
 const obj = (v: unknown): Obj => (Predicate.isObject(v) ? (v as Obj) : {});
 const list = (v: unknown): Obj[] => (Array.isArray(v) ? v.map(obj) : []);
-const norm = (v: unknown) =>
-  typeof v === 'string'
-    ? v
-        .toLowerCase()
-        .normalize('NFKD')
-        .replace(/[^a-z0-9@+]/g, '')
-    : '';
+/** Loose: no case, spacing or punctuation; a non-Latin name as written. */
+const norm = (v: unknown) => {
+  if (typeof v !== 'string') return '';
+  const latin = v
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[^a-z0-9@+]/g, '');
+  return latin || v.trim().toLowerCase();
+};
 /** Dates agree to the month ("2021-03" and "2021-03-01" match). */
 const month = (v: unknown) => (typeof v === 'string' ? v.slice(0, 7) : '');
 
