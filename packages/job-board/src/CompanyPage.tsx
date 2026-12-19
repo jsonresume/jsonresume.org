@@ -12,6 +12,7 @@ import type { CompanyProfile } from '@repo/api';
 import { CompanyMonths } from './CompanyMonths';
 import { JobCard } from './JobCard';
 import { JobList } from './JobList';
+import { SimilarJobs } from './SimilarJobs';
 import * as s from './job.css';
 
 const remoteLabels = {
@@ -137,9 +138,16 @@ export function CompanyPage({
               )}
             </header>
             {hiring ? null : (
-              <Heading level={2} size="subsection">
-                Past roles
-              </Heading>
+              <>
+                <SimilarJobs
+                  jobs={profile.similar ?? []}
+                  jobHref={jobHref}
+                  title="Hiring now in roles like these"
+                />
+                <Heading level={2} size="subsection">
+                  Past roles
+                </Heading>
+              </>
             )}
             <JobList
               jobs={hiring ? jobs : past ?? []}

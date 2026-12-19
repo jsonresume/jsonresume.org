@@ -48,6 +48,8 @@ describe('similar jobs', () => {
     const found = mostSimilar(target, [
       job(1, 'Acme', 0),
       job(5, ' acme ', 0),
+      // As its company page matches it.
+      job(9, 'Acme, Inc.', 0),
       job(6, 'Other', 0.2),
     ]);
     expect(found.map((j) => j.id)).toEqual([6]);

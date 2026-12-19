@@ -35,7 +35,8 @@ export interface Candidate {
   vector: Float32Array | null;
 }
 
-const companyKey = (s: JobSummary) => s.company.trim().toLowerCase();
+/** A company as its page matches it ("Acme, Inc." is Acme): see openAt. */
+const companyKey = (name: string) => pageKey(companySlug(name));
 
 /**
  * The open jobs most like a post, by cosine: never the job itself, another
@@ -61,10 +62,10 @@ export const mostSimilar = (
 
 /** Not the job itself, another post from its company, or out of its reach. */
 const listable = (target: Placed & { id: number; company: string }) => {
-  const company = target.company.trim().toLowerCase();
+  const company = companyKey(target.company);
   return (c: { summary: JobSummary }) =>
     c.summary.id !== target.id &&
-    (company === '' || companyKey(c.summary) !== company) &&
+    (company === '' || companyKey(c.summary.company) !== company) &&
     sameReach(target, c.summary);
 };
 

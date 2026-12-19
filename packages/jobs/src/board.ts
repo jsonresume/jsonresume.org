@@ -1,5 +1,6 @@
 import {
   JobNotFound,
+  type CompanyProfile,
   type JobBoard as Board,
   type JobsStatus,
 } from '@repo/api';
@@ -116,7 +117,26 @@ const make = Effect.gen(function* () {
       )
     );
 
-  const company = companies.lookup;
+  /**
+   * A company page. With none open, the open jobs most like its newest past
+   * role (`similar`): 3 in 20 search visitors to such a page went on, 27 in
+   * 48 to one with open jobs (2026-12-19).
+   */
+  const company = (slug: string) =>
+    companies.lookup(slug).pipe(
+      Effect.flatMap((profile): Effect.Effect<CompanyProfile> => {
+        const newest =
+          profile.jobs.length === 0 ? profile.past?.[0] : undefined;
+        if (!newest) return Effect.succeed(profile);
+        return find(newest.id).pipe(
+          Effect.flatMap(({ row, full }) => similar(toJob(row, full))),
+          Effect.map(({ similar: more }) =>
+            more.length > 0 ? { ...profile, similar: more } : profile
+          ),
+          Effect.catchTag('JobNotFound', () => Effect.succeed(profile))
+        );
+      })
+    );
 
   const status: Effect.Effect<JobsStatus> = Effect.gen(function* () {
     const [run] = yield* sql`

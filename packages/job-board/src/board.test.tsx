@@ -431,6 +431,7 @@ describe('CompanyPage', () => {
           },
           jobs: [],
           past: [job({ id: 7, postedAt: '2026-08-04T15:00:00Z' })],
+          similar: [job({ id: 9, title: 'Platform Engineer' })],
           months: ['2026-08', '2024-03'],
         }}
         boardHref="/jobs"
@@ -445,9 +446,18 @@ describe('CompanyPage', () => {
         'Not hiring on Hacker News right now. Last posted in August 2026.'
       )
     ).toBeInTheDocument();
+    const past = screen.getByRole('heading', { level: 2, name: 'Past roles' });
+    // Open jobs elsewhere like its roles, before the roles it has closed.
+    const hiring = screen.getByRole('heading', {
+      level: 2,
+      name: 'Hiring now in roles like these',
+    });
     expect(
-      screen.getByRole('heading', { level: 2, name: 'Past roles' })
-    ).toBeInTheDocument();
+      hiring.compareDocumentPosition(past) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('link', { name: 'Platform Engineer' })
+    ).toHaveAttribute('href', '/jobs/9');
     expect(
       screen.getByText('Posted in 2 Hacker News “Who is hiring?” threads:')
     ).toBeInTheDocument();
