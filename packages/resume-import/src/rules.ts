@@ -12,6 +12,7 @@ import {
   titleAbove,
   titleAndPlace,
 } from './rulesLines';
+import { fromLinkedInPdf, isLinkedInPdf } from './rulesLinkedIn';
 import { educationOf, skillsOf } from './rulesSchools';
 /**
  * Jobs: an entry starts at each line with a date range; its title is before
@@ -131,6 +132,8 @@ export const fromText = (text: string) => {
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter(Boolean);
+  const linkedIn = isLinkedInPdf(lines) ? fromLinkedInPdf(lines) : undefined;
+  if (linkedIn) return { resume: linkedIn, unsure: guessesOf(linkedIn) };
   const s = withoutHeadings(sectionsOf(lines));
   const basics = tidy({
     ...basicsOf(s.top, text),

@@ -112,7 +112,7 @@ const PARTICLES = new Set([
 ]);
 
 /** A person's name: two to five capitalised words (particles aside), nothing else. */
-const looksLikeName = (line: string) => {
+export const looksLikeName = (line: string) => {
   // A document's own title, above the name.
   if (/^(curriculum vitae|r[eé]sum[eé]|cv)$/i.test(line)) return false;
   if (
