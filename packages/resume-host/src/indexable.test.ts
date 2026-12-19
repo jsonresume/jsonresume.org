@@ -18,6 +18,16 @@ describe('isIndexable', () => {
     expect(isIndexable(null)).toBe(false);
   });
 
+  it('is not a name with only linked projects (an advert)', () => {
+    const shop = { name: 'Shop', url: 'https://shop.example' };
+    expect(isIndexable({ basics: { name: 'Ada' }, projects: [shop] })).toBe(
+      false
+    );
+    expect(
+      isIndexable({ basics: { name: 'Ada' }, projects: [{ name: 'Tool' }] })
+    ).toBe(true);
+  });
+
   it('adds noindex to the page headers only when it is not', () => {
     expect(pageHeaders({ basics: { name: 'Ada' } })['x-robots-tag']).toBe(
       'noindex'

@@ -232,5 +232,15 @@ describe('search', () => {
         updatedAt: null,
       })
     ).toBeDefined();
+    expect(
+      toEntry({
+        username: 'q',
+        resume: {
+          ...advert,
+          projects: [{ name: 'Q', url: advert.basics.url }],
+        },
+        updatedAt: null,
+      })
+    ).toBeUndefined();
   });
 });
