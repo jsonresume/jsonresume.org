@@ -38,9 +38,28 @@ describe('a place at the end of the company line', () => {
       name: 'Acme',
       location: 'New York, USA',
     });
-    expect(trailingPlace('Austin, TX, USA', COMPANY)).toEqual({
-      name: undefined,
-      location: 'Austin, TX, USA',
+    // Second review: a company before a state keeps its name ("Austin, TX,
+    // USA" alone can't be told from "Acme, TX, USA"), provinces count, and
+    // the towns "As" and "Spa" are places.
+    expect(trailingPlace('Acme, TX, USA', COMPANY)).toEqual({
+      name: 'Acme',
+      location: 'TX, USA',
+    });
+    expect(trailingPlace('Acme, Toronto, ON, Canada', COMPANY)).toEqual({
+      name: 'Acme',
+      location: 'Toronto, ON, Canada',
+    });
+    expect(trailingPlace('Acme, Denver, CO, USA', COMPANY)).toEqual({
+      name: 'Acme',
+      location: 'Denver, CO, USA',
+    });
+    expect(trailingPlace('Acme, Spa, Belgium', COMPANY)).toEqual({
+      name: 'Acme',
+      location: 'Spa, Belgium',
+    });
+    expect(trailingPlace('Acme, AS, Norway', COMPANY)).toEqual({
+      name: 'Acme, AS',
+      location: 'Norway',
     });
     for (const legal of ['Co.', 'LLP', 'BV', 'SAS', 'Pty'])
       expect(trailingPlace(`Acme, ${legal}, Australia`, COMPANY)).toEqual({
@@ -93,15 +112,5 @@ describe('a place at the end of the company line', () => {
       },
       { position: 'Engineer', name: 'Initech', location: 'Pune, India' },
     ]);
-    const placeOnly = resume([
-      'Dana Lee',
-      'Experience',
-      'Senior Engineer, Austin, TX, USA',
-      '2019 – Present',
-    ]);
-    expect(placeOnly['work']).toMatchObject([
-      { position: 'Senior Engineer', location: 'Austin, TX, USA' },
-    ]);
-    expect(JSON.stringify(placeOnly['work'])).not.toContain('"name"');
   });
 });

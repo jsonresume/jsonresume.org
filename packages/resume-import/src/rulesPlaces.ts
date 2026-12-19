@@ -23,13 +23,19 @@ const NOWHERE = /^(remote|hybrid|worldwide)$/i;
 /** "Berlin", "New York", "St. Louis": a capitalised place of a few words. */
 const CITY = /^\p{Lu}[\p{L}.'-]*( \p{Lu}[\p{L}.'-]*){0,2}$/u;
 
-/** "TX", "Texas", "New York": a US state, by its code or its name. */
-const US_STATE =
-  /^([A-Z]{2}|Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming)$/;
+/** "TX", "ON": a state or province code, before any country. */
+const REGION = /^[A-Z]{2}$/;
 
-/** "Co.", "LLP", "BV", "Pty": the company's own, not a city. */
+/** "Texas", "New York": a US state by its name, before a US country. */
+const US_STATE =
+  /^(Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming)$/;
+
+/**
+ * "Co.", "LLP", "BV", "Pty": the company's own, not a city. Spelled as
+ * the law writes them, so the towns "As" and "Spa" stay places.
+ */
 const LEGAL =
-  /^(inc|ltd|llc|llp|lp|plc|co|corp|gmbh|ag|sa|sas|sarl|srl|spa|bv|nv|ab|as|oy|pty|pvt|pte|kk|limited|incorporated)\.?$/i;
+  /^(Inc|INC|Ltd|LTD|LLC|LLP|LP|PLC|Plc|Co|CO|Corp|CORP|GmbH|AG|SA|S\.A|SAS|SARL|SRL|SpA|S\.p\.A|BV|B\.V|NV|N\.V|AB|AS|A\/S|Oy|Pty|PTY|Pvt|PVT|Pte|PTE|KK|Limited|LIMITED|Incorporated)\.?$/;
 
 /**
  * The company and its place, split at the commas, when the name ends in a
@@ -39,7 +45,7 @@ const LEGAL =
 export const trailingPlace = (
   name: string,
   company: RegExp
-): { name: string | undefined; location: string } | undefined => {
+): { name: string; location: string } | undefined => {
   const parts = name.split(',').map((p) => p.trim());
   const last = parts.at(-1) ?? '';
   if (
@@ -51,16 +57,17 @@ export const trailingPlace = (
   let start = parts.length - 1;
   const at = (i: number) => parts[i] ?? '';
   const us = /^(usa?|u\.s\.?(a\.?)?|united states( of america)?)$/i.test(last);
-  const state = us && start > 1 && US_STATE.test(at(start - 1));
+  const region = at(start - 1);
+  // Before a US country "CO" is Colorado and "NV" Nevada, not a company's.
+  const state =
+    start > 1 &&
+    (us
+      ? REGION.test(region) || US_STATE.test(region)
+      : REGION.test(region) && !LEGAL.test(region));
   if (state) start -= 1;
   const city = at(start - 1);
   if (start > 1 && CITY.test(city) && !company.test(city) && !LEGAL.test(city))
     start -= 1;
-  // "Austin, TX, USA" alone is all place: no company to name.
-  // ("Acme, New York, USA" keeps Acme: a state's name can be a city's.)
-  const code = /^[A-Z]{2}$/.test(at(1));
-  if (state && code && start === 1 && CITY.test(at(0)) && !LEGAL.test(at(0)))
-    return { name: undefined, location: parts.join(', ') };
   const head = parts.slice(0, start).join(', ');
   if (!/\p{L}/u.test(head)) return undefined;
   return { name: head, location: parts.slice(start).join(', ') };
