@@ -42,7 +42,11 @@ export const jobRoute = createRoute({
   loader: ({ context, location }) => {
     if (context.job === null) throw notFound();
     if (context.job)
-      return { job: context.job, skillTrends: context.jobSkillTrends ?? {} };
+      return {
+        job: context.job,
+        skillTrends: context.jobSkillTrends ?? {},
+        modelOut: context.jobModelOut ?? false,
+      };
     throw reload(location.href);
   },
   head: ({ loaderData }) => {

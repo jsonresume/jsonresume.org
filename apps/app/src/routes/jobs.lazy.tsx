@@ -39,7 +39,8 @@ export const JobRoute = createLazyRoute('/_site/jobs/$id')({
       <JobPage
         job={data.job}
         boardHref={paths.jobs}
-        ask={paths.pathways}
+        // Pathways can't answer while the model account refuses work.
+        ask={data.modelOut ? undefined : paths.pathways}
         startThenAsk={paths.startThenAsk}
         skillHref={skillHref(data.skillTrends)}
       />

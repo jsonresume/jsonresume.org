@@ -33,6 +33,8 @@ const visitorCountry = (request: Request) => {
     : undefined;
 };
 
+const MODEL_TTL_MS = 10 * 60_000;
+
 /** Hono path patterns for the board and a job. */
 export const jobsPath = '/jobs';
 export const jobPath = '/jobs/:id{[0-9]+}';
@@ -60,6 +62,31 @@ export function createJobPages<E>(
       })
     );
 
+  /**
+   * Whether the model account refused work in the jobs pipeline's last run
+   * (credit, quota or key, #1150). Pathways can't answer then, so the job
+   * page doesn't offer it (out of credit from 2026-12-13). Read at most
+   * every ten minutes; unknown counts as working.
+   */
+  let model = { at: 0, out: false };
+  const modelOut = async () => {
+    if (Date.now() - model.at < MODEL_TTL_MS) return model.out;
+    const out = await read((b) =>
+      b.status.pipe(
+        Effect.map(({ lastRun }) =>
+          // A run still going (or one that died) has no counts yet: keep
+          // what the last finished run said.
+          lastRun && lastRun.finishedAt === null
+            ? model.out
+            : (lastRun?.stats['modelRefused'] ?? 0) > 0
+        ),
+        Effect.catchCause(() => Effect.succeed(false))
+      )
+    );
+    model = { at: Date.now(), out };
+    return out;
+  };
+
   const board = async (request: Request) =>
     render(request, {
       jobBoard: await read((b) => b.board),
@@ -71,9 +98,13 @@ export function createJobPages<E>(
     const found = await read((b) =>
       b.job(id).pipe(Effect.orElseSucceed(() => null))
     );
+    const [jobSkillTrends, jobModelOut] = found
+      ? await Promise.all([read(() => trendSlugs(found.skills)), modelOut()])
+      : [{}, false];
     const page = await render(request, {
       job: found,
-      jobSkillTrends: found ? await read(() => trendSlugs(found.skills)) : {},
+      jobSkillTrends,
+      jobModelOut,
     });
     return found
       ? page
