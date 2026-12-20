@@ -17,9 +17,47 @@ const ISO = /^[12]\d{3}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$/;
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
+/**
+ * Months as Spanish, Portuguese, French, German, Italian and Dutch resumes
+ * abbreviate them, accents taken off ("févr" → "fevr", "mär" → "mar").
+ */
+const OTHER_MONTHS: ReadonlyArray<[string, number]> = [
+  ['janv', 1],
+  ['juin', 6],
+  ['juil', 7],
+  ['ene', 1],
+  ['gen', 1],
+  ['fev', 2],
+  ['mrz', 3],
+  ['mrt', 3],
+  ['abr', 4],
+  ['avr', 4],
+  ['mai', 5],
+  ['mag', 5],
+  ['mei', 5],
+  ['giu', 6],
+  ['lug', 7],
+  ['ago', 8],
+  ['aou', 8],
+  ['set', 9],
+  ['okt', 10],
+  ['ott', 10],
+  ['out', 10],
+  ['dic', 12],
+  ['dez', 12],
+];
+
+const plain = (word: string) =>
+  word.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
 const monthOf = (word: string) => {
-  const index = MONTHS.indexOf(word.slice(0, 3).toLowerCase());
-  return index < 0 ? undefined : index + 1;
+  const w = plain(word);
+  const index = MONTHS.indexOf(w.slice(0, 3));
+  if (index >= 0 && !['juin', 'juil'].includes(w.slice(0, 4))) return index + 1;
+  return (
+    OTHER_MONTHS.find(([m]) => m.length === 4 && w.startsWith(m))?.[1] ??
+    OTHER_MONTHS.find(([m]) => w.slice(0, 3) === m)?.[1]
+  );
 };
 
 const validYear = (y: number) => y >= 1000 && y <= 2999;
@@ -35,7 +73,11 @@ const daysIn = (y: number, m: number) =>
  * ("Present", "Summer"), so the field is left out.
  */
 export const isoDate = (raw: string): string | undefined => {
-  const text = raw.trim().replace(/\s+/g, ' ');
+  // "fev. de 2021", "marzo de 2018": Portuguese and Spanish put "de" in.
+  const text = raw
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/^(\p{L}+\.?) de (\d{4})$/iu, '$1 $2');
   if (ISO.test(text)) {
     const [y = 0, m = 1, d] = text.split('-').map(Number);
     return d !== undefined && d > daysIn(y, m) ? undefined : text;
@@ -55,7 +97,7 @@ export const isoDate = (raw: string): string | undefined => {
     if (month && validYear(year) && day >= 1 && day <= daysIn(year, month))
       return `${year}-${pad(month)}-${pad(day)}`;
   }
-  const named = /^([a-z]+)\.?,? (\d{4})$/i.exec(text);
+  const named = /^(\p{L}+)\.?,? (\d{4})$/iu.exec(text);
   if (named) {
     const month = monthOf(named[1] ?? '');
     const year = Number(named[2]);

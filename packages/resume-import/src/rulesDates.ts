@@ -1,11 +1,16 @@
 import { isoDate } from './dates';
 
+/** English months, and other languages' (dates.ts reads them). */
 const MONTH =
-  '(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?';
-const WHEN = `(${MONTH},?\\s+)?(\\d{1,2}[/.]){0,2}(1[89]|20)\\d{2}(-\\d{2})?`;
-/** Still there: "Present", "Ongoing", "Till Date" (common in India). */
+  '(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec|ene|abr|ago|dic|fev|f[eé]v|mai|set|out|dez|avr|ao[uû]|d[eé]c|j[aä]n|m[aä]r|mrz|okt|gen|mag|giu|lug|ott|mrt|mei)[a-zà-ÿ]*\\.?';
+const WHEN = `(${MONTH},?\\s+(?:de\\s+)?)?(\\d{1,2}[/.]){0,2}(1[89]|20)\\d{2}(-\\d{2})?`;
+/**
+ * Still there: "Present", "Ongoing", "Till Date" (common in India), and in
+ * other languages: "Actualidad", "Atualidade", "Presente", "heute",
+ * "aujourd'hui", "oggi", "heden".
+ */
 const OPEN =
-  'present|current|now|today|ongoing|(?:till|until|to)\\s+(?:date|now)|date\\b';
+  'present|current|now|today|ongoing|(?:till|until|to)\\s+(?:date|now)|date\\b|actualidad|atualidade|actual|atual|presente|hoy|hoje|aujourd.?hui|pr[eé]sent|en cours|heute|jetzt|oggi|in corso|heden|nu\\b';
 /** "Jan 2020 – Present", "2019 - 2021", "03/2018 to 06/2020". */
 const RANGE = new RegExp(`(${WHEN})\\s*(–|—|-|to)\\s*(${WHEN}|${OPEN})`, 'i');
 /** LinkedIn's length after the dates: "· 4 yrs 11 mos", "· 1 yr". */
@@ -101,3 +106,21 @@ export const tidy = <T extends Record<string, unknown>>(o: T) =>
         v !== undefined && v !== '' && !(Array.isArray(v) && v.length === 0)
     )
   );
+
+/**
+ * Lines with a date range wrapped onto the next ("Account Executive Mar
+ * 2018 – Jan" / "2021", "Engineer Feb 2021 –" / "Present") joined back:
+ * only when the line has no range and the joined one does.
+ */
+export const unwrapped = (lines: ReadonlyArray<string>) =>
+  lines.reduce<string[]>((out, line) => {
+    const last = out[out.length - 1];
+    const joined = `${last ?? ''} ${line}`;
+    const wrapped =
+      last !== undefined &&
+      line.length <= 20 &&
+      /[–—-]\s*(\p{L}+\.?)?$/u.test(last) &&
+      dates(last) === undefined &&
+      dates(joined) !== undefined;
+    return wrapped ? [...out.slice(0, -1), joined] : [...out, line];
+  }, []);

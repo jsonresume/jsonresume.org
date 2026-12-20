@@ -2,7 +2,7 @@ import { leaves } from './clean';
 import type { Unsure } from './confidence';
 import { basicsOf } from './rulesBasics';
 import { sectionsOf } from './rulesSections';
-import { dates, tidy } from './rulesDates';
+import { dates, tidy, unwrapped } from './rulesDates';
 import {
   awardsOf,
   certificatesOf,
@@ -14,6 +14,7 @@ import {
 import { languagesOf } from './rulesLanguages';
 import {
   BULLET,
+  companyFirst,
   companyLine,
   datedAt,
   europass,
@@ -79,10 +80,13 @@ const workOf = (lines: ReadonlyArray<string>) => {
         next !== undefined &&
         companyLine(next) &&
         dated(i + 2)?.before !== '';
+      const swapped = below && d.before !== '' && companyFirst(head, next);
       const parsed = d.after
         ? { position: head, name: d.after }
         : below
-        ? { position: head, name: next }
+        ? swapped
+          ? { position: next, name: head }
+          : { position: head, name: next }
         : titleAndPlace(head);
       const name = parsed.name;
       if (below) taken = i + 1;
@@ -151,10 +155,11 @@ const guessesOf = (resume: unknown): Unsure[] =>
  * The fields it guesses are marked low (guessesOf), for review to ask.
  */
 export const fromText = (text: string) => {
-  const lines = text
+  const read = text
     .split(/\r?\n/)
     .map((l) => l.trim().replace(ICONS, ''))
     .filter((l) => l && !RULE.test(l));
+  const lines = unwrapped(read);
   const linkedIn = isLinkedInPdf(lines) ? fromLinkedInPdf(lines) : undefined;
   if (linkedIn) return { resume: linkedIn, unsure: guessesOf(linkedIn) };
   const s = withoutHeadings(sectionsOf(lines));

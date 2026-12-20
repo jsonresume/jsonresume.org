@@ -172,3 +172,14 @@ export const datedAt = (lines: ReadonlyArray<string>, at: number) => {
     ? s
     : undefined;
 };
+
+/**
+ * "Alpenstack 2021 – Present" over "Senior Account Manager": the company
+ * before the dates, its title on the line under them, short and no
+ * sentence ("Partnered with the product manager." is a highlight).
+ */
+export const companyFirst = (head: string, next: string) =>
+  next.split(' ').length <= 8 &&
+  !/[.;]$/.test(next) &&
+  TITLE.test(next) &&
+  !TITLE.test(head);
