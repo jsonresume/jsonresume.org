@@ -78,7 +78,7 @@ export const trailingPlace = (
 };
 
 /** "Austin, TX", "Remote", "Germany", "Berlin, Germany": a place by itself. */
-const isPlace = (text: string) => {
+export const isPlace = (text: string) => {
   if (NOWHERE.test(text) || COUNTRIES.has(text.toLowerCase())) return true;
   const [city = '', where = '', ...rest] = text.split(',').map((p) => p.trim());
   return (

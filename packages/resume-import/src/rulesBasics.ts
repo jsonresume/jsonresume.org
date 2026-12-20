@@ -4,7 +4,7 @@
  * found in rulesSections.ts).
  */
 
-import { isPlaceWord } from './rulesPlaces';
+import { isPlaceWord, isPlace } from './rulesPlaces';
 
 /** Words that make a line a job title ("Education & Outreach Manager"). */
 export const TITLE =
@@ -98,7 +98,7 @@ export const basicsOf = (top: ReadonlyArray<string>, all: string) => {
     return url ? [{ network, url }] : [];
   };
   // "London, UK" or "Madrid, ES tomas@…": what's left of a contact line.
-  const city = top
+  const contactCity = top
     .filter(isContact)
     .flatMap((l) =>
       l
@@ -111,6 +111,14 @@ export const basicsOf = (top: ReadonlyArray<string>, all: string) => {
     .find((p) => /^[\p{L} .'-]+(, [\p{L} .'-]+)*$/u.test(p) && p.length <= 40)
     ?.split(',')[0]
     ?.trim();
+  // "Zurich, CH" on a line of its own, or beside a bar or a dot.
+  const placed = top
+    .flatMap((l) => l.split(/\s*[|•·/]\s*/))
+    .map((p) => p.trim())
+    .find((p) => p.includes(',') && isPlace(p))
+    ?.split(',')[0]
+    ?.trim();
+  const city = contactCity ?? placed;
   return {
     ...(name && { name }),
     ...(city && { location: { city } }),
