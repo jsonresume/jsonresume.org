@@ -413,4 +413,39 @@ describe('resumes printed by themes', () => {
       city(['Noah Fischer', 'Engineer, UK', 'noah@example.com'])
     ).toBeUndefined();
   });
+  it('reads skill groups and lists a narrow column wrapped', () => {
+    const skills = (lines: string[]) =>
+      (read(['SKILLS', ...lines]) as { skills?: object[] }).skills;
+    const expected = [
+      {
+        name: 'Account management',
+        keywords: ['Renewals', 'Expansion', 'Quarterly business reviews'],
+      },
+      { name: 'Tools', keywords: ['Salesforce', 'Gainsight'] },
+    ];
+    expect(
+      skills([
+        'Account',
+        'management',
+        'Renewals · Expansion · Quarterly business',
+        'reviews',
+        'Tools Salesforce · Gainsight',
+      ])
+    ).toEqual(expected);
+    expect(
+      skills([
+        'Account',
+        'management:',
+        'Renewals, Expansion, Quarterly business',
+        'reviews',
+        'Tools: Salesforce, Gainsight',
+      ])
+    ).toEqual(expected);
+    // One skill a line, lower case or not, stays one skill a line.
+    expect(skills(['Python', 'pandas', 'numpy'])).toEqual([
+      { name: 'Python' },
+      { name: 'pandas' },
+      { name: 'numpy' },
+    ]);
+  });
 });
