@@ -125,6 +125,48 @@ describe('a PDF page in reading order', () => {
     expect(pageLines(page)).toEqual(['NOAH FISCHER', '▸ Manage 25 accounts.']);
   });
 
+  it('keeps a superscript on its line', () => {
+    const page = [
+      at('Ranked 1', 40, 700),
+      at('st', 88, 704, 7),
+      at('of 300 teams', 102, 700),
+    ];
+    expect(pageLines(page)).toEqual(['Ranked 1st of 300 teams']);
+  });
+
+  it("files a marker at the right column's edge in that column", () => {
+    const left = column(40, 705, [
+      'TypeScript',
+      'PostgreSQL',
+      'Kubernetes',
+      'Terraform',
+    ]);
+    const right = column(306, 700, [
+      'Acme Corporation',
+      'Beta Industries',
+      'Gamma Labs',
+      'Delta Group',
+    ]);
+    // Drawn just after its item's text, as browsers draw list markers.
+    const marker = { ...at('•', 300, 680), width: 0 };
+    const lines = pageLines([
+      ...left,
+      ...right.slice(0, 2),
+      marker,
+      ...right.slice(2),
+    ]);
+    expect(lines).toEqual([
+      'TypeScript',
+      'PostgreSQL',
+      'Kubernetes',
+      'Terraform',
+      'Acme Corporation',
+      '• Beta Industries',
+      'Gamma Labs',
+      'Delta Group',
+    ]);
+  });
+
   it('reads a page drawn a letter at a time quickly', () => {
     const page = Array.from({ length: 120 }, (_, row) =>
       Array.from({ length: 160 }, (_, i) =>

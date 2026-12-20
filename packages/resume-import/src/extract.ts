@@ -29,7 +29,7 @@ type Pdf = Awaited<ReturnType<typeof getDocumentProxy>>;
 
 /** Each page's text by where it sits on the page (pdfLayout.ts). */
 const pagesText = async (pdf: Pdf) => {
-  const lines: string[] = [];
+  let lines: string[] = [];
   for (let n = 1; n <= pdf.numPages; n++) {
     const { items } = await (await pdf.getPage(n)).getTextContent();
     const placed = items.flatMap((item): TextItem[] =>
@@ -45,7 +45,7 @@ const pagesText = async (pdf: Pdf) => {
           ]
         : []
     );
-    lines.push(...pageLines(placed));
+    lines = lines.concat(pageLines(placed));
   }
   return lines.join('\n');
 };

@@ -4,7 +4,14 @@
  * middle of the work history. Text is put back together by where it sits:
  * lines by their baseline, and two columns one after the other.
  */
-import { blank, linesOf, right, type Placed, type TextItem } from './pdfLines';
+import {
+  MARKER,
+  blank,
+  linesOf,
+  right,
+  type Placed,
+  type TextItem,
+} from './pdfLines';
 
 export type { TextItem } from './pdfLines';
 
@@ -104,14 +111,16 @@ export const pageLines = (page: ReadonlyArray<TextItem>): string[] => {
   if (split === undefined) return linesOf(items);
   const { x, roof, floor } = split;
   const between = items.filter((i) => i.y < roof && i.y + i.height > floor);
+  // By where an item starts; a list marker just left of x is the right
+  // column's, drawn in front of its item.
+  const lefts = (i: Placed) =>
+    i.x < x - 1 &&
+    !(MARKER.test(i.str.trim()) && i.x >= x - Math.max(i.height, 1) * 2);
   return [
     ...linesOf(items.filter((i) => i.y >= roof)),
+    ...linesOf(between.filter(lefts), true),
     ...linesOf(
-      between.filter((i) => right(i) <= x + 1),
-      true
-    ),
-    ...linesOf(
-      between.filter((i) => right(i) > x + 1),
+      between.filter((i) => !lefts(i)),
       true
     ),
     ...linesOf(items.filter((i) => i.y + i.height <= floor)),
