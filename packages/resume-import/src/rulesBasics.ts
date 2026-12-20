@@ -69,11 +69,15 @@ const splitName = (top: ReadonlyArray<string>) => {
   return at < 0 ? undefined : { at: at + 1, name: `${top[at]} ${top[at + 1]}` };
 };
 
-/** Name, headline, email, phone, website and profiles from the top lines. */
-/** First parts of "X, Country" that aren't a city. */
+/**
+ * First parts of "X, Country" that aren't a city: "Remote", a company, a
+ * school ("Imperial College", "University of Leeds"; "College Park" is a
+ * city) or a degree.
+ */
 const NOT_A_CITY =
-  /^(remote|hybrid|worldwide)$|\b(corp|inc|ltd|llc|gmbh|plc|group|college|university|school|institute|academy|bsc|ba|bs|msc|ma|ms|mba|phd|bachelor|master)\b/i;
+  /^(remote|hybrid|worldwide)$|\b(corp|inc|ltd|llc|gmbh|plc|group|bsc|ba|bs|msc|ma|ms|mba|phd|bachelor|master)\b|\b(college|university|school|institute|academy)$|^(university|college|school) of\b/i;
 
+/** Name, headline, email, phone, website and profiles from the top lines. */
 export const basicsOf = (top: ReadonlyArray<string>, all: string) => {
   const strict = top.findIndex((l) => looksLikeName(l));
   // A split name ("Rachel" / "Thompson") when no line is a whole name; a
@@ -90,7 +94,7 @@ export const basicsOf = (top: ReadonlyArray<string>, all: string) => {
     (l) =>
       !isContact(l) &&
       // "Zurich, CH" under the name is where, not a headline.
-      !(l.includes(',') && isPlace(l)) &&
+      !(l.includes(',') && isPlace(l) && !TITLE.test(l)) &&
       l.length <= 80 &&
       !/\d{4}/.test(l) &&
       // The document's own title, even spaced out ("C U R R I C U L U M").
