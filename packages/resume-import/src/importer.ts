@@ -20,8 +20,9 @@ import { ImportStore, type LastUpload } from './store';
 /**
  * Stored with each import: inputs read at another version are read again.
  * import-2: Word documents keep their line breaks (12-20).
+ * import-3: a PDF's text in reading order, columns in turn (12-20).
  */
-export const IMPORT_VERSION = 'import-2';
+export const IMPORT_VERSION = 'import-3';
 
 /** A file, or pasted text. */
 export type ImportInput =

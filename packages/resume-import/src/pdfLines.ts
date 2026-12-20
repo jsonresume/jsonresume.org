@@ -1,0 +1,130 @@
+/**
+ * A PDF's text items as lines, in the order the PDF drew them (pdfLayout.ts
+ * decides which items go together).
+ */
+
+/** A run of text as PDF.js gives it; x and y are its baseline's start. */
+export type TextItem = {
+  readonly str: string;
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+};
+
+export const right = (item: TextItem) => item.x + item.width;
+
+/**
+ * A TextItem, where the PDF drew it (its place in the content stream) and
+ * whether a space was drawn just before it, as an item of its own.
+ */
+export type Placed = TextItem & {
+  readonly order: number;
+  readonly space: boolean;
+};
+
+/** A list's marker, which browsers draw after its item's text. */
+export const MARKER = /^[•▪◦·*\-–■□●○◆◇►▸▶➢➤✓✔❖✦]$/u;
+
+/** A line's items as drawn, with spaces where there are gaps. */
+const joined = (line: ReadonlyArray<Placed>) => {
+  const markers = line.filter((i) => MARKER.test(i.str.trim()));
+  const leftmost = line.reduce((least, i) => Math.min(least, i.x), Infinity);
+  const lead = markers.filter((i) => i.x <= leftmost);
+  const items = [...lead, ...line.filter((i) => !lead.includes(i))];
+  return items
+    .reduce((text, item, i) => {
+      const before = items[i - 1];
+      const gap = before ? item.x - right(before) : 0;
+      const spaced =
+        before !== undefined &&
+        // A gap, or a jump back left (dates drawn after their title).
+        (item.space ||
+          gap > Math.max(item.height, 1) * 0.15 ||
+          gap < -item.height) &&
+        !/\s$/.test(text) &&
+        !/^\s/.test(item.str);
+      return text + (spaced ? ' ' : '') + item.str;
+    }, '')
+    .trim();
+};
+
+/**
+ * Lines in the order the PDF drew them, which follows the document: a run
+ * of items on one baseline is a line ("Senior Account Manager", then its
+ * dates in a margin), and a new baseline starts the next.
+ */
+export const blank = (item: TextItem) => item.str.trim().length === 0;
+
+/** On one baseline, within half the smaller item (at least a point). */
+const level = (a: TextItem, b: TextItem) =>
+  Math.abs(a.y - b.y) <= Math.max(Math.min(a.height, b.height) / 2, 1);
+
+/**
+ * A superscript: smaller, raised above the other's baseline, below its top
+ * (a subscript is not: small text just under a line is often the next).
+ */
+const raised = (a: TextItem, b: TextItem) => {
+  const [small, large] = a.height < b.height ? [a, b] : [b, a];
+  return (
+    small.height <= large.height * 0.8 &&
+    small.y > large.y &&
+    small.y < large.y + large.height * 0.6
+  );
+};
+
+const streamLines = (items: ReadonlyArray<Placed>) => {
+  const lines: Placed[][] = [];
+  for (const item of [...items].sort((a, b) => a.order - b.order)) {
+    const line = lines[lines.length - 1];
+    const last = line?.[line.length - 1];
+    const near =
+      last !== undefined && (level(last, item) || raised(last, item));
+    if (line && near) line.push(item);
+    else lines.push([item]);
+  }
+  return lines;
+};
+
+const lineTop = (line: ReadonlyArray<Placed>) =>
+  line.reduce((most, i) => Math.max(most, i.y), -Infinity);
+
+/**
+ * A column's lines top to bottom, keeping the order the PDF drew them in
+ * where it already reads down: runs of lines that go down the page (or
+ * barely up, as dates beside a two-line title do) are merged by height,
+ * so a list drawn after the column moves up to where it sits.
+ */
+const downward = (lines: ReadonlyArray<Placed[]>) => {
+  const runs: Placed[][][] = [];
+  for (const line of lines) {
+    const run = runs[runs.length - 1];
+    const before = run?.[run.length - 1];
+    const height = line.reduce((most, i) => Math.max(most, i.height), 1);
+    const up =
+      before !== undefined && lineTop(line) > lineTop(before) + height * 2;
+    if (run && !up) run.push(line);
+    else runs.push([line]);
+  }
+  const merged: Placed[][] = [];
+  for (;;) {
+    const next = runs.reduce<Placed[][] | undefined>((best, run) => {
+      const head = run[0];
+      const top = best?.[0];
+      if (head === undefined) return best;
+      return top === undefined || lineTop(head) > lineTop(top) ? run : best;
+    }, undefined);
+    const line = next?.shift();
+    if (line === undefined) return merged;
+    merged.push(line);
+  }
+};
+
+/** Lines as drawn; a column's top to bottom. */
+export const linesOf = (
+  items: ReadonlyArray<Placed>,
+  column = false
+): string[] =>
+  (column ? downward(streamLines(items)) : streamLines(items))
+    .map(joined)
+    .filter((line) => line.length > 0);
