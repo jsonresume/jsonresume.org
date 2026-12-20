@@ -2,7 +2,7 @@ import { ENGLISH_LIKE, isoDate } from './dates';
 
 /** English months, and other languages' (dates.ts reads them). */
 const MONTH =
-  '(?<![a-zà-ÿ])(?:(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*|(?:septiembre|setiembre|settembre|diciembre|noviembre|fevereiro|septembre|februari|febbraio|dezembro|dicembre|setembro|novembre|dezember|décembre|augustus|janeiro|février|janvier|octubre|januari|februar|oktober|febrero|outubro|fevrier|ottobre|juillet|gennaio|octobre|jänner|agosto|luglio|januar|giugno|aprile|maggio|junio|avril|abril|março|julho|maart|enero|julio|marzo|junho|mayo|août|fevr|juin|juli|märz|févr|juil|juni|maio|mars|aout|janv|mai|mär|dic|gen|okt|mrz|out|jän|mrt|ott|giu|ene|lug|fev|mag|set|avr|mei|ago|dez|déc|abr)(?![a-zà-ÿ]))\\.?';
+  '(?:(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*|(?<![a-zà-ÿ])(?:septiembre|setiembre|settembre|diciembre|noviembre|fevereiro|septembre|februari|febbraio|dezembro|dicembre|setembro|novembre|dezember|décembre|augustus|janeiro|février|janvier|octubre|januari|februar|oktober|febrero|outubro|fevrier|ottobre|juillet|gennaio|octobre|jänner|agosto|luglio|januar|giugno|aprile|maggio|junio|avril|abril|março|julho|maart|enero|julio|marzo|junho|mayo|août|fevr|juin|juli|märz|févr|juil|juni|maio|mars|aout|janv|mai|mär|dic|gen|okt|mrz|out|jän|mrt|ott|giu|ene|lug|fev|mag|set|avr|mei|ago|dez|déc|abr)(?![a-zà-ÿ]))\\.?';
 const WHEN = `(${MONTH},?\\s+(?:de\\s+)?)?(\\d{1,2}[/.]){0,2}(1[89]|20)\\d{2}(-\\d{2})?`;
 /**
  * Still there: "Present", "Ongoing", "Till Date" (common in India), and in

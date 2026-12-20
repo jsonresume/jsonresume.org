@@ -283,6 +283,11 @@ describe('resumes printed by themes', () => {
     expect(isoDate('März 2018')).toBe('2018-03');
     expect(isoDate('dic 2019')).toBe('2019-12');
     expect(isoDate('out 2019')).toBe('2019-10');
+    expect(isoDate('Mai 2019')).toBe('2019-05');
+    expect(dates('SeniorFeb 2021 – Present')).toMatchObject({
+      before: 'Senior',
+      startDate: '2021-02',
+    });
     expect(isoDate('Jun 2019')).toBe('2019-06');
     // English words that start like a month elsewhere are not one.
     expect(isoDate('Energy 2019')).toBeUndefined();
@@ -364,6 +369,11 @@ describe('resumes printed by themes', () => {
     });
     expect(isoDate('Out 2019')).toBeUndefined();
     expect(isoDate('out 2019')).toBe('2019-10');
+    expect(isoDate('Mai 2019')).toBe('2019-05');
+    expect(dates('SeniorFeb 2021 – Present')).toMatchObject({
+      before: 'Senior',
+      startDate: '2021-02',
+    });
     expect(dates('Acme 2019 – Nu Skin')?.after).not.toBe('Skin');
     expect(unwrapped(['Grew sales 2018 –', '2020 plan done'])).toHaveLength(2);
     expect(unwrapped(['Led the team 2019 –', 'Now hiring'])).toHaveLength(2);

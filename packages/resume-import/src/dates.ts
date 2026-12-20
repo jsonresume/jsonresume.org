@@ -110,8 +110,9 @@ const plain = (word: string) =>
 /**
  * Months that are English words too ("Set", "Out", "Gen"): only as resumes
  * in those languages print them, lower case ("set 2018", "out. de 2019").
+ * German capitalises its months ("Mai 2019"), so "Mai" is one.
  */
-export const ENGLISH_LIKE = /^(set|out|gen|ago|mag|mai|mei|dic|ene)$/i;
+export const ENGLISH_LIKE = /^(set|out|gen)$/i;
 
 const monthOf = (word: string) => {
   const w = plain(word).replace(/\.$/, '');
