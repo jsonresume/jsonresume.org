@@ -105,7 +105,34 @@ export const educationOf = (listed: ReadonlyArray<string>) => {
  * Skills: "Group: a, b", "Group a · b · c" (themes drop the colon), a
  * group's name alone on the line above its list, or a plain list.
  */
-export const skillsOf = (lines: ReadonlyArray<string>) => {
+/**
+ * A skills section's lines as written before a narrow column wrapped them:
+ * a list that ends in a comma or runs on in lower case ("Quarterly
+ * business" / "reviews"), a group name ending in a colon, or wrapped in
+ * lower case just above its list ("Account" / "management" / "Renewals, …").
+ */
+const rewrapped = (lines: ReadonlyArray<string>) =>
+  lines.reduce<string[]>((out, line, i) => {
+    const last = out[out.length - 1];
+    const lower = /^\p{Ll}/u.test(line);
+    const after = lines[i + 1] ?? '';
+    const join =
+      last !== undefined &&
+      (/[,•|;·:]$/.test(last) ||
+        (lower &&
+          line.length <= 30 &&
+          (SEP.test(last) || last.includes(':'))) ||
+        (lower &&
+          line.length <= 25 &&
+          last.length <= 25 &&
+          !SEP.test(last) &&
+          !SEP.test(line.replace(/:$/, '')) &&
+          (SEP.test(after) || line.endsWith(':'))));
+    return join ? [...out.slice(0, -1), `${last} ${line}`] : [...out, line];
+  }, []);
+
+export const skillsOf = (written: ReadonlyArray<string>) => {
+  const lines = rewrapped(written);
   const out: Array<Record<string, unknown>> = [];
   const listed = (l: string) =>
     l
@@ -117,6 +144,7 @@ export const skillsOf = (lines: ReadonlyArray<string>) => {
   const headed =
     lists.length > 1 && lists.every((l) => (listed(l)[0] ?? '').includes(' '));
   let pending: string | undefined;
+  let named = false;
   lines.forEach((line, i) => {
     const grouped = /^([^:]{2,40}):\s*(.+)$/.exec(line);
     const parts = listed(line);
@@ -134,6 +162,12 @@ export const skillsOf = (lines: ReadonlyArray<string>) => {
     } else if (pending) {
       out.push({ name: pending, keywords: parts });
       pending = undefined;
+      named = true;
+    } else if (named && /^\S+ \p{Lu}/u.test(parts[0] ?? '')) {
+      // After named groups, a one-word name sits on its list's line:
+      // "Tools Salesforce · Gainsight".
+      const [name = '', ...rest] = (parts[0] ?? '').split(' ');
+      out.push({ name, keywords: [rest.join(' '), ...parts.slice(1)] });
     } else if (headed) {
       // The group's name is its first word: "Clinical Critical care, …".
       const [name = '', ...rest] = (parts[0] ?? '').split(' ');
