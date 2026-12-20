@@ -175,4 +175,20 @@ describe('resumes printed by themes', () => {
     expect(name(['Contact', 'Email'])).toBeUndefined();
     expect(name(['Designer', 'Rachel', 'Thompson'])).toBe('Rachel Thompson');
   });
+  it('knows letter-spaced headings the PDF kerned or styled in parts', () => {
+    expect(headingOf('E D U C AT I O N')).toBe('education');
+    expect(headingOf('SU M M A RY')).toBe('summary');
+    expect(headingOf('E XPE RI E N C E')).toBe('work');
+    expect(headingOf('§02 E D U C AT I O N')).toBe('education');
+    expect(
+      headingOf('§01 C L I N I C A L H I S T O RY · E X P E R I E N C E')
+    ).toBe('work');
+    expect(headingOf('C H A R T N O T E · S U M M A R Y')).toBe('summary');
+    expect(headingOf('S K I L L S & T O O L S')).toBe('skills');
+    // Short words in a list, or a styled line naming no section, stay text.
+    expect(headingOf('C H A R T N O T E · R E C O R D')).toBeUndefined();
+    expect(headingOf('Go, C, R and Lua')).toBeUndefined();
+    expect(headingOf('Skills: Go · Rust')).toBeUndefined();
+    expect(headingOf('A B C D')).toBeUndefined();
+  });
 });
