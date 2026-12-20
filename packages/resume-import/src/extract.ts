@@ -1,10 +1,11 @@
 import { NothingToImport, UnsupportedImport } from '@repo/api';
 import { Effect } from 'effect';
 import mammoth from 'mammoth';
-import { extractText, getDocumentProxy } from 'unpdf';
+import { getDocumentProxy } from 'unpdf';
 import type { Source } from './detect';
 import { withLineBreaks } from './docxBreaks';
 import { withHeadersAndBoxes } from './docxParts';
+import { pageLines, type TextItem } from './pdfLayout';
 
 /** Shorter than this, there is no resume to read. */
 const MIN_CHARS = 40;
@@ -24,7 +25,32 @@ const enough = (text: string, empty: string) =>
     ? Effect.succeed(text)
     : Effect.fail(new NothingToImport({ message: empty }));
 
-/** A PDF's text, pages in order. */
+type Pdf = Awaited<ReturnType<typeof getDocumentProxy>>;
+
+/** Each page's text by where it sits on the page (pdfLayout.ts). */
+const pagesText = async (pdf: Pdf) => {
+  const lines: string[] = [];
+  for (let n = 1; n <= pdf.numPages; n++) {
+    const { items } = await (await pdf.getPage(n)).getTextContent();
+    const placed = items.flatMap((item): TextItem[] =>
+      'str' in item
+        ? [
+            {
+              str: item.str,
+              x: item.transform[4] ?? 0,
+              y: item.transform[5] ?? 0,
+              width: item.width,
+              height: item.height,
+            },
+          ]
+        : []
+    );
+    lines.push(...pageLines(placed));
+  }
+  return lines.join('\n');
+};
+
+/** A PDF's text, pages in order, columns one after the other. */
 export const pdfText = (bytes: Uint8Array) =>
   Effect.tryPromise({
     // PDF.js takes ownership of the buffer it is given: hand it a copy.
@@ -34,7 +60,7 @@ export const pdfText = (bytes: Uint8Array) =>
         verbosity: 0,
       });
       try {
-        return await extractText(pdf, { mergePages: true });
+        return await pagesText(pdf);
       } finally {
         await pdf.loadingTask.destroy();
       }
@@ -45,7 +71,7 @@ export const pdfText = (bytes: Uint8Array) =>
           'That PDF couldn’t be opened: it may be damaged or password protected.',
       }),
   }).pipe(
-    Effect.flatMap(({ text }) =>
+    Effect.flatMap((text) =>
       enough(
         tidy(text),
         'This PDF has no text in it: it is probably a scan or an image. Export it again as a text PDF, or paste the text.'
