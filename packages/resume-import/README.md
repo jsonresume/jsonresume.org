@@ -39,3 +39,9 @@ URL; `Downloader` refuses private addresses).
 Tests use `@repo/resume-import/testing`: `fakeReader` runs the real reader
 over a scripted `LanguageModel`, so no OpenAI calls; fixtures (a text PDF, a
 .docx, a LinkedIn zip) are built in `src/test/fixtures.ts`.
+
+**Scoring the reader without a model**, on made-up resumes only:
+
+- Plain text: `apps/app/scripts/import-eval.ts rules` reads the 65 examples in `@repo/content`, written out as text.
+- PDFs: `scripts/import-pdf-fixtures.ts` prints the examples with our themes (A4, as people download them). `apps/app/scripts/import-pdf-eval.ts` then reads each PDF as an upload is read and scores it by theme. It also lists the kinds of fields missed; `--show <kind>` lists each PDF's misses of that kind.
+  - 2026-12-20, 228 themes × 3 examples: 69.9% before the fixes below, 78.8% after.

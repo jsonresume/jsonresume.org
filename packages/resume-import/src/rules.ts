@@ -14,6 +14,7 @@ import { languagesOf } from './rulesLanguages';
 import {
   BULLET,
   companyLine,
+  datedAt,
   europass,
   KIND,
   placed,
@@ -30,11 +31,12 @@ import { educationOf, skillsOf } from './rulesSchools';
  * on the next line. Lines that wrap (start lower case) join the one before.
  */
 const workOf = (lines: ReadonlyArray<string>) => {
+  const dated = (at: number) => datedAt(lines, at);
   const jobs: Array<{ highlights: string[] } & Record<string, unknown>> = [];
   let taken = -1;
   lines.forEach((line, i) => {
     if (i === taken) return;
-    const d = dates(line);
+    const d = dated(i);
     const next = lines[i + 1];
     if (d) {
       const prev = lines[i - 1];
@@ -68,14 +70,14 @@ const workOf = (lines: ReadonlyArray<string>) => {
         return;
       }
       const head =
-        d.before || (prev && !BULLET.test(prev) && !dates(prev) ? prev : '');
+        d.before || (prev && !BULLET.test(prev) && !dated(i - 1) ? prev : '');
       // The company: after the dates, on the next line, or in the title.
       // Not when it heads the next entry (a dates-only line under it).
       const below =
         !d.after &&
         next !== undefined &&
         companyLine(next) &&
-        dates(lines[i + 2] ?? '')?.before !== '';
+        dated(i + 2)?.before !== '';
       const parsed = d.after
         ? { position: head, name: d.after }
         : below
@@ -90,7 +92,7 @@ const workOf = (lines: ReadonlyArray<string>) => {
     }
     const job = jobs.at(-1);
     // The line above a dates-only line is that entry's heading.
-    if (!job || (next && dates(next)?.before === '' && !BULLET.test(line)))
+    if (!job || (next && dated(i + 1)?.before === '' && !BULLET.test(line)))
       return;
     const text = line.replace(BULLET, '');
     const last = job.highlights.length - 1;

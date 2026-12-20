@@ -2,7 +2,7 @@ import { isoDate } from './dates';
 
 const MONTH =
   '(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?';
-const WHEN = `(${MONTH}\\s+)?(\\d{1,2}[/.]){0,2}(1[89]|20)\\d{2}(-\\d{2})?`;
+const WHEN = `(${MONTH},?\\s+)?(\\d{1,2}[/.]){0,2}(1[89]|20)\\d{2}(-\\d{2})?`;
 /** Still there: "Present", "Ongoing", "Till Date" (common in India). */
 const OPEN =
   'present|current|now|today|ongoing|(?:till|until|to)\\s+(?:date|now)|date\\b';
@@ -59,6 +59,39 @@ export const year = (line: string) => {
         endDate: isoDate(m[2] ?? ''),
       }
     : undefined;
+};
+
+/** A month and year: "Feb 2021", "February, 2021", "02/2021", "2021-02". */
+const MONTH_YEAR = `(?:${MONTH},?\\s+(?:1[89]|20)\\d{2}|\\d{1,2}/(?:1[89]|20)\\d{2}|(?:1[89]|20)\\d{2}-\\d{2})`;
+const LEADING = new RegExp(`^(?<when>${MONTH_YEAR})(?:\\s+(?<rest>.*))?$`, 'i');
+const TRAILING = new RegExp(`^(?<rest>.*?)\\s+(?<when>${MONTH_YEAR})$`, 'i');
+
+/** Words of a title or company: each capitalised, small words aside. */
+const HEADED =
+  /^[\p{Lu}\d][^\s]*(\s+([\p{Lu}\d&|–—-][^\s]*|of|and|the|for|de|y|et|und))*$/u;
+
+/**
+ * A job still held, printed with its start only: "Feb 2021" on its own,
+ * "Senior Engineer Feb 2021" or "Feb 2021 Senior Engineer", as many
+ * themes print a range with no end. A short line, not a sentence.
+ */
+export const since = (line: string) => {
+  if (line.split(' ').length > 8 || /[.;!?]$/.test(line)) return undefined;
+  const lead = LEADING.exec(line)?.groups;
+  const trail = lead ? undefined : TRAILING.exec(line)?.groups;
+  const found = lead ?? trail;
+  const startDate = found?.['when'] ? isoDate(found['when']) : undefined;
+  if (!startDate) return undefined;
+  const rest = found?.['rest'] ?? '';
+  // "Senior Engineer Feb 2021", not "Grew revenue in Mar 2020".
+  if (rest !== '' && !HEADED.test(rest.replace(/[\s(|,–—-]+$/, '')))
+    return undefined;
+  return {
+    before: lead ? '' : rest.replace(/[\s(|,–—-]+$/, '').trim(),
+    after: lead ? rest.replace(/^[\s)|,·–—-]+/, '').trim() : '',
+    startDate,
+    endDate: undefined,
+  };
 };
 
 export const tidy = <T extends Record<string, unknown>>(o: T) =>

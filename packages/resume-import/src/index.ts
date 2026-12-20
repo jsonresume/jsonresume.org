@@ -12,6 +12,7 @@ export {
   type ImportError,
   type ImportInput,
 } from './importer';
+export { pdfText } from './extract';
 export { fromLinkedIn } from './linkedin';
 export { MODEL, ResumeReader, ResumeReaderFromEnv } from './reader';
 export { fromText as readByRules } from './rules';

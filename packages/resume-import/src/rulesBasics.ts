@@ -29,27 +29,30 @@ const EXTRA: ReadonlyArray<SectionKey> = [
 
 /** Words that make a line a job title ("Education & Outreach Manager"). */
 export const TITLE =
-  /\b(engineer|developer|manager|programmer|designer|analyst|nurse|teacher|director|lead|head|specialist|consultant|assistant|intern|officer|scientist|architect|accountant|associate|representative|coordinator|administrator|technician|writer|editor|chef|electrician|therapist|pharmacist|lawyer|paralegal|recruiter|advocate|founder|owner|president|vp)\b/i;
+  /\b(engineer|developer|manager|programmer|designer|analyst|nurse|teacher|director|lead|head|specialist|consultant|assistant|intern|officer|scientist|architect|accountant|associate|representative|coordinator|administrator|technician|writer|editor|chef|electrician|therapist|pharmacist|lawyer|paralegal|recruiter|advocate|founder|owner|president|vp|executive|supervisor|researcher|fellow|professor|lecturer|tutor|planner|auditor|controller|strategist|producer|physician|secretary|receptionist|clerk|mechanic|operator)\b/i;
 
 const HEADINGS: ReadonlyArray<[SectionKey, RegExp]> = [
   [
     'summary',
-    /^((professional|career|personal) )?(summary|profile|objective)$|^(about( me)?|personal statement|profile summary|summary of qualifications)$/i,
+    /^((professional|career|personal) )?(summary|profile|objective)$|^(about( me)?|personal statement|profile summary|summary of qualifications)$|^(perfil( profesional| profissional)?|profil|kurzprofil|sobre m[ií]m?|à propos)$/i,
   ],
   [
     'work',
-    /^((work|professional|relevant|relevant work|career) )?(experiences?|employment( history)?|work history|career( history)?|internships?)$|^professional background$/i,
+    /^((work|professional|relevant|relevant work|career) )?(experiences?|employment( history)?|work history|career( history)?|internships?)$|^professional background$|^((berufs)?erfahrung|experiencia( laboral| profesional)?|exp[ée]riences?( professionnelles?)?|experi[êe]ncia( profissional)?|esperienza( lavorativa| professionale)?|werkervaring|경력|職歴|経歴|工作经历|工作经验)$/i,
   ],
   [
     'education',
-    /^(education( history)?|(academic|educational) (background|qualifications?)|academics|qualifications|education and training)$/i,
+    /^(education( history)?|(academic|educational) (background|qualifications?)|academics|qualifications|education and training)$|^(ausbildung|bildung|educaci[óo]n|formaci[óo]n( acad[ée]mica)?|formation|[ée]ducation|forma[çc][ãa]o|educa[çc][ãa]o|istruzione|formazione|opleiding|학력|学歴|教育背景|教育经历)$/i,
   ],
   [
     'skills',
-    /^((technical|key|core|professional) )?(skills|competencies|expertise|technologies|skill ?set|proficiencies)$/i,
+    /^((technical|key|core|professional) )?(skills|competencies|expertise|technologies|skill ?set|proficiencies)$|^(kenntnisse|f[äa]higkeiten|kompetenzen|competencias|habilidades|comp[ée]tences|compet[êe]ncias|competenze|vaardigheden|기술|スキル|技能)$/i,
   ],
   ['projects', /^(projects|selected projects|personal projects)$/i],
-  ['languages', /^(languages|language skills|language proficiency)$/i],
+  [
+    'languages',
+    /^(languages|language skills|language proficiency|sprachen|idiomas|langues|lingue|talen|언어|言語|语言)$/i,
+  ],
   ['certificates', /^(certifications?|certificates|licen[cs]es)$/i],
   ['awards', /^(awards|achievements|honou?rs)$/i],
   ['volunteer', /^(volunteer( experience|ing|work)?|volunteering)$/i],
@@ -71,7 +74,10 @@ const match = (text: string) => HEADINGS.find(([, re]) => re.test(text))?.[0];
 export const headingOf = (line: string): SectionKey | undefined => {
   // A list item ("• Languages", "- Skills") is content, even as one word.
   if (/^[•▪◦·*–-]\s/.test(line) && !/[*–—=_#-]$/.test(line)) return undefined;
-  const plain = line
+  // "03 / Skills", "2. Experience", "01 Education": the section's number
+  // isn't its name. Not "10 Experience" or "3 Awards", lines in a list.
+  const unnumbered = line.replace(/^\s*(\d{1,2}\s*[/.):–—-]|0\d(?=\s))\s*/, '');
+  const plain = unnumbered
     .replace(/[^\p{L}\p{N}\s&/]+/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();

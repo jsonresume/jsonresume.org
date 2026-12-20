@@ -3,7 +3,7 @@
  * places, and the ways resumes stack them around the dates.
  */
 import { TITLE } from './rulesBasics';
-import { dates } from './rulesDates';
+import { dates, since } from './rulesDates';
 import { splitPlace } from './rulesPlaces';
 
 /** A list item's mark: "•", "▪", "■", "●", "➢", "✓", "-" and the like. */
@@ -152,3 +152,23 @@ export const placed = (job: {
   ...splitPlace(job.name ?? '', COMPANY),
   highlights: [] as string[],
 });
+
+/**
+ * A range, or a start alone: "Feb 2021" on its own line, or beside a
+ * title with its company under it ("Senior Engineer Feb 2021" / "Acme"),
+ * not "Promoted to Lead Engineer in Feb 2021" or "Jan 2020 Hackathon Winner".
+ */
+export const datedAt = (lines: ReadonlyArray<string>, at: number) => {
+  const line = lines[at] ?? '';
+  const d = dates(line);
+  const s = d ? undefined : since(line);
+  if (d || !s) return d;
+  if (s.before === '' && s.after === '') return s;
+  const next = lines[at + 1];
+  return TITLE.test(s.before || s.after) &&
+    next !== undefined &&
+    companyLine(next) &&
+    !TITLE.test(next)
+    ? s
+    : undefined;
+};
