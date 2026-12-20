@@ -388,4 +388,29 @@ describe('resumes printed by themes', () => {
       { position: 'Chief of Staff', name: 'Executive Search Partners' },
     ]);
   });
+  it('reads a city on a line of its own at the top, not a headline', () => {
+    const city = (lines: string[]) =>
+      (
+        fromText(lines.join('\n')).resume as {
+          basics?: { location?: { city?: string } };
+        }
+      ).basics?.location?.city;
+    expect(
+      city([
+        'Noah Fischer',
+        'Account Manager',
+        'Zurich, CH',
+        'noah@example.com',
+      ])
+    ).toBe('Zurich');
+    expect(city(['Noah Fischer', '• Austin, TX • noah@example.com'])).toBe(
+      'Austin'
+    );
+    expect(
+      city(['Noah Fischer', 'Zurich, Switzerland / noah@example.com'])
+    ).toBe('Zurich');
+    expect(
+      city(['Noah Fischer', 'Engineer, UK', 'noah@example.com'])
+    ).toBeUndefined();
+  });
 });

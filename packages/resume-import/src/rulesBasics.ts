@@ -115,7 +115,8 @@ export const basicsOf = (top: ReadonlyArray<string>, all: string) => {
   const placed = top
     .flatMap((l) => l.split(/\s*[|•·/]\s*/))
     .map((p) => p.trim())
-    .find((p) => p.includes(',') && isPlace(p))
+    // Not a headline: "Engineer, UK".
+    .find((p) => p.includes(',') && isPlace(p) && !TITLE.test(p))
     ?.split(',')[0]
     ?.trim();
   const city = contactCity ?? placed;
