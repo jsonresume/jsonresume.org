@@ -1,8 +1,8 @@
-import { isoDate } from './dates';
+import { ENGLISH_LIKE, isoDate } from './dates';
 
 /** English months, and other languages' (dates.ts reads them). */
 const MONTH =
-  '(?:(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*|(?:septiembre|setiembre|settembre|diciembre|noviembre|fevereiro|septembre|februari|febbraio|dezembro|dicembre|setembro|novembre|dezember|décembre|augustus|janeiro|février|janvier|octubre|januari|februar|oktober|febrero|outubro|fevrier|ottobre|juillet|gennaio|octobre|jänner|agosto|luglio|januar|giugno|aprile|maggio|junio|avril|abril|março|julho|maart|enero|julio|marzo|junho|mayo|août|fevr|juin|juli|märz|févr|juil|juni|maio|mars|aout|janv|mai|mär|dic|gen|okt|mrz|out|jän|mrt|ott|giu|ene|lug|fev|mag|set|avr|mei|ago|dez|déc|abr)(?![a-zà-ÿ]))\\.?';
+  '(?<![a-zà-ÿ])(?:(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*|(?:septiembre|setiembre|settembre|diciembre|noviembre|fevereiro|septembre|februari|febbraio|dezembro|dicembre|setembro|novembre|dezember|décembre|augustus|janeiro|février|janvier|octubre|januari|februar|oktober|febrero|outubro|fevrier|ottobre|juillet|gennaio|octobre|jänner|agosto|luglio|januar|giugno|aprile|maggio|junio|avril|abril|março|julho|maart|enero|julio|marzo|junho|mayo|août|fevr|juin|juli|märz|févr|juil|juni|maio|mars|aout|janv|mai|mär|dic|gen|okt|mrz|out|jän|mrt|ott|giu|ene|lug|fev|mag|set|avr|mei|ago|dez|déc|abr)(?![a-zà-ÿ]))\\.?';
 const WHEN = `(${MONTH},?\\s+(?:de\\s+)?)?(\\d{1,2}[/.]){0,2}(1[89]|20)\\d{2}(-\\d{2})?`;
 /**
  * Still there: "Present", "Ongoing", "Till Date" (common in India), and in
@@ -10,7 +10,7 @@ const WHEN = `(${MONTH},?\\s+(?:de\\s+)?)?(\\d{1,2}[/.]){0,2}(1[89]|20)\\d{2}(-\
  * "aujourd'hui", "oggi", "heden".
  */
 const OPEN =
-  'present|current|now|today|ongoing|(?:till|until|to)\\s+(?:date|now)|date\\b|actualidad|atualidade|actual|atual|presente|hoy|hoje|aujourd.?hui|pr[eé]sent|en cours|heute|jetzt|oggi|in corso|heden|nu\\b';
+  'present|current|now|today|ongoing|(?:till|until|to)\\s+(?:date|now)|date\\b|actualidad|atualidade|presente|hoy|hoje|aujourd.?hui|pr[eé]sent|en cours|heute|jetzt|oggi|in corso|heden';
 /** "Jan 2020 – Present", "2019 - 2021", "03/2018 to 06/2020". */
 const RANGE = new RegExp(`(${WHEN})\\s*(–|—|-|to)\\s*(${WHEN}|${OPEN})`, 'i');
 /** LinkedIn's length after the dates: "· 4 yrs 11 mos", "· 1 yr". */
@@ -25,13 +25,19 @@ export const dates = (line: string) => {
   const m = RANGE.exec(line);
   if (!m) return undefined;
   // Groups: 1 the start (2-6 inside it), 7 the dash, 8 the end.
-  const [start = '', end = ''] = [m[1], m[8]];
+  const [full = '', end = ''] = [m[1], m[8]];
+  // "Set 2019 – 2020": a word, not September; the range starts at the year.
+  const month = m[2] ?? '';
+  const word = month.trim().replace(/[.,]$/, '');
+  const lead =
+    ENGLISH_LIKE.test(word) && /^\p{Lu}/u.test(word) ? month.length : 0;
+  const start = full.slice(lead);
   // A word, not the start of one: "2019 – Presentation Lead", "– Nowak".
   const rest = line.charAt(m.index + m[0].length);
   if (/^[a-z]/i.test(end) && /[a-z]/.test(rest)) return undefined;
   return {
     before: line
-      .slice(0, m.index)
+      .slice(0, m.index + lead)
       .replace(/[\s(|,–—-]+$/, '')
       .trim(),
     after: line
@@ -107,6 +113,9 @@ export const tidy = <T extends Record<string, unknown>>(o: T) =>
     )
   );
 
+/** A line that is only the end of a range: "2021", "Jan 2021", "Present". */
+const END = new RegExp(`^(${WHEN}|${OPEN})\\.?$`, 'i');
+
 /**
  * Lines with a date range wrapped onto the next ("Account Executive Mar
  * 2018 – Jan" / "2021", "Engineer Feb 2021 –" / "Present") joined back:
@@ -118,7 +127,7 @@ export const unwrapped = (lines: ReadonlyArray<string>) =>
     const joined = `${last ?? ''} ${line}`;
     const wrapped =
       last !== undefined &&
-      line.length <= 20 &&
+      END.test(line) &&
       /[–—-]\s*(\p{L}+\.?)?$/u.test(last) &&
       dates(last) === undefined &&
       dates(joined) !== undefined;

@@ -107,8 +107,15 @@ const OTHER_MONTHS = new Map<string, number>([
 const plain = (word: string) =>
   word.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
+/**
+ * Months that are English words too ("Set", "Out", "Gen"): only as resumes
+ * in those languages print them, lower case ("set 2018", "out. de 2019").
+ */
+export const ENGLISH_LIKE = /^(set|out|gen|ago|mag|mai|mei|dic|ene)$/i;
+
 const monthOf = (word: string) => {
   const w = plain(word).replace(/\.$/, '');
+  if (ENGLISH_LIKE.test(w) && /^\p{Lu}/u.test(word)) return undefined;
   const other = OTHER_MONTHS.get(w);
   if (other !== undefined) return other;
   const index = MONTHS.indexOf(w.slice(0, 3));

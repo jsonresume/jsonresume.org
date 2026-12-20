@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isoDate } from './dates';
+import { dates, unwrapped } from './rulesDates';
 import { fromText } from './rules';
 import { headingOf } from './rulesSections';
 
@@ -350,6 +351,31 @@ describe('resumes printed by themes', () => {
     expect(got.work).toMatchObject([
       { position: 'Senior Account Manager', name: 'Alpenstack' },
       { position: 'Account Executive', name: 'SwissDocs' },
+    ]);
+  });
+  it('keeps English words that look like months or "present" as words', () => {
+    expect(dates('Engineer, Chicago 2019 – 2021')?.before).toBe(
+      'Engineer, Chicago'
+    );
+    expect(dates('Scout 2019 – 2021')?.before).toBe('Scout');
+    expect(dates('Set 2019 – 2020')).toMatchObject({
+      before: 'Set',
+      startDate: '2019',
+    });
+    expect(isoDate('Out 2019')).toBeUndefined();
+    expect(isoDate('out 2019')).toBe('2019-10');
+    expect(dates('Acme 2019 – Nu Skin')?.after).not.toBe('Skin');
+    expect(unwrapped(['Grew sales 2018 –', '2020 plan done'])).toHaveLength(2);
+    expect(unwrapped(['Led the team 2019 –', 'Now hiring'])).toHaveLength(2);
+    const work = (
+      read([
+        'Experience',
+        'Chief of Staff 2019 – 2021',
+        'Executive Search Partners',
+      ]) as { work?: object[] }
+    ).work;
+    expect(work).toMatchObject([
+      { position: 'Chief of Staff', name: 'Executive Search Partners' },
     ]);
   });
 });
