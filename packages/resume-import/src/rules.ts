@@ -1,6 +1,7 @@
 import { leaves } from './clean';
 import type { Unsure } from './confidence';
-import { basicsOf, lateName } from './rulesBasics';
+import { basicsOf } from './rulesBasics';
+import { lateName } from './rulesLateName';
 import { sectionsOf } from './rulesSections';
 import { dates, tidy } from './rulesDates';
 import {
@@ -159,8 +160,8 @@ export const fromText = (text: string) => {
   if (linkedIn) return { resume: linkedIn, unsure: guessesOf(linkedIn) };
   const read = withoutHeadings(sectionsOf(lines));
   const found = basicsOf(read.top, text);
-  const late = found.name ? undefined : lateName(read);
-  const s = late ? { ...read, [late.key]: late.rest } : read;
+  const late = found.name ? undefined : lateName(lines);
+  const s = late ? withoutHeadings(sectionsOf(late.rest)) : read;
   const header = late && basicsOf(late.block, text);
   const basics = tidy({
     ...found,

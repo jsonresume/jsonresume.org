@@ -100,7 +100,6 @@ const columns = (items: ReadonlyArray<Placed>): Split | undefined =>
       undefined
     );
 
-/** A page's lines: a header, then the left column, the right, a footer. */
 /**
  * The same text drawn again on top of itself, a shadow or a fake bold
  * ("Rachel Thompson" twice, 2 points apart): read once.
@@ -119,6 +118,7 @@ const overprint = () => {
   };
 };
 
+/** A page's lines: a header, then the left column, the right, a footer. */
 export const pageLines = (page: ReadonlyArray<TextItem>): string[] => {
   const repeated = overprint();
   const items = page.flatMap((item, order): Placed[] =>

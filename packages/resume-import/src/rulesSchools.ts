@@ -122,7 +122,7 @@ export const skillsOf = (lines: ReadonlyArray<string>) => {
     const parts = listed(line);
     if (grouped) {
       out.push({
-        name: grouped[1]?.trim(),
+        name: grouped[1]?.replace(BULLET, '').trim(),
         keywords: listed(grouped[2] ?? ''),
       });
     } else if (!SEP.test(line)) {
