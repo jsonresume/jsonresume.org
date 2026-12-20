@@ -83,7 +83,12 @@ export const basicsOf = (top: ReadonlyArray<string>, all: string) => {
   const found = split?.name ?? (one >= 0 ? top[one] : undefined);
   const name = found;
   const label = (nameAt < 0 ? [] : top.slice(nameAt + 1)).find(
-    (l) => !isContact(l) && l.length <= 80 && !/\d{4}/.test(l)
+    (l) =>
+      !isContact(l) &&
+      l.length <= 80 &&
+      !/\d{4}/.test(l) &&
+      // The document's own title, even spaced out ("C U R R I C U L U M").
+      !/^(curriculumvitae|r[eé]sum[eé]|cv\b)/i.test(l.replace(/\s+/g, ''))
   );
   const urls = [...(top.join(' ').match(URL) ?? [])].map((u) =>
     /^https?:/i.test(u) ? u : `https://${u}`

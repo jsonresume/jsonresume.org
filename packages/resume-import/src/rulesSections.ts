@@ -55,7 +55,7 @@ const HEADINGS: ReadonlyArray<[SectionKey, RegExp]> = [
   ['interests', /^(interests|hobbies)$/i],
   [
     'other',
-    /^(publications|references|activities|courses|training|extracurricular activities)$/i,
+    /^(publications|references|referees|activities|courses|training|extracurricular activities)$/i,
   ],
 ];
 

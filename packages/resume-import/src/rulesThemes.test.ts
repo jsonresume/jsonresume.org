@@ -191,4 +191,85 @@ describe('resumes printed by themes', () => {
     expect(headingOf('Skills: Go · Rust')).toBeUndefined();
     expect(headingOf('A B C D')).toBeUndefined();
   });
+  it('takes no name from a list, a company or a referee', () => {
+    const skills = fromText(
+      [
+        'ada@example.com',
+        'SKILLS',
+        'ACCOUNT MANAGEMENT',
+        'Renewals, Expansion, Executive relationships',
+      ].join('\n')
+    ).resume as { basics?: { name?: string } };
+    expect(skills.basics?.name).toBeUndefined();
+    const work = fromText(
+      [
+        'ada@example.com',
+        'EXPERIENCE',
+        'Acme Corp',
+        'Senior Engineer',
+        '2019 - 2021',
+        'REFERENCES',
+        'Jane Smith',
+        'Engineering Manager',
+        'jane@example.com',
+      ].join('\n')
+    ).resume as { basics?: { name?: string } };
+    expect(work.basics?.name).toBeUndefined();
+  });
+  it('takes no name from a certificate, a school, a skill or a company email', () => {
+    const name = (lines: string[]) =>
+      (fromText(lines.join('\n')).resume as { basics?: { name?: string } })
+        .basics?.name;
+    expect(
+      name([
+        'ada@example.com',
+        'CERTIFICATIONS',
+        'AWS Certified',
+        'Solutions Architect',
+        'Google Cloud',
+        'Professional Cloud Architect',
+      ])
+    ).toBeUndefined();
+    expect(
+      name([
+        'ada@example.com',
+        'SKILLS',
+        'Go',
+        'Sales Strategy',
+        'Lead Generation',
+      ])
+    ).toBeUndefined();
+    expect(
+      name([
+        'ada@example.com',
+        'EDUCATION',
+        'BSc Physics',
+        'Stanford University',
+        'Teaching Assistant',
+      ])
+    ).toBeUndefined();
+    expect(
+      name([
+        'EXPERIENCE',
+        'Pixel Works',
+        'Lead Designer',
+        'hr@pixelworks.com',
+        '2015 - 2018',
+        'Shipped the app.',
+      ])
+    ).toBeUndefined();
+    expect(
+      name([
+        'ada@example.com',
+        'EXPERIENCE',
+        'Acme Corp',
+        'Senior Engineer',
+        '2019 - 2021',
+        'Referees',
+        'Jane Smith',
+        'Engineering Manager',
+        'jane@example.com',
+      ])
+    ).toBeUndefined();
+  });
 });

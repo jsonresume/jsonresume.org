@@ -191,6 +191,107 @@ describe('a PDF page in reading order', () => {
     ]);
   });
 
+  it('reads text drawn twice on itself once', () => {
+    const page = [
+      at('Rachel Thompson', 66, 727, 36),
+      at('Rachel Thompson', 66, 729, 36),
+      at('Engineering Manager', 66, 690),
+    ];
+    expect(pageLines(page)).toEqual(['Rachel Thompson', 'Engineering Manager']);
+  });
+
+  it('puts the largest line on the first page first, with its headline', () => {
+    const sidebar = column(40, 780, [
+      'CONTACT',
+      'noah@example.com',
+      'LANGUAGES',
+      'French',
+    ]);
+    const page = [
+      ...sidebar,
+      at('Noah Fischer', 240, 760, 28),
+      at('ACCOUNT MANAGER', 240, 720, 18),
+      ...column(240, 680, [
+        'PROFILE',
+        'I keep customers.',
+        'EXPERIENCE',
+        'Alpenstack',
+      ]),
+    ];
+    expect(pageLines(page, true).slice(0, 3)).toEqual([
+      'Noah Fischer',
+      'ACCOUNT MANAGER',
+      'CONTACT',
+    ]);
+    // Not on later pages, and not when no line stands out.
+    expect(pageLines(page)[0]).toBe('CONTACT');
+    const plain = column(40, 780, [
+      'Ada Lovelace',
+      'Engineer',
+      'Experience',
+      'Acme',
+    ]);
+    expect(pageLines(plain, true)).toEqual([
+      'Ada Lovelace',
+      'Engineer',
+      'Experience',
+      'Acme',
+    ]);
+  });
+
+  it('moves no heading, title, stat or low line ahead of the name', () => {
+    const body = column(40, 700, [
+      'Built the billing system.',
+      'Ran the team.',
+      'Shipped weekly.',
+      'Hired four people.',
+    ]);
+    const cases = [
+      [at('Rachel Thompson', 40, 800, 14), at('PROFILE', 40, 770, 15), ...body],
+      [
+        at('Rachel Thompson', 40, 800, 14),
+        at('Senior Engineer', 40, 770, 16),
+        ...body,
+      ],
+      [at('Rachel Thompson', 40, 800, 14), at('98%', 40, 770, 22), ...body],
+      [
+        at('Rachel Thompson', 40, 800, 14),
+        ...body,
+        at('Acme Corp', 40, 500, 22),
+      ],
+    ];
+    for (const page of cases)
+      expect(pageLines(page, true)).toEqual(pageLines(page));
+  });
+
+  it('reads a split name left to right, and leaves a caption or company be', () => {
+    const body = column(40, 700, [
+      'Built the billing system.',
+      'Ran the team.',
+      'Shipped weekly.',
+      'Hired four people.',
+    ]);
+    const split = [
+      at('Thompson', 108, 760, 20),
+      at('Rachel', 66, 760, 20),
+      ...body,
+    ];
+    expect(pageLines(split, true)[0]).toBe('Rachel Thompson');
+    const caption = [
+      at('Rachel Thompson', 40, 740, 20),
+      ...body,
+      at('Lisbon Summit Keynote', 40, 600, 26),
+      at('Last line.', 40, 338),
+    ];
+    expect(pageLines(caption, true)).toEqual(pageLines(caption));
+    const company = [
+      at('Rachel Thompson', 40, 760, 20),
+      at('Acme Corp', 300, 760, 20),
+      ...body,
+    ];
+    expect(pageLines(company, true)).toEqual(pageLines(company));
+  });
+
   it('reads a page drawn a letter at a time quickly', () => {
     const page = Array.from({ length: 120 }, (_, row) =>
       Array.from({ length: 160 }, (_, i) =>
