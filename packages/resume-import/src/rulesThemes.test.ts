@@ -450,4 +450,47 @@ describe('resumes printed by themes', () => {
       skills(['Programming languages:', 'Python', 'Go'])
     ).not.toContainEqual(expect.objectContaining({ keywords: ['Python'] }));
   });
+  it('knows education headings split, numbered or combined', () => {
+    expect(headingOf('ED UCATION')).toBe('education');
+    expect(headingOf('E XPE RI E NCE')).toBe('work');
+    expect(headingOf('L A NGUA GE S')).toBe('languages');
+    expect(headingOf('0 2 E D U C A T I O N')).toBe('education');
+    expect(headingOf('02 T R A I N I N G & E D U C A T I O N')).toBe(
+      'education'
+    );
+    expect(headingOf('Training & Development')).toBeUndefined();
+    expect(headingOf('ACME CORP')).toBeUndefined();
+  });
+
+  it('reads degrees written several ways', () => {
+    const school = (lines: string[]) =>
+      (read(['Education', ...lines]) as { education?: object[] }).education;
+    const expected = [
+      {
+        institution: 'University of St. Gallen',
+        studyType: 'BA',
+        area: 'Business Administration',
+      },
+    ];
+    expect(
+      school(['University of St. Gallen', 'BA of Business Administration'])
+    ).toMatchObject(expected);
+    expect(
+      school(['University of St. Gallen', 'BA — Business Administration'])
+    ).toMatchObject(expected);
+    expect(
+      school(['BA Business Administration at University of St. Gallen 2017'])
+    ).toMatchObject([{ ...expected[0], endDate: '2017' }]);
+    expect(school(['University of Leeds', 'Bachelor of Arts'])).toMatchObject([
+      { studyType: 'Bachelor of Arts' },
+    ]);
+    const honours = school([
+      'University of Leeds',
+      'Bachelor of Arts — Honours',
+    ]);
+    expect((honours as { area?: string }[])[0]?.area).toBeUndefined();
+    const ta = school(['Teaching Assistant at Stanford University']);
+    expect(ta).toMatchObject([{ institution: 'Stanford University' }]);
+    expect((ta as { studyType?: string }[])[0]?.studyType).toBeUndefined();
+  });
 });
