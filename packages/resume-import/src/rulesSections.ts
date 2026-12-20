@@ -113,8 +113,8 @@ export const headingOf = (line: string): SectionKey | undefined => {
   if (text.length === 0 || text.length > 40) return undefined;
   const whole = match(text);
   if (whole || TITLE.test(text)) return whole;
-  // Capitals the PDF split apart: "ED UCATION", "EXPERI ENCE".
-  if (/^[\p{Lu} ]+$/u.test(text) && text.split(' ').length <= 3) {
+  // Capitals the PDF split apart: "ED UCATION", "E XPE RI E NCE".
+  if (/^[\p{Lu} ]+$/u.test(text) && text.split(' ').length <= 6) {
     const joined = match(text.replace(/ /g, ''));
     if (joined) return joined;
   }
