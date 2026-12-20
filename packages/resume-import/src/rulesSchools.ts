@@ -33,7 +33,9 @@ const isDegree = (line: string | undefined): line is string =>
  * ("Bachelor of Science in Marketing" over "Boston University, 2015").
  * A state after the school ("Georgetown, TX") is where, not the degree.
  */
-export const educationOf = (lines: ReadonlyArray<string>) => {
+export const educationOf = (listed: ReadonlyArray<string>) => {
+  // "▶ B.S. in Accounting": a list mark isn't the degree's.
+  const lines = listed.map((l) => l.replace(BULLET, ''));
   const degreeFirst = isDegree(lines[0]);
   return lines.flatMap((line, i) => {
     // A school without "University" in its name: a dated line over a

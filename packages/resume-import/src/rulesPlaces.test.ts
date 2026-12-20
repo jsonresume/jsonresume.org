@@ -255,6 +255,21 @@ describe('Word template lines: what stays', () => {
     }
   });
 
+  it('reads a degree past its list mark', () => {
+    for (const mark of ['▶', '✔', '•']) {
+      const { resume: r } = fromText(
+        [
+          'Education',
+          `${mark} B.S. in Accounting`,
+          'University of Illinois, 2015',
+        ].join('\n')
+      );
+      expect(r).toMatchObject({
+        education: [{ studyType: 'B.S.', area: 'Accounting' }],
+      });
+    }
+  });
+
   it('keeps a © line’s sign', () => {
     expect(
       jobs(['Experience', 'Engineer, Acme', '2019 – 2020', '© 2020 Acme'])[0]
