@@ -9,18 +9,9 @@ import type { FeedbackQuestion } from '../questions';
 import { finished, remember } from '../remember';
 import * as s from './card.css';
 import { CommentStep } from './CommentStep';
+import { Faces } from './Faces';
 import { useEscape } from './useEscape';
 import { useLeft } from './useLeft';
-
-const FACES: ReadonlyArray<{
-  score: FeedbackScore;
-  emoji: string;
-  label: string;
-}> = [
-  { score: 'sad', emoji: '😞', label: 'Not good' },
-  { score: 'okay', emoji: '😐', label: 'Okay' },
-  { score: 'happy', emoji: '😊', label: 'Good' },
-];
 
 interface Props {
   question: FeedbackQuestion;
@@ -119,22 +110,7 @@ function Card({ question, invited, again = false, path, onDone }: Props) {
       </div>
       {step.at === 'ask' ? (
         <>
-          <div className={s.faces}>
-            {FACES.map((f) => (
-              <button
-                key={f.score}
-                type="button"
-                className={s.face}
-                disabled={step.busy}
-                onClick={() => void pick(f.score)}
-              >
-                <span className={s.emoji} aria-hidden="true">
-                  {f.emoji}
-                </span>
-                <span className={s.label}>{f.label}</span>
-              </button>
-            ))}
-          </div>
+          <Faces busy={step.busy} onPick={(score) => void pick(score)} />
           {step.failed ? (
             <Text size="sm" tone="danger" role="alert">
               That didn’t send. Try again in a moment.

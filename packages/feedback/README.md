@@ -29,6 +29,12 @@ Feedback from the people using jsonresume.org, so we build what they want.
   can tick "You can email me about this" (`reply_ok`; off unless ticked, and
   only kept on answers with an account): the team may reply by hand. Escape or
   ✕ closes it.
+- **Inline questions** (`/inline`, `ui/Inline.tsx`): the card's faces and
+  comment in a page's flow, with no ✕ and no rules about when: the page
+  decides. The /start preview asks after an import, "Did we read your resume
+  right?", as `start-import-rules` or `start-import-ai` by reader (rules-read
+  imports were saved half as often, 12-20); a browser that answered isn't
+  asked again. Same events (`area: start`) and store as the card.
 - **Where answers go** (`store.ts`, `app.feedback`): the face, the comment, the
   path, the account when signed in, and `web` or `mcp`. PostHog gets only
   `feedback_card` counts (shown, answered, closed, commented, skipped, failed,

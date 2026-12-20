@@ -28,6 +28,7 @@
     "@repo/api-client": "workspace:*",
     "@repo/ats": "workspace:*",
     "@repo/content": "workspace:*",
+    "@repo/feedback": "workspace:*",
     "@repo/posthog": "workspace:^",
     "@repo/resume-formats": "workspace:*",
     "@repo/schema-explorer": "workspace:*",

@@ -3102,6 +3102,9 @@ importers:
       '@repo/content':
         specifier: workspace:*
         version: link:../content
+      '@repo/feedback':
+        specifier: workspace:*
+        version: link:../feedback
       '@repo/posthog':
         specifier: workspace:^
         version: link:../posthog

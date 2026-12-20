@@ -391,6 +391,45 @@ describe('the preview', () => {
     );
   });
 
+  it('asks whether an import read the resume right, by reader, and only after one', () => {
+    const theme = START_THEMES[0] ?? 'elegant';
+    const { unmount } = at(theme);
+    expect(screen.queryByText('Did we read your resume right?')).toBeNull();
+    unmount();
+    render(
+      <RegistryProvider
+        initialValues={[
+          [startThemeAtom, theme],
+          [startResumeAtom, { basics: { name: 'Ada' } }],
+          [
+            startImportAtom,
+            {
+              resume: {},
+              confidence: {},
+              kind: 'pdf',
+              warnings: [],
+              fields: 1,
+              cached: false,
+              ms: 10,
+              withoutAi: true,
+            },
+          ],
+        ]}
+      >
+        <Preview />
+      </RegistryProvider>
+    );
+    expect(screen.getByText('Did we read your resume right?')).toBeVisible();
+    expect(track).toHaveBeenCalledWith(
+      'feedback_card',
+      expect.objectContaining({
+        action: 'shown',
+        question: 'start-import-rules',
+        area: 'start',
+      })
+    );
+  });
+
   it('says the listed themes read cleanly in applicant-tracking systems', () => {
     at(START_THEMES[0] ?? 'elegant');
     expect(screen.getByText(/These themes read cleanly/)).toBeInTheDocument();

@@ -9,6 +9,7 @@ import {
   useSettledValue,
 } from '@jsonresume/ui';
 import { THEME_METADATA } from '@jsonresume/theme-metadata';
+import InlineQuestion, { importRead } from '@repo/feedback/inline';
 import { useSignedInHint } from '@repo/api-client';
 import { AsyncResult } from 'effect/reactivity';
 import { useEffect, useRef } from 'react';
@@ -114,6 +115,12 @@ export function Preview() {
           >
             Back to editing
           </Button>
+          {imported ? (
+            <InlineQuestion
+              question={importRead(imported.withoutAi === true)}
+              path="/start"
+            />
+          ) : null}
         </div>
       </div>
     </>

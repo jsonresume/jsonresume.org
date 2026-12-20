@@ -10,11 +10,14 @@ import * as s from './card.css';
 export function CommentStep({
   prompt,
   busy,
+  focus = true,
   onSend,
   onSkip,
 }: {
   prompt: string;
   busy: boolean;
+  /** Focus the box at once (the card); not in a page's flow. */
+  focus?: boolean;
   onSend: (comment: string, reply: boolean) => void;
   onSkip: () => void;
 }) {
@@ -22,7 +25,9 @@ export function CommentStep({
   const [comment, setComment] = useState('');
   const [reply, setReply] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => box.current?.focus(), []);
+  useEffect(() => {
+    if (focus) box.current?.focus();
+  }, [focus]);
   const text = comment.trim();
   return (
     <form

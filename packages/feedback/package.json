@@ -9,6 +9,7 @@
     "./questions": "./src/questions.ts",
     "./gate": "./src/Gate.tsx",
     "./ui": "./src/ui/FeedbackCard.tsx",
+    "./inline": "./src/ui/Inline.tsx",
     "./open": "./src/open.ts"
   },
   "sideEffects": [
