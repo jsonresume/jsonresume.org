@@ -14,7 +14,6 @@ import { languagesOf } from './rulesLanguages';
 import {
   BULLET,
   companyLine,
-  dashedPlace,
   europass,
   KIND,
   placed,
@@ -46,13 +45,6 @@ const workOf = (lines: ReadonlyArray<string>) => {
         takeBack(jobs.at(-1)?.highlights, above);
         const name = prev.replace(KIND, '');
         jobs.push(placed({ position: above, name, startDate, endDate }));
-        return;
-      }
-      // "Initech — Austin, TX" over the dates, with no title: the company.
-      if (!d.before && !d.after && prev && dashedPlace(prev)) {
-        jobs.push(
-          placed({ position: undefined, name: prev, startDate, endDate })
-        );
         return;
       }
       // "Stripe | 2021 - Present" under its title: the title is the line above.

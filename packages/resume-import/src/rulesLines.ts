@@ -82,7 +82,9 @@ const plainTitle = (line: string) => {
     /\p{Lu}/u.test(words[0] ?? '') &&
     TITLE.test(words.at(-1) ?? '') &&
     !VERB.test(line) &&
-    !/\b(the|a|an|with|to|for|and|our|my|on|by|from|into|across)\b/i.test(line)
+    !/\b(the|a|an|with|to|for|and|as|at|in|our|my|on|by|from|into|across)\b/i.test(
+      line
+    )
   );
 };
 
