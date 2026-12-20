@@ -1,6 +1,7 @@
 import { leaves } from './clean';
 import type { Unsure } from './confidence';
-import { basicsOf, sectionsOf } from './rulesBasics';
+import { basicsOf } from './rulesBasics';
+import { sectionsOf } from './rulesSections';
 import { dates, tidy } from './rulesDates';
 import {
   awardsOf,
