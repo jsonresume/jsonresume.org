@@ -117,6 +117,7 @@ export function Preview() {
           </Button>
           {imported ? (
             <InlineQuestion
+              key={String(imported.withoutAi === true)}
               question={importRead(imported.withoutAi === true)}
               path="/start"
             />

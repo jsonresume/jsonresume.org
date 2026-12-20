@@ -1,4 +1,4 @@
-import { Button, Checkbox, Textarea } from '@jsonresume/ui';
+import { Button, Checkbox, Text, Textarea } from '@jsonresume/ui';
 import { useSignedInHint } from '@repo/api-client';
 import { useEffect, useRef, useState } from 'react';
 import * as s from './card.css';
@@ -10,12 +10,15 @@ import * as s from './card.css';
 export function CommentStep({
   prompt,
   busy,
+  failed = false,
   focus = true,
   onSend,
   onSkip,
 }: {
   prompt: string;
   busy: boolean;
+  /** The last send failed: say so, and keep what they wrote. */
+  failed?: boolean;
   /** Focus the box at once (the card); not in a page's flow. */
   focus?: boolean;
   onSend: (comment: string, reply: boolean) => void;
@@ -52,6 +55,11 @@ export function CommentStep({
           checked={reply}
           onCheckedChange={(checked) => setReply(checked === true)}
         />
+      ) : null}
+      {failed ? (
+        <Text size="sm" tone="danger" role="alert">
+          That didn’t send. Try again in a moment.
+        </Text>
       ) : null}
       <div className={s.actions}>
         <Button

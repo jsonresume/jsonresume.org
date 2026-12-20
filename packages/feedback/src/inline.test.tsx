@@ -8,6 +8,7 @@ const calls = vi.hoisted(() => ({
   answers: [] as unknown[],
   comments: [] as unknown[],
   fail: false,
+  failComment: false,
   track: [] as Array<[string, Record<string, unknown>]>,
 }));
 vi.mock('@repo/posthog/browser', () => ({
@@ -29,7 +30,9 @@ vi.mock('@repo/api-client', async () => {
     }),
     feedbackCommentAtom: Atom.fn((arg: unknown) => {
       calls.comments.push(arg);
-      return Effect.succeed({ saved: true });
+      return calls.failComment
+        ? Effect.fail('down')
+        : Effect.succeed({ saved: true });
     }),
   };
 });
@@ -45,6 +48,7 @@ beforeEach(() => {
   calls.comments.length = 0;
   calls.track.length = 0;
   calls.fail = false;
+  calls.failComment = false;
 });
 
 describe('InlineQuestion after an import', () => {
@@ -118,5 +122,23 @@ describe('InlineQuestion after an import', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('didn’t send');
     expect(screen.getByRole('button', { name: 'Good' })).toBeEnabled();
     expect(recall().done).toEqual([]);
+  });
+
+  it('says when a comment did not send, and keeps it to send again', async () => {
+    calls.failComment = true;
+    render(<InlineQuestion question={importRead(true)} path="/start" />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Okay' }));
+    });
+    fireEvent.change(screen.getByRole('textbox'), {
+      target: { value: 'Two jobs were one' },
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    });
+    expect(screen.getByRole('alert')).toHaveTextContent('didn’t send');
+    expect(screen.getByRole('textbox')).toHaveValue('Two jobs were one');
+    expect(screen.queryByText('Thank you. We read every one.')).toBeNull();
+    expect(actions().map(([a]) => a)).toEqual(['shown', 'answered', 'failed']);
   });
 });

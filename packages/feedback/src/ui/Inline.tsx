@@ -32,7 +32,13 @@ export const importRead = (withoutAi: boolean): FeedbackQuestion => ({
 
 type Step =
   | { at: 'ask'; busy: boolean; failed: boolean }
-  | { at: 'more'; score: FeedbackScore; id: string; busy: boolean }
+  | {
+      at: 'more';
+      score: FeedbackScore;
+      id: string;
+      busy: boolean;
+      failed?: boolean;
+    }
   | { at: 'done' };
 
 function Inline({
@@ -76,8 +82,12 @@ function Inline({
 
   const submit = async (comment: string, reply: boolean) => {
     if (step.at !== 'more') return;
-    setStep({ ...step, busy: true });
-    await send({ payload: { id: step.id, comment, reply } });
+    setStep({ ...step, busy: true, failed: false });
+    const exit = await send({ payload: { id: step.id, comment, reply } });
+    if (Exit.isFailure(exit)) {
+      cardEvent('failed', at, { score: step.score });
+      return setStep({ ...step, busy: false, failed: true });
+    }
     cardEvent('commented', at, { score: step.score, reply });
     setStep({ at: 'done' });
   };
@@ -105,6 +115,7 @@ function Inline({
         <CommentStep
           prompt={question.ask[step.score]}
           busy={step.busy}
+          failed={step.failed === true}
           focus={false}
           onSend={(comment, reply) => void submit(comment, reply)}
           onSkip={() => {

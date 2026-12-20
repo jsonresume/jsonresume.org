@@ -25,7 +25,13 @@ interface Props {
 
 type Step =
   | { at: 'ask'; busy: boolean; failed: boolean }
-  | { at: 'more'; score: FeedbackScore; id: string; busy: boolean }
+  | {
+      at: 'more';
+      score: FeedbackScore;
+      id: string;
+      busy: boolean;
+      failed?: boolean;
+    }
   | { at: 'thanks' };
 
 function Card({ question, invited, again = false, path, onDone }: Props) {
@@ -76,8 +82,12 @@ function Card({ question, invited, again = false, path, onDone }: Props) {
 
   const submit = async (comment: string, reply: boolean) => {
     if (step.at !== 'more') return;
-    setStep({ ...step, busy: true });
-    await send({ payload: { id: step.id, comment, reply } });
+    setStep({ ...step, busy: true, failed: false });
+    const exit = await send({ payload: { id: step.id, comment, reply } });
+    if (Exit.isFailure(exit)) {
+      cardEvent('failed', at, { score: step.score });
+      return setStep({ ...step, busy: false, failed: true });
+    }
     cardEvent('commented', at, { score: step.score, reply });
     setStep({ at: 'thanks' });
   };
@@ -122,6 +132,7 @@ function Card({ question, invited, again = false, path, onDone }: Props) {
         <CommentStep
           prompt={question.ask[step.score]}
           busy={step.busy}
+          failed={step.failed === true}
           onSend={(comment, reply) => void submit(comment, reply)}
           onSkip={close}
         />
