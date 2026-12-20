@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { isoDate } from './dates';
 import { fromText } from './rules';
 import { headingOf } from './rulesSections';
 
@@ -271,5 +272,84 @@ describe('resumes printed by themes', () => {
         'jane@example.com',
       ])
     ).toBeUndefined();
+  });
+  it('reads months and "present" in other languages', () => {
+    expect(isoDate('ene 2021')).toBe('2021-01');
+    expect(isoDate('fev. de 2021')).toBe('2021-02');
+    expect(isoDate('févr. 2021')).toBe('2021-02');
+    expect(isoDate('juil. 2020')).toBe('2020-07');
+    expect(isoDate('juin 2020')).toBe('2020-06');
+    expect(isoDate('März 2018')).toBe('2018-03');
+    expect(isoDate('dic 2019')).toBe('2019-12');
+    expect(isoDate('out 2019')).toBe('2019-10');
+    expect(isoDate('Jun 2019')).toBe('2019-06');
+    // English words that start like a month elsewhere are not one.
+    expect(isoDate('Energy 2019')).toBeUndefined();
+    expect(isoDate('Outreach 2019')).toBeUndefined();
+    const work = (lines: string[]) =>
+      (read(['Experiencia', ...lines]) as { work?: object[] }).work;
+    expect(
+      work([
+        'Senior Account Manager feb 2021 – Actualidad',
+        'Alpenstack',
+        'Account Executive mar 2018 – ene 2021',
+        'SwissDocs',
+      ])
+    ).toMatchObject([
+      {
+        position: 'Senior Account Manager',
+        name: 'Alpenstack',
+        startDate: '2021-02',
+      },
+      {
+        position: 'Account Executive',
+        name: 'SwissDocs',
+        startDate: '2018-03',
+        endDate: '2021-01',
+      },
+    ]);
+    expect(
+      work(['Senior Account Manager févr. 2021 – Aujourdʼhui', 'Alpenstack'])
+    ).toMatchObject([{ startDate: '2021-02' }]);
+  });
+
+  it('joins a date range wrapped onto the next line', () => {
+    const got = read([
+      'Experience',
+      'Senior Account Manager Feb 2021 –',
+      'Present',
+      'Alpenstack',
+      'Account Executive Mar 2018 – Jan',
+      '2021',
+      'SwissDocs',
+    ]) as { work?: object[] };
+    expect(got.work).toMatchObject([
+      {
+        position: 'Senior Account Manager',
+        name: 'Alpenstack',
+        startDate: '2021-02',
+      },
+      {
+        position: 'Account Executive',
+        name: 'SwissDocs',
+        startDate: '2018-03',
+        endDate: '2021-01',
+      },
+    ]);
+  });
+
+  it('reads a company before its dates and its title under them', () => {
+    const got = read([
+      'Work Experience',
+      'Alpenstack 2021-02 - Present',
+      'Senior Account Manager',
+      'Data platform for banks.',
+      'SwissDocs 2018-03 - 2021-01',
+      'Account Executive',
+    ]) as { work?: object[] };
+    expect(got.work).toMatchObject([
+      { position: 'Senior Account Manager', name: 'Alpenstack' },
+      { position: 'Account Executive', name: 'SwissDocs' },
+    ]);
   });
 });

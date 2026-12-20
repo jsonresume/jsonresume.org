@@ -19,45 +19,100 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 /**
  * Months as Spanish, Portuguese, French, German, Italian and Dutch resumes
- * abbreviate them, accents taken off ("févr" → "fevr", "mär" → "mar").
+ * write them, whole words only and accents taken off ("févr" → "fevr"):
+ * "Energy" or "Outreach" isn't January or October.
  */
-const OTHER_MONTHS: ReadonlyArray<[string, number]> = [
-  ['janv', 1],
-  ['juin', 6],
-  ['juil', 7],
+const OTHER_MONTHS = new Map<string, number>([
   ['ene', 1],
+  ['enero', 1],
   ['gen', 1],
+  ['gennaio', 1],
+  ['jan', 1],
+  ['janeiro', 1],
+  ['janner', 1],
+  ['januar', 1],
+  ['januari', 1],
+  ['janv', 1],
+  ['janvier', 1],
+  ['febbraio', 2],
+  ['febrero', 2],
+  ['februar', 2],
+  ['februari', 2],
   ['fev', 2],
-  ['mrz', 3],
+  ['fevereiro', 2],
+  ['fevr', 2],
+  ['fevrier', 2],
+  ['maart', 3],
+  ['mar', 3],
+  ['marco', 3],
+  ['mars', 3],
+  ['marz', 3],
+  ['marzo', 3],
   ['mrt', 3],
+  ['mrz', 3],
   ['abr', 4],
+  ['abril', 4],
+  ['aprile', 4],
   ['avr', 4],
-  ['mai', 5],
+  ['avril', 4],
   ['mag', 5],
+  ['maggio', 5],
+  ['mai', 5],
+  ['maio', 5],
+  ['mayo', 5],
   ['mei', 5],
   ['giu', 6],
+  ['giugno', 6],
+  ['juin', 6],
+  ['junho', 6],
+  ['juni', 6],
+  ['junio', 6],
+  ['juil', 7],
+  ['juillet', 7],
+  ['julho', 7],
+  ['juli', 7],
+  ['julio', 7],
   ['lug', 7],
+  ['luglio', 7],
   ['ago', 8],
-  ['aou', 8],
+  ['agosto', 8],
+  ['aout', 8],
+  ['augustus', 8],
+  ['septembre', 9],
+  ['septiembre', 9],
   ['set', 9],
+  ['setembro', 9],
+  ['setiembre', 9],
+  ['settembre', 9],
+  ['octobre', 10],
+  ['octubre', 10],
   ['okt', 10],
+  ['oktober', 10],
   ['ott', 10],
+  ['ottobre', 10],
   ['out', 10],
-  ['dic', 12],
+  ['outubro', 10],
+  ['novembre', 11],
+  ['noviembre', 11],
+  ['dec', 12],
+  ['decembre', 12],
   ['dez', 12],
-];
+  ['dezember', 12],
+  ['dezembro', 12],
+  ['dic', 12],
+  ['dicembre', 12],
+  ['diciembre', 12],
+]);
 
 const plain = (word: string) =>
   word.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 const monthOf = (word: string) => {
-  const w = plain(word);
+  const w = plain(word).replace(/\.$/, '');
+  const other = OTHER_MONTHS.get(w);
+  if (other !== undefined) return other;
   const index = MONTHS.indexOf(w.slice(0, 3));
-  if (index >= 0 && !['juin', 'juil'].includes(w.slice(0, 4))) return index + 1;
-  return (
-    OTHER_MONTHS.find(([m]) => m.length === 4 && w.startsWith(m))?.[1] ??
-    OTHER_MONTHS.find(([m]) => w.slice(0, 3) === m)?.[1]
-  );
+  return index < 0 ? undefined : index + 1;
 };
 
 const validYear = (y: number) => y >= 1000 && y <= 2999;
