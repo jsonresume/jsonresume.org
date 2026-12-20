@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fromText } from './rules';
-import { headingOf } from './rulesBasics';
+import { headingOf } from './rulesSections';
 import { projectsOf } from './rulesExtras';
 import { languagesOf } from './rulesLanguages';
 

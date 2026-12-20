@@ -51,7 +51,7 @@ const nameIndex = (lines: ReadonlyArray<string>, placeAt: number) => {
   );
   const names: number[] = [];
   for (let j = placeAt - 1; j >= Math.max(1, placeAt - 5); j -= 1)
-    if (looksLikeName(lines[j] ?? '')) names.push(j);
+    if (looksLikeName(lines[j] ?? '', true)) names.push(j);
   let best = -1;
   let top = 0;
   for (const j of names) {

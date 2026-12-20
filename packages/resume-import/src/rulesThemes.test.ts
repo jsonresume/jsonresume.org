@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fromText } from './rules';
-import { headingOf } from './rulesBasics';
+import { headingOf } from './rulesSections';
 
 /** Lines as our own themes' PDFs print them (scripts/import-pdf-fixtures.ts). */
 const read = (lines: string[]) =>
@@ -140,5 +140,39 @@ describe('resumes printed by themes', () => {
     // As before: not split into "English and" and "French".
     expect(r.languages).toEqual([{ language: 'German' }]);
     expect(JSON.stringify(r.skills)).toContain('Basic Python');
+  });
+
+  it('reads a name set a word to a line, and not a headline as the name', () => {
+    const top = (lines: string[]) =>
+      (
+        fromText([...lines, 'Experience'].join('\n')).resume as {
+          basics?: { name?: string; label?: string };
+        }
+      ).basics;
+    expect(
+      top(['Rachel', 'Thompson', 'Engineering Manager', 'rachel@example.com'])
+    ).toMatchObject({ name: 'Rachel Thompson', label: 'Engineering Manager' });
+    expect(
+      top(['Account Manager', 'Noah Fischer', 'noah@example.com'])
+    ).toMatchObject({ name: 'Noah Fischer' });
+    expect(top(['Tom Head', 'tom@example.com'])).toMatchObject({
+      name: 'Tom Head',
+    });
+    expect(top(['NOAH FISCHER', 'noah@example.com'])).toMatchObject({
+      name: 'NOAH FISCHER',
+    });
+  });
+
+  it('joins no words that make no name', () => {
+    const name = (lines: string[]) =>
+      (
+        fromText([...lines, 'x@example.com', 'Experience'].join('\n'))
+          .resume as { basics?: { name?: string } }
+      ).basics?.name;
+    expect(name(['Python', 'Java', 'Jane Smith'])).toBe('Jane Smith');
+    expect(name(['Resume', 'Jane', 'Smith'])).toBe('Jane Smith');
+    expect(name(['London', 'UK'])).toBeUndefined();
+    expect(name(['Contact', 'Email'])).toBeUndefined();
+    expect(name(['Designer', 'Rachel', 'Thompson'])).toBe('Rachel Thompson');
   });
 });
