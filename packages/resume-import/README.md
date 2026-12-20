@@ -5,7 +5,9 @@ import-first onboarding (PRD-GROWTH IMP-1, IMP-2, IMP-5). Nothing is saved
 to an account: the result goes to a review screen, and the person saves it.
 
 - **Inputs** (`detect`, by the file's bytes, never its name): PDF (text via
-  `unpdf`, PDF.js), Word `.docx` (`mammoth`), a LinkedIn data export `.zip`
+  `unpdf`, PDF.js), Word `.docx` (`mammoth`, with its line
+  breaks kept as lines, `docxBreaks.ts`, and headers, footers and text
+  boxes added, `docxParts.ts`), a LinkedIn data export `.zip`
   (its CSVs, read with `fflate`), and plain text. Old `.doc` files, images
   and other zips are refused with a message saying what to do instead. At
   most 5 MB (`IMPORT_MAX_BYTES` in `@repo/api`).

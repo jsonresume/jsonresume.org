@@ -4,9 +4,10 @@
  */
 import { TITLE } from './rulesBasics';
 import { dates } from './rulesDates';
-import { trailingPlace } from './rulesPlaces';
+import { splitPlace } from './rulesPlaces';
 
-export const BULLET = /^[•▪◦·*\-–]\s*/;
+/** A list item's mark: "•", "▪", "■", "●", "➢", "✓", "-" and the like. */
+export const BULLET = /^[•▪◦·*\-–■□●○◆◇►▸▶➢➤✓✔❖]\s*/;
 const COMPANY =
   /\b(ltd|inc|llc|gmbh|corp|co\.|company|group|labs|technologies|hospital|bank|university|council|agency|partners|studio|plc|sa|ag)\b/i;
 
@@ -58,12 +59,54 @@ export const stacked = (above: string | undefined, prev: string | undefined) =>
       above.split(' ').length <= 6 &&
       !TITLE.test(prev) &&
       companyLine(prev) &&
-      // "Widgets Ltd", "Blue Cafe", "Globex, USA": not a highlight with
-      // no bullet.
+      // "Initech — Austin, TX" under a line: a title in Title Case or
+      // ending in a title's word ("iOS Developer", "Product manager"), not a
+      // highlight with no bullet ("Lead the engineering team", "Partnered
+      // with the product manager").
+      (!dashedPlace(prev) || HEADED.test(above) || plainTitle(above)) &&
+      // "Widgets Ltd", "Blue Cafe", "Globex, USA", "Initech — Austin, TX":
+      // not a highlight with no bullet.
       (COMPANY.test(prev) ||
         /^(\p{Lu}[\p{L}\d&.'’-]*\s?)+$/u.test(
-          trailingPlace(prev, COMPANY)?.name ?? prev
+          splitPlace(prev, COMPANY)?.name ?? prev
         ))));
+
+/**
+ * "iOS Developer", "Senior software engineer": a few words, a capital in
+ * the first, ending in a title's word, with no "the" or "with" of a sentence.
+ */
+const plainTitle = (line: string) => {
+  const words = line.split(' ');
+  return (
+    words.length <= 4 &&
+    /\p{Lu}/u.test(words[0] ?? '') &&
+    TITLE.test(words.at(-1) ?? '') &&
+    !VERB.test(line) &&
+    !/\b(the|a|an|with|to|for|and|as|at|in|our|my|on|by|from|into|across)\b/i.test(
+      line
+    )
+  );
+};
+
+/** "Initech — Austin, TX", "Acme | Remote": a company, then where. */
+export const dashedPlace = (line: string) =>
+  /\s[—–|]\s/.test(line) && splitPlace(line, COMPANY) !== undefined;
+
+/**
+ * A line read as the last job's highlight that heads the next job: taken
+ * back, whole or from the end of a wrapped line ("iOS Developer" starts
+ * lower case, so it was joined to the line before).
+ */
+export const takeBack = (highlights: string[] | undefined, line: string) => {
+  const told = highlights?.at(-1);
+  if (!highlights || told === undefined) return;
+  if (told === line) highlights.pop();
+  else if (told.endsWith(` ${line}`))
+    highlights[highlights.length - 1] = told.slice(0, -line.length - 1);
+};
+
+/** "UI/UX Designer", "Head of Sales": a title's words capitalised. */
+const HEADED = /^\p{Lu}\S*( (\p{Lu}\S*|of|and|&|the|for|in|at|to))*$/u;
 
 /** A company with no title words under a short title line. */
 /** Title Case or CAPITALS, small words aside: "Head of Marketing", "CTO". */
@@ -98,22 +141,14 @@ export const europass = (
   /\p{Lu}{2}/u.test(next) &&
   !dates(next);
 
-/** "Bright Media Inc., New York, NY": the company, and where. */
+/** "Bright Media Inc., New York, NY", "Acme — Remote": the company, and where. */
 export const placed = (job: {
   position: string | undefined;
   name: string | undefined;
   startDate: string | undefined;
   endDate: string | undefined;
-}) => {
-  const m = /^(.+?),\s*([^,]+),\s*([A-Z]{2})$/.exec(job.name ?? '');
-  // Not "Acme, Inc., NY": "Inc." is the company's, not a city.
-  const city = m?.[2] && !COMPANY.test(m[2]) ? m[2] : undefined;
-  // "Acme, USA", "Acme, Berlin, Germany", "Acme, Remote".
-  const country = m ? undefined : trailingPlace(job.name ?? '', COMPANY);
-  return {
-    ...job,
-    ...(m && city && { name: m[1], location: `${city}, ${m[3]}` }),
-    ...country,
-    highlights: [] as string[],
-  };
-};
+}) => ({
+  ...job,
+  ...splitPlace(job.name ?? '', COMPANY),
+  highlights: [] as string[],
+});

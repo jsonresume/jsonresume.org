@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fromText } from './rules';
-import { trailingPlace } from './rulesPlaces';
+import { splitPlace, trailingPlace } from './rulesPlaces';
 
 const COMPANY = /\b(inc|ltd|llc|gmbh|labs)\b/i;
 const resume = (lines: string[]) => fromText(lines.join('\n')).resume;
@@ -112,5 +112,168 @@ describe('a place at the end of the company line', () => {
       },
       { position: 'Engineer', name: 'Initech', location: 'Pune, India' },
     ]);
+  });
+});
+
+describe('Word template lines', () => {
+  it('takes the place after a dash or bar, and only a place', () => {
+    const company = /\b(inc)\b/i;
+    expect(splitPlace('Initech — Austin, TX', company)).toEqual({
+      name: 'Initech',
+      location: 'Austin, TX',
+    });
+    expect(splitPlace('Pixel Agency | Remote', company)).toEqual({
+      name: 'Pixel Agency',
+      location: 'Remote',
+    });
+    expect(splitPlace('Acme – Berlin, Germany', company)).toEqual({
+      name: 'Acme',
+      location: 'Berlin, Germany',
+    });
+    expect(splitPlace('Acme — Platform Team', company)).toBeUndefined();
+    expect(splitPlace('Acme, Inc., NY', company)).toBeUndefined();
+  });
+
+  it('reads past icons in front of lines and typed-out dividers', () => {
+    expect(
+      resume([
+        '🎨 Lucas Bennett',
+        '✉️ lucas@example.com',
+        '---',
+        '🧑‍💼 Professional Experience',
+        'Lead Designer',
+        '📍 Studio8 — Brooklyn, NY',
+        '📆 Feb 2021 – Present',
+        'Led design sprints',
+        '______',
+      ])
+    ).toEqual({
+      basics: { name: 'Lucas Bennett', email: 'lucas@example.com' },
+      work: [
+        {
+          position: 'Lead Designer',
+          name: 'Studio8',
+          location: 'Brooklyn, NY',
+          startDate: '2021-02',
+          highlights: ['Led design sprints'],
+        },
+      ],
+    });
+  });
+});
+
+type Job = { position?: string; highlights?: string[] };
+const jobs = (lines: string[]) =>
+  (fromText(lines.join('\n')).resume as { work?: Job[] }).work ?? [];
+
+describe('Word template lines: what stays', () => {
+  it('keeps bullets and a highlight under its own job', () => {
+    for (const bullet of ['▪', '■', '•']) {
+      const work = jobs([
+        'Experience',
+        'Senior Engineer',
+        'Acme — Berlin, Germany',
+        'Jan 2019 – Dec 2020',
+        `${bullet} Lead the engineering team`,
+        'Globex Ltd',
+        'Mar 2021 – Present',
+      ]);
+      expect(work[0]?.highlights).toEqual(['Lead the engineering team']);
+      expect(work[1]?.position).not.toBe('Lead the engineering team');
+    }
+  });
+
+  it('reads a sentence above "Company — City" as a highlight, not a title', () => {
+    const work = jobs([
+      'Experience',
+      'Acme — Berlin, Germany',
+      'Jan 2019 – Dec 2020',
+      'Lead the engineering team',
+      'Globex — Austin, TX',
+      'Mar 2021 – Present',
+    ]);
+    expect(work[0]?.highlights).toEqual(['Lead the engineering team']);
+    expect(work[1]?.position).not.toBe('Lead the engineering team');
+  });
+
+  it('takes real titles above "Company — City", however written', () => {
+    for (const title of [
+      'iOS Developer',
+      'Senior software engineer',
+      'Product manager',
+      'VP, Sales',
+    ]) {
+      const work = jobs([
+        'Experience',
+        'Engineer',
+        'Globex Ltd',
+        '2015 – 2018',
+        'Shipped things',
+        title,
+        'Acme — Berlin, Germany',
+        'Jan 2019 – Dec 2020',
+      ]);
+      expect(work[1]).toMatchObject({
+        position: title,
+        name: 'Acme',
+        location: 'Berlin, Germany',
+      });
+      expect(work[0]?.highlights).toEqual(['Shipped things']);
+    }
+  });
+
+  it('keeps a sentence ending in a title word as a highlight', () => {
+    const work = jobs([
+      'Experience',
+      'Acme — Berlin, Germany',
+      'Jan 2019 – Dec 2020',
+      'Worked with the design manager',
+      'Globex — Austin, TX',
+      'Mar 2021 – Present',
+    ]);
+    expect(work[0]?.highlights).toEqual(['Worked with the design manager']);
+  });
+
+  it('keeps a wrapped line ending in a title word in its highlight', () => {
+    for (const [first, wrapped] of [
+      ['Partnered with the product manager', undefined],
+      ['• Migrated the data to a', 'new product manager'],
+    ]) {
+      const work = jobs([
+        'Experience',
+        'Acme — Berlin, Germany',
+        'Jan 2019 – Dec 2020',
+        first ?? '',
+        ...(wrapped ? [wrapped] : []),
+        'Globex — Austin, TX',
+        'Mar 2021 – Present',
+      ]);
+      expect(work.map((j) => j.position)).not.toContain(
+        'Partnered with the product manager'
+      );
+      expect(work.map((j) => j.position)).not.toContain('new product manager');
+    }
+  });
+
+  it('reads a degree past its list mark', () => {
+    for (const mark of ['▶', '✔', '•']) {
+      const { resume: r } = fromText(
+        [
+          'Education',
+          `${mark} B.S. in Accounting`,
+          'University of Illinois, 2015',
+        ].join('\n')
+      );
+      expect(r).toMatchObject({
+        education: [{ studyType: 'B.S.', area: 'Accounting' }],
+      });
+    }
+  });
+
+  it('keeps a © line’s sign', () => {
+    expect(
+      jobs(['Experience', 'Engineer, Acme', '2019 – 2020', '© 2020 Acme'])[0]
+        ?.highlights
+    ).toEqual(['© 2020 Acme']);
   });
 });

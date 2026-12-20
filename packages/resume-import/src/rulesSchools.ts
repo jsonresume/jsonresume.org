@@ -1,11 +1,11 @@
 import { dates, tidy, year } from './rulesDates';
+import { BULLET } from './rulesLines';
 
 export const SCHOOL =
   /universi|college|school|institut|academy|polytechnic|école|hochschule/i;
 const DEGREE =
   /^(b\.?sc?|b\.?a|m\.?sc?|m\.?a|mba|ph\.?d|bachelor|master|associate|diploma|certificate|bs|ms|ba|ma|beng|meng|high school)\b/i;
 const SEP = /\s*[,•|;·]\s*/;
-const BULLET = /^[•▪◦·*\-–]\s*/;
 
 /** "Bachelor of Science in Nursing", "BSc · Computer Science", "MBA". */
 export const degreeOf = (raw: string) => {
@@ -33,7 +33,9 @@ const isDegree = (line: string | undefined): line is string =>
  * ("Bachelor of Science in Marketing" over "Boston University, 2015").
  * A state after the school ("Georgetown, TX") is where, not the degree.
  */
-export const educationOf = (lines: ReadonlyArray<string>) => {
+export const educationOf = (listed: ReadonlyArray<string>) => {
+  // "▶ B.S. in Accounting": a list mark isn't the degree's.
+  const lines = listed.map((l) => l.replace(BULLET, ''));
   const degreeFirst = isDegree(lines[0]);
   return lines.flatMap((line, i) => {
     // A school without "University" in its name: a dated line over a

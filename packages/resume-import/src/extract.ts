@@ -3,6 +3,7 @@ import { Effect } from 'effect';
 import mammoth from 'mammoth';
 import { extractText, getDocumentProxy } from 'unpdf';
 import type { Source } from './detect';
+import { withLineBreaks } from './docxBreaks';
 import { withHeadersAndBoxes } from './docxParts';
 
 /** Shorter than this, there is no resume to read. */
@@ -54,12 +55,14 @@ export const pdfText = (bytes: Uint8Array) =>
   );
 
 /**
- * A Word document's text, paragraph by paragraph: headers first, then the
- * body, then text boxes and footers mammoth skipped.
+ * A Word document's text, paragraph by paragraph and line break by line
+ * break: headers first, then the body, then text boxes and footers mammoth
+ * skipped.
  */
 export const docxText = (bytes: Uint8Array) =>
   Effect.tryPromise({
-    try: () => mammoth.extractRawText({ buffer: Buffer.from(bytes) }),
+    try: () =>
+      mammoth.extractRawText({ buffer: Buffer.from(withLineBreaks(bytes)) }),
     catch: () =>
       new UnsupportedImport({
         message: 'That Word document couldn’t be opened: it may be damaged.',
