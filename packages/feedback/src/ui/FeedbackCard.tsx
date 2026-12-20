@@ -9,18 +9,9 @@ import type { FeedbackQuestion } from '../questions';
 import { finished, remember } from '../remember';
 import * as s from './card.css';
 import { CommentStep } from './CommentStep';
+import { Faces } from './Faces';
 import { useEscape } from './useEscape';
 import { useLeft } from './useLeft';
-
-const FACES: ReadonlyArray<{
-  score: FeedbackScore;
-  emoji: string;
-  label: string;
-}> = [
-  { score: 'sad', emoji: '😞', label: 'Not good' },
-  { score: 'okay', emoji: '😐', label: 'Okay' },
-  { score: 'happy', emoji: '😊', label: 'Good' },
-];
 
 interface Props {
   question: FeedbackQuestion;
@@ -34,7 +25,13 @@ interface Props {
 
 type Step =
   | { at: 'ask'; busy: boolean; failed: boolean }
-  | { at: 'more'; score: FeedbackScore; id: string; busy: boolean }
+  | {
+      at: 'more';
+      score: FeedbackScore;
+      id: string;
+      busy: boolean;
+      failed?: boolean;
+    }
   | { at: 'thanks' };
 
 function Card({ question, invited, again = false, path, onDone }: Props) {
@@ -85,8 +82,12 @@ function Card({ question, invited, again = false, path, onDone }: Props) {
 
   const submit = async (comment: string, reply: boolean) => {
     if (step.at !== 'more') return;
-    setStep({ ...step, busy: true });
-    await send({ payload: { id: step.id, comment, reply } });
+    setStep({ ...step, busy: true, failed: false });
+    const exit = await send({ payload: { id: step.id, comment, reply } });
+    if (Exit.isFailure(exit)) {
+      cardEvent('failed', at, { score: step.score });
+      return setStep({ ...step, busy: false, failed: true });
+    }
     cardEvent('commented', at, { score: step.score, reply });
     setStep({ at: 'thanks' });
   };
@@ -119,22 +120,7 @@ function Card({ question, invited, again = false, path, onDone }: Props) {
       </div>
       {step.at === 'ask' ? (
         <>
-          <div className={s.faces}>
-            {FACES.map((f) => (
-              <button
-                key={f.score}
-                type="button"
-                className={s.face}
-                disabled={step.busy}
-                onClick={() => void pick(f.score)}
-              >
-                <span className={s.emoji} aria-hidden="true">
-                  {f.emoji}
-                </span>
-                <span className={s.label}>{f.label}</span>
-              </button>
-            ))}
-          </div>
+          <Faces busy={step.busy} onPick={(score) => void pick(score)} />
           {step.failed ? (
             <Text size="sm" tone="danger" role="alert">
               That didn’t send. Try again in a moment.
@@ -146,6 +132,7 @@ function Card({ question, invited, again = false, path, onDone }: Props) {
         <CommentStep
           prompt={question.ask[step.score]}
           busy={step.busy}
+          failed={step.failed === true}
           onSend={(comment, reply) => void submit(comment, reply)}
           onSkip={close}
         />
