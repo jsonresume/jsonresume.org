@@ -59,6 +59,8 @@ describe('the week’s question', () => {
   it('keeps answers to inline questions, which the card never asks', () => {
     for (const x of INLINE_QUESTIONS) {
       expect(isAsked(x.id, new Date(`${x.from}T00:00:00Z`))).toBe(true);
+      const before = new Date(`${x.from}T00:00:00Z`).getTime() - 1;
+      expect(isAsked(x.id, new Date(before))).toBe(false);
       for (const day of ['2026-12-20', '2027-06-01'])
         for (const path of ['/start', '/', '/jobs'])
           expect(questionOn(new Date(day), path)?.id).not.toBe(x.id);

@@ -67,13 +67,13 @@ function Inline({
       cardEvent('failed', at, { score });
       return setStep({ at: 'ask', busy: false, failed: true });
     }
-    remember((r) => finished(r, question.id, false, Date.now()));
     // No id: the server let the answer go (a question it doesn't know).
     // Counted as failed, and no comment asked for that can't be kept.
     if (exit.value.id === '') {
       cardEvent('failed', at, { score });
       return setStep({ at: 'done' });
     }
+    remember((r) => finished(r, question.id, false, Date.now()));
     cardEvent('answered', at, { score });
     setStep({ at: 'more', score, id: exit.value.id, busy: false });
   };

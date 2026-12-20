@@ -157,6 +157,7 @@ describe('InlineQuestion after an import', () => {
     // Nothing to add a comment to: no comment asked for.
     expect(screen.queryByRole('textbox')).toBeNull();
     expect(actions().map(([a]) => a)).toEqual(['shown', 'failed']);
+    expect(recall().done).not.toContain('start-import-rules');
   });
 
   it('counts a comment that was not kept as failed', async () => {
