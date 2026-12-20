@@ -167,7 +167,13 @@ export const datedAt = (lines: ReadonlyArray<string>, at: number) => {
   if (s.before === '' && s.after === '') return s;
   // "Alpenstack • Feb 2021" under its title: the company, then the start.
   const prev = lines[at - 1];
-  if (s.before && !s.after && prev !== undefined && titleAbove(s.before, prev))
+  // Not a highlight: "Promoted Mar 2020", "Employee of the Month Jun 2019".
+  const company =
+    s.before !== '' &&
+    companyLine(s.before) &&
+    !/^\p{L}+ed\b/iu.test(s.before) &&
+    !/\bof the\b/i.test(s.before);
+  if (company && !s.after && prev !== undefined && titleAbove(s.before, prev))
     return s;
   const next = lines[at + 1];
   return TITLE.test(s.before || s.after) &&

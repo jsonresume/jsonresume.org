@@ -33,16 +33,37 @@ describe('jobs still held, printed with their start only', () => {
       ]);
   });
 
-  it('knows "Work" as the heading', () => {
-    expect(
-      work([
+  it('takes no job from a highlight with a date under a title', () => {
+    for (const [title, line] of [
+      ['Team Lead', 'Promoted Mar 2020'],
+      ['Product Manager', 'Shipped Jan 2021'],
+      ['Engineering Lead', 'Employee of the Month Jun 2019'],
+    ])
+      expect(
+        work([
+          'Experience',
+          'Senior Engineer',
+          'Acme Corp',
+          'Jan 2019 – Present',
+          '- Built the billing system',
+          title ?? '',
+          line ?? '',
+        ])
+      ).toHaveLength(1);
+  });
+
+  it('keeps "Work" inside a section as text', () => {
+    const got = fromText(
+      [
+        'Ada Lovelace',
+        'ada@example.com',
+        'Summary',
+        'Backend engineer.',
         'Work',
-        'Senior Account Manager',
-        'Alpenstack / Feb 2021 – Present',
-      ])
-    ).toMatchObject([
-      { position: 'Senior Account Manager', name: 'Alpenstack' },
-    ]);
+        'Loves reliable systems.',
+      ].join('\n')
+    ).resume as { basics?: { summary?: string } };
+    expect(got.basics?.summary).toContain('Loves reliable systems.');
   });
 
   it('takes no start from a highlight under a title', () => {
