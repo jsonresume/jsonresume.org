@@ -20,19 +20,7 @@ import { useLeftWhileReading } from './leaving';
 import { PickUp } from './PickUp';
 import { Reading } from './Reading';
 import { startImportAtom, startResumeAtom, startStepAtom } from './state';
-
-const failed = (tag: string | undefined) =>
-  tag === 'UnsupportedImport'
-    ? 'That isn’t a file we can read. Try a PDF, a Word .docx, a LinkedIn export .zip, a resume.json, or paste the text.'
-    : tag === 'ImportTooLarge'
-    ? 'That file is over 5 MB. Try a smaller copy, or paste the text.'
-    : tag === 'NothingToImport'
-    ? 'We couldn’t find any text in it. A scanned PDF is a picture: paste the text instead.'
-    : tag === 'TooManyAttempts'
-    ? 'That’s a lot of imports in an hour. Wait a little, or start from scratch.'
-    : // Pasted text goes through the same reader, so not "paste it" (the
-      // reader's model was out of credit on 2026-12-13).
-      'Reading resumes isn’t working just now. Try again later, or start from scratch or from an example for your job below. A resume.json or LinkedIn export (.zip) still works.';
+import { failed } from './importError';
 
 /** Three ways in: a file, pasted text, or an empty form. */
 export function Choose() {
@@ -69,7 +57,7 @@ export function Choose() {
       reason: Exit.isFailure(exit) ? errorTag(exit) ?? 'unknown' : null,
       shrunk,
     });
-    if (Exit.isFailure(exit)) return setError(failed(errorTag(exit)));
+    if (Exit.isFailure(exit)) return setError(failed(errorTag(exit), kind));
     setResult(exit.value);
     setResume(exit.value.resume);
     setStep('review');
