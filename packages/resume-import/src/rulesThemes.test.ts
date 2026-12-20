@@ -108,4 +108,37 @@ describe('resumes printed by themes', () => {
     expect(headingOf('스킬')).toBeUndefined();
     expect(headingOf('3 Engineers')).toBeUndefined();
   });
+
+  it('keeps highlights with a date as highlights', () => {
+    for (const line of [
+      'Promoted to Lead Engineer in Feb 2021',
+      'Jan 2020 Hackathon Winner',
+      'Spoke at React Conf May 2019',
+      'Oct 2020 Employee of the Year',
+    ]) {
+      const r = read([
+        'Experience',
+        'Engineer Jan 2019 – Dec 2022 Acme',
+        line,
+        'Built billing',
+      ]) as { work?: Array<{ highlights?: string[] }> };
+      expect(r.work).toHaveLength(1);
+      expect(r.work?.[0]?.highlights).toContain(line);
+    }
+  });
+
+  it('leaves numbered list lines, skills after a language and "and" alone', () => {
+    expect(headingOf('10 Experience')).toBeUndefined();
+    expect(headingOf('3 Awards')).toBeUndefined();
+    expect(headingOf('01 Education')).toBe('education');
+    const r = read([
+      'Languages',
+      'German',
+      'Basic Python',
+      'English and French',
+    ]) as { languages?: unknown[]; skills?: Array<{ name: string }> };
+    // As before: not split into "English and" and "French".
+    expect(r.languages).toEqual([{ language: 'German' }]);
+    expect(JSON.stringify(r.skills)).toContain('Basic Python');
+  });
 });

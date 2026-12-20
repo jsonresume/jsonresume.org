@@ -1,7 +1,7 @@
 import { leaves } from './clean';
 import type { Unsure } from './confidence';
 import { basicsOf, sectionsOf } from './rulesBasics';
-import { dates, since, tidy } from './rulesDates';
+import { dates, tidy } from './rulesDates';
 import {
   awardsOf,
   certificatesOf,
@@ -14,6 +14,7 @@ import { languagesOf } from './rulesLanguages';
 import {
   BULLET,
   companyLine,
+  datedAt,
   europass,
   KIND,
   placed,
@@ -29,15 +30,13 @@ import { educationOf, skillsOf } from './rulesSchools';
  * the dates (or the line above), its company after them, in the title, or
  * on the next line. Lines that wrap (start lower case) join the one before.
  */
-/** A range, or a start alone ("Feb 2021"): a job's dates. */
-const dated = (line: string) => dates(line) ?? since(line);
-
 const workOf = (lines: ReadonlyArray<string>) => {
+  const dated = (at: number) => datedAt(lines, at);
   const jobs: Array<{ highlights: string[] } & Record<string, unknown>> = [];
   let taken = -1;
   lines.forEach((line, i) => {
     if (i === taken) return;
-    const d = dated(line);
+    const d = dated(i);
     const next = lines[i + 1];
     if (d) {
       const prev = lines[i - 1];
@@ -71,14 +70,14 @@ const workOf = (lines: ReadonlyArray<string>) => {
         return;
       }
       const head =
-        d.before || (prev && !BULLET.test(prev) && !dated(prev) ? prev : '');
+        d.before || (prev && !BULLET.test(prev) && !dated(i - 1) ? prev : '');
       // The company: after the dates, on the next line, or in the title.
       // Not when it heads the next entry (a dates-only line under it).
       const below =
         !d.after &&
         next !== undefined &&
         companyLine(next) &&
-        dated(lines[i + 2] ?? '')?.before !== '';
+        dated(i + 2)?.before !== '';
       const parsed = d.after
         ? { position: head, name: d.after }
         : below
@@ -93,7 +92,7 @@ const workOf = (lines: ReadonlyArray<string>) => {
     }
     const job = jobs.at(-1);
     // The line above a dates-only line is that entry's heading.
-    if (!job || (next && dated(next)?.before === '' && !BULLET.test(line)))
+    if (!job || (next && dated(i + 1)?.before === '' && !BULLET.test(line)))
       return;
     const text = line.replace(BULLET, '');
     const last = job.highlights.length - 1;

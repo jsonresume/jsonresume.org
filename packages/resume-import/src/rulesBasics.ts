@@ -74,13 +74,14 @@ const match = (text: string) => HEADINGS.find(([, re]) => re.test(text))?.[0];
 export const headingOf = (line: string): SectionKey | undefined => {
   // A list item ("• Languages", "- Skills") is content, even as one word.
   if (/^[•▪◦·*–-]\s/.test(line) && !/[*–—=_#-]$/.test(line)) return undefined;
-  const plain = line
+  // "03 / Skills", "2. Experience", "01 Education": the section's number
+  // isn't its name. Not "10 Experience" or "3 Awards", lines in a list.
+  const unnumbered = line.replace(/^\s*(\d{1,2}\s*[/.):–—-]|0\d(?=\s))\s*/, '');
+  const plain = unnumbered
     .replace(/[^\p{L}\p{N}\s&/]+/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  const spaced = /^(\S ){3,}\S$/u.test(plain) ? plain.replace(/ /g, '') : plain;
-  // "03 / Skills", "2. Experience": the section's number isn't its name.
-  const text = spaced.replace(/^\d{1,2}\s*\/?\s*(?=\p{L})/u, '');
+  const text = /^(\S ){3,}\S$/u.test(plain) ? plain.replace(/ /g, '') : plain;
   if (text.length === 0 || text.length > 40) return undefined;
   const whole = match(text);
   if (whole || TITLE.test(text)) return whole;

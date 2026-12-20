@@ -68,7 +68,7 @@ const TRAILING = new RegExp(`^(?<rest>.*?)\\s+(?<when>${MONTH_YEAR})$`, 'i');
 
 /** Words of a title or company: each capitalised, small words aside. */
 const HEADED =
-  /^[\p{Lu}\d][^\s]*(\s+([\p{Lu}\d&|–—-][^\s]*|of|and|the|for|at|to|in|de|y|et|und))*$/u;
+  /^[\p{Lu}\d][^\s]*(\s+([\p{Lu}\d&|–—-][^\s]*|of|and|the|for|de|y|et|und))*$/u;
 
 /**
  * A job still held, printed with its start only: "Feb 2021" on its own,
