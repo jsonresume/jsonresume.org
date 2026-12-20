@@ -1,7 +1,6 @@
 import { leaves } from './clean';
 import type { Unsure } from './confidence';
 import { basicsOf } from './rulesBasics';
-import { lateName } from './rulesLateName';
 import { sectionsOf } from './rulesSections';
 import { dates, tidy } from './rulesDates';
 import {
@@ -158,15 +157,9 @@ export const fromText = (text: string) => {
     .filter((l) => l && !RULE.test(l));
   const linkedIn = isLinkedInPdf(lines) ? fromLinkedInPdf(lines) : undefined;
   if (linkedIn) return { resume: linkedIn, unsure: guessesOf(linkedIn) };
-  const read = withoutHeadings(sectionsOf(lines));
-  const found = basicsOf(read.top, text);
-  const late = found.name ? undefined : lateName(lines);
-  const s = late ? withoutHeadings(sectionsOf(late.rest)) : read;
-  const header = late && basicsOf(late.block, text);
+  const s = withoutHeadings(sectionsOf(lines));
   const basics = tidy({
-    ...found,
-    ...header,
-    profiles: [...found.profiles, ...(header?.profiles ?? [])],
+    ...basicsOf(s.top, text),
     summary: s.summary.join(' ') || undefined,
   });
   // A "Languages" list's Java and Python are skills.
@@ -191,8 +184,8 @@ export const fromText = (text: string) => {
   });
   // Not a resume unless it found who it is or what they did.
   const b = basics as { name?: unknown; email?: unknown };
-  const who =
+  const found =
     b.name ?? b.email ?? (s.work.length + s.education.length > 0 || undefined);
-  if (who === undefined) return { resume: {}, unsure: [] as Unsure[] };
+  if (found === undefined) return { resume: {}, unsure: [] as Unsure[] };
   return { resume, unsure: guessesOf(resume) };
 };

@@ -10,8 +10,8 @@ import { isPlaceWord } from './rulesPlaces';
 export const TITLE =
   /\b(engineer|developer|manager|programmer|designer|analyst|nurse|teacher|director|lead|head|specialist|consultant|assistant|intern|officer|scientist|architect|accountant|associate|representative|coordinator|administrator|technician|writer|editor|chef|electrician|therapist|pharmacist|lawyer|paralegal|recruiter|advocate|founder|owner|president|vp|executive|supervisor|researcher|fellow|professor|lecturer|tutor|planner|auditor|controller|strategist|producer|physician|secretary|receptionist|clerk|mechanic|operator)\b/i;
 
-export const EMAIL = /[\w.+-]+@[\w-]+(\.[\w-]+)+/;
-export const PHONE = /\+?\(?\d[\d ().-]{6,}\d/;
+const EMAIL = /[\w.+-]+@[\w-]+(\.[\w-]+)+/;
+const PHONE = /\+?\(?\d[\d ().-]{6,}\d/;
 const URL =
   /\b(https?:\/\/)?(www\.)?[\w-]+(\.[\w-]+)+\/[^\s|,;]*|\bhttps?:\/\/[^\s|,;]+/gi;
 
@@ -83,7 +83,12 @@ export const basicsOf = (top: ReadonlyArray<string>, all: string) => {
   const found = split?.name ?? (one >= 0 ? top[one] : undefined);
   const name = found;
   const label = (nameAt < 0 ? [] : top.slice(nameAt + 1)).find(
-    (l) => !isContact(l) && l.length <= 80 && !/\d{4}/.test(l)
+    (l) =>
+      !isContact(l) &&
+      l.length <= 80 &&
+      !/\d{4}/.test(l) &&
+      // The document's own title, even spaced out ("C U R R I C U L U M").
+      !/^(curriculumvitae|r[eé]sum[eé]|cv\b)/i.test(l.replace(/\s+/g, ''))
   );
   const urls = [...(top.join(' ').match(URL) ?? [])].map((u) =>
     /^https?:/i.test(u) ? u : `https://${u}`

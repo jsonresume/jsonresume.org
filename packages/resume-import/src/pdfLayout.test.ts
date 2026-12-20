@@ -200,6 +200,45 @@ describe('a PDF page in reading order', () => {
     expect(pageLines(page)).toEqual(['Rachel Thompson', 'Engineering Manager']);
   });
 
+  it('puts the largest line on the first page first, with its headline', () => {
+    const sidebar = column(40, 780, [
+      'CONTACT',
+      'noah@example.com',
+      'LANGUAGES',
+      'French',
+    ]);
+    const page = [
+      ...sidebar,
+      at('Noah Fischer', 240, 760, 28),
+      at('ACCOUNT MANAGER', 240, 720, 18),
+      ...column(240, 680, [
+        'PROFILE',
+        'I keep customers.',
+        'EXPERIENCE',
+        'Alpenstack',
+      ]),
+    ];
+    expect(pageLines(page, true).slice(0, 3)).toEqual([
+      'Noah Fischer',
+      'ACCOUNT MANAGER',
+      'CONTACT',
+    ]);
+    // Not on later pages, and not when no line stands out.
+    expect(pageLines(page)[0]).toBe('CONTACT');
+    const plain = column(40, 780, [
+      'Ada Lovelace',
+      'Engineer',
+      'Experience',
+      'Acme',
+    ]);
+    expect(pageLines(plain, true)).toEqual([
+      'Ada Lovelace',
+      'Engineer',
+      'Experience',
+      'Acme',
+    ]);
+  });
+
   it('reads a page drawn a letter at a time quickly', () => {
     const page = Array.from({ length: 120 }, (_, row) =>
       Array.from({ length: 160 }, (_, i) =>

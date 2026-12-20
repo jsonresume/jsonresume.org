@@ -45,7 +45,7 @@ const pagesText = async (pdf: Pdf) => {
           ]
         : []
     );
-    lines = lines.concat(pageLines(placed));
+    lines = lines.concat(pageLines(placed, n === 1));
   }
   return lines.join('\n');
 };

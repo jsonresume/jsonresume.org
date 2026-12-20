@@ -12,6 +12,7 @@ import {
   type Placed,
   type TextItem,
 } from './pdfLines';
+import { prominent } from './pdfHeader';
 
 export type { TextItem } from './pdfLines';
 
@@ -118,14 +119,8 @@ const overprint = () => {
   };
 };
 
-/** A page's lines: a header, then the left column, the right, a footer. */
-export const pageLines = (page: ReadonlyArray<TextItem>): string[] => {
-  const repeated = overprint();
-  const items = page.flatMap((item, order): Placed[] =>
-    blank(item) || repeated(item)
-      ? []
-      : [{ ...item, order, space: /\s$/.test(page[order - 1]?.str ?? '') }]
-  );
+/** Lines in reading order: a header, the left column, the right, a footer. */
+const ordered = (items: ReadonlyArray<Placed>): string[] => {
   const split = columns(items);
   if (split === undefined) return linesOf(items);
   const { x, roof, floor } = split;
@@ -156,4 +151,22 @@ export const pageLines = (page: ReadonlyArray<TextItem>): string[] => {
     ),
     ...linesOf(items.filter((i) => i.y + i.height <= floor)),
   ];
+};
+
+/**
+ * A page's lines in reading order; on the first page, the name and its
+ * headline first (pdfHeader.ts).
+ */
+export const pageLines = (
+  page: ReadonlyArray<TextItem>,
+  first = false
+): string[] => {
+  const repeated = overprint();
+  const items = page.flatMap((item, order): Placed[] =>
+    blank(item) || repeated(item)
+      ? []
+      : [{ ...item, order, space: /\s$/.test(page[order - 1]?.str ?? '') }]
+  );
+  const lead = first ? prominent(items) : [];
+  return [...linesOf(lead), ...ordered(items.filter((i) => !lead.includes(i)))];
 };

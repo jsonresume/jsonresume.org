@@ -191,53 +191,6 @@ describe('resumes printed by themes', () => {
     expect(headingOf('Skills: Go · Rust')).toBeUndefined();
     expect(headingOf('A B C D')).toBeUndefined();
   });
-  it('finds a name and headline drawn after a sidebar or inside the work', () => {
-    const sidebar = fromText(
-      [
-        'CONTACT',
-        'noah@example.com',
-        'SKILLS',
-        '▪ Renewals',
-        'LANGUAGES',
-        '▪ French (Professional)',
-        'Noah Fischer',
-        'ACCOUNT MANAGER',
-        'PROFILE',
-        'I keep customers.',
-        'EXPERIENCE',
-        'Alpenstack',
-        'Senior Account Manager',
-        '2021 - Present',
-      ].join('\n')
-    ).resume;
-    expect(sidebar).toMatchObject({
-      basics: { name: 'Noah Fischer', label: 'ACCOUNT MANAGER' },
-      skills: [{ name: 'Renewals' }],
-    });
-    const banner = fromText(
-      [
-        'I build teams that ship.',
-        'EXPERIENCE',
-        'Engineering Manager',
-        'Fieldwise',
-        'Jan 2021 - Present',
-        '▸ Lead two teams.',
-        'Rachel Thompson',
-        'Engineering Manager',
-        'rachel@example.com • Austin, US',
-        'Senior Engineer',
-        'Pixelbridge',
-        '2015 - 2020',
-      ].join('\n')
-    ).resume as { basics?: object; work?: { highlights?: string[] }[] };
-    expect(banner.basics).toMatchObject({
-      name: 'Rachel Thompson',
-      label: 'Engineering Manager',
-      location: { city: 'Austin' },
-    });
-    expect(JSON.stringify(banner.work)).not.toContain('Rachel');
-  });
-
   it('takes no name from a list, a company or a referee', () => {
     const skills = fromText(
       [
