@@ -5,7 +5,8 @@ import-first onboarding (PRD-GROWTH IMP-1, IMP-2, IMP-5). Nothing is saved
 to an account: the result goes to a review screen, and the person saves it.
 
 - **Inputs** (`detect`, by the file's bytes, never its name): PDF (text via
-  `unpdf`, PDF.js), Word `.docx` (`mammoth`, with its line
+  `unpdf`, PDF.js, put in reading order by where it sits, `pdfLayout.ts`:
+  lines in the order drawn, a sidebar before the main column), Word `.docx` (`mammoth`, with its line
   breaks kept as lines, `docxBreaks.ts`, and headers, footers and text
   boxes added, `docxParts.ts`), a LinkedIn data export `.zip`
   (its CSVs, read with `fflate`), and plain text. Old `.doc` files, images

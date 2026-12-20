@@ -4,65 +4,27 @@
  * middle of the work history. Text is put back together by where it sits:
  * lines by their baseline, and two columns one after the other.
  */
+import { blank, linesOf, right, type Placed, type TextItem } from './pdfLines';
 
-/** A run of text as PDF.js gives it; x and y are its baseline's start. */
-export type TextItem = {
-  readonly str: string;
-  readonly x: number;
-  readonly y: number;
-  readonly width: number;
-  readonly height: number;
-};
+export type { TextItem } from './pdfLines';
 
-const right = (item: TextItem) => item.x + item.width;
 const chars = (items: ReadonlyArray<TextItem>) =>
   items.reduce((n, item) => n + item.str.trim().length, 0);
 
-/** Items on one baseline, left to right, with spaces where there are gaps. */
-const lineText = (items: ReadonlyArray<TextItem>) => {
-  const sorted = [...items].sort((a, b) => a.x - b.x);
-  return sorted
-    .reduce((text, item, i) => {
-      const before = sorted[i - 1];
-      const gap = before ? item.x - right(before) : 0;
-      const spaced =
-        before !== undefined &&
-        gap > Math.max(item.height, 1) * 0.15 &&
-        !/\s$/.test(text) &&
-        !/^\s/.test(item.str);
-      return text + (spaced ? ' ' : '') + item.str;
-    }, '')
-    .trim();
-};
-
-/** Lines top to bottom: items whose baselines are within half a line. */
-const linesOf = (items: ReadonlyArray<TextItem>): string[] => {
-  const sorted = [...items].sort((a, b) => b.y - a.y || a.x - b.x);
-  const lines: TextItem[][] = [];
-  for (const item of sorted) {
-    const line = lines[lines.length - 1];
-    const first = line?.[0];
-    const near =
-      first !== undefined &&
-      Math.abs(first.y - item.y) <= Math.min(first.height, item.height) / 2;
-    if (line && near) line.push(item);
-    else lines.push([item]);
-  }
-  return lines.map(lineText).filter((line) => line.length > 0);
-};
-
+/** Two columns split at x, between a header's roof and a footer's floor. */
 type Split = {
-  readonly above: TextItem[];
-  readonly left: TextItem[];
-  readonly right: TextItem[];
-  readonly below: TextItem[];
+  readonly x: number;
+  readonly roof: number;
+  readonly floor: number;
   readonly band: number;
 };
 
+const baselines = (items: ReadonlyArray<TextItem>) =>
+  new Set(items.map((i) => Math.round(i.y))).size;
 const top = (items: ReadonlyArray<TextItem>) =>
-  Math.max(...items.map((i) => i.y + i.height));
+  items.reduce((most, i) => Math.max(most, i.y + i.height), -Infinity);
 const bottom = (items: ReadonlyArray<TextItem>) =>
-  Math.min(...items.map((i) => i.y));
+  items.reduce((least, i) => Math.min(least, i.y), Infinity);
 
 /**
  * The page split at x into two columns, or undefined when it isn't one:
@@ -72,7 +34,7 @@ const bottom = (items: ReadonlyArray<TextItem>) =>
  * the columns is a header or a footer.
  */
 const splitAt = (
-  items: ReadonlyArray<TextItem>,
+  items: ReadonlyArray<Placed>,
   x: number
 ): Split | undefined => {
   const left = items.filter((i) => right(i) <= x + 1);
@@ -80,25 +42,48 @@ const splitAt = (
   const across = items.filter((i) => right(i) > x + 1 && i.x < x - 1);
   const all = chars(items);
   if (chars(left) < all / 5 || chars(rest) < all / 5) return undefined;
-  if (linesOf(left).length < 4 || linesOf(rest).length < 4) return undefined;
+  if (baselines(left) < 4 || baselines(rest) < 4) return undefined;
   const high = Math.min(top(left), top(rest));
   const low = Math.max(bottom(left), bottom(rest));
   if (high - low <= 0) return undefined;
-  const inside = (i: TextItem) => i.y + i.height > low && i.y < high;
+  const inside = (i: Placed) => i.y + i.height > low && i.y < high;
   if (across.some(inside)) return undefined;
-  return {
-    above: across.filter((i) => i.y >= high),
-    left,
-    right: rest,
-    below: across.filter((i) => i.y + i.height <= low),
-    band: high - low,
-  };
+  // Dates or numbers in a margin sit on their entry's baseline: a margin,
+  // not a column (a sidebar's lines fall between the main column's).
+  const levels = new Set(rest.filter(inside).map((r) => Math.round(r.y)));
+  const level = (i: Placed) =>
+    [-2, -1, 0, 1, 2].some((d) => levels.has(Math.round(i.y) + d));
+  const beside = left.filter(inside);
+  if (beside.filter(level).length * 2 >= beside.length) return undefined;
+  // The header ends at the lowest line that crosses x above the columns,
+  // the footer starts at the highest below them; the rest is a column's.
+  const roof = bottom(across.filter((i) => i.y >= high));
+  const floor = top(across.filter((i) => i.y + i.height <= low));
+  return { x, roof, floor, band: high - low };
+};
+
+/**
+ * Where a column could start: where three or more lines start (a PDF that
+ * draws each letter apart has thousands of item positions, but few).
+ */
+const starts = (items: ReadonlyArray<Placed>) => {
+  const counts = new Map<number, number>();
+  items.forEach((item, i) => {
+    const before = items[i - 1];
+    const starting =
+      before === undefined || Math.abs(before.y - item.y) > item.height / 2;
+    const x = Math.round(item.x);
+    if (starting) counts.set(x, (counts.get(x) ?? 0) + 1);
+  });
+  return [...counts]
+    .filter(([, n]) => n >= 3)
+    .map(([x]) => x)
+    .slice(0, 100);
 };
 
 /** The two columns that sit side by side the longest, if there are two. */
-const columns = (items: ReadonlyArray<TextItem>): Split | undefined => {
-  const starts = [...new Set(items.map((i) => Math.round(i.x)))];
-  return starts
+const columns = (items: ReadonlyArray<Placed>): Split | undefined =>
+  starts(items)
     .map((x) => splitAt(items, x))
     .reduce<Split | undefined>(
       (best, split) =>
@@ -107,17 +92,28 @@ const columns = (items: ReadonlyArray<TextItem>): Split | undefined => {
           : best,
       undefined
     );
-};
 
 /** A page's lines: a header, then the left column, the right, a footer. */
 export const pageLines = (page: ReadonlyArray<TextItem>): string[] => {
-  const items = page.filter((i) => i.str.trim().length > 0);
+  const items = page.flatMap((item, order): Placed[] =>
+    blank(item)
+      ? []
+      : [{ ...item, order, space: /\s$/.test(page[order - 1]?.str ?? '') }]
+  );
   const split = columns(items);
   if (split === undefined) return linesOf(items);
+  const { x, roof, floor } = split;
+  const between = items.filter((i) => i.y < roof && i.y + i.height > floor);
   return [
-    ...linesOf(split.above),
-    ...linesOf(split.left),
-    ...linesOf(split.right),
-    ...linesOf(split.below),
+    ...linesOf(items.filter((i) => i.y >= roof)),
+    ...linesOf(
+      between.filter((i) => right(i) <= x + 1),
+      true
+    ),
+    ...linesOf(
+      between.filter((i) => right(i) > x + 1),
+      true
+    ),
+    ...linesOf(items.filter((i) => i.y + i.height <= floor)),
   ];
 };
