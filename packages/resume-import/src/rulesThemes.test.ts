@@ -162,4 +162,17 @@ describe('resumes printed by themes', () => {
       name: 'NOAH FISCHER',
     });
   });
+
+  it('joins no words that make no name', () => {
+    const name = (lines: string[]) =>
+      (
+        fromText([...lines, 'x@example.com', 'Experience'].join('\n'))
+          .resume as { basics?: { name?: string } }
+      ).basics?.name;
+    expect(name(['Python', 'Java', 'Jane Smith'])).toBe('Jane Smith');
+    expect(name(['Resume', 'Jane', 'Smith'])).toBe('Jane Smith');
+    expect(name(['London', 'UK'])).toBeUndefined();
+    expect(name(['Contact', 'Email'])).toBeUndefined();
+    expect(name(['Designer', 'Rachel', 'Thompson'])).toBe('Rachel Thompson');
+  });
 });

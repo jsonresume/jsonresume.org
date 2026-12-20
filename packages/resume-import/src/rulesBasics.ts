@@ -4,6 +4,8 @@
  * found in rulesSections.ts).
  */
 
+import { isPlaceWord } from './rulesPlaces';
+
 /** Words that make a line a job title ("Education & Outreach Manager"). */
 export const TITLE =
   /\b(engineer|developer|manager|programmer|designer|analyst|nurse|teacher|director|lead|head|specialist|consultant|assistant|intern|officer|scientist|architect|accountant|associate|representative|coordinator|administrator|technician|writer|editor|chef|electrician|therapist|pharmacist|lawyer|paralegal|recruiter|advocate|founder|owner|president|vp|executive|supervisor|researcher|fellow|professor|lecturer|tutor|planner|auditor|controller|strategist|producer|physician|secretary|receptionist|clerk|mechanic|operator)\b/i;
@@ -42,16 +44,27 @@ export const looksLikeName = (line: string, headlines = false) => {
   );
 };
 
-/** "Rachel" over "Thompson": a name set large, a word to a line. */
+/** Words at the top of a resume that are never half a name. */
+const NOT_NAMES =
+  /^(resume|résumé|cv|curriculum|vitae|portfolio|contact|email|phone|profile|about|summary|skills|experience|education)$/i;
+
+/**
+ * "Rachel" over "Thompson": a name set large, a word to a line. Only when
+ * no line is a whole name, and never "Python" / "Java" (a word that makes
+ * no name), "London" / "UK" or "Resume" / "Jane".
+ */
 const splitName = (top: ReadonlyArray<string>) => {
-  const word = /^\p{Lu}[\p{L}'’.-]+$/u;
+  const word = (w: string | undefined) =>
+    w !== undefined &&
+    /^\p{Lu}[\p{L}'’.-]+$/u.test(w) &&
+    !NOT_NAMES.test(w) &&
+    !isPlaceWord(w) &&
+    !TITLE.test(w);
   const at = top
     .slice(0, 4)
     .findIndex(
       (l, i) =>
-        word.test(l) &&
-        word.test(top[i + 1] ?? '') &&
-        looksLikeName(`${l} ${top[i + 1] ?? ''}`)
+        word(l) && word(top[i + 1]) && looksLikeName(`${l} ${top[i + 1] ?? ''}`)
     );
   return at < 0 ? undefined : { at: at + 1, name: `${top[at]} ${top[at + 1]}` };
 };
@@ -59,10 +72,13 @@ const splitName = (top: ReadonlyArray<string>) => {
 /** Name, headline, email, phone, website and profiles from the top lines. */
 export const basicsOf = (top: ReadonlyArray<string>, all: string) => {
   const strict = top.findIndex((l) => looksLikeName(l));
+  // A split name ("Rachel" / "Thompson") when no line is a whole name; a
+  // line with a title word only when neither is there ("Tom Head").
+  const split = strict < 0 ? splitName(top) : undefined;
   const one =
-    strict >= 0 ? strict : top.findIndex((l) => looksLikeName(l, true));
-  const two = splitName(top);
-  const split = two && (one < 0 || two.at - 1 < one) ? two : undefined;
+    strict >= 0 || split
+      ? strict
+      : top.findIndex((l) => looksLikeName(l, true));
   const nameAt = split?.at ?? one;
   const found = split?.name ?? (one >= 0 ? top[one] : undefined);
   const name = found;

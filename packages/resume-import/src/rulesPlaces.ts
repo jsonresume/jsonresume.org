@@ -17,6 +17,10 @@ const COUNTRIES = new Set(
   ).split('|')
 );
 
+/** "Germany", "UK", "Remote": a place on its own, never a name. */
+export const isPlaceWord = (word: string) =>
+  COUNTRIES.has(word.toLowerCase()) || NOWHERE.test(word) || REGION.test(word);
+
 /** "Remote", "Hybrid": a place for the job, not a company. */
 const NOWHERE = /^(remote|hybrid|worldwide)$/i;
 
