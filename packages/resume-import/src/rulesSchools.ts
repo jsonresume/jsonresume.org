@@ -10,14 +10,17 @@ const SEP = /\s*[,•|;·]\s*/;
 /** "Bachelor of Science in Nursing", "BSc · Computer Science", "MBA". */
 export const degreeOf = (raw: string) => {
   // "Bachelor, Culinary Arts", "LLB (Hons) · Law": the kind, then the field.
-  const [first = '', ...more] = raw.split(/\s*[·,|]\s*/).filter(Boolean);
+  const [first = '', ...more] = raw
+    .split(/\s*[·,|]\s*|\s+[—–]\s+/)
+    .filter(Boolean);
   if (more.length > 0 && !/\s+in\s+/i.test(first))
     return { studyType: first.trim(), area: more.join(', ').trim() };
   const text = raw.replace(/\s*[·,|]\s*/g, ' ').trim();
   const [kind = '', field] = text.split(/\s+in\s+/i);
   if (field) return { studyType: kind.trim(), area: field.trim() };
+  // "BSc Physics", "BA of Business Administration" (not "Bachelor of Arts").
   const short =
-    /^(b\.?sc?\.?|m\.?sc?\.?|b\.?a\.?|m\.?a\.?|mba|ph\.?d\.?|beng|meng|bs|ms)\s+(.+)$/i.exec(
+    /^(b\.?sc?\.?|m\.?sc?\.?|b\.?a\.?|m\.?a\.?|mba|ph\.?d\.?|beng|meng|bs|ms)\s+(?:of\s+)?(.+)$/i.exec(
       text
     );
   if (short) return { studyType: short[1], area: short[2] };
@@ -49,9 +52,16 @@ export const educationOf = (listed: ReadonlyArray<string>) => {
     if (!SCHOOL.test(line) && !unnamed) return [];
     const range = dates(line);
     const single = range ? undefined : year(line);
-    const text = range
+    const written = range
       ? [range.before, range.after].filter(Boolean).join(', ')
       : single?.before ?? line;
+    // "BA Business Administration at University of St. Gallen".
+    const at = /^(.+?)\s+at\s+(.+)$/.exec(written);
+    const atSchool =
+      at?.[1] && at[2] && DEGREE.test(at[1]) && SCHOOL.test(at[2])
+        ? { degree: at[1], school: at[2] }
+        : undefined;
+    const text = atSchool?.school ?? written;
     // "TX" is a state; "BA" and "MS" are degrees.
     const parts = text
       .split(SEP)
@@ -78,6 +88,7 @@ export const educationOf = (listed: ReadonlyArray<string>) => {
         ? next
         : undefined;
     const degree =
+      atSchool?.degree ||
       single?.after ||
       parts.find((p) => p !== institution) ||
       aboveWhen?.before ||

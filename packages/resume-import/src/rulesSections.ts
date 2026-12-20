@@ -87,10 +87,11 @@ const PARTS = /\s+[·•|—–:]\s+/;
 export const headingOf = (line: string): SectionKey | undefined => {
   // A list item ("• Languages", "- Skills") is content, even as one word.
   if (/^[•▪◦·*–-]\s/.test(line) && !/[*–—=_#-]$/.test(line)) return undefined;
-  // "03 / Skills", "2. Experience", "§01 Education": the section's number
-  // isn't its name. Not "10 Experience" or "3 Awards", lines in a list.
+  // "03 / Skills", "2. Experience", "§01 Education", "0 2 E D U C A T I O N":
+  // the section's number isn't its name. Not "10 Experience" or "3 Awards",
+  // lines in a list.
   const unnumbered = line.replace(
-    /^\s*§?\s*(\d{1,2}\s*[/.):–—-]|0\d(?=\s))\s*/,
+    /^\s*§?\s*(\d{1,2}\s*[/.):–—-]|0 ?\d(?=\s))\s*/,
     ''
   );
   const plain = unnumbered
@@ -112,14 +113,20 @@ export const headingOf = (line: string): SectionKey | undefined => {
   if (text.length === 0 || text.length > 40) return undefined;
   const whole = match(text);
   if (whole || TITLE.test(text)) return whole;
+  // Capitals the PDF split apart: "ED UCATION", "EXPERI ENCE".
+  if (/^[\p{Lu} ]+$/u.test(text) && text.split(' ').length <= 3) {
+    const joined = match(text.replace(/ /g, ''));
+    if (joined) return joined;
+  }
   // Not "Training & Development" or "Languages & Frameworks": lines in a
   // list. "Honors & Awards", "Licenses and Certifications": both name one.
   const parts = text.split(/\s*(?:&|\/|\band\b)\s*/i).map(match);
   const first = parts[0];
   if (first === undefined || !EXTRA.includes(first)) return first;
-  return parts.every((p) => p !== undefined && EXTRA.includes(p))
-    ? first
-    : undefined;
+  // "Training & Education": every part a section, the main one names it.
+  if (parts.every((p) => p !== undefined))
+    return parts.find((p) => p !== undefined && !EXTRA.includes(p)) ?? first;
+  return undefined;
 };
 
 /** The text's lines under each heading; `top` is everything before the first. */
