@@ -416,22 +416,6 @@ describe('resumes printed by themes', () => {
   it('reads skill groups and lists a narrow column wrapped', () => {
     const skills = (lines: string[]) =>
       (read(['SKILLS', ...lines]) as { skills?: object[] }).skills;
-    const expected = [
-      {
-        name: 'Account management',
-        keywords: ['Renewals', 'Expansion', 'Quarterly business reviews'],
-      },
-      { name: 'Tools', keywords: ['Salesforce', 'Gainsight'] },
-    ];
-    expect(
-      skills([
-        'Account',
-        'management',
-        'Renewals · Expansion · Quarterly business',
-        'reviews',
-        'Tools Salesforce · Gainsight',
-      ])
-    ).toEqual(expected);
     expect(
       skills([
         'Account',
@@ -440,12 +424,30 @@ describe('resumes printed by themes', () => {
         'reviews',
         'Tools: Salesforce, Gainsight',
       ])
-    ).toEqual(expected);
-    // One skill a line, lower case or not, stays one skill a line.
-    expect(skills(['Python', 'pandas', 'numpy'])).toEqual([
-      { name: 'Python' },
-      { name: 'pandas' },
-      { name: 'numpy' },
+    ).toEqual([
+      {
+        name: 'Account management',
+        keywords: ['Renewals', 'Expansion', 'Quarterly business reviews'],
+      },
+      { name: 'Tools', keywords: ['Salesforce', 'Gainsight'] },
     ]);
+    // Lines that only look wrapped stay apart.
+    const names = (lines: string[]) =>
+      (skills(lines) as { name?: string }[] | undefined)?.map((k) => k.name);
+    expect(names(['Python', 'pandas', 'numpy'])).toEqual([
+      'Python',
+      'pandas',
+      'numpy',
+    ]);
+    expect(names(['Python, Go', 'docker'])).toEqual(['Python', 'Go', 'docker']);
+    expect(names(['Python', 'react', 'Go, Rust'])).not.toContain(
+      'Python react'
+    );
+    expect(
+      names(['Tools', 'Salesforce · Gainsight', 'Machine Learning · Python'])
+    ).toContain('Machine Learning');
+    expect(
+      skills(['Programming languages:', 'Python', 'Go'])
+    ).not.toContainEqual(expect.objectContaining({ keywords: ['Python'] }));
   });
 });

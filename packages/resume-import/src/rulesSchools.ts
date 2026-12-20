@@ -102,35 +102,35 @@ export const educationOf = (listed: ReadonlyArray<string>) => {
 };
 
 /**
- * Skills: "Group: a, b", "Group a · b · c" (themes drop the colon), a
- * group's name alone on the line above its list, or a plain list.
- */
-/**
  * A skills section's lines as written before a narrow column wrapped them:
- * a list that ends in a comma or runs on in lower case ("Quarterly
- * business" / "reviews"), a group name ending in a colon, or wrapped in
- * lower case just above its list ("Account" / "management" / "Renewals, …").
+ * a list that ends in a separator, or whose last item of two words or more
+ * runs on in one lower-case word ("Quarterly business" / "reviews"); a
+ * group name ending in a colon over its list, or wrapped onto the colon
+ * ("Account" / "management:").
  */
 const rewrapped = (lines: ReadonlyArray<string>) =>
-  lines.reduce<string[]>((out, line, i) => {
+  lines.reduce<string[]>((out, line) => {
     const last = out[out.length - 1];
-    const lower = /^\p{Ll}/u.test(line);
-    const after = lines[i + 1] ?? '';
+    const items = last?.split(SEP) ?? [];
     const join =
       last !== undefined &&
-      (/[,•|;·:]$/.test(last) ||
-        (lower &&
-          line.length <= 30 &&
-          (SEP.test(last) || last.includes(':'))) ||
-        (lower &&
+      (/[,•|;·]$/.test(last) ||
+        (last.endsWith(':') && SEP.test(line)) ||
+        (/^\p{Ll}\S*$/u.test(line) &&
+          SEP.test(last) &&
+          (items[items.length - 1] ?? '').trim().includes(' ')) ||
+        (/^\p{Ll}[^:]*:$/u.test(line) &&
           line.length <= 25 &&
           last.length <= 25 &&
           !SEP.test(last) &&
-          !SEP.test(line.replace(/:$/, '')) &&
-          (SEP.test(after) || line.endsWith(':'))));
+          !last.includes(':')));
     return join ? [...out.slice(0, -1), `${last} ${line}`] : [...out, line];
   }, []);
 
+/**
+ * Skills: "Group: a, b", "Group a · b · c" (themes drop the colon), a
+ * group's name alone on the line above its list, or a plain list.
+ */
 export const skillsOf = (written: ReadonlyArray<string>) => {
   const lines = rewrapped(written);
   const out: Array<Record<string, unknown>> = [];
@@ -144,7 +144,6 @@ export const skillsOf = (written: ReadonlyArray<string>) => {
   const headed =
     lists.length > 1 && lists.every((l) => (listed(l)[0] ?? '').includes(' '));
   let pending: string | undefined;
-  let named = false;
   lines.forEach((line, i) => {
     const grouped = /^([^:]{2,40}):\s*(.+)$/.exec(line);
     const parts = listed(line);
@@ -162,12 +161,6 @@ export const skillsOf = (written: ReadonlyArray<string>) => {
     } else if (pending) {
       out.push({ name: pending, keywords: parts });
       pending = undefined;
-      named = true;
-    } else if (named && /^\S+ \p{Lu}/u.test(parts[0] ?? '')) {
-      // After named groups, a one-word name sits on its list's line:
-      // "Tools Salesforce · Gainsight".
-      const [name = '', ...rest] = (parts[0] ?? '').split(' ');
-      out.push({ name, keywords: [rest.join(' '), ...parts.slice(1)] });
     } else if (headed) {
       // The group's name is its first word: "Clinical Critical care, …".
       const [name = '', ...rest] = (parts[0] ?? '').split(' ');
