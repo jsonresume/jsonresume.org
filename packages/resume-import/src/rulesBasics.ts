@@ -123,3 +123,47 @@ export const basicsOf = (top: ReadonlyArray<string>, all: string) => {
     ],
   };
 };
+
+/** Where a sidebar puts its lists, above the main column's name. */
+const SIDEBAR = [
+  'skills',
+  'languages',
+  'interests',
+  'certificates',
+  'awards',
+  'education',
+] as const;
+
+/**
+ * The name and headline below a sidebar ("CONTACT … LANGUAGES ▪ French",
+ * then "Noah Fischer" / "ACCOUNT MANAGER"): the first whole-line name in a
+ * sidebar's section with a title on the next line. Only when the top has no
+ * name; never in work or references, where a person is a company or a
+ * referee.
+ */
+export const lateName = (
+  sections: Readonly<Record<(typeof SIDEBAR)[number], ReadonlyArray<string>>>
+) => {
+  for (const key of SIDEBAR) {
+    const lines = sections[key];
+    const at = lines.findIndex((line, i) => {
+      const next = lines[i + 1];
+      return (
+        looksLikeName(line) &&
+        next !== undefined &&
+        next.length <= 60 &&
+        TITLE.test(next)
+      );
+    });
+    const name = lines[at];
+    const label = lines[at + 1];
+    if (name !== undefined && label !== undefined)
+      return {
+        key,
+        name,
+        label,
+        rest: lines.filter((_, i) => i !== at && i !== at + 1),
+      };
+  }
+  return undefined;
+};
