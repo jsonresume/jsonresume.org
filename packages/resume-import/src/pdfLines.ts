@@ -60,7 +60,10 @@ export const blank = (item: TextItem) => item.str.trim().length === 0;
 const level = (a: TextItem, b: TextItem) =>
   Math.abs(a.y - b.y) <= Math.max(Math.min(a.height, b.height) / 2, 1);
 
-/** A superscript: smaller, raised above the other's baseline, below its top. */
+/**
+ * A superscript: smaller, raised above the other's baseline, below its top
+ * (a subscript is not: small text just under a line is often the next).
+ */
 const raised = (a: TextItem, b: TextItem) => {
   const [small, large] = a.height < b.height ? [a, b] : [b, a];
   return (

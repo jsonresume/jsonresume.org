@@ -111,11 +111,23 @@ export const pageLines = (page: ReadonlyArray<TextItem>): string[] => {
   if (split === undefined) return linesOf(items);
   const { x, roof, floor } = split;
   const between = items.filter((i) => i.y < roof && i.y + i.height > floor);
-  // By where an item starts; a list marker just left of x is the right
-  // column's, drawn in front of its item.
+  // By where an item starts. A list marker just left of x, alone on its
+  // baseline on the left, is the right column's, drawn before its item
+  // (a dash ending a left line, "2019 –", stays left).
+  const words = new Set(
+    between
+      .filter((i) => i.x < x - 1 && !MARKER.test(i.str.trim()))
+      .map((i) => Math.round(i.y))
+  );
+  const alone = (i: Placed) =>
+    [-1, 0, 1].every((d) => !words.has(Math.round(i.y) + d));
   const lefts = (i: Placed) =>
     i.x < x - 1 &&
-    !(MARKER.test(i.str.trim()) && i.x >= x - Math.max(i.height, 1) * 2);
+    !(
+      MARKER.test(i.str.trim()) &&
+      i.x >= x - Math.max(i.height, 1) * 2 &&
+      alone(i)
+    );
   return [
     ...linesOf(items.filter((i) => i.y >= roof)),
     ...linesOf(between.filter(lefts), true),

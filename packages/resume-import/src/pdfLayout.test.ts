@@ -134,6 +134,30 @@ describe('a PDF page in reading order', () => {
     expect(pageLines(page)).toEqual(['Ranked 1st of 300 teams']);
   });
 
+  it('keeps a dash ending a left line in the left column', () => {
+    const left = column(40, 705, [
+      'Engineer 2019',
+      'PostgreSQL',
+      'Kubernetes',
+      'Terraform',
+    ]);
+    const dash = at('–', 288, 705);
+    const right = column(300, 700, [
+      'Acme Corporation',
+      'Beta Industries',
+      'Gamma Labs',
+      'Delta Group',
+    ]);
+    const lines = pageLines([
+      ...left.slice(0, 1),
+      dash,
+      ...left.slice(1),
+      ...right,
+    ]);
+    expect(lines.slice(0, 2)).toEqual(['Engineer 2019 –', 'PostgreSQL']);
+    expect(lines[4]).toBe('Acme Corporation');
+  });
+
   it("files a marker at the right column's edge in that column", () => {
     const left = column(40, 705, [
       'TypeScript',
