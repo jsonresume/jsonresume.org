@@ -102,10 +102,37 @@ export const educationOf = (listed: ReadonlyArray<string>) => {
 };
 
 /**
+ * A skills section's lines as written before a narrow column wrapped them:
+ * a list that ends in a separator, or whose last item of two words or more
+ * runs on in one lower-case word ("Quarterly business" / "reviews"); a
+ * group name ending in a colon over its list, or wrapped onto the colon
+ * ("Account" / "management:").
+ */
+const rewrapped = (lines: ReadonlyArray<string>) =>
+  lines.reduce<string[]>((out, line) => {
+    const last = out[out.length - 1];
+    const items = last?.split(SEP) ?? [];
+    const join =
+      last !== undefined &&
+      (/[,•|;·]$/.test(last) ||
+        (last.endsWith(':') && SEP.test(line)) ||
+        (/^\p{Ll}\S*$/u.test(line) &&
+          SEP.test(last) &&
+          (items[items.length - 1] ?? '').trim().includes(' ')) ||
+        (/^\p{Ll}[^:]*:$/u.test(line) &&
+          line.length <= 25 &&
+          last.length <= 25 &&
+          !SEP.test(last) &&
+          !last.includes(':')));
+    return join ? [...out.slice(0, -1), `${last} ${line}`] : [...out, line];
+  }, []);
+
+/**
  * Skills: "Group: a, b", "Group a · b · c" (themes drop the colon), a
  * group's name alone on the line above its list, or a plain list.
  */
-export const skillsOf = (lines: ReadonlyArray<string>) => {
+export const skillsOf = (written: ReadonlyArray<string>) => {
+  const lines = rewrapped(written);
   const out: Array<Record<string, unknown>> = [];
   const listed = (l: string) =>
     l

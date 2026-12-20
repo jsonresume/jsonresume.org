@@ -413,4 +413,41 @@ describe('resumes printed by themes', () => {
       city(['Noah Fischer', 'Engineer, UK', 'noah@example.com'])
     ).toBeUndefined();
   });
+  it('reads skill groups and lists a narrow column wrapped', () => {
+    const skills = (lines: string[]) =>
+      (read(['SKILLS', ...lines]) as { skills?: object[] }).skills;
+    expect(
+      skills([
+        'Account',
+        'management:',
+        'Renewals, Expansion, Quarterly business',
+        'reviews',
+        'Tools: Salesforce, Gainsight',
+      ])
+    ).toEqual([
+      {
+        name: 'Account management',
+        keywords: ['Renewals', 'Expansion', 'Quarterly business reviews'],
+      },
+      { name: 'Tools', keywords: ['Salesforce', 'Gainsight'] },
+    ]);
+    // Lines that only look wrapped stay apart.
+    const names = (lines: string[]) =>
+      (skills(lines) as { name?: string }[] | undefined)?.map((k) => k.name);
+    expect(names(['Python', 'pandas', 'numpy'])).toEqual([
+      'Python',
+      'pandas',
+      'numpy',
+    ]);
+    expect(names(['Python, Go', 'docker'])).toEqual(['Python', 'Go', 'docker']);
+    expect(names(['Python', 'react', 'Go, Rust'])).not.toContain(
+      'Python react'
+    );
+    expect(
+      names(['Tools', 'Salesforce · Gainsight', 'Machine Learning · Python'])
+    ).toContain('Machine Learning');
+    expect(
+      skills(['Programming languages:', 'Python', 'Go'])
+    ).not.toContainEqual(expect.objectContaining({ keywords: ['Python'] }));
+  });
 });
