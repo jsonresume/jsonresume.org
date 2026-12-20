@@ -62,6 +62,23 @@ const HEADINGS: ReadonlyArray<[SectionKey, RegExp]> = [
 const match = (text: string) => HEADINGS.find(([, re]) => re.test(text))?.[0];
 
 /**
+ * Letter-spaced text, even where the PDF's kerning glued a pair back
+ * together: "E X P E R I E N C E", "E D U C AT I O N", "SU M M A RY".
+ */
+const spaced = (text: string) => {
+  const words = text.split(' ');
+  const single = words.filter((w) => w.length === 1).length;
+  return (
+    words.length >= 4 &&
+    words.every((w) => w.length <= 3) &&
+    single * 2 > words.length
+  );
+};
+
+/** "C H A R T N O T E · S U M M A R Y": a letter-spaced line's parts. */
+const PARTS = /\s+[·•|—–:]\s+/;
+
+/**
  * A line that is a section heading, and which section: decorated ("— SKILLS
  * —", "■ Education:"), letter-spaced ("E X P E R I E N C E") or two in one
  * ("Skills & Tools", "Education and Certifications": the first names it,
@@ -70,14 +87,28 @@ const match = (text: string) => HEADINGS.find(([, re]) => re.test(text))?.[0];
 export const headingOf = (line: string): SectionKey | undefined => {
   // A list item ("• Languages", "- Skills") is content, even as one word.
   if (/^[•▪◦·*–-]\s/.test(line) && !/[*–—=_#-]$/.test(line)) return undefined;
-  // "03 / Skills", "2. Experience", "01 Education": the section's number
+  // "03 / Skills", "2. Experience", "§01 Education": the section's number
   // isn't its name. Not "10 Experience" or "3 Awards", lines in a list.
-  const unnumbered = line.replace(/^\s*(\d{1,2}\s*[/.):–—-]|0\d(?=\s))\s*/, '');
+  const unnumbered = line.replace(
+    /^\s*§?\s*(\d{1,2}\s*[/.):–—-]|0\d(?=\s))\s*/,
+    ''
+  );
   const plain = unnumbered
     .replace(/[^\p{L}\p{N}\s&/]+/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  const text = /^(\S ){3,}\S$/u.test(plain) ? plain.replace(/ /g, '') : plain;
+  const pieces = unnumbered.split(PARTS);
+  if (pieces.length > 1 && spaced(plain)) {
+    // A styled line names its section last: "Clinical history · Experience".
+    return pieces
+      .map(headingOf)
+      .filter((k) => k !== undefined)
+      .pop();
+  }
+  const text =
+    /^(\S ){3,}\S$/u.test(plain) || spaced(plain)
+      ? plain.replace(/ /g, '')
+      : plain;
   if (text.length === 0 || text.length > 40) return undefined;
   const whole = match(text);
   if (whole || TITLE.test(text)) return whole;
