@@ -222,6 +222,42 @@ describe('Word template lines: what stays', () => {
     }
   });
 
+  it('keeps a sentence ending in a title word as a highlight', () => {
+    const work = jobs([
+      'Experience',
+      'Acme — Berlin, Germany',
+      'Jan 2019 – Dec 2020',
+      'Worked with the design manager',
+      'Globex — Austin, TX',
+      'Mar 2021 – Present',
+    ]);
+    expect(work[0]?.highlights).toEqual(['Worked with the design manager']);
+  });
+
+  it('keeps a wrapped line ending in a title word in its highlight', () => {
+    for (const [first, wrapped] of [
+      ['Partnered with the product manager', undefined],
+      ['• Migrated the data to a', 'new product manager'],
+    ]) {
+      const work = jobs([
+        'Experience',
+        'Acme — Berlin, Germany',
+        'Jan 2019 – Dec 2020',
+        first ?? '',
+        ...(wrapped ? [wrapped] : []),
+        'Globex — Austin, TX',
+        'Mar 2021 – Present',
+      ]);
+      expect(work).toMatchObject([
+        { name: 'Acme', location: 'Berlin, Germany' },
+        { name: 'Globex', location: 'Austin, TX' },
+      ]);
+      expect(work[0]?.position).toBeUndefined();
+      expect(work[0]?.highlights?.join(' ')).toContain('product manager');
+      expect(work[1]?.position).toBeUndefined();
+    }
+  });
+
   it('keeps a © line’s sign', () => {
     expect(
       jobs(['Experience', 'Engineer, Acme', '2019 – 2020', '© 2020 Acme'])[0]

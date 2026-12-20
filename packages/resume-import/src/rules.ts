@@ -14,10 +14,12 @@ import { languagesOf } from './rulesLanguages';
 import {
   BULLET,
   companyLine,
+  dashedPlace,
   europass,
   KIND,
   placed,
   stacked,
+  takeBack,
   titleAbove,
   titleAndPlace,
 } from './rulesLines';
@@ -41,17 +43,16 @@ const workOf = (lines: ReadonlyArray<string>) => {
       const { startDate, endDate } = d;
       if (!d.before && !d.after && prev && above && stacked(above, prev)) {
         // The title was read as the last job's line: it is this one's.
-        const last = jobs.at(-1);
-        const told = last?.highlights.at(-1);
-        if (told === above) last?.highlights.pop();
-        // "iOS Developer" starts lower case: it was joined as a wrapped line.
-        else if (last && told?.endsWith(` ${above}`))
-          last.highlights[last.highlights.length - 1] = told.slice(
-            0,
-            -above.length - 1
-          );
+        takeBack(jobs.at(-1)?.highlights, above);
         const name = prev.replace(KIND, '');
         jobs.push(placed({ position: above, name, startDate, endDate }));
+        return;
+      }
+      // "Initech — Austin, TX" over the dates, with no title: the company.
+      if (!d.before && !d.after && prev && dashedPlace(prev)) {
+        jobs.push(
+          placed({ position: undefined, name: prev, startDate, endDate })
+        );
         return;
       }
       // "Stripe | 2021 - Present" under its title: the title is the line above.
