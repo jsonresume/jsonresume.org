@@ -101,9 +101,28 @@ const columns = (items: ReadonlyArray<Placed>): Split | undefined =>
     );
 
 /** A page's lines: a header, then the left column, the right, a footer. */
+/**
+ * The same text drawn again on top of itself, a shadow or a fake bold
+ * ("Rachel Thompson" twice, 2 points apart): read once.
+ */
+const overprint = () => {
+  const seen = new Map<string, TextItem[]>();
+  return (item: TextItem) => {
+    const twins = seen.get(item.str) ?? [];
+    const again = twins.some(
+      (t) => Math.abs(t.x - item.x) <= 2 && Math.abs(t.y - item.y) <= 2
+    );
+    twins.push(item);
+    seen.set(item.str, twins);
+    // Not a letter or a marker: a PDF may draw "•" or "a" twice there.
+    return again && item.str.trim().length > 1;
+  };
+};
+
 export const pageLines = (page: ReadonlyArray<TextItem>): string[] => {
+  const repeated = overprint();
   const items = page.flatMap((item, order): Placed[] =>
-    blank(item)
+    blank(item) || repeated(item)
       ? []
       : [{ ...item, order, space: /\s$/.test(page[order - 1]?.str ?? '') }]
   );

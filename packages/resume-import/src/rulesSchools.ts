@@ -127,9 +127,10 @@ export const skillsOf = (lines: ReadonlyArray<string>) => {
       });
     } else if (!SEP.test(line)) {
       const next = lines[i + 1];
-      if (next && SEP.test(next) && line.length <= 40) pending = line;
-      else if (pending) out.push({ name: pending, keywords: [line] });
-      else out.push({ name: line });
+      const item = line.replace(BULLET, '').trim();
+      if (next && SEP.test(next) && line.length <= 40) pending = item;
+      else if (pending) out.push({ name: pending, keywords: [item] });
+      else out.push({ name: item });
     } else if (pending) {
       out.push({ name: pending, keywords: parts });
       pending = undefined;

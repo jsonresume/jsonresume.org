@@ -134,36 +134,45 @@ const SIDEBAR = [
   'education',
 ] as const;
 
+/** Sections a header can be drawn into: a sidebar's, the work history's. */
+type Late = (typeof SIDEBAR)[number] | 'work' | 'projects' | 'summary';
+
 /**
- * The name and headline below a sidebar ("CONTACT … LANGUAGES ▪ French",
- * then "Noah Fischer" / "ACCOUNT MANAGER"): the first whole-line name in a
- * sidebar's section with a title on the next line. Only when the top has no
- * name; never in work or references, where a person is a company or a
- * referee.
+ * The name, headline and contacts when the top has none: a header drawn
+ * after a sidebar's lists ("LANGUAGES ▪ French", then "Noah Fischer" /
+ * "ACCOUNT MANAGER"), or in the middle of the work history. A whole-line
+ * name with a headline under it, in a sidebar's section; anywhere but
+ * references with a contact line under that too.
  */
 export const lateName = (
-  sections: Readonly<Record<(typeof SIDEBAR)[number], ReadonlyArray<string>>>
+  sections: Readonly<Record<Late, ReadonlyArray<string>>>
 ) => {
-  for (const key of SIDEBAR) {
+  const keys: ReadonlyArray<Late> = [...SIDEBAR, 'work', 'projects', 'summary'];
+  for (const key of keys) {
     const lines = sections[key];
     const at = lines.findIndex((line, i) => {
       const next = lines[i + 1];
+      const contact = lines[i + 2];
       return (
         looksLikeName(line) &&
         next !== undefined &&
         next.length <= 60 &&
-        TITLE.test(next)
+        TITLE.test(next) &&
+        // A headline, not a list ("Renewals, Expansion, Executive …").
+        !/[,;•·|]/.test(next) &&
+        (SIDEBAR.some((k) => k === key) ||
+          // An email: "2019 - 2021" reads as a phone number.
+          (contact !== undefined && EMAIL.test(contact)))
       );
     });
-    const name = lines[at];
-    const label = lines[at + 1];
-    if (name !== undefined && label !== undefined)
-      return {
-        key,
-        name,
-        label,
-        rest: lines.filter((_, i) => i !== at && i !== at + 1),
-      };
+    if (at < 0) continue;
+    let end = at + 2;
+    while (end < lines.length && isContact(lines[end] ?? '')) end++;
+    return {
+      key,
+      block: lines.slice(at, end),
+      rest: [...lines.slice(0, at), ...lines.slice(end)],
+    };
   }
   return undefined;
 };

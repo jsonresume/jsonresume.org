@@ -191,6 +191,15 @@ describe('a PDF page in reading order', () => {
     ]);
   });
 
+  it('reads text drawn twice on itself once', () => {
+    const page = [
+      at('Rachel Thompson', 66, 727, 36),
+      at('Rachel Thompson', 66, 729, 36),
+      at('Engineering Manager', 66, 690),
+    ];
+    expect(pageLines(page)).toEqual(['Rachel Thompson', 'Engineering Manager']);
+  });
+
   it('reads a page drawn a letter at a time quickly', () => {
     const page = Array.from({ length: 120 }, (_, row) =>
       Array.from({ length: 160 }, (_, i) =>

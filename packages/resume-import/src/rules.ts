@@ -161,9 +161,11 @@ export const fromText = (text: string) => {
   const found = basicsOf(read.top, text);
   const late = found.name ? undefined : lateName(read);
   const s = late ? { ...read, [late.key]: late.rest } : read;
+  const header = late && basicsOf(late.block, text);
   const basics = tidy({
     ...found,
-    ...(late && { name: late.name, label: found.label ?? late.label }),
+    ...header,
+    profiles: [...found.profiles, ...(header?.profiles ?? [])],
     summary: s.summary.join(' ') || undefined,
   });
   // A "Languages" list's Java and Python are skills.
