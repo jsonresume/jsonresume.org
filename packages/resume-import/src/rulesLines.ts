@@ -6,7 +6,8 @@ import { TITLE } from './rulesBasics';
 import { dates } from './rulesDates';
 import { splitPlace } from './rulesPlaces';
 
-export const BULLET = /^[•▪◦·*\-–]\s*/;
+/** A list item's mark: "•", "▪", "■", "●", "➢", "✓", "-" and the like. */
+export const BULLET = /^[•▪◦·*\-–■□●○◆◇►▸▶➢➤✓✔❖]\s*/;
 const COMPANY =
   /\b(ltd|inc|llc|gmbh|corp|co\.|company|group|labs|technologies|hospital|bank|university|council|agency|partners|studio|plc|sa|ag)\b/i;
 
@@ -58,12 +59,18 @@ export const stacked = (above: string | undefined, prev: string | undefined) =>
       above.split(' ').length <= 6 &&
       !TITLE.test(prev) &&
       companyLine(prev) &&
+      // "Initech — Austin, TX" under a line: a title only in Title Case,
+      // not a highlight with no bullet ("Lead the engineering team").
+      (!/\s[—–|]\s/.test(prev) || HEADED.test(above)) &&
       // "Widgets Ltd", "Blue Cafe", "Globex, USA", "Initech — Austin, TX":
       // not a highlight with no bullet.
       (COMPANY.test(prev) ||
         /^(\p{Lu}[\p{L}\d&.'’-]*\s?)+$/u.test(
           splitPlace(prev, COMPANY)?.name ?? prev
         ))));
+
+/** "UI/UX Designer", "Head of Sales": a title's words capitalised. */
+const HEADED = /^\p{Lu}\S*( (\p{Lu}\S*|of|and|&|the|for|in|at|to))*$/u;
 
 /** A company with no title words under a short title line. */
 /** Title Case or CAPITALS, small words aside: "Head of Marketing", "CTO". */

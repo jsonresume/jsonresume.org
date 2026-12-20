@@ -1,5 +1,6 @@
 import { TITLE } from './rulesBasics';
 import { dates, tidy, year } from './rulesDates';
+import { BULLET } from './rulesLines';
 
 /**
  * The sections after the main ones, read by rules: projects, languages,
@@ -7,7 +8,6 @@ import { dates, tidy, year } from './rulesDates';
  * on one line) is an entry; bullets under a project are its highlights.
  */
 
-const BULLET = /^[•▪◦·*\-–]\s*/;
 /** Items of a list on one line, not commas inside brackets. */
 export const ITEMS = /\s*[,;•|·](?![^()]*\))\s*/;
 /** A link: with its scheme or www., or a lower-case host on a known TLD. */

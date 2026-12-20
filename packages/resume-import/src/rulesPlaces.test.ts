@@ -161,3 +161,45 @@ describe('Word template lines', () => {
     });
   });
 });
+
+type Job = { position?: string; highlights?: string[] };
+const jobs = (lines: string[]) =>
+  (fromText(lines.join('\n')).resume as { work?: Job[] }).work ?? [];
+
+describe('Word template lines: what stays', () => {
+  it('keeps bullets and a highlight under its own job', () => {
+    for (const bullet of ['▪', '■', '•']) {
+      const work = jobs([
+        'Experience',
+        'Senior Engineer',
+        'Acme — Berlin, Germany',
+        'Jan 2019 – Dec 2020',
+        `${bullet} Lead the engineering team`,
+        'Globex Ltd',
+        'Mar 2021 – Present',
+      ]);
+      expect(work[0]?.highlights).toEqual(['Lead the engineering team']);
+      expect(work[1]?.position).not.toBe('Lead the engineering team');
+    }
+  });
+
+  it('reads a sentence above "Company — City" as a highlight, not a title', () => {
+    const work = jobs([
+      'Experience',
+      'Acme — Berlin, Germany',
+      'Jan 2019 – Dec 2020',
+      'Lead the engineering team',
+      'Globex — Austin, TX',
+      'Mar 2021 – Present',
+    ]);
+    expect(work[0]?.highlights).toEqual(['Lead the engineering team']);
+    expect(work[1]?.position).not.toBe('Lead the engineering team');
+  });
+
+  it('keeps a © line’s sign', () => {
+    expect(
+      jobs(['Experience', 'Engineer, Acme', '2019 – 2020', '© 2020 Acme'])[0]
+        ?.highlights
+    ).toEqual(['© 2020 Acme']);
+  });
+});

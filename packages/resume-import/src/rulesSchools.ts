@@ -1,11 +1,11 @@
 import { dates, tidy, year } from './rulesDates';
+import { BULLET } from './rulesLines';
 
 export const SCHOOL =
   /universi|college|school|institut|academy|polytechnic|école|hochschule/i;
 const DEGREE =
   /^(b\.?sc?|b\.?a|m\.?sc?|m\.?a|mba|ph\.?d|bachelor|master|associate|diploma|certificate|bs|ms|ba|ma|beng|meng|high school)\b/i;
 const SEP = /\s*[,•|;·]\s*/;
-const BULLET = /^[•▪◦·*\-–]\s*/;
 
 /** "Bachelor of Science in Nursing", "BSc · Computer Science", "MBA". */
 export const degreeOf = (raw: string) => {

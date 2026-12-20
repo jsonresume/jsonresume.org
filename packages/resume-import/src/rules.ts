@@ -115,10 +115,13 @@ const withoutHeadings = (s: ReturnType<typeof sectionsOf>) => {
   return { ...s, top: s.top.slice(0, from), work: s.top.slice(from) };
 };
 
-/** "📍 Austin, TX", "📆 2019 – 2021": icons in front of a line, as Word
- * templates put them, aren't its words. */
+/**
+ * "📍 Austin, TX", "📆 2019 – 2021": emoji in front of a line, as Word
+ * templates put them, aren't its words. Only emoji shown as pictures: "▪"
+ * and "■" are bullets, "©" is text.
+ */
 const ICONS =
-  /^(?:\p{Extended_Pictographic}|\u{FE0F}|\u{200D}|[\u{1F3FB}-\u{1F3FF}]|\s)+(?=\S)/u;
+  /^(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\u{FE0F}|\u{200D}|\u{FE0F}|\s)+(?=\S)/u;
 
 /** "---", "______": a dividing line typed out, not text. */
 const RULE = /^[-–—_=~*]{3,}$/;
