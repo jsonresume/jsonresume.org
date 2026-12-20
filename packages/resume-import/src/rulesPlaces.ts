@@ -72,3 +72,39 @@ export const trailingPlace = (
   if (!/\p{L}/u.test(head)) return undefined;
   return { name: head, location: parts.slice(start).join(', ') };
 };
+
+/** "Austin, TX", "Remote", "Germany", "Berlin, Germany": a place by itself. */
+const isPlace = (text: string) => {
+  if (NOWHERE.test(text) || COUNTRIES.has(text.toLowerCase())) return true;
+  const [city = '', where = '', ...rest] = text.split(',').map((p) => p.trim());
+  return (
+    rest.length === 0 &&
+    CITY.test(city) &&
+    (REGION.test(where) ||
+      US_STATE.test(where) ||
+      COUNTRIES.has(where.toLowerCase()))
+  );
+};
+
+/**
+ * The company and where, however the line puts them: "Acme, Austin, TX",
+ * "Acme, USA", or after a dash or bar ("Acme — Austin, TX", "Acme | Remote",
+ * as Word templates do). Undefined when no place is there to take.
+ */
+export const splitPlace = (
+  name: string,
+  company: RegExp
+): { name: string; location: string } | undefined => {
+  const m = /^(.+?),\s*([^,]+),\s*([A-Z]{2})$/.exec(name);
+  // Not "Acme, Inc., NY": "Inc." is the company's, not a city.
+  if (m) {
+    const [, head = '', city = '', region = ''] = m;
+    return company.test(city)
+      ? undefined
+      : { name: head, location: `${city}, ${region}` };
+  }
+  const dashed = /^(.+?)\s+[—–|]\s+([^—–|]+)$/.exec(name);
+  if (dashed?.[1] && dashed[2] && isPlace(dashed[2].trim()))
+    return { name: dashed[1], location: dashed[2].trim() };
+  return trailingPlace(name, company);
+};

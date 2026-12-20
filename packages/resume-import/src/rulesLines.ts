@@ -4,7 +4,7 @@
  */
 import { TITLE } from './rulesBasics';
 import { dates } from './rulesDates';
-import { trailingPlace } from './rulesPlaces';
+import { splitPlace } from './rulesPlaces';
 
 export const BULLET = /^[•▪◦·*\-–]\s*/;
 const COMPANY =
@@ -58,11 +58,11 @@ export const stacked = (above: string | undefined, prev: string | undefined) =>
       above.split(' ').length <= 6 &&
       !TITLE.test(prev) &&
       companyLine(prev) &&
-      // "Widgets Ltd", "Blue Cafe", "Globex, USA": not a highlight with
-      // no bullet.
+      // "Widgets Ltd", "Blue Cafe", "Globex, USA", "Initech — Austin, TX":
+      // not a highlight with no bullet.
       (COMPANY.test(prev) ||
         /^(\p{Lu}[\p{L}\d&.'’-]*\s?)+$/u.test(
-          trailingPlace(prev, COMPANY)?.name ?? prev
+          splitPlace(prev, COMPANY)?.name ?? prev
         ))));
 
 /** A company with no title words under a short title line. */
@@ -98,22 +98,14 @@ export const europass = (
   /\p{Lu}{2}/u.test(next) &&
   !dates(next);
 
-/** "Bright Media Inc., New York, NY": the company, and where. */
+/** "Bright Media Inc., New York, NY", "Acme — Remote": the company, and where. */
 export const placed = (job: {
   position: string | undefined;
   name: string | undefined;
   startDate: string | undefined;
   endDate: string | undefined;
-}) => {
-  const m = /^(.+?),\s*([^,]+),\s*([A-Z]{2})$/.exec(job.name ?? '');
-  // Not "Acme, Inc., NY": "Inc." is the company's, not a city.
-  const city = m?.[2] && !COMPANY.test(m[2]) ? m[2] : undefined;
-  // "Acme, USA", "Acme, Berlin, Germany", "Acme, Remote".
-  const country = m ? undefined : trailingPlace(job.name ?? '', COMPANY);
-  return {
-    ...job,
-    ...(m && city && { name: m[1], location: `${city}, ${m[3]}` }),
-    ...country,
-    highlights: [] as string[],
-  };
-};
+}) => ({
+  ...job,
+  ...splitPlace(job.name ?? '', COMPANY),
+  highlights: [] as string[],
+});

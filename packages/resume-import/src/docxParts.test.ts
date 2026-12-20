@@ -204,3 +204,56 @@ describe('Word documents: headers, footers and text boxes', () => {
     expect(withHeadersAndBoxes(strToU8('not a zip'), 'body')).toBe('body');
   });
 });
+
+describe('Word documents: line breaks', () => {
+  // A break (Shift+Enter) between a job's title, company and dates.
+  const lines = (...texts: string[]) =>
+    `<w:p><w:r>${texts
+      .map((t) => `<w:t xml:space="preserve">${t}</w:t>`)
+      .join('<w:br/>')}</w:r></w:p>`;
+
+  it('reads each line of a paragraph as its own line', async () => {
+    const text = await read(
+      word(
+        p('Ada Lovelace') +
+          p('Experience') +
+          lines(
+            'Senior Accountant',
+            'Initech — Austin, TX',
+            'Jan 2020 – Present'
+          ) +
+          p('Closed the books every month') +
+          lines(
+            'Education',
+            'B.S. in Accounting',
+            'University of Illinois — 2015'
+          )
+      )
+    );
+    expect(text).toContain('Senior Accountant\nInitech — Austin, TX\nJan 2020');
+    expect(text).toContain('Education\nB.S. in Accounting\nUniversity');
+    expect(fromText(text).resume).toMatchObject({
+      work: [
+        {
+          position: 'Senior Accountant',
+          name: 'Initech',
+          location: 'Austin, TX',
+          startDate: '2020-01',
+        },
+      ],
+      education: [
+        {
+          institution: 'University of Illinois',
+          studyType: 'B.S.',
+          area: 'Accounting',
+          endDate: '2015',
+        },
+      ],
+    });
+  });
+
+  it('leaves a document it can’t unzip to mammoth', async () => {
+    const bytes = strToU8('not a zip, but long enough to be read as text');
+    await expect(read(bytes)).rejects.toThrow();
+  });
+});

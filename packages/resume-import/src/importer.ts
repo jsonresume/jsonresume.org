@@ -17,8 +17,11 @@ import { ResumeReader } from './reader';
 import { FALLBACK, readSource } from './readSource';
 import { ImportStore, type LastUpload } from './store';
 
-/** Stored with each import: inputs read at another version are read again. */
-export const IMPORT_VERSION = 'import-1';
+/**
+ * Stored with each import: inputs read at another version are read again.
+ * import-2: Word documents keep their line breaks (12-20).
+ */
+export const IMPORT_VERSION = 'import-2';
 
 /** A file, or pasted text. */
 export type ImportInput =

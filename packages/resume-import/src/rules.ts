@@ -115,6 +115,14 @@ const withoutHeadings = (s: ReturnType<typeof sectionsOf>) => {
   return { ...s, top: s.top.slice(0, from), work: s.top.slice(from) };
 };
 
+/** "📍 Austin, TX", "📆 2019 – 2021": icons in front of a line, as Word
+ * templates put them, aren't its words. */
+const ICONS =
+  /^(?:\p{Extended_Pictographic}|\u{FE0F}|\u{200D}|[\u{1F3FB}-\u{1F3FF}]|\s)+(?=\S)/u;
+
+/** "---", "______": a dividing line typed out, not text. */
+const RULE = /^[-–—_=~*]{3,}$/;
+
 /** The fields rules guess where one ends and the next begins. */
 const GUESSED =
   /^\/(basics\/(name|label|location\/city)|work\/\d+\/(position|name)|education\/\d+\/(institution|area|studyType))$/;
@@ -139,8 +147,8 @@ const guessesOf = (resume: unknown): Unsure[] =>
 export const fromText = (text: string) => {
   const lines = text
     .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean);
+    .map((l) => l.trim().replace(ICONS, ''))
+    .filter((l) => l && !RULE.test(l));
   const linkedIn = isLinkedInPdf(lines) ? fromLinkedInPdf(lines) : undefined;
   if (linkedIn) return { resume: linkedIn, unsure: guessesOf(linkedIn) };
   const s = withoutHeadings(sectionsOf(lines));

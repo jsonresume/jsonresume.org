@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fromText } from './rules';
-import { trailingPlace } from './rulesPlaces';
+import { splitPlace, trailingPlace } from './rulesPlaces';
 
 const COMPANY = /\b(inc|ltd|llc|gmbh|labs)\b/i;
 const resume = (lines: string[]) => fromText(lines.join('\n')).resume;
@@ -112,5 +112,52 @@ describe('a place at the end of the company line', () => {
       },
       { position: 'Engineer', name: 'Initech', location: 'Pune, India' },
     ]);
+  });
+});
+
+describe('Word template lines', () => {
+  it('takes the place after a dash or bar, and only a place', () => {
+    const company = /\b(inc)\b/i;
+    expect(splitPlace('Initech — Austin, TX', company)).toEqual({
+      name: 'Initech',
+      location: 'Austin, TX',
+    });
+    expect(splitPlace('Pixel Agency | Remote', company)).toEqual({
+      name: 'Pixel Agency',
+      location: 'Remote',
+    });
+    expect(splitPlace('Acme – Berlin, Germany', company)).toEqual({
+      name: 'Acme',
+      location: 'Berlin, Germany',
+    });
+    expect(splitPlace('Acme — Platform Team', company)).toBeUndefined();
+    expect(splitPlace('Acme, Inc., NY', company)).toBeUndefined();
+  });
+
+  it('reads past icons in front of lines and typed-out dividers', () => {
+    expect(
+      resume([
+        '🎨 Lucas Bennett',
+        '✉️ lucas@example.com',
+        '---',
+        '🧑‍💼 Professional Experience',
+        'Lead Designer',
+        '📍 Studio8 — Brooklyn, NY',
+        '📆 Feb 2021 – Present',
+        'Led design sprints',
+        '______',
+      ])
+    ).toEqual({
+      basics: { name: 'Lucas Bennett', email: 'lucas@example.com' },
+      work: [
+        {
+          position: 'Lead Designer',
+          name: 'Studio8',
+          location: 'Brooklyn, NY',
+          startDate: '2021-02',
+          highlights: ['Led design sprints'],
+        },
+      ],
+    });
   });
 });
