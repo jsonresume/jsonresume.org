@@ -4,7 +4,7 @@
  * found in rulesSections.ts).
  */
 
-import { isPlaceWord } from './rulesPlaces';
+import { isPlaceWord, isPlace } from './rulesPlaces';
 
 /** Words that make a line a job title ("Education & Outreach Manager"). */
 export const TITLE =
@@ -69,6 +69,14 @@ const splitName = (top: ReadonlyArray<string>) => {
   return at < 0 ? undefined : { at: at + 1, name: `${top[at]} ${top[at + 1]}` };
 };
 
+/**
+ * First parts of "X, Country" that aren't a city: "Remote", a company, a
+ * school ("Imperial College", "University of Leeds"; "College Park" is a
+ * city) or a degree.
+ */
+const NOT_A_CITY =
+  /^(remote|hybrid|worldwide)$|\b(corp|inc|ltd|llc|gmbh|plc|group|bsc|ba|bs|msc|ma|ms|mba|phd|bachelor|master)\b|\b(college|university|school|institute|academy)$|^(university|college|school) of\b/i;
+
 /** Name, headline, email, phone, website and profiles from the top lines. */
 export const basicsOf = (top: ReadonlyArray<string>, all: string) => {
   const strict = top.findIndex((l) => looksLikeName(l));
@@ -85,6 +93,8 @@ export const basicsOf = (top: ReadonlyArray<string>, all: string) => {
   const label = (nameAt < 0 ? [] : top.slice(nameAt + 1)).find(
     (l) =>
       !isContact(l) &&
+      // "Zurich, CH" under the name is where, not a headline.
+      !(l.includes(',') && isPlace(l) && !TITLE.test(l)) &&
       l.length <= 80 &&
       !/\d{4}/.test(l) &&
       // The document's own title, even spaced out ("C U R R I C U L U M").
@@ -98,7 +108,7 @@ export const basicsOf = (top: ReadonlyArray<string>, all: string) => {
     return url ? [{ network, url }] : [];
   };
   // "London, UK" or "Madrid, ES tomas@…": what's left of a contact line.
-  const city = top
+  const contactCity = top
     .filter(isContact)
     .flatMap((l) =>
       l
@@ -111,6 +121,22 @@ export const basicsOf = (top: ReadonlyArray<string>, all: string) => {
     .find((p) => /^[\p{L} .'-]+(, [\p{L} .'-]+)*$/u.test(p) && p.length <= 40)
     ?.split(',')[0]
     ?.trim();
+  // "Zurich, CH" on a line of its own, or beside a bar or a dot: not the
+  // name or headline, "Remote", a company, school or degree.
+  const placed = top
+    .filter((l) => l !== name && l !== label)
+    .flatMap((l) => l.split(/\s*[|•·/]\s*/))
+    .map((p) => p.trim())
+    .find(
+      (p) =>
+        p.includes(',') &&
+        isPlace(p) &&
+        !TITLE.test(p) &&
+        !NOT_A_CITY.test(p.split(',')[0] ?? '')
+    )
+    ?.split(',')[0]
+    ?.trim();
+  const city = contactCity ?? placed;
   return {
     ...(name && { name }),
     ...(city && { location: { city } }),
