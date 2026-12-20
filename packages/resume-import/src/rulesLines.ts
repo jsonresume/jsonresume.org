@@ -59,9 +59,12 @@ export const stacked = (above: string | undefined, prev: string | undefined) =>
       above.split(' ').length <= 6 &&
       !TITLE.test(prev) &&
       companyLine(prev) &&
-      // "Initech — Austin, TX" under a line: a title only in Title Case,
-      // not a highlight with no bullet ("Lead the engineering team").
-      (!/\s[—–|]\s/.test(prev) || HEADED.test(above)) &&
+      // "Initech — Austin, TX" under a line: a title in Title Case or
+      // ending in a title's word ("iOS Developer", "Product manager"), not a
+      // highlight with no bullet ("Lead the engineering team").
+      (!/\s[—–|]\s/.test(prev) ||
+        HEADED.test(above) ||
+        TITLE.test(above.split(' ').at(-1) ?? '')) &&
       // "Widgets Ltd", "Blue Cafe", "Globex, USA", "Initech — Austin, TX":
       // not a highlight with no bullet.
       (COMPANY.test(prev) ||

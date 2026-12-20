@@ -196,6 +196,32 @@ describe('Word template lines: what stays', () => {
     expect(work[1]?.position).not.toBe('Lead the engineering team');
   });
 
+  it('takes real titles above "Company — City", however written', () => {
+    for (const title of [
+      'iOS Developer',
+      'Senior software engineer',
+      'Product manager',
+      'VP, Sales',
+    ]) {
+      const work = jobs([
+        'Experience',
+        'Engineer',
+        'Globex Ltd',
+        '2015 – 2018',
+        'Shipped things',
+        title,
+        'Acme — Berlin, Germany',
+        'Jan 2019 – Dec 2020',
+      ]);
+      expect(work[1]).toMatchObject({
+        position: title,
+        name: 'Acme',
+        location: 'Berlin, Germany',
+      });
+      expect(work[0]?.highlights).toEqual(['Shipped things']);
+    }
+  });
+
   it('keeps a © line’s sign', () => {
     expect(
       jobs(['Experience', 'Engineer, Acme', '2019 – 2020', '© 2020 Acme'])[0]

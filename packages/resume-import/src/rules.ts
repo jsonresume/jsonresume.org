@@ -42,7 +42,14 @@ const workOf = (lines: ReadonlyArray<string>) => {
       if (!d.before && !d.after && prev && above && stacked(above, prev)) {
         // The title was read as the last job's line: it is this one's.
         const last = jobs.at(-1);
-        if (last?.highlights.at(-1) === above) last.highlights.pop();
+        const told = last?.highlights.at(-1);
+        if (told === above) last?.highlights.pop();
+        // "iOS Developer" starts lower case: it was joined as a wrapped line.
+        else if (last && told?.endsWith(` ${above}`))
+          last.highlights[last.highlights.length - 1] = told.slice(
+            0,
+            -above.length - 1
+          );
         const name = prev.replace(KIND, '');
         jobs.push(placed({ position: above, name, startDate, endDate }));
         return;
