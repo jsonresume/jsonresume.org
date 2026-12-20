@@ -484,5 +484,13 @@ describe('resumes printed by themes', () => {
     expect(school(['University of Leeds', 'Bachelor of Arts'])).toMatchObject([
       { studyType: 'Bachelor of Arts' },
     ]);
+    const honours = school([
+      'University of Leeds',
+      'Bachelor of Arts — Honours',
+    ]);
+    expect((honours as { area?: string }[])[0]?.area).toBeUndefined();
+    const ta = school(['Teaching Assistant at Stanford University']);
+    expect(ta).toMatchObject([{ institution: 'Stanford University' }]);
+    expect((ta as { studyType?: string }[])[0]?.studyType).toBeUndefined();
   });
 });
