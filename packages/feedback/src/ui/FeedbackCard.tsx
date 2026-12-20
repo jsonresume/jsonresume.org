@@ -66,6 +66,11 @@ function Card({ question, invited, again = false, path, onDone }: Props) {
       return setStep({ at: 'ask', busy: false, failed: true });
     }
     settled();
+    // No id: the server let it go (a question it doesn't know): counted.
+    if (exit.value.id === '') {
+      cardEvent('failed', at, { score });
+      return setStep({ at: 'thanks' });
+    }
     remember((r) => finished(r, question.id, false, Date.now()));
     cardEvent('answered', at, { score });
     setStep({ at: 'more', score, id: exit.value.id, busy: false });
@@ -88,7 +93,11 @@ function Card({ question, invited, again = false, path, onDone }: Props) {
       cardEvent('failed', at, { score: step.score });
       return setStep({ ...step, busy: false, failed: true });
     }
-    cardEvent('commented', at, { score: step.score, reply });
+    // Not kept (late, or a second one): counted, not retried.
+    cardEvent(exit.value.saved ? 'commented' : 'failed', at, {
+      score: step.score,
+      reply,
+    });
     setStep({ at: 'thanks' });
   };
 

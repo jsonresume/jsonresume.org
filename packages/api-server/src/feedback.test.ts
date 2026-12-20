@@ -1,4 +1,4 @@
-import { QUESTIONS } from '@repo/feedback';
+import { INLINE_QUESTIONS, QUESTIONS } from '@repo/feedback';
 import { afterEach, describe, expect, it } from 'vitest';
 import { testServer } from './test/server';
 
@@ -36,6 +36,24 @@ describe('feedback', () => {
         user_id: null,
         source: 'web',
       },
+    ]);
+  });
+
+  it('keeps answers to the questions asked in a page, as after an import', async () => {
+    server = testServer();
+    for (const { id: inline } of INLINE_QUESTIONS) {
+      const answered = await server.post('/api/feedback/answer', {
+        question: inline,
+        score: 'okay',
+        path: '/start',
+      });
+      const { id } = (await answered.json()) as { id: string };
+      expect(id).toMatch(/^[0-9a-f-]{36}$/);
+    }
+    const rows = await server.sql`SELECT question FROM app.feedback`;
+    expect(rows.map((r) => r['question']).sort()).toEqual([
+      'start-import-ai',
+      'start-import-rules',
     ]);
   });
 

@@ -5,7 +5,7 @@ import { feedbackAnswerAtom, feedbackCommentAtom } from '@repo/api-client';
 import { Exit } from 'effect';
 import { useEffect, useState } from 'react';
 import { cardEvent } from '../events';
-import type { FeedbackQuestion } from '../questions';
+import { type FeedbackQuestion, IMPORT_READ } from '../questions';
 import { finished, recall, remember } from '../remember';
 import * as s from './card.css';
 import { CommentStep } from './CommentStep';
@@ -19,16 +19,8 @@ import * as i from './inline.css';
  * said what was wrong: the resume's text is never stored or tracked. Kept
  * apart by reader, so the two can be compared.
  */
-export const importRead = (withoutAi: boolean): FeedbackQuestion => ({
-  id: withoutAi ? 'start-import-rules' : 'start-import-ai',
-  from: '2026-12-21',
-  text: 'Did we read your resume right?',
-  ask: {
-    sad: 'What did we get wrong?',
-    okay: 'What did we miss or get wrong?',
-    happy: 'Anything we could read better?',
-  },
-});
+export const importRead = (withoutAi: boolean): FeedbackQuestion =>
+  withoutAi ? IMPORT_READ.rules : IMPORT_READ.ai;
 
 type Step =
   | { at: 'ask'; busy: boolean; failed: boolean }
@@ -75,6 +67,12 @@ function Inline({
       cardEvent('failed', at, { score });
       return setStep({ at: 'ask', busy: false, failed: true });
     }
+    // No id: the server let the answer go (a question it doesn't know).
+    // Counted as failed, and no comment asked for that can't be kept.
+    if (exit.value.id === '') {
+      cardEvent('failed', at, { score });
+      return setStep({ at: 'done' });
+    }
     remember((r) => finished(r, question.id, false, Date.now()));
     cardEvent('answered', at, { score });
     setStep({ at: 'more', score, id: exit.value.id, busy: false });
@@ -88,7 +86,12 @@ function Inline({
       cardEvent('failed', at, { score: step.score });
       return setStep({ ...step, busy: false, failed: true });
     }
-    cardEvent('commented', at, { score: step.score, reply });
+    // Not kept (late, or a second one): counted, not retried, as a retry
+    // would be refused the same way.
+    cardEvent(exit.value.saved ? 'commented' : 'failed', at, {
+      score: step.score,
+      reply,
+    });
     setStep({ at: 'done' });
   };
 

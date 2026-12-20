@@ -9,6 +9,8 @@ const calls = vi.hoisted(() => ({
   comments: [] as unknown[],
   fail: false,
   failComment: false,
+  noId: false,
+  unsaved: false,
   track: [] as Array<[string, Record<string, unknown>]>,
 }));
 vi.mock('@repo/posthog/browser', () => ({
@@ -26,13 +28,15 @@ vi.mock('@repo/api-client', async () => {
       calls.answers.push(arg);
       return calls.fail
         ? Effect.fail('down')
-        : Effect.succeed({ id: '00000000-0000-4000-8000-000000000002' });
+        : Effect.succeed({
+            id: calls.noId ? '' : '00000000-0000-4000-8000-000000000002',
+          });
     }),
     feedbackCommentAtom: Atom.fn((arg: unknown) => {
       calls.comments.push(arg);
       return calls.failComment
         ? Effect.fail('down')
-        : Effect.succeed({ saved: true });
+        : Effect.succeed({ saved: !calls.unsaved });
     }),
   };
 });
@@ -49,6 +53,8 @@ beforeEach(() => {
   calls.track.length = 0;
   calls.fail = false;
   calls.failComment = false;
+  calls.noId = false;
+  calls.unsaved = false;
 });
 
 describe('InlineQuestion after an import', () => {
@@ -139,6 +145,33 @@ describe('InlineQuestion after an import', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('didn’t send');
     expect(screen.getByRole('textbox')).toHaveValue('Two jobs were one');
     expect(screen.queryByText('Thank you. We read every one.')).toBeNull();
+    expect(actions().map(([a]) => a)).toEqual(['shown', 'answered', 'failed']);
+  });
+
+  it('counts an answer or comment the server let go as failed', async () => {
+    calls.noId = true;
+    render(<InlineQuestion question={importRead(true)} path="/start" />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Okay' }));
+    });
+    // Nothing to add a comment to: no comment asked for.
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(actions().map(([a]) => a)).toEqual(['shown', 'failed']);
+    expect(recall().done).not.toContain('start-import-rules');
+  });
+
+  it('counts a comment that was not kept as failed', async () => {
+    calls.unsaved = true;
+    render(<InlineQuestion question={importRead(false)} path="/start" />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Good' }));
+    });
+    fireEvent.change(screen.getByRole('textbox'), {
+      target: { value: 'Fine' },
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    });
     expect(actions().map(([a]) => a)).toEqual(['shown', 'answered', 'failed']);
   });
 });

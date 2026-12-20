@@ -9,6 +9,7 @@ const calls = vi.hoisted(() => ({
   answers: [] as unknown[],
   comments: [] as unknown[],
   fail: false,
+  noId: false,
   signedIn: false,
   track: [] as Array<[string, Record<string, unknown>]>,
 }));
@@ -27,7 +28,9 @@ vi.mock('@repo/api-client', async () => {
       calls.answers.push(arg);
       return calls.fail
         ? Effect.fail('down')
-        : Effect.succeed({ id: '00000000-0000-4000-8000-000000000001' });
+        : Effect.succeed({
+            id: calls.noId ? '' : '00000000-0000-4000-8000-000000000001',
+          });
     }),
     feedbackCommentAtom: Atom.fn((arg: unknown) => {
       calls.comments.push(arg);
@@ -70,10 +73,22 @@ beforeEach(() => {
   calls.comments.length = 0;
   calls.track.length = 0;
   calls.fail = false;
+  calls.noId = false;
   calls.signedIn = false;
 });
 
 describe('FeedbackCard', () => {
+  it('counts an answer the server let go as failed, and may ask again', async () => {
+    calls.noId = true;
+    show();
+    await act(async () =>
+      fireEvent.click(screen.getByRole('button', { name: 'Good' }))
+    );
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(actions()).toEqual(['shown', 'failed']);
+    expect(recall().done).toEqual([]);
+  });
+
   it('asks with three faces, passes axe, and counts being seen', async () => {
     const { container } = show();
     expect(screen.getByText(question.text)).toBeInTheDocument();
