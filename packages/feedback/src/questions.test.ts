@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   type FeedbackQuestion,
+  INLINE_QUESTIONS,
   isAsked,
   questionOn,
   QUESTIONS,
@@ -55,10 +56,20 @@ describe('the week’s question', () => {
     expect(isAsked('made-up', new Date())).toBe(false);
   });
 
+  it('keeps answers to inline questions, which the card never asks', () => {
+    for (const x of INLINE_QUESTIONS) {
+      expect(isAsked(x.id, new Date(`${x.from}T00:00:00Z`))).toBe(true);
+      for (const day of ['2026-12-20', '2027-06-01'])
+        for (const path of ['/start', '/', '/jobs'])
+          expect(questionOn(new Date(day), path)?.id).not.toBe(x.id);
+    }
+  });
+
   it('has unique ids, real dates and a follow-up for every face', () => {
-    const ids = QUESTIONS.map((x) => x.id);
+    const all = [...QUESTIONS, ...INLINE_QUESTIONS];
+    const ids = all.map((x) => x.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const x of QUESTIONS) {
+    for (const x of all) {
       expect(x.id.length).toBeLessThanOrEqual(64);
       expect(x.from).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(Number.isNaN(Date.parse(x.from))).toBe(false);

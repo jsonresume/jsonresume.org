@@ -59,6 +59,33 @@ export const QUESTIONS: ReadonlyArray<FeedbackQuestion> = [
   },
 ];
 
+const importRead = (id: string): FeedbackQuestion => ({
+  id,
+  from: '2026-12-20',
+  text: 'Did we read your resume right?',
+  ask: {
+    sad: 'What did we get wrong?',
+    okay: 'What did we miss or get wrong?',
+    happy: 'Anything we could read better?',
+  },
+});
+
+/** After an import on /start, by who read it: rules or the model. */
+export const IMPORT_READ = {
+  rules: importRead('start-import-rules'),
+  ai: importRead('start-import-ai'),
+};
+
+/**
+ * Questions asked in a page's flow (`@repo/feedback/inline`), never by the
+ * card. Listed here so their answers are kept: the server lets go of any
+ * question it doesn't know, as it did the first import answers (12-20).
+ */
+export const INLINE_QUESTIONS: ReadonlyArray<FeedbackQuestion> = [
+  IMPORT_READ.rules,
+  IMPORT_READ.ai,
+];
+
 const under = (path: string, prefix: string) =>
   path === prefix || path.startsWith(`${prefix}/`);
 
@@ -87,5 +114,7 @@ export const questionOn = (
 /** A question that has been asked: answers name one of these. */
 export const isAsked = (id: string, now: Date): boolean => {
   const day = now.toISOString().slice(0, 10);
-  return QUESTIONS.some((q) => q.id === id && q.from <= day);
+  return [...QUESTIONS, ...INLINE_QUESTIONS].some(
+    (q) => q.id === id && q.from <= day
+  );
 };
