@@ -38,7 +38,7 @@ export const dates = (line: string) => {
   return {
     before: line
       .slice(0, m.index + lead)
-      .replace(/[\s(|,–—-]+$/, '')
+      .replace(/[\s(|,•·/–—-]+$/, '')
       .trim(),
     after: line
       .slice(m.index + m[0].length)
@@ -95,10 +95,10 @@ export const since = (line: string) => {
   if (!startDate) return undefined;
   const rest = found?.['rest'] ?? '';
   // "Senior Engineer Feb 2021", not "Grew revenue in Mar 2020".
-  if (rest !== '' && !HEADED.test(rest.replace(/[\s(|,–—-]+$/, '')))
+  if (rest !== '' && !HEADED.test(rest.replace(/[\s(|,•·/–—-]+$/, '')))
     return undefined;
   return {
-    before: lead ? '' : rest.replace(/[\s(|,–—-]+$/, '').trim(),
+    before: lead ? '' : rest.replace(/[\s(|,•·/–—-]+$/, '').trim(),
     after: lead ? rest.replace(/^[\s)|,·–—-]+/, '').trim() : '',
     startDate,
     endDate: undefined,

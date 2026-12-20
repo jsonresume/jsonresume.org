@@ -34,7 +34,7 @@ const HEADINGS: ReadonlyArray<[SectionKey, RegExp]> = [
   ],
   [
     'work',
-    /^((work|professional|relevant|relevant work|career) )?(experiences?|employment( history)?|work history|career( history)?|internships?)$|^professional background$|^((berufs)?erfahrung|experiencia( laboral| profesional)?|exp[ée]riences?( professionnelles?)?|experi[êe]ncia( profissional)?|esperienza( lavorativa| professionale)?|werkervaring|경력|職歴|経歴|工作经历|工作经验)$/i,
+    /^((work|professional|relevant|relevant work|career) )?(experiences?|employment( history)?|work history|career( history)?|internships?)$|^(professional background|work)$|^((berufs)?erfahrung|experiencia( laboral| profesional)?|exp[ée]riences?( professionnelles?)?|experi[êe]ncia( profissional)?|esperienza( lavorativa| professionale)?|werkervaring|경력|職歴|経歴|工作经历|工作经验)$/i,
   ],
   [
     'education',

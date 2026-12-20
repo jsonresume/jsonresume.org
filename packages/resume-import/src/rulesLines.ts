@@ -154,8 +154,9 @@ export const placed = (job: {
 });
 
 /**
- * A range, or a start alone: "Feb 2021" on its own line, or beside a
- * title with its company under it ("Senior Engineer Feb 2021" / "Acme"),
+ * A range, or a start alone: "Feb 2021" on its own line, beside a title
+ * with its company under it ("Senior Engineer Feb 2021" / "Acme"), or
+ * beside a company under its title ("Engineer" / "Acme • Feb 2021"),
  * not "Promoted to Lead Engineer in Feb 2021" or "Jan 2020 Hackathon Winner".
  */
 export const datedAt = (lines: ReadonlyArray<string>, at: number) => {
@@ -164,6 +165,10 @@ export const datedAt = (lines: ReadonlyArray<string>, at: number) => {
   const s = d ? undefined : since(line);
   if (d || !s) return d;
   if (s.before === '' && s.after === '') return s;
+  // "Alpenstack • Feb 2021" under its title: the company, then the start.
+  const prev = lines[at - 1];
+  if (s.before && !s.after && prev !== undefined && titleAbove(s.before, prev))
+    return s;
   const next = lines[at + 1];
   return TITLE.test(s.before || s.after) &&
     next !== undefined &&
