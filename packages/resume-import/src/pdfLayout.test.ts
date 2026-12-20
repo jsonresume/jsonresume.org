@@ -239,6 +239,31 @@ describe('a PDF page in reading order', () => {
     ]);
   });
 
+  it('moves no heading, title, stat or low line ahead of the name', () => {
+    const body = column(40, 700, [
+      'Built the billing system.',
+      'Ran the team.',
+      'Shipped weekly.',
+      'Hired four people.',
+    ]);
+    const cases = [
+      [at('Rachel Thompson', 40, 800, 14), at('PROFILE', 40, 770, 15), ...body],
+      [
+        at('Rachel Thompson', 40, 800, 14),
+        at('Senior Engineer', 40, 770, 16),
+        ...body,
+      ],
+      [at('Rachel Thompson', 40, 800, 14), at('98%', 40, 770, 22), ...body],
+      [
+        at('Rachel Thompson', 40, 800, 14),
+        ...body,
+        at('Acme Corp', 40, 500, 22),
+      ],
+    ];
+    for (const page of cases)
+      expect(pageLines(page, true)).toEqual(pageLines(page));
+  });
+
   it('reads a page drawn a letter at a time quickly', () => {
     const page = Array.from({ length: 120 }, (_, row) =>
       Array.from({ length: 160 }, (_, i) =>
