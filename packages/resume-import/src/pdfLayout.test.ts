@@ -264,6 +264,34 @@ describe('a PDF page in reading order', () => {
       expect(pageLines(page, true)).toEqual(pageLines(page));
   });
 
+  it('reads a split name left to right, and leaves a caption or company be', () => {
+    const body = column(40, 700, [
+      'Built the billing system.',
+      'Ran the team.',
+      'Shipped weekly.',
+      'Hired four people.',
+    ]);
+    const split = [
+      at('Thompson', 108, 760, 20),
+      at('Rachel', 66, 760, 20),
+      ...body,
+    ];
+    expect(pageLines(split, true)[0]).toBe('Rachel Thompson');
+    const caption = [
+      at('Rachel Thompson', 40, 740, 20),
+      ...body,
+      at('Lisbon Summit Keynote', 40, 600, 26),
+      at('Last line.', 40, 338),
+    ];
+    expect(pageLines(caption, true)).toEqual(pageLines(caption));
+    const company = [
+      at('Rachel Thompson', 40, 760, 20),
+      at('Acme Corp', 300, 760, 20),
+      ...body,
+    ];
+    expect(pageLines(company, true)).toEqual(pageLines(company));
+  });
+
   it('reads a page drawn a letter at a time quickly', () => {
     const page = Array.from({ length: 120 }, (_, row) =>
       Array.from({ length: 160 }, (_, i) =>

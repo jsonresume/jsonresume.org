@@ -15,9 +15,9 @@ const sameLine = (items: ReadonlyArray<Placed>, first: Placed) =>
 
 /**
  * The name's items, and the headline's under it: only when one line is
- * plainly the largest (40% over the body), on one baseline, reads as a
- * name (not "PROFILE", "Senior Engineer" or "98%") and sits in the top
- * 40% of the page's text.
+ * plainly the largest (40% over the body), one run of words,
+ * reads as a name (not "PROFILE", "Senior Engineer" or "98%") and sits in
+ * the top fifth of the page's text.
  */
 export const prominent = (items: ReadonlyArray<Placed>): Placed[] => {
   const body = median(items.map((i) => i.height));
@@ -27,13 +27,18 @@ export const prominent = (items: ReadonlyArray<Placed>): Placed[] => {
   const first = big[0];
   if (first === undefined || sameLine(big, first).length !== big.length)
     return [];
-  const name = [...big]
-    .sort((a, b) => a.x - b.x)
-    .map((i) => i.str.trim())
-    .join(' ');
+  // One run of words: not "Rachel Thompson … Acme Corp" set alike.
+  const words = [...big].sort((a, b) => a.x - b.x);
+  const apart = words.some((w, i) => {
+    const before = words[i - 1];
+    return before !== undefined && w.x - (before.x + before.width) > w.height;
+  });
+  const name = words.map((i) => i.str.trim()).join(' ');
   const high = items.reduce((most, i) => Math.max(most, i.y), -Infinity);
   const low = items.reduce((least, i) => Math.min(least, i.y), Infinity);
-  if (!looksLikeName(name) || first.y < high - (high - low) * 0.4) return [];
+  // The page's header: the top fifth (a big caption further down is not).
+  const header = first.y >= high - (high - low) * 0.2;
+  if (apart || !header || !looksLikeName(name)) return [];
   const last = big.reduce((most, i) => Math.max(most, i.order), 0);
   const after = items
     .filter((i) => i.order > last)
@@ -46,5 +51,6 @@ export const prominent = (items: ReadonlyArray<Placed>): Placed[] => {
     next.y < first.y
       ? sameLine(after, next).filter((i) => i.height >= body * 1.2)
       : [];
-  return [...big, ...headline];
+  // Left to right, whatever order the PDF drew a split name in.
+  return [...words, ...headline];
 };

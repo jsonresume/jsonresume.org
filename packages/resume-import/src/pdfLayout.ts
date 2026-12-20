@@ -168,5 +168,11 @@ export const pageLines = (
       : [{ ...item, order, space: /\s$/.test(page[order - 1]?.str ?? '') }]
   );
   const lead = first ? prominent(items) : [];
-  return [...linesOf(lead), ...ordered(items.filter((i) => !lead.includes(i)))];
+  const moved = new Set(lead.map((i) => i.order));
+  return [
+    // In the order prominent gives them: the name left to right, then its
+    // headline.
+    ...linesOf(lead.map((item, order) => ({ ...item, order }))),
+    ...ordered(items.filter((i) => !moved.has(i.order))),
+  ];
 };
