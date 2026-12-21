@@ -159,6 +159,20 @@ describe('jobs with their heading under a dates-only line', () => {
     ]);
   });
 
+  it('reads titles of every shape before "at"', () => {
+    for (const title of [
+      'Head of Growth',
+      'VP Sales',
+      'Founder & CEO',
+      'CTO',
+      'Director of Sales',
+      'Head of Product, EMEA',
+    ])
+      expect(
+        work(['Experience', 'Jan 2021 – Current', `${title} at Acme`])
+      ).toEqual([{ position: title, name: 'Acme', startDate: '2021-01' }]);
+  });
+
   it('keeps a highlight with "at" in it as a highlight', () => {
     for (const line of [
       'Presented at KubeCon 2022',

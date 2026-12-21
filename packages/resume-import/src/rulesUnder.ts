@@ -7,6 +7,9 @@ import { dates } from './rulesDates';
 import { BULLET, companyLine } from './rulesLines';
 import type { sectionsOf } from './rulesSections';
 
+/** Titles TITLE leaves out: "Founder & CEO", "VP Sales", "Partner". */
+const EXECUTIVE = /\b(c[a-z]o|s?vp|evp|partner|principal|chief)\b/i;
+
 /** "Engineering Manager at Fieldwise", "Designer @ Acme": a title and its company. */
 const AT = /\s(?:at|@)\s/i;
 
@@ -30,11 +33,10 @@ export const headUnder = (
   const at = [...next.matchAll(/\s(?:at|@)\s/gi)].at(-1)?.index ?? -1;
   const position = next.slice(0, at).trim();
   const name = next.slice(at).replace(AT, '').trim();
-  // A title ending in its title word: not "Presented at KubeCon 2022",
-  // "Hired 5 engineers at Acme" or "Leeds University at Bramley Campus".
+  // A title as written: not "Presented at KubeCon 2022", "Hired 5
+  // engineers at Acme" or "Leeds University at Bramley Campus".
   const title =
-    TITLE.test(position.split(/\s+/).pop() ?? '') &&
-    !/^\p{L}+ed\b/iu.test(position);
+    (TITLE.test(position) || EXECUTIVE.test(position)) && titled(position);
   return title && name ? { position, name } : undefined;
 };
 
@@ -50,7 +52,7 @@ export const titled = (line: string) =>
     .every(
       (w) =>
         /^[\p{Lu}\d&(]/u.test(w) ||
-        /^(of|and|for|the|de|du|des|y|e|und)$/.test(w)
+        /^(of|and|for|the|then|de|du|des|y|e|und)$/.test(w)
     );
 
 /**
