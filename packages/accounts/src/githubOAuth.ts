@@ -74,6 +74,18 @@ export class GithubOAuth extends Context.Service<
         });
       }
       const { id, secret } = app.value;
+      const authorizeUrl = yield* Config.withDefault(
+        Config.String('AUTH_GITHUB_AUTHORIZE_URL'),
+        'https://github.com/login/oauth/authorize'
+      );
+      const tokenUrl = yield* Config.withDefault(
+        Config.String('AUTH_GITHUB_TOKEN_URL'),
+        'https://github.com/login/oauth/access_token'
+      );
+      const apiUrl = yield* Config.withDefault(
+        Config.String('AUTH_GITHUB_API_URL'),
+        'https://api.github.com'
+      );
       const client = HttpClient.filterStatusOk(yield* HttpClient.HttpClient);
       const failed = (e: { message: string }) =>
         new GithubOAuthFailed({ message: e.message });
@@ -82,7 +94,7 @@ export class GithubOAuth extends Context.Service<
         token: string,
         schema: S
       ) =>
-        HttpClientRequest.get(`https://api.github.com${path}`).pipe(
+        HttpClientRequest.get(`${apiUrl}${path}`).pipe(
           HttpClientRequest.bearerToken(token),
           HttpClientRequest.setHeaders({
             accept: 'application/vnd.github+json',
@@ -97,10 +109,10 @@ export class GithubOAuth extends Context.Service<
         redirectUri: string
       ) {
         const { access_token, scope } = yield* HttpClientRequest.post(
-          'https://github.com/login/oauth/access_token'
+          tokenUrl
         ).pipe(
           HttpClientRequest.acceptJson,
-          HttpClientRequest.bodyJsonUnsafe({
+          HttpClientRequest.bodyUrlParams({
             client_id: id,
             client_secret: Redacted.value(secret),
             code,
@@ -131,7 +143,7 @@ export class GithubOAuth extends Context.Service<
 
       return GithubOAuth.of({
         authorizeUrl: (state, redirectUri) => {
-          const url = new URL('https://github.com/login/oauth/authorize');
+          const url = new URL(authorizeUrl);
           url.searchParams.set('client_id', id);
           url.searchParams.set('redirect_uri', redirectUri);
           // gist: to save the resume to the person's gist from the editor.

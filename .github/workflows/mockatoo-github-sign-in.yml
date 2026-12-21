@@ -1,0 +1,40 @@
+name: Mockatoo GitHub sign-in
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install chromium
+      - name: Run GitHub sign-in tests
+        run: pnpm --filter app test:e2e -- e2e/github-sign-in.spec.ts
+        env:
+          AUTH_GITHUB_ID: mockatoo
+          AUTH_GITHUB_SECRET: mockatoo-secret
+          AUTH_GITHUB_AUTHORIZE_URL: https://app.mockatoo.globalunderdog.com/github/login/oauth/authorize
+          AUTH_GITHUB_TOKEN_URL: https://app.mockatoo.globalunderdog.com/github/login/oauth/access_token
+          AUTH_GITHUB_API_URL: https://app.mockatoo.globalunderdog.com/github/api/v3
+          MOCKATOO_TEST_EMAIL: ${{ secrets.MOCKATOO_TEST_EMAIL }}
+          MOCKATOO_TEST_PASSWORD: ${{ secrets.MOCKATOO_TEST_PASSWORD }}
+      - name: Report skipped Mockatoo sign-in
+        run: |
+          if [ -z "$MOCKATOO_TEST_EMAIL" ] || [ -z "$MOCKATOO_TEST_PASSWORD" ]; then
+            echo "::notice::MOCKATOO_TEST_EMAIL and MOCKATOO_TEST_PASSWORD are not configured; the full GitHub sign-in test was skipped."
+          fi
+        env:
+          MOCKATOO_TEST_EMAIL: ${{ secrets.MOCKATOO_TEST_EMAIL }}
+          MOCKATOO_TEST_PASSWORD: ${{ secrets.MOCKATOO_TEST_PASSWORD }}
