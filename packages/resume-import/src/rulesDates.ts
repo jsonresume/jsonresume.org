@@ -134,17 +134,32 @@ export const unwrapped = (lines: ReadonlyArray<string>) =>
     return wrapped ? [...out.slice(0, -1), joined] : [...out, line];
   }, []);
 
+/** Whole month names and their short forms, English (no "Jane"). */
+const MONTH_WORD =
+  /^(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sept?(ember)?|oct(ober)?|nov(ember)?|dec(ember)?)$/i;
+
 /**
  * A date the PDF letter-spaced: "F E B 2 0 2 1", "FE B 2 0 2 1" read as
- * "FEB 2021", only when the letters spell a month.
+ * "FEB 2021" when the letters spell a month, and "– P R E S E N T" as
+ * "– PRESENT".
  */
 export const unspaced = (line: string) =>
-  line.replace(
-    /(?<![\p{L}\d])((?:\p{L} ?){3,9}) ((?:\d ){3}\d)(?![\p{L}\d])/gu,
-    (all, letters: string, digits: string) => {
-      const month = letters.replace(/ /g, '');
-      return new RegExp(`^${MONTH}$`, 'i').test(month)
-        ? `${month} ${digits.replace(/ /g, '')}`
-        : all;
-    }
-  );
+  line
+    .replace(
+      /(?<![\p{L}\d])((?:\p{L}{1,3} ){1,8}\p{L}{1,3}) ((?:\d ){3}\d)(?![\p{L}\d])/gu,
+      (all, letters: string, digits: string) => {
+        const month = letters.replace(/ /g, '');
+        return MONTH_WORD.test(month)
+          ? `${month} ${digits.replace(/ /g, '')}`
+          : all;
+      }
+    )
+    .replace(
+      /([–—-]\s*)((?:\p{L} ){2,}\p{L})(?!\p{L})/gu,
+      (all, dash: string, word: string) => {
+        const joined = word.replace(/ /g, '');
+        return /^(present|current|now|today)$/i.test(joined)
+          ? `${dash}${joined}`
+          : all;
+      }
+    );

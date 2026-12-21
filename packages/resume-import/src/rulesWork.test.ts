@@ -94,12 +94,19 @@ describe('jobs still held, printed with their start only', () => {
     expect(unspaced('FE B 2 0 2 1 – P R E S E N T')).toContain('FEB 2021');
     // Letters that don't spell a month stay as they are.
     expect(unspaced('A B C 1 2 3 4')).toBe('A B C 1 2 3 4');
+    expect(unspaced('J A N E 1 9 9 9')).toBe('J A N E 1 9 9 9');
+    expect(unspaced('Acme J A N 2 0 2 0 – P R E S E N T')).toBe(
+      'Acme JAN 2020 – PRESENT'
+    );
   });
 
   it('knows split two-word headings, Study and Toolkit', () => {
     expect(headingOf('WO R K EX PE R IE NCE')).toBe('work');
     expect(headingOf('STUDY')).toBe('education');
-    expect(headingOf('Toolkit')).toBe('skills');
+    expect(headingOf('TOOLKIT')).toBe('skills');
+    // A project or a line called Study or Toolkit stays text.
+    expect(headingOf('Study')).toBeUndefined();
+    expect(headingOf('Toolkit')).toBeUndefined();
     expect(headingOf('Case Study')).toBeUndefined();
   });
 });
