@@ -126,25 +126,40 @@ const downward = (lines: ReadonlyArray<Placed[]>) => {
  * under it goes back above that text, in its own column: some themes draw
  * each section's heading after its section.
  */
+const left = (line: ReadonlyArray<Placed>) =>
+  line.reduce((least, i) => Math.min(least, i.x), Infinity);
+
 const lifted = (lines: ReadonlyArray<Placed[]>) => {
   const out: Placed[][] = [];
   for (const line of lines) {
-    const before = out[out.length - 1];
     const height = line.reduce((most, i) => Math.max(most, i.height), 1);
-    const jump =
-      before !== undefined &&
+    const top = lineTop(line);
+    // The lines just drawn under it: walking back from the last while they
+    // sit below it, past dates to its right, not into a column to its left.
+    let from = out.length;
+    while (from > 0) {
+      const l = out[from - 1];
+      if (!l || lineTop(l) >= top || left(l) < left(line) - height * 2) break;
+      from--;
+    }
+    const run = out.slice(from);
+    // It goes above the nearest that starts where it starts, right under it.
+    const aligned = (l: ReadonlyArray<Placed>) =>
+      Math.abs(left(l) - left(line)) <= height * 2;
+    const nearest = run.reduce<number>(
+      (best, l, i) =>
+        aligned(l) && (best < 0 || lineTop(l) > lineTop(run[best] ?? l))
+          ? i
+          : best,
+      -1
+    );
+    const under = run[nearest];
+    const lift =
+      under !== undefined &&
       headingOf(joined(line)) !== undefined &&
-      lineTop(line) > lineTop(before) + height * 2;
-    const at = jump ? out.findIndex((l) => lineTop(l) < lineTop(line)) : -1;
-    // Above text in its own column only: a narrow column's heading drawn
-    // after the main one (x 431 beside 45) stays where it was drawn.
-    const left = (l: ReadonlyArray<Placed>) =>
-      l.reduce((least, i) => Math.min(least, i.x), Infinity);
-    const target = out[at];
-    const aligned =
-      target !== undefined && Math.abs(left(target) - left(line)) <= height * 2;
-    if (at < 0 || !aligned) out.push(line);
-    else out.splice(at, 0, line);
+      top - lineTop(under) <= height * 4;
+    if (lift) out.splice(from + nearest, 0, line);
+    else out.push(line);
   }
   return out;
 };
