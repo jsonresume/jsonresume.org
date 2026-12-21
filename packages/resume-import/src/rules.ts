@@ -11,7 +11,7 @@ import {
   ITEMS,
   projectsOf,
 } from './rulesExtras';
-import { languagesOf } from './rulesLanguages';
+import { languagesOf, strayLanguages } from './rulesLanguages';
 import {
   BULLET,
   companyFirst,
@@ -162,7 +162,7 @@ export const fromText = (text: string) => {
   const lines = unwrapped(read.map(unspaced));
   const linkedIn = isLinkedInPdf(lines) ? fromLinkedInPdf(lines) : undefined;
   if (linkedIn) return { resume: linkedIn, unsure: guessesOf(linkedIn) };
-  const s = withoutHeadings(sectionsOf(lines));
+  const s = strayLanguages(withoutHeadings(sectionsOf(lines)));
   const basics = tidy({
     ...basicsOf(s.top, text),
     summary: s.summary.join(' ') || undefined,
