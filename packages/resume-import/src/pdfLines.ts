@@ -2,6 +2,7 @@
  * A PDF's text items as lines, in the order the PDF drew them (pdfLayout.ts
  * decides which items go together).
  */
+import { headingOf } from './rulesSections';
 
 /** A run of text as PDF.js gives it; x and y are its baseline's start. */
 export type TextItem = {
@@ -120,11 +121,39 @@ const downward = (lines: ReadonlyArray<Placed[]>) => {
   }
 };
 
-/** Lines as drawn; a column's top to bottom. */
+/**
+ * A page's lines as drawn, but a section heading drawn after the text
+ * under it goes back above that text, in its own column: some themes draw
+ * each section's heading after its section.
+ */
+const lifted = (lines: ReadonlyArray<Placed[]>) => {
+  const out: Placed[][] = [];
+  for (const line of lines) {
+    const before = out[out.length - 1];
+    const height = line.reduce((most, i) => Math.max(most, i.height), 1);
+    const jump =
+      before !== undefined &&
+      headingOf(joined(line)) !== undefined &&
+      lineTop(line) > lineTop(before) + height * 2;
+    const at = jump ? out.findIndex((l) => lineTop(l) < lineTop(line)) : -1;
+    // Above text in its own column only: a narrow column's heading drawn
+    // after the main one (x 431 beside 45) stays where it was drawn.
+    const left = (l: ReadonlyArray<Placed>) =>
+      l.reduce((least, i) => Math.min(least, i.x), Infinity);
+    const target = out[at];
+    const aligned =
+      target !== undefined && Math.abs(left(target) - left(line)) <= height * 2;
+    if (at < 0 || !aligned) out.push(line);
+    else out.splice(at, 0, line);
+  }
+  return out;
+};
+
+/** Lines as drawn (a page's late headings lifted); a column's top to bottom. */
 export const linesOf = (
   items: ReadonlyArray<Placed>,
   column = false
 ): string[] =>
-  (column ? downward(streamLines(items)) : streamLines(items))
+  (column ? downward(streamLines(items)) : lifted(streamLines(items)))
     .map(joined)
     .filter((line) => line.length > 0);

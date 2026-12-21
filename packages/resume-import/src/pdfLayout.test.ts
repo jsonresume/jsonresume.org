@@ -292,6 +292,22 @@ describe('a PDF page in reading order', () => {
     expect(pageLines(company, true)).toEqual(pageLines(company));
   });
 
+  it('lifts a section heading drawn after its section, in its own column', () => {
+    const jobs = column(45, 600, [
+      'Senior Account Manager',
+      'Alpenstack',
+      'Feb 2021',
+      'Data platform for banks.',
+    ]);
+    const page = [...jobs, at('EXPERIENCE', 45, 625, 12)];
+    expect(pageLines(page)[0]).toBe('EXPERIENCE');
+    // Not a heading, or a narrow column's heading beside the main one: as drawn.
+    const late = [...jobs, at('Account Executive', 45, 625, 12)];
+    expect(pageLines(late).at(-1)).toBe('Account Executive');
+    const side = [...jobs, at('Skills', 431, 625, 12)];
+    expect(pageLines(side).at(-1)).toBe('Skills');
+  });
+
   it('reads a page drawn a letter at a time quickly', () => {
     const page = Array.from({ length: 120 }, (_, row) =>
       Array.from({ length: 160 }, (_, i) =>
