@@ -106,3 +106,62 @@ export const languagesOf = (items: ReadonlyArray<string>) => {
   }
   return { languages, rest };
 };
+
+/** "Languages German": the heading drawn on the first language's line. */
+const HEADED =
+  /^(?:languages?|sprachen|idiomas|langues)\s*[:–—-]?\s+(?=\p{L})/iu;
+
+/**
+ * Languages at lines from `at`, while each line is one or more languages
+ * or the fluency of the one before: "German", "Native speaker",
+ * "English: Full professional". How many lines it took, and what it read.
+ */
+const runAt = (lines: ReadonlyArray<string>, at: number) => {
+  const found: Array<Record<string, unknown>> = [];
+  let end = at;
+  for (; end < lines.length; end++) {
+    const raw = lines[end] ?? '';
+    const line = end === at ? raw.replace(HEADED, '') : raw;
+    const parts = apart(line).map((p) => languageOf(p));
+    const last = found.at(-1);
+    if (parts.every(Boolean)) found.push(...(parts as typeof found));
+    else if (last && last['fluency'] === undefined && isFluency(line))
+      last['fluency'] = line;
+    else break;
+  }
+  return { end, found };
+};
+
+/** All capitals ("GERMAN") as a name: "German". */
+const named = (language: unknown) =>
+  typeof language === 'string' && language === language.toUpperCase()
+    ? language.charAt(0) + language.slice(1).toLowerCase()
+    : language;
+
+/**
+ * With no Languages heading found (drawn in a sidebar the reading order
+ * lost, or on the first language's line), two or more languages in a row,
+ * each with its fluency, are the Languages section wherever they landed:
+ * "German / Native speaker / English / Full professional". A lone
+ * "English" in a job, or languages without fluency, stay where they are.
+ */
+export const strayLanguages = <K extends string>(
+  sections: Record<K | 'languages', string[]>
+) => {
+  if (sections.languages.length > 0) return sections;
+  const out = { ...sections };
+  const found: string[] = [];
+  for (const key of Object.keys(out) as Array<K | 'languages'>) {
+    const lines = out[key];
+    for (let at = 0; at < lines.length; at++) {
+      const run = runAt(lines, at);
+      const all = run.found.every((l) => typeof l['fluency'] === 'string');
+      if (run.found.length < 2 || !all) continue;
+      for (const l of run.found)
+        found.push(`${String(named(l['language']))} (${String(l['fluency'])})`);
+      out[key] = [...lines.slice(0, at), ...lines.slice(run.end)];
+      break;
+    }
+  }
+  return { ...out, languages: found };
+};
