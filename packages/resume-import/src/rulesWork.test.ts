@@ -110,3 +110,101 @@ describe('jobs still held, printed with their start only', () => {
     expect(headingOf('Case Study')).toBeUndefined();
   });
 });
+
+describe('jobs with their heading under a dates-only line', () => {
+  it('reads "Title at Company" under the dates, past the last highlight', () => {
+    expect(
+      work([
+        'Work Experience',
+        'Jan 2021 - Current',
+        'Engineering Manager at Fieldwise',
+        'Lead two teams owning scheduling and the mobile app.',
+        'Jun 2015 - Dec 2020',
+        'Senior Software Engineer, then Tech Lead at Pixelbridge',
+        'Mentored five engineers.',
+      ])
+    ).toEqual([
+      {
+        position: 'Engineering Manager',
+        name: 'Fieldwise',
+        startDate: '2021-01',
+        highlights: ['Lead two teams owning scheduling and the mobile app.'],
+      },
+      {
+        position: 'Senior Software Engineer, then Tech Lead',
+        name: 'Pixelbridge',
+        startDate: '2015-06',
+        endDate: '2020-12',
+        highlights: ['Mentored five engineers.'],
+      },
+    ]);
+  });
+
+  it('reads the company above the dates and its title under them', () => {
+    expect(
+      work([
+        'Experience',
+        'Fieldwise',
+        'January 2021 – Present',
+        'Engineering Manager',
+        'Lead two teams.',
+      ])
+    ).toEqual([
+      {
+        position: 'Engineering Manager',
+        name: 'Fieldwise',
+        startDate: '2021-01',
+        highlights: ['Lead two teams.'],
+      },
+    ]);
+  });
+
+  it('reads titles of every shape before "at"', () => {
+    for (const title of [
+      'Head of Growth',
+      'VP Sales',
+      'Founder & CEO',
+      'CTO',
+      'Director of Sales',
+      'Head of Product, EMEA',
+    ])
+      expect(
+        work(['Experience', 'Jan 2021 – Current', `${title} at Acme`])
+      ).toEqual([{ position: title, name: 'Acme', startDate: '2021-01' }]);
+  });
+
+  it('keeps a highlight with "at" in it as a highlight', () => {
+    for (const line of [
+      'Presented at KubeCon 2022',
+      'Hired 5 engineers at Acme',
+      'Leeds University at Bramley Campus',
+    ]) {
+      const jobs = work([
+        'Experience',
+        '- Built billing',
+        'Jan 2021 – Current',
+        line,
+      ]) as Array<{ position?: string }>;
+      expect(jobs.map((j) => j.position)).not.toContain(line.split(' at ')[0]);
+    }
+  });
+
+  it('keeps a title above the dates and a highlight ending in "manager"', () => {
+    const jobs = work([
+      'Experience',
+      'Product Designer',
+      'Jan 2019 – Dec 2020',
+      'Acme Studio',
+      'Acme — Berlin',
+      'Mar 2021 – Present',
+      'Partnered with the product manager',
+    ]) as Array<{ position?: string; name?: string }>;
+    expect(jobs[0]).toMatchObject({
+      position: 'Product Designer',
+      name: 'Acme Studio',
+    });
+    expect(jobs.map((j) => j.position)).not.toContain(
+      'Partnered with the product manager'
+    );
+  });
+});
