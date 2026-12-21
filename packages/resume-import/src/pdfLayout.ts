@@ -122,7 +122,7 @@ const overprint = () => {
 /** Lines in reading order: a header, the left column, the right, a footer. */
 const ordered = (items: ReadonlyArray<Placed>): string[] => {
   const split = columns(items);
-  if (split === undefined) return linesOf(items);
+  if (split === undefined) return linesOf(items, true);
   const { x, roof, floor } = split;
   const between = items.filter((i) => i.y < roof && i.y + i.height > floor);
   // By where an item starts. A list marker just left of x, alone on its
