@@ -3,7 +3,7 @@ import { ENGLISH_LIKE, isoDate } from './dates';
 /** English months, and other languages' (dates.ts reads them). */
 const MONTH =
   '(?:(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*|(?<![a-zà-ÿ])(?:septiembre|setiembre|settembre|diciembre|noviembre|fevereiro|septembre|februari|febbraio|dezembro|dicembre|setembro|novembre|dezember|décembre|augustus|janeiro|février|janvier|octubre|januari|februar|oktober|febrero|outubro|fevrier|ottobre|juillet|gennaio|octobre|jänner|agosto|luglio|januar|giugno|aprile|maggio|junio|avril|abril|março|julho|maart|enero|julio|marzo|junho|mayo|août|fevr|juin|juli|märz|févr|juil|juni|maio|mars|aout|janv|mai|mär|dic|gen|okt|mrz|out|jän|mrt|ott|giu|ene|lug|fev|mag|set|avr|mei|ago|dez|déc|abr)(?![a-zà-ÿ]))\\.?';
-const WHEN = `(${MONTH},?\\s+(?:de\\s+)?)?(\\d{1,2}[/.]){0,2}(1[89]|20)\\d{2}(-\\d{2})?`;
+const WHEN = `(${MONTH},?\\s+(?:de\\s+)?)?(\\d{1,2}[/.]){0,2}(1[89]|20)\\d{2}(-\\d{2}|\\s*[年년]\\s*\\d{1,2}\\s*[月월])?`;
 /**
  * Still there: "Present", "Ongoing", "Till Date" (common in India), and in
  * other languages: "Actualidad", "Atualidade", "Presente", "heute",
@@ -133,3 +133,18 @@ export const unwrapped = (lines: ReadonlyArray<string>) =>
       dates(joined) !== undefined;
     return wrapped ? [...out.slice(0, -1), joined] : [...out, line];
   }, []);
+
+/**
+ * A date the PDF letter-spaced: "F E B 2 0 2 1", "FE B 2 0 2 1" read as
+ * "FEB 2021", only when the letters spell a month.
+ */
+export const unspaced = (line: string) =>
+  line.replace(
+    /(?<![\p{L}\d])((?:\p{L} ?){3,9}) ((?:\d ){3}\d)(?![\p{L}\d])/gu,
+    (all, letters: string, digits: string) => {
+      const month = letters.replace(/ /g, '');
+      return new RegExp(`^${MONTH}$`, 'i').test(month)
+        ? `${month} ${digits.replace(/ /g, '')}`
+        : all;
+    }
+  );

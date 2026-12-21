@@ -38,11 +38,11 @@ const HEADINGS: ReadonlyArray<[SectionKey, RegExp]> = [
   ],
   [
     'education',
-    /^(education( history)?|(academic|educational) (background|qualifications?)|academics|qualifications|education and training)$|^(ausbildung|bildung|educaci[óo]n|formaci[óo]n( acad[ée]mica)?|formation|[ée]ducation|forma[çc][ãa]o|educa[çc][ãa]o|istruzione|formazione|opleiding|학력|学歴|教育背景|教育经历)$/i,
+    /^(education( history)?|stud(y|ies)|(academic|educational) (background|qualifications?)|academics|qualifications|education and training)$|^(ausbildung|bildung|educaci[óo]n|formaci[óo]n( acad[ée]mica)?|formation|[ée]ducation|forma[çc][ãa]o|educa[çc][ãa]o|istruzione|formazione|opleiding|학력|学歴|教育背景|教育经历)$/i,
   ],
   [
     'skills',
-    /^((technical|key|core|professional) )?(skills|competencies|expertise|technologies|skill ?set|proficiencies)$|^(kenntnisse|f[äa]higkeiten|kompetenzen|competencias|habilidades|comp[ée]tences|compet[êe]ncias|competenze|vaardigheden|기술|スキル|技能)$/i,
+    /^((technical|key|core|professional) )?(skills|competencies|expertise|technologies|skill ?set|proficiencies|toolkit)$|^(kenntnisse|f[äa]higkeiten|kompetenzen|competencias|habilidades|comp[ée]tences|compet[êe]ncias|competenze|vaardigheden|기술|スキル|技能)$/i,
   ],
   ['projects', /^(projects|selected projects|personal projects)$/i],
   [
@@ -114,9 +114,16 @@ export const headingOf = (line: string): SectionKey | undefined => {
   const whole = match(text);
   if (whole || TITLE.test(text)) return whole;
   // Capitals the PDF split apart: "ED UCATION", "E XPE RI E NCE".
-  if (/^[\p{Lu} ]+$/u.test(text) && text.split(' ').length <= 6) {
-    const joined = match(text.replace(/ /g, ''));
-    if (joined) return joined;
+  if (/^[\p{Lu} ]+$/u.test(text) && text.split(' ').length <= 8) {
+    // A qualifier keeps its space: "WO R K EX PE R IE NCE" → "WORK EXPERIENCE".
+    const joined = text
+      .replace(/ /g, '')
+      .replace(
+        /^(WORK|PROFESSIONAL|RELEVANT|CAREER|TECHNICAL|KEY|CORE)(?=\p{Lu})/u,
+        '$1 '
+      );
+    const found = match(joined);
+    if (found) return found;
   }
   // Not "Training & Development" or "Languages & Frameworks": lines in a
   // list. "Honors & Awards", "Licenses and Certifications": both name one.

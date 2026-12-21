@@ -141,6 +141,12 @@ export const isoDate = (raw: string): string | undefined => {
     .trim()
     .replace(/\s+/g, ' ')
     .replace(/^(\p{L}+\.?) de (\d{4})$/iu, '$1 $2');
+  // "2021年2月", "2021년 2월": Chinese, Japanese and Korean year and month.
+  const east = /^(\d{4})\s*[年년]\s*(\d{1,2})\s*[月월]$/.exec(text);
+  if (east) {
+    const month = Number(east[2]);
+    if (month >= 1 && month <= 12) return `${east[1]}-${pad(month)}`;
+  }
   if (ISO.test(text)) {
     const [y = 0, m = 1, d] = text.split('-').map(Number);
     return d !== undefined && d > daysIn(y, m) ? undefined : text;
