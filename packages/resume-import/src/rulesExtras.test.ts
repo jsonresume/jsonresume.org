@@ -224,5 +224,17 @@ describe('sections after the main ones', () => {
       languages?: unknown;
     };
     expect(bare.languages).toBeUndefined();
+    const titles = read([
+      'Ada Lovelace',
+      'Summary',
+      'Fluent in English',
+      'Fluent in Spanish',
+      'Experience',
+      'Native English Teacher',
+      'Conversational Spanish Tutor',
+      'Acme, 2019 - 2021',
+    ]) as { languages?: unknown; work?: unknown };
+    expect(titles.languages).toBeUndefined();
+    expect(JSON.stringify(titles.work)).toMatch(/Spanish Tutor/);
   });
 });

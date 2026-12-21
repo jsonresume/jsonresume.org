@@ -112,6 +112,19 @@ const HEADED =
   /^(?:languages?|sprachen|idiomas|langues)\s*[:–—-]?\s+(?=\p{L})/iu;
 
 /**
+ * A language named first and only by its name: "German: Native speaker",
+ * not "Native English Teacher", "Fluent in English" or "Basic Spanish",
+ * which outside a Languages section are titles, sentences and courses.
+ */
+const leading = (part: string) => {
+  const one = languageOf(part);
+  const name = typeof one?.language === 'string' ? one.language : '';
+  const words = name.toLowerCase().split(/\s+/);
+  const first = part.trim().toLowerCase().startsWith(name.toLowerCase());
+  return first && words.every((w) => SPOKEN.has(w)) ? one : undefined;
+};
+
+/**
  * Languages at lines from `at`, while each line is one or more languages
  * or the fluency of the one before: "German", "Native speaker",
  * "English: Full professional". How many lines it took, and what it read.
@@ -122,7 +135,7 @@ const runAt = (lines: ReadonlyArray<string>, at: number) => {
   for (; end < lines.length; end++) {
     const raw = lines[end] ?? '';
     const line = end === at ? raw.replace(HEADED, '') : raw;
-    const parts = apart(line).map((p) => languageOf(p));
+    const parts = apart(line).map(leading);
     const last = found.at(-1);
     if (parts.every(Boolean)) found.push(...(parts as typeof found));
     else if (last && last['fluency'] === undefined && isFluency(line))
