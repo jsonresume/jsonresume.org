@@ -3,14 +3,14 @@ import { ENGLISH_LIKE, isoDate } from './dates';
 /** English months, and other languages' (dates.ts reads them). */
 const MONTH =
   '(?:(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*|(?<![a-zà-ÿ])(?:septiembre|setiembre|settembre|diciembre|noviembre|fevereiro|septembre|februari|febbraio|dezembro|dicembre|setembro|novembre|dezember|décembre|augustus|janeiro|février|janvier|octubre|januari|februar|oktober|febrero|outubro|fevrier|ottobre|juillet|gennaio|octobre|jänner|agosto|luglio|januar|giugno|aprile|maggio|junio|avril|abril|março|julho|maart|enero|julio|marzo|junho|mayo|août|fevr|juin|juli|märz|févr|juil|juni|maio|mars|aout|janv|mai|mär|dic|gen|okt|mrz|out|jän|mrt|ott|giu|ene|lug|fev|mag|set|avr|mei|ago|dez|déc|abr)(?![a-zà-ÿ]))\\.?';
-const WHEN = `(${MONTH},?\\s+(?:de\\s+)?)?(\\d{1,2}[/.]){0,2}(1[89]|20)\\d{2}(-\\d{2})?`;
+const WHEN = `(${MONTH},?\\s+(?:de\\s+)?)?(\\d{1,2}[/.]){0,2}(1[89]|20)\\d{2}(-\\d{2}|\\s*[年년]\\s*\\d{1,2}\\s*[月월])?`;
 /**
  * Still there: "Present", "Ongoing", "Till Date" (common in India), and in
  * other languages: "Actualidad", "Atualidade", "Presente", "heute",
- * "aujourd'hui", "oggi", "heden".
+ * "aujourd'hui", "oggi", "heden", "現在", "현재".
  */
 const OPEN =
-  'present|current|now|today|ongoing|(?:till|until|to)\\s+(?:date|now)|date\\b|actualidad|atualidade|presente|hoy|hoje|aujourd.?hui|pr[eé]sent|en cours|heute|jetzt|oggi|in corso|heden';
+  'present|current|now|today|ongoing|(?:till|until|to)\\s+(?:date|now)|date\\b|actualidad|atualidade|presente|hoy|hoje|aujourd.?hui|pr[eé]sent|en cours|heute|jetzt|oggi|in corso|heden|現在|至今|현재';
 /** "Jan 2020 – Present", "2019 - 2021", "03/2018 to 06/2020". */
 const RANGE = new RegExp(`(${WHEN})\\s*(–|—|-|to)\\s*(${WHEN}|${OPEN})`, 'i');
 /** LinkedIn's length after the dates: "· 4 yrs 11 mos", "· 1 yr". */
@@ -133,3 +133,33 @@ export const unwrapped = (lines: ReadonlyArray<string>) =>
       dates(joined) !== undefined;
     return wrapped ? [...out.slice(0, -1), joined] : [...out, line];
   }, []);
+
+/** Whole month names and their short forms, English (no "Jane"). */
+const MONTH_WORD =
+  /^(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sept?(ember)?|oct(ober)?|nov(ember)?|dec(ember)?)$/i;
+
+/**
+ * A date the PDF letter-spaced: "F E B 2 0 2 1", "FE B 2 0 2 1" read as
+ * "FEB 2021" when the letters spell a month, and "– P R E S E N T" as
+ * "– PRESENT".
+ */
+export const unspaced = (line: string) =>
+  line
+    .replace(
+      /(?<![\p{L}\d])((?:\p{L}{1,3} ){1,8}\p{L}{1,3}) ((?:\d ){3}\d)(?![\p{L}\d])/gu,
+      (all, letters: string, digits: string) => {
+        const month = letters.replace(/ /g, '');
+        return MONTH_WORD.test(month)
+          ? `${month} ${digits.replace(/ /g, '')}`
+          : all;
+      }
+    )
+    .replace(
+      /([–—-]\s*)((?:\p{L} ){2,}\p{L})(?!\p{L})/gu,
+      (all, dash: string, word: string) => {
+        const joined = word.replace(/ /g, '');
+        return /^(present|current|now|today)$/i.test(joined)
+          ? `${dash}${joined}`
+          : all;
+      }
+    );

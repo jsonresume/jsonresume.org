@@ -111,12 +111,22 @@ export const headingOf = (line: string): SectionKey | undefined => {
       ? plain.replace(/ /g, '')
       : plain;
   if (text.length === 0 || text.length > 40) return undefined;
+  // "STUDY", "TOOLKIT": headings only in capitals; "Study" is a project.
+  if (/^STUD(Y|IES)$/.test(text)) return 'education';
+  if (text === 'TOOLKIT') return 'skills';
   const whole = match(text);
   if (whole || TITLE.test(text)) return whole;
   // Capitals the PDF split apart: "ED UCATION", "E XPE RI E NCE".
-  if (/^[\p{Lu} ]+$/u.test(text) && text.split(' ').length <= 6) {
-    const joined = match(text.replace(/ /g, ''));
-    if (joined) return joined;
+  if (/^[\p{Lu} ]+$/u.test(text) && text.split(' ').length <= 8) {
+    // A qualifier keeps its space: "WO R K EX PE R IE NCE" → "WORK EXPERIENCE".
+    const joined = text
+      .replace(/ /g, '')
+      .replace(
+        /^(WORK|PROFESSIONAL|RELEVANT|CAREER|TECHNICAL|KEY|CORE)(?=\p{Lu})/u,
+        '$1 '
+      );
+    const found = match(joined);
+    if (found) return found;
   }
   // Not "Training & Development" or "Languages & Frameworks": lines in a
   // list. "Honors & Awards", "Licenses and Certifications": both name one.

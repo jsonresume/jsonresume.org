@@ -2,7 +2,7 @@ import { leaves } from './clean';
 import type { Unsure } from './confidence';
 import { basicsOf } from './rulesBasics';
 import { sectionsOf } from './rulesSections';
-import { dates, tidy, unwrapped } from './rulesDates';
+import { dates, tidy, unspaced, unwrapped } from './rulesDates';
 import {
   awardsOf,
   certificatesOf,
@@ -159,7 +159,7 @@ export const fromText = (text: string) => {
     .split(/\r?\n/)
     .map((l) => l.trim().replace(ICONS, ''))
     .filter((l) => l && !RULE.test(l));
-  const lines = unwrapped(read);
+  const lines = unwrapped(read.map(unspaced));
   const linkedIn = isLinkedInPdf(lines) ? fromLinkedInPdf(lines) : undefined;
   if (linkedIn) return { resume: linkedIn, unsure: guessesOf(linkedIn) };
   const s = withoutHeadings(sectionsOf(lines));
