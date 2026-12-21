@@ -7,10 +7,10 @@ const WHEN = `(${MONTH},?\\s+(?:de\\s+)?)?(\\d{1,2}[/.]){0,2}(1[89]|20)\\d{2}(-\
 /**
  * Still there: "Present", "Ongoing", "Till Date" (common in India), and in
  * other languages: "Actualidad", "Atualidade", "Presente", "heute",
- * "aujourd'hui", "oggi", "heden".
+ * "aujourd'hui", "oggi", "heden", "現在", "현재".
  */
 const OPEN =
-  'present|current|now|today|ongoing|(?:till|until|to)\\s+(?:date|now)|date\\b|actualidad|atualidade|presente|hoy|hoje|aujourd.?hui|pr[eé]sent|en cours|heute|jetzt|oggi|in corso|heden';
+  'present|current|now|today|ongoing|(?:till|until|to)\\s+(?:date|now)|date\\b|actualidad|atualidade|presente|hoy|hoje|aujourd.?hui|pr[eé]sent|en cours|heute|jetzt|oggi|in corso|heden|現在|至今|현재';
 /** "Jan 2020 – Present", "2019 - 2021", "03/2018 to 06/2020". */
 const RANGE = new RegExp(`(${WHEN})\\s*(–|—|-|to)\\s*(${WHEN}|${OPEN})`, 'i');
 /** LinkedIn's length after the dates: "· 4 yrs 11 mos", "· 1 yr". */

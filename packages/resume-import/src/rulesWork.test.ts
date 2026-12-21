@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { isoDate } from './dates';
 import { fromText } from './rules';
+import { unspaced } from './rulesDates';
+import { headingOf } from './rulesSections';
 
 const work = (lines: string[]) =>
   (
@@ -75,5 +78,28 @@ describe('jobs still held, printed with their start only', () => {
         'Launched the app in Mar 2020',
       ])
     ).toHaveLength(1);
+  });
+  it('reads East Asian and letter-spaced dates', () => {
+    expect(isoDate('2021年2月')).toBe('2021-02');
+    expect(isoDate('2021년 2월')).toBe('2021-02');
+    expect(
+      work(['職歴', 'Senior Account Manager 2021年2月 – 現在', 'Alpenstack'])
+    ).toMatchObject([{ startDate: '2021-02' }]);
+    expect(
+      work(['경력', 'Senior Account Manager 2021년 2월 – 현재', 'Alpenstack'])
+    ).toMatchObject([{ startDate: '2021-02' }]);
+    expect(unspaced('Senior Account Manager F E B 2 0 2 1')).toBe(
+      'Senior Account Manager FEB 2021'
+    );
+    expect(unspaced('FE B 2 0 2 1 – P R E S E N T')).toContain('FEB 2021');
+    // Letters that don't spell a month stay as they are.
+    expect(unspaced('A B C 1 2 3 4')).toBe('A B C 1 2 3 4');
+  });
+
+  it('knows split two-word headings, Study and Toolkit', () => {
+    expect(headingOf('WO R K EX PE R IE NCE')).toBe('work');
+    expect(headingOf('STUDY')).toBe('education');
+    expect(headingOf('Toolkit')).toBe('skills');
+    expect(headingOf('Case Study')).toBeUndefined();
   });
 });
