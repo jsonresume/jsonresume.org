@@ -2,6 +2,7 @@
  * Jobs whose heading isn't where workOf in rules.ts first looks: under a
  * dates-only line, or with no section heading at all.
  */
+import { TITLE } from './rulesBasics';
 import { dates } from './rulesDates';
 import { BULLET, companyLine } from './rulesLines';
 import type { sectionsOf } from './rulesSections';
@@ -29,7 +30,12 @@ export const headUnder = (
   const at = [...next.matchAll(/\s(?:at|@)\s/gi)].at(-1)?.index ?? -1;
   const position = next.slice(0, at).trim();
   const name = next.slice(at).replace(AT, '').trim();
-  return position && name ? { position, name } : undefined;
+  // A title ending in its title word: not "Presented at KubeCon 2022",
+  // "Hired 5 engineers at Acme" or "Leeds University at Bramley Campus".
+  const title =
+    TITLE.test(position.split(/\s+/).pop() ?? '') &&
+    !/^\p{L}+ed\b/iu.test(position);
+  return title && name ? { position, name } : undefined;
 };
 
 /**

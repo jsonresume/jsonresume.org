@@ -159,6 +159,22 @@ describe('jobs with their heading under a dates-only line', () => {
     ]);
   });
 
+  it('keeps a highlight with "at" in it as a highlight', () => {
+    for (const line of [
+      'Presented at KubeCon 2022',
+      'Hired 5 engineers at Acme',
+      'Leeds University at Bramley Campus',
+    ]) {
+      const jobs = work([
+        'Experience',
+        '- Built billing',
+        'Jan 2021 – Current',
+        line,
+      ]) as Array<{ position?: string }>;
+      expect(jobs.map((j) => j.position)).not.toContain(line.split(' at ')[0]);
+    }
+  });
+
   it('keeps a title above the dates and a highlight ending in "manager"', () => {
     const jobs = work([
       'Experience',
