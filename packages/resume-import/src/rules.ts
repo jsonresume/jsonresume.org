@@ -27,6 +27,7 @@ import {
 } from './rulesLines';
 import { fromLinkedInPdf, isLinkedInPdf } from './rulesLinkedIn';
 import { educationOf, skillsOf } from './rulesSchools';
+import { headUnder, titled, withoutHeadings } from './rulesUnder';
 /**
  * Jobs: an entry starts at each line with a date range; its title is before
  * the dates (or the line above), its company after them, in the title, or
@@ -71,6 +72,7 @@ const workOf = (lines: ReadonlyArray<string>) => {
         });
         return;
       }
+      const under = headUnder(d, prev, next);
       const head =
         d.before || (prev && !BULLET.test(prev) && !dated(i - 1) ? prev : '');
       // The company: after the dates, on the next line, or in the title.
@@ -80,8 +82,11 @@ const workOf = (lines: ReadonlyArray<string>) => {
         next !== undefined &&
         companyLine(next) &&
         dated(i + 2)?.before !== '';
-      const swapped = below && d.before !== '' && companyFirst(head, next);
-      const parsed = d.after
+      const swapped =
+        below && companyFirst(head, next) && (d.before !== '' || titled(next));
+      const parsed = under
+        ? under
+        : d.after
         ? { position: head, name: d.after }
         : below
         ? swapped
@@ -89,16 +94,17 @@ const workOf = (lines: ReadonlyArray<string>) => {
           : { position: head, name: next }
         : titleAndPlace(head);
       const name = parsed.name;
-      if (below) taken = i + 1;
+      if (below || under) taken = i + 1;
       jobs.push(
         placed({ position: parsed.position, name, startDate, endDate })
       );
       return;
     }
     const job = jobs.at(-1);
-    // The line above a dates-only line is that entry's heading.
-    if (!job || (next && dated(i + 1)?.before === '' && !BULLET.test(line)))
-      return;
+    // The line above a dates-only line is its heading (unless it is under).
+    const d1 = dated(i + 1);
+    const heads = d1?.before === '' && !headUnder(d1, line, lines[i + 2]);
+    if (!job || (heads && !BULLET.test(line))) return;
     const text = line.replace(BULLET, '');
     const last = job.highlights.length - 1;
     if (!BULLET.test(line) && /^\p{Ll}/u.test(text) && last >= 0)
@@ -106,20 +112,6 @@ const workOf = (lines: ReadonlyArray<string>) => {
     else job.highlights.push(text);
   });
   return jobs.map(tidy);
-};
-
-/**
- * No headings it knows ("Where I've worked", or none at all): the jobs
- * start at the first line with a date range, or the line above it, rather
- * than every line being read as the top's name and contacts.
- */
-const withoutHeadings = (s: ReturnType<typeof sectionsOf>) => {
-  if (s.work.length + s.education.length > 0) return s;
-  const at = s.top.findIndex((line) => dates(line));
-  const first = s.top[at];
-  const from = first === undefined ? -1 : dates(first)?.before ? at : at - 1;
-  if (from < 1) return s;
-  return { ...s, top: s.top.slice(0, from), work: s.top.slice(from) };
 };
 
 /**
