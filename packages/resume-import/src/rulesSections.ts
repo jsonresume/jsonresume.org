@@ -3,6 +3,7 @@
  * numbered or in another language.
  */
 import { TITLE } from './rulesBasics';
+import { dates } from './rulesDates';
 
 export type SectionKey =
   | 'summary'
@@ -139,8 +140,21 @@ export const headingOf = (line: string): SectionKey | undefined => {
   return undefined;
 };
 
+/**
+ * "Work" alone is also a word in a summary or a project list: a heading
+ * only when nothing else heads the jobs and a date range follows within
+ * three lines.
+ */
+const bareWork = (lines: ReadonlyArray<string>) => {
+  if (lines.some((line) => headingOf(line) === 'work')) return () => false;
+  return (i: number) =>
+    /^work$/i.test(lines[i] ?? '') &&
+    lines.slice(i + 1, i + 4).some((line) => dates(line));
+};
+
 /** The text's lines under each heading; `top` is everything before the first. */
 export const sectionsOf = (lines: ReadonlyArray<string>) => {
+  const work = bareWork(lines);
   const out: Record<SectionKey | 'top', string[]> = {
     top: [],
     summary: [],
@@ -156,8 +170,8 @@ export const sectionsOf = (lines: ReadonlyArray<string>) => {
     other: [],
   };
   let at: SectionKey | 'top' = 'top';
-  for (const line of lines) {
-    const heading = headingOf(line);
+  for (const [i, line] of lines.entries()) {
+    const heading = work(i) ? 'work' : headingOf(line);
     if (heading) at = heading;
     else out[at].push(line);
   }
