@@ -46,3 +46,13 @@ over a scripted `LanguageModel`, so no OpenAI calls; fixtures (a text PDF, a
 - Plain text: `apps/app/scripts/import-eval.ts rules` reads the 65 examples in `@repo/content`, written out as text.
 - PDFs: `scripts/import-pdf-fixtures.ts` prints the examples with our themes (A4, as people download them). `apps/app/scripts/import-pdf-eval.ts` then reads each PDF as an upload is read and scores it by theme. It also lists the kinds of fields missed; `--show <kind>` lists each PDF's misses of that kind.
   - 2026-12-20, 228 themes × 3 examples: 69.9% before the fixes below, 78.8% after.
+  - 2026-12-21: 89.7% (PDF layout, headings, dates in other languages, names by font size; #1247–#1257).
+
+**Changing a rule safely** (what worked across #1247–#1257):
+
+1. Commit on a branch first. Build the eval from master into its own folder by checking out master's copy of the changed files, then restore them from your commit (never `git checkout HEAD -- dir` over uncommitted work).
+2. Compare per theme, not just the total: `--worst 300` from both builds, joined on the theme name. A change that lifts the average can still cost dozens of clean themes 35 points each; ship only with none worse, or a named, small exception.
+3. Run the text eval too (`import-eval.ts rules`); it must not drop.
+4. Write the lines that must stay as they are before tuning: one skill a line ("Python" / "pandas"), a highlight with a date ("Promoted Mar 2020"), a project called "Study", "Chicago 2019", "Nu Skin". Text alone can't tell "Google Cloud / Professional Cloud Architect" from a name and headline; a PDF's layout (font size, position) can.
+5. Prefer the PDF's own drawn order and fix only what's broken in it: re-sorting pages by position lost 7 points.
+
