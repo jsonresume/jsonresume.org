@@ -77,12 +77,24 @@ describe('jobs still held, printed with their start only', () => {
         'Work',
         'Fieldwise 2021-01 - present',
         'Engineering Manager',
+        '- Lead two teams.',
+        'Pixelbridge 2015-06 - 2020-12',
+        'Tech Lead',
+        '- Led a team of six.',
       ])
     ).toEqual([
       {
         position: 'Engineering Manager',
         name: 'Fieldwise',
         startDate: '2021-01',
+        highlights: ['Lead two teams.'],
+      },
+      {
+        position: 'Tech Lead',
+        name: 'Pixelbridge',
+        startDate: '2015-06',
+        endDate: '2020-12',
+        highlights: ['Led a team of six.'],
       },
     ]);
   });
@@ -102,6 +114,44 @@ describe('jobs still held, printed with their start only', () => {
     ).resume as { work?: unknown[]; projects?: unknown[] };
     expect(got.work).toHaveLength(1);
     expect(JSON.stringify(got.projects)).toContain('Shipped');
+  });
+
+  it('keeps "Work" as text in a project, volunteering, a skills group or "Selected Work"', () => {
+    for (const lines of [
+      [
+        'Projects',
+        'Billing rewrite',
+        'Work',
+        '2020 - 2021',
+        'Search tool',
+        '2021 - 2022',
+      ],
+      [
+        'Volunteer',
+        'Red Cross',
+        'Work',
+        'Jan 2015 – Dec 2016',
+        'Hospice',
+        'Feb 2010 – May 2012',
+      ],
+      [
+        'Skills',
+        'Python, SQL',
+        'Work',
+        'AWS Solutions Architect 2019 – 2022',
+        'Education',
+        'Leeds University',
+        '2010 – 2013',
+      ],
+      [
+        'Summary',
+        'Designer. Selected',
+        'Work',
+        'Nike poster series 2019 - 2020',
+        'Adidas mural 2020 - 2021',
+      ],
+    ])
+      expect(work(lines) ?? []).toEqual([]);
   });
 
   it('takes no start from a highlight under a title', () => {

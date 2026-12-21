@@ -140,16 +140,32 @@ export const headingOf = (line: string): SectionKey | undefined => {
   return undefined;
 };
 
+/** Where a bare "Work" can start the jobs: not inside projects or volunteering. */
+const BEFORE_JOBS = new Set(['top', 'summary', 'skills']);
+
 /**
- * "Work" alone is also a word in a summary or a project list: a heading
- * only when nothing else heads the jobs and a date range follows within
- * three lines.
+ * "Work" alone is also a word in a summary, a project or a skills group:
+ * a heading only when nothing else heads the jobs, it comes after the
+ * header, summary or skills, isn't "Selected Work" split over two lines,
+ * and two or more date ranges follow it before the next heading, the first
+ * within three lines.
  */
 const bareWork = (lines: ReadonlyArray<string>) => {
   if (lines.some((line) => headingOf(line) === 'work')) return () => false;
-  return (i: number) =>
-    /^work$/i.test(lines[i] ?? '') &&
-    lines.slice(i + 1, i + 4).some((line) => dates(line));
+  return (i: number, at: string) => {
+    if (!/^work$/i.test(lines[i] ?? '') || !BEFORE_JOBS.has(at)) return false;
+    if (
+      /\b(selected|recent|featured|client|creative)$/i.test(lines[i - 1] ?? '')
+    )
+      return false;
+    const rest = lines.slice(i + 1);
+    const end = rest.findIndex((line) => headingOf(line));
+    const under = end < 0 ? rest : rest.slice(0, end);
+    return (
+      under.slice(0, 3).some((line) => dates(line)) &&
+      under.filter((line) => dates(line)).length >= 2
+    );
+  };
 };
 
 /** The text's lines under each heading; `top` is everything before the first. */
@@ -171,7 +187,9 @@ export const sectionsOf = (lines: ReadonlyArray<string>) => {
   };
   let at: SectionKey | 'top' = 'top';
   for (const [i, line] of lines.entries()) {
-    const heading = work(i) ? 'work' : headingOf(line);
+    const heading: SectionKey | undefined = work(i, at)
+      ? 'work'
+      : headingOf(line);
     if (heading) at = heading;
     else out[at].push(line);
   }
