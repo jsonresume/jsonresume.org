@@ -2,6 +2,7 @@
  * A PDF's text items as lines, in the order the PDF drew them (pdfLayout.ts
  * decides which items go together).
  */
+import { headingOf } from './rulesSections';
 
 /** A run of text as PDF.js gives it; x and y are its baseline's start. */
 export type TextItem = {
@@ -120,11 +121,54 @@ const downward = (lines: ReadonlyArray<Placed[]>) => {
   }
 };
 
-/** Lines as drawn; a column's top to bottom. */
+/**
+ * A page's lines as drawn, but a section heading drawn after the text
+ * under it goes back above that text, in its own column: some themes draw
+ * each section's heading after its section.
+ */
+const left = (line: ReadonlyArray<Placed>) =>
+  line.reduce((least, i) => Math.min(least, i.x), Infinity);
+
+const lifted = (lines: ReadonlyArray<Placed[]>) => {
+  const out: Placed[][] = [];
+  for (const line of lines) {
+    const height = line.reduce((most, i) => Math.max(most, i.height), 1);
+    const top = lineTop(line);
+    // The lines just drawn under it: walking back from the last while they
+    // sit below it, past dates to its right, not into a column to its left.
+    let from = out.length;
+    while (from > 0) {
+      const l = out[from - 1];
+      if (!l || lineTop(l) >= top || left(l) < left(line) - height * 2) break;
+      from--;
+    }
+    const run = out.slice(from);
+    // It goes above the nearest that starts where it starts, right under it.
+    const aligned = (l: ReadonlyArray<Placed>) =>
+      Math.abs(left(l) - left(line)) <= height * 2;
+    const nearest = run.reduce<number>(
+      (best, l, i) =>
+        aligned(l) && (best < 0 || lineTop(l) > lineTop(run[best] ?? l))
+          ? i
+          : best,
+      -1
+    );
+    const under = run[nearest];
+    const lift =
+      under !== undefined &&
+      headingOf(joined(line)) !== undefined &&
+      top - lineTop(under) <= height * 4;
+    if (lift) out.splice(from + nearest, 0, line);
+    else out.push(line);
+  }
+  return out;
+};
+
+/** Lines as drawn (a page's late headings lifted); a column's top to bottom. */
 export const linesOf = (
   items: ReadonlyArray<Placed>,
   column = false
 ): string[] =>
-  (column ? downward(streamLines(items)) : streamLines(items))
+  (column ? downward(streamLines(items)) : lifted(streamLines(items)))
     .map(joined)
     .filter((line) => line.length > 0);

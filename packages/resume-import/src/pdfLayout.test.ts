@@ -292,6 +292,70 @@ describe('a PDF page in reading order', () => {
     expect(pageLines(company, true)).toEqual(pageLines(company));
   });
 
+  it('lifts a section heading drawn after its section, in its own column', () => {
+    const jobs = column(45, 600, [
+      'Senior Account Manager',
+      'Alpenstack',
+      'Feb 2021',
+      'Data platform for banks.',
+    ]);
+    const page = [...jobs, at('EXPERIENCE', 45, 625, 12)];
+    expect(pageLines(page)[0]).toBe('EXPERIENCE');
+    // Not a heading, or a narrow column's heading beside the main one: as drawn.
+    const late = [...jobs, at('Account Executive', 45, 625, 12)];
+    expect(pageLines(late).at(-1)).toBe('Account Executive');
+    const side = [...jobs, at('Skills', 431, 625, 12)];
+    expect(pageLines(side).at(-1)).toBe('Skills');
+  });
+
+  it('lifts no heading across columns, past a footer or to the wrong line', () => {
+    const footer = [
+      at('Page 1 of 2', 45, 20),
+      at('EXPERIENCE', 45, 720, 12),
+      ...column(45, 700, ['Built things', 'Shipped more', 'Led people']),
+    ];
+    expect(pageLines(footer)).toEqual([
+      'Page 1 of 2',
+      'EXPERIENCE',
+      'Built things',
+      'Shipped more',
+      'Led people',
+    ]);
+    const gap = [
+      at('Acme Corp', 45, 700),
+      at('Built things', 45, 680),
+      at('Old job line', 45, 300),
+      at('Go', 45, 460),
+      at('Rust', 45, 440),
+      at('SKILLS', 45, 480, 12),
+    ];
+    expect(pageLines(gap)).toEqual([
+      'Acme Corp',
+      'Built things',
+      'Old job line',
+      'SKILLS',
+      'Go',
+      'Rust',
+    ]);
+    const across = [
+      at('Remote', 300, 660),
+      ...column(45, 640, [
+        'Acme Corp',
+        'Built the thing',
+        'Led a team',
+        'Shipped it',
+      ]),
+      at('EDUCATION', 300, 690, 12),
+      at('BSc Physics', 300, 670),
+    ];
+    expect(pageLines(across).slice(1, 5)).toEqual([
+      'Acme Corp',
+      'Built the thing',
+      'Led a team',
+      'Shipped it',
+    ]);
+  });
+
   it('reads a page drawn a letter at a time quickly', () => {
     const page = Array.from({ length: 120 }, (_, row) =>
       Array.from({ length: 160 }, (_, i) =>
