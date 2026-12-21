@@ -190,4 +190,39 @@ describe('sections after the main ones', () => {
       interests: [{ name: 'I enjoy hiking, reading and photography' }],
     });
   });
+
+  it('finds languages with their fluency under another heading', () => {
+    const resume = read([
+      'Ada Lovelace',
+      'ada@example.com',
+      'Skills',
+      'Salesforce, HubSpot',
+      'Languages German',
+      'Native speaker',
+      'ENGLISH',
+      'Full professional',
+      'French: Professional working',
+    ]) as { skills?: unknown; languages?: unknown };
+    expect(resume.languages).toEqual([
+      { language: 'German', fluency: 'Native speaker' },
+      { language: 'English', fluency: 'Full professional' },
+      { language: 'French', fluency: 'Professional working' },
+    ]);
+    expect(JSON.stringify(resume.skills)).not.toMatch(/German|Native/);
+  });
+
+  it('leaves a lone language, or languages without fluency, where they are', () => {
+    const lone = read([
+      'Ada Lovelace',
+      'Experience',
+      'Translator, Acme 2019 - 2021',
+      'English',
+      'Native speaker',
+    ]) as { languages?: unknown };
+    expect(lone.languages).toBeUndefined();
+    const bare = read(['Ada Lovelace', 'Skills', 'German', 'English']) as {
+      languages?: unknown;
+    };
+    expect(bare.languages).toBeUndefined();
+  });
 });
