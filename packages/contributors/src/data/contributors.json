@@ -1,5 +1,5 @@
 {
- "collected": "2026-12-14",
+ "collected": "2026-12-21",
  "repositories": 29,
  "people": [
   {
@@ -15,7 +15,7 @@
     {
      "kind": "code",
      "where": "jsonresume.org",
-     "count": 1847
+     "count": 1936
     },
     {
      "kind": "code",
@@ -135,7 +135,7 @@
     {
      "kind": "pulls",
      "where": "jsonresume.org",
-     "count": 764
+     "count": 854
     },
     {
      "kind": "pulls",
@@ -195,6 +195,11 @@
     {
      "kind": "themes",
      "where": "jsonresume-theme-robin",
+     "count": 1
+    },
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-valtown",
      "count": 1
     },
     {
@@ -265,7 +270,7 @@
     {
      "kind": "comments",
      "where": "jsonresume.org",
-     "count": 635
+     "count": 641
     },
     {
      "kind": "comments",
@@ -837,6 +842,11 @@
     },
     {
      "kind": "themes",
+     "where": "jsonresume-theme-hyperfocus",
+     "count": 1
+    },
+    {
+     "kind": "themes",
      "where": "jsonresume-theme-semantic-ui",
      "count": 1
     },
@@ -852,22 +862,17 @@
     },
     {
      "kind": "themes",
-     "where": "jsonresume-theme-hyperfocus",
-     "count": 1
-    },
-    {
-     "kind": "themes",
      "where": "jsonresume-theme-flatter",
      "count": 1
     },
     {
      "kind": "themes",
-     "where": "@nij4t/jsonresume-theme-flat",
+     "where": "jsonresume-theme-flat-new",
      "count": 1
     },
     {
      "kind": "themes",
-     "where": "jsonresume-theme-flat-new",
+     "where": "@nij4t/jsonresume-theme-flat",
      "count": 1
     },
     {
@@ -959,12 +964,12 @@
     },
     {
      "kind": "themes",
-     "where": "jsonresume-theme-elegantfixed",
+     "where": "jsonresume-theme-elegant-tautologistics",
      "count": 1
     },
     {
      "kind": "themes",
-     "where": "jsonresume-theme-elegant-tautologistics",
+     "where": "jsonresume-theme-elegantfixed",
      "count": 1
     },
     {
@@ -1410,6 +1415,82 @@
    ]
   },
   {
+   "name": "udeshyag",
+   "npm": "udeshyag",
+   "credits": [
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-rocketspacer-vforesee",
+     "count": 1
+    },
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-kendall-vforesee",
+     "count": 1
+    },
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-fresh-vforesee",
+     "count": 1
+    },
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-paper-vforesee",
+     "count": 1
+    },
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-class-vforesee",
+     "count": 1
+    },
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-contempo-vforesee",
+     "count": 1
+    },
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-orbit-vforesee",
+     "count": 1
+    },
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-boilerplate-vforesee",
+     "count": 1
+    },
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-srt-vforesee",
+     "count": 1
+    },
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-standard-resume-vforesee",
+     "count": 1
+    },
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-flat-vforesee",
+     "count": 1
+    },
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-stackoverflow-vforesee",
+     "count": 1
+    },
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-business-card-vforesee",
+     "count": 1
+    },
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-github-vforesee",
+     "count": 1
+    }
+   ]
+  },
+  {
    "name": "Thomas Hallock",
    "github": "antialias",
    "id": 447517,
@@ -1488,17 +1569,17 @@
     },
     {
      "kind": "themes",
+     "where": "@anthonyjdella/jsonresume-theme-anthonyjdella-actual",
+     "count": 1
+    },
+    {
+     "kind": "themes",
      "where": "@anthonyjdella/jsonresume-theme-anthonyjdella-caffeine",
      "count": 1
     },
     {
      "kind": "themes",
      "where": "@anthonyjdella/jsonresume-theme-anthonyjdella-elegant",
-     "count": 1
-    },
-    {
-     "kind": "themes",
-     "where": "@anthonyjdella/jsonresume-theme-anthonyjdella-actual",
      "count": 1
     },
     {
@@ -1518,12 +1599,12 @@
     },
     {
      "kind": "themes",
-     "where": "@anthonyjdella/jsonresume-theme-anthonyjdella-spartan",
+     "where": "@anthonyjdella/jsonresume-theme-anthonyjdella-dave",
      "count": 1
     },
     {
      "kind": "themes",
-     "where": "@anthonyjdella/jsonresume-theme-anthonyjdella-dave",
+     "where": "@anthonyjdella/jsonresume-theme-anthonyjdella-spartan",
      "count": 1
     },
     {
@@ -1541,77 +1622,6 @@
      "where": "customized-registry-functions",
      "count": 1,
      "href": "https://github.com/anthonyjdella/customized-registry-functions"
-    }
-   ]
-  },
-  {
-   "name": "udeshyag",
-   "npm": "udeshyag",
-   "credits": [
-    {
-     "kind": "themes",
-     "where": "jsonresume-theme-rocketspacer-vforesee",
-     "count": 1
-    },
-    {
-     "kind": "themes",
-     "where": "jsonresume-theme-kendall-vforesee",
-     "count": 1
-    },
-    {
-     "kind": "themes",
-     "where": "jsonresume-theme-fresh-vforesee",
-     "count": 1
-    },
-    {
-     "kind": "themes",
-     "where": "jsonresume-theme-class-vforesee",
-     "count": 1
-    },
-    {
-     "kind": "themes",
-     "where": "jsonresume-theme-contempo-vforesee",
-     "count": 1
-    },
-    {
-     "kind": "themes",
-     "where": "jsonresume-theme-srt-vforesee",
-     "count": 1
-    },
-    {
-     "kind": "themes",
-     "where": "jsonresume-theme-orbit-vforesee",
-     "count": 1
-    },
-    {
-     "kind": "themes",
-     "where": "jsonresume-theme-paper-vforesee",
-     "count": 1
-    },
-    {
-     "kind": "themes",
-     "where": "jsonresume-theme-boilerplate-vforesee",
-     "count": 1
-    },
-    {
-     "kind": "themes",
-     "where": "jsonresume-theme-standard-resume-vforesee",
-     "count": 1
-    },
-    {
-     "kind": "themes",
-     "where": "jsonresume-theme-flat-vforesee",
-     "count": 1
-    },
-    {
-     "kind": "themes",
-     "where": "jsonresume-theme-stackoverflow-vforesee",
-     "count": 1
-    },
-    {
-     "kind": "themes",
-     "where": "jsonresume-theme-business-card-vforesee",
-     "count": 1
     }
    ]
   },
@@ -1993,17 +2003,17 @@
     },
     {
      "kind": "themes",
+     "where": "jsonresume-theme-stackoverflow-chinese",
+     "count": 1
+    },
+    {
+     "kind": "themes",
      "where": "jsonresume-theme-stackoverflow-mats",
      "count": 1
     },
     {
      "kind": "themes",
      "where": "jsonresume-theme-spartan-v1",
-     "count": 1
-    },
-    {
-     "kind": "themes",
-     "where": "jsonresume-theme-stackoverflow-chinese",
      "count": 1
     },
     {
@@ -2025,12 +2035,12 @@
     },
     {
      "kind": "themes",
-     "where": "jsonresume-theme-kwan",
+     "where": "jsonresume-theme-kwaln-nl",
      "count": 1
     },
     {
      "kind": "themes",
-     "where": "jsonresume-theme-kwaln-nl",
+     "where": "jsonresume-theme-kwan",
      "count": 1
     },
     {
@@ -2462,12 +2472,12 @@
     },
     {
      "kind": "themes",
-     "where": "jsonresume-theme-tokyo",
+     "where": "jsonresume-theme-toko",
      "count": 1
     },
     {
      "kind": "themes",
-     "where": "jsonresume-theme-toko",
+     "where": "jsonresume-theme-tokyo",
      "count": 1
     }
    ]
@@ -3381,12 +3391,12 @@
    "credits": [
     {
      "kind": "themes",
-     "where": "jsonresume-theme-spartacus",
+     "where": "jsonresume-theme-spartacus-nl",
      "count": 1
     },
     {
      "kind": "themes",
-     "where": "jsonresume-theme-spartacus-nl",
+     "where": "jsonresume-theme-spartacus",
      "count": 1
     },
     {
@@ -3938,12 +3948,12 @@
    "credits": [
     {
      "kind": "themes",
-     "where": "jsonresume-theme-daru",
+     "where": "jsonresume-theme-daru-new",
      "count": 1
     },
     {
      "kind": "themes",
-     "where": "jsonresume-theme-daru-new",
+     "where": "jsonresume-theme-daru",
      "count": 1
     }
    ]
@@ -4118,12 +4128,12 @@
    "credits": [
     {
      "kind": "themes",
-     "where": "jsonresume-theme-verbum",
+     "where": "jsonresume-theme-papirus",
      "count": 1
     },
     {
      "kind": "themes",
-     "where": "jsonresume-theme-papirus",
+     "where": "jsonresume-theme-verbum",
      "count": 1
     }
    ]
@@ -4201,12 +4211,12 @@
    "credits": [
     {
      "kind": "themes",
-     "where": "jsonresume-theme-consultant-polished-printable",
+     "where": "jsonresume-theme-bold-header-statement-printable",
      "count": 1
     },
     {
      "kind": "themes",
-     "where": "jsonresume-theme-bold-header-statement-printable",
+     "where": "jsonresume-theme-consultant-polished-printable",
      "count": 1
     }
    ]
@@ -9487,6 +9497,17 @@
    ]
   },
   {
+   "name": "wileam",
+   "npm": "wileam",
+   "credits": [
+    {
+     "kind": "themes",
+     "where": "jsonresume-theme-flat-extended",
+     "count": 1
+    }
+   ]
+  },
+  {
    "name": "William S. O'Dell",
    "github": "williamsodell",
    "id": 486453,
@@ -14251,6 +14272,23 @@
     },
     {
      "kind": "comments",
+     "where": "jsonresume.org",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "name": "Michael Li",
+   "github": "tianhuil",
+   "id": 1906321,
+   "credits": [
+    {
+     "kind": "pulls",
+     "where": "jsonresume.org",
+     "count": 1
+    },
+    {
+     "kind": "issues",
      "where": "jsonresume.org",
      "count": 1
     }
