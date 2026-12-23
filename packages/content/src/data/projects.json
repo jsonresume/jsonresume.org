@@ -280,6 +280,13 @@
     "language": "Javascript"
   },
   {
+    "name": "Fullbleed Résumé Studio",
+    "description": "Edit a JSON Resume locally, preview A4 or Letter pages and download PDF, HTML or a runnable Node.js project.",
+    "link": "https://fullbleed-engine.github.io/fullbleed-node/resume/",
+    "category": "editor",
+    "language": "JavaScript"
+  },
+  {
     "name": "resumed",
     "description": "Lightweight JSON Resume builder, no-frills alternative to resume-cli.",
     "link": "https://github.com/rbardini/resumed",
