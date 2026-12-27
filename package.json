@@ -4,6 +4,7 @@
     "build": "turbo run build",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
+    "lint:mermaid": "mermaid-lint",
     "typecheck": "turbo run typecheck",
     "check": "turbo run lint typecheck",
     "check:dist-sync": "node scripts/check-theme-dist-sync.mjs",
@@ -23,6 +24,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.0",
+    "@mermaid-lint/cli": "0.86.2",
     "effect": "4.0.6",
     "sharp": "0.35.5",
     "@vanilla-extract/vite-plugin": "^5.2.6",
