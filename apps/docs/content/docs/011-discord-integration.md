@@ -539,8 +539,8 @@ flowchart TD
     BuildEmbed --> PostRequest["POST to Discord webhook"]
     PostRequest -->|Success| LogSuccess["Log debug and return true"]
     PostRequest -->|Failure| LogError["Log error and return false"]
-    LogSuccess --> ReturnResult["Return true to notifier"]
-    LogError --> ReturnResult["Return false to notifier"]
+    LogSuccess --> ReturnTrue["Return true to notifier"]
+    LogError --> ReturnFalse["Return false to notifier"]
 ```
 
 **Diagram: End-to-end flow of Discord notification dispatch**

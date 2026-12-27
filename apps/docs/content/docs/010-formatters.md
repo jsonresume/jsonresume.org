@@ -32,15 +32,15 @@ The RenderCV conversion is implemented in a separate converter package, which ma
 
 ```mermaid
 flowchart TD
-    ResumeInput["Resume JSON Input"] -->|format()| TemplateFormatter["Template Formatter (HTML)"]
-    ResumeInput -->|format()| PDFFormatter["PDF Formatter"]
-    ResumeInput -->|format()| YAMLFormatter["YAML Formatter"]
-    ResumeInput -->|format()| JSONFormatter["JSON Formatter"]
-    ResumeInput -->|format()| TextFormatter["Text Formatter"]
-    ResumeInput -->|convert()| RenderCVConverter["RenderCV Converter"]
+    ResumeInput["Resume JSON Input"] -->|"format()"| TemplateFormatter["Template Formatter (HTML)"]
+    ResumeInput -->|"format()"| PDFFormatter["PDF Formatter"]
+    ResumeInput -->|"format()"| YAMLFormatter["YAML Formatter"]
+    ResumeInput -->|"format()"| JSONFormatter["JSON Formatter"]
+    ResumeInput -->|"format()"| TextFormatter["Text Formatter"]
+    ResumeInput -->|"convert()"| RenderCVConverter["RenderCV Converter"]
     RenderCVConverter -->|YAML output| RenderCVFormatter["RenderCV Formatter"]
-    ResumeInput -->|format()| QRFormatter["QR Code Formatter"]
-    ResumeInput -->|format()| LaTeXFormatter["LaTeX Formatter"]
+    ResumeInput -->|"format()"| QRFormatter["QR Code Formatter"]
+    ResumeInput -->|"format()"| LaTeXFormatter["LaTeX Formatter"]
     TemplateFormatter -->|HTML| PDFFormatter
 ```
 
