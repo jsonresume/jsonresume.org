@@ -138,8 +138,8 @@ importers:
         specifier: ^4.11.0
         version: 4.11.3(playwright-core@1.56.1)
       '@mermaid-lint/cli':
-        specifier: 0.88.0
-        version: 0.88.0
+        specifier: 0.89.0
+        version: 0.89.0
       '@playwright/test':
         specifier: ^1.40.0
         version: 1.56.1
@@ -16098,18 +16098,18 @@ packages:
       '@mermaid-js/core': 13.0.0
     dev: true
 
-  /@mermaid-lint/cli@0.88.0:
-    resolution: {integrity: sha512-G1XL0E5WbHVm822qoMCQ6fFhm2VmcX9uK1TF9v2Y3Uo+u+gWE2HbOggcf0Z2Skgb+CQEYAVJBoB3+YP1co9wmA==}
+  /@mermaid-lint/cli@0.89.0:
+    resolution: {integrity: sha512-FzILQLc6XdNbYm7FpWq+o77YDGZG2EWL6vgKYblfNfHwLynxgkqA8jMcw8ku19s4W66GYvFEbm9NiZxxV62hgg==}
     engines: {node: '>=22.12.0'}
     hasBin: true
     dependencies:
-      '@mermaid-lint/core': 0.88.0
+      '@mermaid-lint/core': 0.89.0
       chalk: 5.6.2
       fast-glob: 3.3.3
     dev: true
 
-  /@mermaid-lint/core@0.88.0:
-    resolution: {integrity: sha512-RzYMLf5jNSYqEQLjOAW+Q+z646nf8ze1v0UkacOqeBQWmTqjMlvuIdJqgDwZHhuKdVxZNAz6h0OZtwmuGRiXhg==}
+  /@mermaid-lint/core@0.89.0:
+    resolution: {integrity: sha512-ZwrnDAgMH4d1C4Tjj+FHZj6+GCYkJ8jOxYkcisQP+i8wau7wQum8FfqAQKxd5GYKXZmGIayznUfxXk3pt6+4mQ==}
     engines: {node: '>=22.12.0'}
     dependencies:
       lilconfig: 3.1.3
