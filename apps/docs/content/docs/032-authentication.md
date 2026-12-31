@@ -152,7 +152,7 @@ Encapsulates the client-side logic to initiate GitHub OAuth login via Supabase, 
 
 ```mermaid
 flowchart TD
-    A[User clicks login] --> B[handleGithubLogin()]
+    A[User clicks login] --> B["handleGithubLogin()"]
     B --> C[Call supabase.auth.signInWithOAuth]
     C --> D{Error?}
     D -- Yes --> E[Set error state]
@@ -292,7 +292,7 @@ flowchart TD
     F -- Yes --> G[Generate expected key for username]
     G --> H{Token matches expected key?}
     H -- No --> D
-    H -- Yes --> I[Return { username }]
+    H -- Yes --> I["Return { username }"]
 ```
 
 **Key behaviors:**  

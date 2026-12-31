@@ -155,7 +155,7 @@ flowchart TD
   A --> D[usePathwaysSession Hook]
   A --> E[PathwaysHeader]
   A --> F[Tab Navigation]
-  F -->|activeTab| G[renderTab()]
+  F -->|activeTab| G["renderTab()"]
   G -->|graph| H[PathwaysGraph]
   G -->|feedback| I[FeedbackHistory]
   G -->|preview| J[ResumePreview]
@@ -467,13 +467,13 @@ flowchart TD
   A[usePathwaysResume] --> B[Effect: fetch resume on sessionId/userId change]
   B --> C[Fetch resume from API]
   C --> D[Set resume state or error]
-  A --> E[saveChanges(diff)]
+  A --> E["saveChanges(diff)"]
   E --> F[PATCH resume API]
   F --> G[Update local resume on success]
-  A --> H[applyAndSave(diff)]
+  A --> H["applyAndSave(diff)"]
   H --> I[Apply changes locally]
   I --> E
-  A --> J[setFullResume(newResume)]
+  A --> J["setFullResume(newResume)"]
   J --> K[Replace resume via PATCH API]
 ```
 
@@ -706,7 +706,7 @@ Sources: `apps/registry/app/pathways/hooks/usePathwaysGraphState.js:19-181`
 
 ```mermaid
 flowchart TD
-  A[useMigration] --> B[migrateToUser(newUsername)]
+  A[useMigration] --> B["migrateToUser(newUsername)"]
   B --> C[getLocalJobStates from localStorage]
   B --> D[POST /api/job-states/migrate with sessionId, username, states]
   D --> E[Clear local job states and session ID]
